@@ -58,10 +58,18 @@ export function isTempleBlocked(
   return needs.some((n) => proofState(n, now, policy).overdue);
 }
 
-/** Reminder days (e.g. 23, 27, 30 after FUNDED) that are due by `now`. Callers de-duplicate via the outbox key. */
+/** A reminder missed for this long (e.g. the job was down) is skipped instead of sent late. */
+export const REMINDER_CATCH_UP_DAYS = 2;
+
+/**
+ * Reminder days (e.g. 23, 27, 30 after FUNDED) that are due at `now`: reached, and not older than the catch-up window.
+ * The hourly job therefore does no work for old reminders; the outbox key still de-duplicates within the window.
+ */
 export function remindersDue(start: Date, now: Date, policy: PolicyConfig): number[] {
   const elapsed = daysBetween(start, now);
-  return policy.proofReminderDays.filter((d) => d <= elapsed);
+  return policy.proofReminderDays.filter(
+    (d) => d <= elapsed && elapsed - d < REMINDER_CATCH_UP_DAYS,
+  );
 }
 
 /** Whole days the temple took to submit proof (for "ส่งหลักฐานใน N วัน"). */

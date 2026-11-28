@@ -368,6 +368,12 @@ export class DonationsService {
       if (!slip) throw new DomainError('NOT_FOUND', 'ไม่พบสลิป');
       if (slip.status !== 'NEEDS_REVIEW' && slip.status !== 'PENDING')
         throw new DomainError('CONFLICT', 'สลิปนี้ดำเนินการแล้ว');
+      // C2/C5: a transfer to any account other than the Need's receiver never counts toward the Need.
+      if (body.action !== 'REJECT' && slip.issues.includes('WRONG_RECEIVER'))
+        throw new DomainError(
+          'CONFLICT',
+          'บัญชีปลายทางบนสลิปไม่ใช่บัญชีของวัดหรือมูลนิธิ จึงนับยอดไม่ได้ ให้เลือก "ไม่นับยอด"',
+        );
       await tx.$queryRaw`SELECT id FROM "Need" WHERE id = ${slip.needId} FOR UPDATE`;
       const decision = body.action === 'REJECT' ? 'REJECT' : 'APPROVE';
       await tx.verificationDecision.create({

@@ -318,7 +318,12 @@ describe('proof deadline', () => {
     const start = funded(0).fundedAt!;
     expect(remindersDue(start, addDays(start, 22), DEFAULT_POLICY)).toEqual([]);
     expect(remindersDue(start, addDays(start, 23), DEFAULT_POLICY)).toEqual([23]);
-    expect(remindersDue(start, addDays(start, 31), DEFAULT_POLICY)).toEqual([23, 27, 30]);
+    expect(remindersDue(start, addDays(start, 24), DEFAULT_POLICY)).toEqual([23]);
+    // older than the 2-day catch-up window → not sent again (and no work for the hourly job)
+    expect(remindersDue(start, addDays(start, 25), DEFAULT_POLICY)).toEqual([]);
+    expect(remindersDue(start, addDays(start, 27), DEFAULT_POLICY)).toEqual([27]);
+    expect(remindersDue(start, addDays(start, 31), DEFAULT_POLICY)).toEqual([30]);
+    expect(remindersDue(start, addDays(start, 40), DEFAULT_POLICY)).toEqual([]);
   });
   it('proof days', () => {
     expect(proofDays(new Date('2026-01-01'), new Date('2026-01-07'))).toBe(6);

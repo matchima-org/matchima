@@ -81,12 +81,17 @@ export default async function Slips({
                 <dd>{s.slipSatang === null ? '—' : `${baht(s.slipSatang)} บาท`}</dd>
               </div>
             </dl>
+            {s.status === 'NEEDS_REVIEW' && !s.receiverMatches && (
+              <p role="note" className="rounded-md border border-alert p-3 text-[14px] text-alert">
+                {t.wrongReceiver}
+              </p>
+            )}
             {s.status === 'NEEDS_REVIEW' && (
               <NoteActions
                 noteLabel={t.note}
                 after={`/admin/slips?tab=${tab}`}
                 actions={[
-                  ...(s.slipSatang !== null
+                  ...(s.slipSatang !== null && s.receiverMatches
                     ? [
                         {
                           label: t.recordSlip(baht(s.slipSatang)),

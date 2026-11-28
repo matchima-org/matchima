@@ -259,6 +259,7 @@ describe('one full Need lifecycle → every LINE message (fake notifier)', () =>
 
     // Proof reminders: 7 days left, 3 days left, then overdue. Running the job twice sends nothing new.
     const job = t.app.get(ProofDeadlineJob);
+    const clockStart = t.clock.now();
     for (const d of [23, 4, 3]) {
       t.clock.advanceDays(d);
       await job.run();
@@ -334,6 +335,7 @@ describe('one full Need lifecycle → every LINE message (fake notifier)', () =>
     expect(sent.filter((s) => s.to === line(w.verifierA))).toHaveLength(0);
     // Total: abbot 1, monk 1+1+3+1+1=7, steward 6, donors 3 each.
     expect(sent).toHaveLength(1 + 7 + 6 + 3 + 3);
+    t.clock.set(clockStart);
   });
 
   it('identity approval (abbot + Verifier over HTTP) sends a message and links the sangha rich menu', async () => {

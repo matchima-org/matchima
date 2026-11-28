@@ -139,3 +139,13 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P8-9 | Switch back to the lay rich menu | Not built | MVP has no role-revoke flow | build with role revoke |
 | P8-10 | Verifiers on LINE | Not notified (they sign in by email; queues are in /admin) | Verifiers have no LINE id | — |
 | P8-11 | Content stored in the outbox | Need title, amount for the donor's own gift, receiver account name. Never health data. Ops view and logs never show text | PII minimisation | — |
+
+## Phase 9 — Slips & money confirmation
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P9-1 | **Slip whose receiving account is not the Need's receiver** | Can only be rejected ("ไม่นับยอด"); the api refuses both record actions, the console hides them | C2/C5: money that did not reach the temple/foundation account never counts. If a real slip reader misreads the account, the Verifier cannot override | PO: should an override with a second Verifier exist? |
+| P9-2 | Who sets REJECTED | Only a Verifier. An identical image is refused at upload (409, nothing stored); every other problem goes to review | A reader error should never silently reject a real gift | — |
+| P9-3 | Slip above what is left (or after FUNDED / EXPIRED) | Goes to review (OVER_TARGET). If the Verifier records it, the real amount is recorded and the Need can show more than its target | The transfer already reached the temple; records must match reality. Surplus follows the expired/surplus policy (D4) | PO: confirm |
+| P9-4 | Slip on a CLOSED / REJECTED / DRAFT Need | Refused (409 DONATIONS_CLOSED) | Nothing left to fund | — |
+| P9-5 | Slip reader provider | Still the fake reader behind `SlipVerifier` | CLAUDE.md §6: provider not chosen | **PO: choose a provider** (cost + data leaves our systems) |

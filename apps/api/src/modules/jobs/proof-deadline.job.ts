@@ -85,6 +85,14 @@ export class ProofDeadlineJob {
       };
       const state = proofState(clockNeed, now, this.policy);
       if (!state.awaitingProof) continue;
+      const due = remindersDue(proofClockStart(clockNeed)!, now, this.policy);
+      // Nothing to write for this Need right now: no transaction (the job scans every awaiting Need hourly).
+      if (
+        !(state.overdue && !n.proofOverdueAt) &&
+        !(state.escalate && !n.escalatedAt) &&
+        !due.length
+      )
+        continue;
       await this.prisma.$transaction(async (tx) => {
         if (state.overdue && !n.proofOverdueAt) {
           const c = await tx.need.updateMany({
@@ -125,8 +133,7 @@ export class ProofDeadlineJob {
             });
           }
         }
-        const start = proofClockStart(clockNeed)!;
-        for (const day of remindersDue(start, now, this.policy)) {
+        for (const day of due) {
           for (const hook of this.reminderHooks) await hook(tx, n.id, day);
           report.reminders.push({ needId: n.id, day });
         }
