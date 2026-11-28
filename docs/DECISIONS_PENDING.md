@@ -40,3 +40,17 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P2-7 | Proof reminders | Days **23, 27, 30** after FUNDED (UI-A4), env `POLICY_PROOF_REMINDER_DAYS` | Matches the admin screen copy; BUILD_MVP's "7 days / overdue" is covered by 23 (7 days left) and 30 | env |
 | P2-8 | A Verifier approving a Need after its deadline | Refused ("วันปิดรับผ่านไปแล้ว"); the creator revises the date | Prevents publishing a Need that cannot receive donations | `need-state-machine.ts` |
 | P2-9 | Concurrency | Every transition is an optimistic `UPDATE … WHERE status = from AND version = v`; a lost race returns 409 | Two Verifiers clicking at once cannot double-transition | `NeedLifecycleService` |
+
+## Phase 3 — Auth & roles
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P3-1 ⚑ | UI-T5 says "ผู้ใช้รหัสยังต้องรอ**เจ้าอาวาสหรือไวยาวัจกร**อนุมัติ", CLAUDE.md §5 lists approving members and issuing invite codes under the **Abbot** only | **Abbot only** approves members and issues invite codes (CLAUDE.md wins). Stewards can *see* the member list | Stricter option; the abbot is the one who vouches | `domain/permissions.ts` `assertCanApproveMember`, `OnboardingService.createInvite` |
+| P3-2 | Abbot's membership approval vs. "เจ้าอาวาสรับรอง" step of identity (M0) | One abbot action does both: approving a pending member also endorses their submitted identity. The Verifier can act only after that | Fewer taps for elderly abbots; same evidence chain | `OnboardingService.decideMember` |
+| P3-3 | Who approves an abbot | No abbot endorsement; **two different Verifiers** (2P) approve the identity, which also approves the abbot's membership. Checklist item "(เจ้าอาวาส) โทรยืนยันกับวัด" is required for abbots, optional for others | PRD §13 | `OnboardingService.decideIdentity` |
+| P3-4 | When a sangha role becomes active | Only when **membership APPROVED + identity APPROVED** → a `RoleAssignment` row is granted. The L0 choice is stored as `User.roleIntent` and grants nothing | CLAUDE.md §5 | `ActorService`, `grantIfComplete` |
+| P3-5 | Invite codes | 6 digits, valid 7 days, single use, bound to one position (MONK / NOVICE / STEWARD) | UI-T5 copy; single use limits leakage | `PolicyConfig.inviteCodeValidDays`, `InviteCode.maxUses` |
+| P3-6 | Token lifetimes | User: access JWT 15 min + refresh 30 days (rotated, hashed in DB, reuse revokes all sessions). Admin: separate secret/audience, 8 h, no refresh, server-side revocable | Short-lived tokens; LIFF re-login is cheap | env `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_DAYS`, `ADMIN_SESSION_TTL_SECONDS` |
+| P3-7 | Admin 2FA | TOTP (RFC 6238, any authenticator app); admins are created with `pnpm --filter @sahadhammika/api admin:create` which prints the otpauth URI | BUILD_MVP: no email provider needed | — |
+| P3-8 | Password hashing | `bcryptjs` (cost 10) | Pure JS, no native build on Railway; adequate for a handful of admin accounts | swap for argon2 if admin count grows |
+| P3-9 | Dependency pin | `@fastify/middie` overridden to 9.3.5: 9.3.8+ pulls ESM-only `path-to-regexp@9`, which crashes `require()` on Node 22 | Without it the api cannot start on Node 22 | `pnpm-workspace.yaml` `overrides` |

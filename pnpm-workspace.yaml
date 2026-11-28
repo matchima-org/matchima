@@ -11,3 +11,8 @@ allowBuilds:
   esbuild: true
   '@parcel/watcher': false
   '@scarf/scarf': false
+overrides:
+  # @fastify/middie >= 9.3.8 depends on path-to-regexp 9 (ESM-only), which cannot be require()d on Node 22 (api is CommonJS).
+  '@fastify/middie': 9.3.5
+  # transitive via @nestjs/cli → webpack; pin below the release-age gate instead of excluding it
+  postcss: 8.5.6
