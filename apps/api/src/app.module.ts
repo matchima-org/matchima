@@ -12,6 +12,10 @@ import { HealthController } from './modules/health/health.controller';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { NeedsModule } from './modules/needs/needs.module';
 import { SanghaModule } from './modules/sangha/sangha.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { DocumentsModule } from './modules/documents/documents.module';
+import { DonationsModule } from './modules/donations/donations.module';
+import { PublicModule } from './modules/public/public.module';
 
 @Module({
   imports: [
@@ -26,6 +30,10 @@ import { SanghaModule } from './modules/sangha/sangha.module';
       skipIf: () => process.env.RATE_LIMIT_DISABLED === 'true',
     }),
     AuthModule,
+    DocumentsModule,
+    PublicModule,
+    DonationsModule,
+    AdminModule,
     NeedsModule,
     JobsModule,
     SanghaModule,

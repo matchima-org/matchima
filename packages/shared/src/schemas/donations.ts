@@ -44,10 +44,13 @@ export interface GiveIntent {
     type: 'TEMPLE' | 'FOUNDATION';
     accountName: string;
     bankName: string;
-    accountNumberMasked: string;
+    /** Juristic account of a temple or partner foundation (C2): shown in full so donors can transfer without the QR. */
+    accountNumber: string;
   };
-  /** EMVCo PromptPay payload for the receiver's QR, or null when the receiver has no PromptPay. */
+  /** EMVCo payload for the receiver's QR (bank-issued, or generated PromptPay), or null when none is available. */
   qrPayload: string | null;
+  /** true when the QR came from the receiver's bank (e.g. e-Donation QR) rather than generated PromptPay */
+  qrFromBank: boolean;
   taxDeductible: boolean;
   remainingSatang: number;
 }

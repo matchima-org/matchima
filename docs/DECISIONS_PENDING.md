@@ -54,3 +54,21 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P3-7 | Admin 2FA | TOTP (RFC 6238, any authenticator app); admins are created with `pnpm --filter @sahadhammika/api admin:create` which prints the otpauth URI | BUILD_MVP: no email provider needed | — |
 | P3-8 | Password hashing | `bcryptjs` (cost 10) | Pure JS, no native build on Railway; adequate for a handful of admin accounts | swap for argon2 if admin count grows |
 | P3-9 | Dependency pin | `@fastify/middie` overridden to 9.3.5: 9.3.8+ pulls ESM-only `path-to-regexp@9`, which crashes `require()` on Node 22 | Without it the api cannot start on Node 22 | `pnpm-workspace.yaml` `overrides` |
+
+## Phase 4 — API
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P4-1 | Bucket for an upload | Decided **server-side from `purpose`** (identity / health / passbook / slip → private). Client cannot choose. File type is sniffed from bytes; images are re-encoded (EXIF/GPS stripped, max 2400 px) | C6 | `modules/documents/purposes.ts` |
+| P4-2 | Account number on the give screen | Shown **in full** (it is the temple's / foundation's juristic account, so donors can transfer without the QR). Personal accounts can't exist (C2 + DB CHECK) | UI-Mobile-Give shows the account | `GiveIntent.receiver.accountNumber` |
+| P4-3 | Public list sorting/filtering | Done in memory over at most 500 OPEN Needs | Pilot has tens of Needs; keeps the `remaining` sort simple. Move to SQL view when > 500 | `PublicService.listNeeds` |
+| P4-4 ⚑ | Slip arriving after the Need is FUNDED or EXPIRED (donor paid just before it filled) | **Accepted and queued for review** (OVER_TARGET); a Verifier can record it because the money already reached the temple. Surplus then follows D4 | The money is real; refusing the slip would hide it | `DonationsService.SLIP_STATUSES` |
+| P4-5 | Over-target at QR time | `give` refuses amounts above the remaining amount (422) | CLAUDE.md §4 "Donations stop at target" | `assertCanGive` |
+| P4-6 | Abbot RETURN / DECLINE | Recorded as `NeedEndorsement`; Need stays DRAFT (not a state-machine status), creator can edit and resubmit | PRD lifecycle has no "returned by abbot" state | `SanghaNeedsService.endorse` |
+| P4-7 | Editing after Verifier "ขอแก้ไข" | Edit triggers REVISE (CHANGES_REQUESTED → DRAFT) and the Need must be **endorsed by the abbot again** | Abbot vouches for the content that is published | `SanghaNeedsService.update` |
+| P4-8 | Receiver approval at Need approval | The temple's *current, verified* receiver is snapshotted onto the Need when the Verifier approves. Later receiver changes (2P) affect only new Needs | Donors of an open Need keep the account they saw | `AdminService.decideNeed` |
+| P4-9 | Temple registration approval | One Verifier approves the temple + its own receiving account together; account name must look institutional (วัด / มูลนิธิ / สำนักสงฆ์ …). Later account **changes** require 2 Verifiers | CLAUDE.md 2P covers *changing* the account | `AdminService.decideTemple` |
+| P4-10 | Report "health data exposed" | Pauses the Need immediately regardless of `POLICY_REPORT_AUTO_PAUSE`; other reasons pause only when the flag is on (default off) | C6 harm is immediate | `AdminService.report` |
+| P4-11 | Audit CSV | Max 10 000 rows per export, UTF-8 BOM (Excel + Thai), formula-injection escaped; the export itself is audited | A5 | `AdminService.auditCsv` |
+| P4-12 | Fake slip verifier input | Reads amount/ref/account from the **file name** (`slip_amt-300.00_ref-ABC123.jpg`) | Lets demo + e2e drive every branch without a provider | `FakeSlipVerifier` |
+| P4-13 | Proof that does not yet satisfy the rules (e.g. MATERIAL without delivery photo) | Rows are stored (append-only) and the response says what is missing; the Need moves to FULFILLED when complete | Steward may upload in several sittings | `SanghaNeedsService.submitProof` |
