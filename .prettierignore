@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+docs/design
+docs/design-system
+assets
+**/dist
+**/.next
+**/coverage
+apps/api/prisma/migrations
+CLAUDE.md
+docs/*.md
+**/*.generated.*

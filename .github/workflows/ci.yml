@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main, 'build/**']
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sahadhammika
+          POSTGRES_PASSWORD: sahadhammika_local
+          POSTGRES_DB: sahadhammika_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sahadhammika" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://sahadhammika:sahadhammika_local@localhost:5432/sahadhammika_test
+      TEST_DATABASE_URL: postgresql://sahadhammika:sahadhammika_local@localhost:5432/sahadhammika_test
+      JWT_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+      ADMIN_JWT_SECRET: ci-only-admin-secret-0123456789abcdef0123456789
+      STORAGE_DRIVER: memory
+      API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm turbo lint typecheck test build
+      - run: pnpm audit --audit-level high
