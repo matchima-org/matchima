@@ -1,0 +1,708 @@
+// Sahadhammika data model.
+// Rules encoded here (see CLAUDE.md §2):
+//  - Money is integer satang (Int). No Float/Decimal money columns anywhere.
+//  - C2: a Receiver belongs to exactly one Temple or one Foundation (CHECK constraint in raw SQL). There is no field for a person's account.
+//  - C5: no wallet, balance, payout or gateway tables. Donations are records of transfers made directly to the receiver.
+//  - C6: IDENTITY/HEALTH documents are always in the PRIVATE bucket (CHECK constraint in raw SQL).
+//  - AO: Donation, Proof, AuditLog, VerificationDecision are append-only (triggers in raw SQL). Corrections are new rows.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DONOR
+  MONK
+  STEWARD
+  ABBOT
+  VERIFIER
+}
+
+enum UserStatus {
+  ACTIVE
+  ANONYMISED
+}
+
+enum NeedStatus {
+  DRAFT
+  ENDORSED
+  OPEN
+  FUNDED
+  FULFILLED
+  CLOSED
+  REJECTED
+  CHANGES_REQUESTED
+  EXPIRED
+}
+
+enum NeedType {
+  FINANCIAL
+  MATERIAL
+  SERVICE
+}
+
+enum NeedCategory {
+  MEDICAL
+  UTILITIES
+  SUPPLIES
+  OTHER
+}
+
+enum TempleKind {
+  WAT
+  SAMNAK_SONG
+  THI_PHAK_SONG
+}
+
+enum TempleStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum MemberPosition {
+  ABBOT
+  MONK
+  NOVICE
+  STEWARD
+}
+
+enum MemberStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REMOVED
+}
+
+enum ReceiverType {
+  TEMPLE
+  FOUNDATION
+}
+
+enum IdentityStatus {
+  SUBMITTED
+  ENDORSED
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum SlipStatus {
+  PENDING
+  CONFIRMED
+  NEEDS_REVIEW
+  REJECTED
+}
+
+enum DonationKind {
+  CONTRIBUTION
+  ADJUSTMENT
+}
+
+enum ProofKind {
+  RECEIPT
+  DELIVERY_PHOTO
+  REPORT
+  CORRECTION
+}
+
+enum DocumentBucket {
+  PUBLIC
+  PRIVATE
+}
+
+enum DocumentSensitivity {
+  NORMAL
+  IDENTITY
+  HEALTH
+  FINANCIAL
+}
+
+enum DocumentPurpose {
+  NEED_PHOTO
+  NEED_EVIDENCE
+  MEDICAL_DOC
+  ORDINATION_CERT
+  SELFIE_WITH_CERT
+  APPOINTMENT_LETTER
+  PASSBOOK
+  TEMPLE_PHOTO
+  SLIP
+  PROOF_RECEIPT
+  PROOF_PHOTO
+}
+
+enum DecisionTarget {
+  NEED
+  IDENTITY
+  TEMPLE
+  SLIP
+  PROOF
+  RECEIVER_CHANGE
+}
+
+enum Decision {
+  APPROVE
+  REQUEST_CHANGES
+  REJECT
+}
+
+enum EndorsementDecision {
+  ENDORSE
+  RETURN
+  DECLINE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportTarget {
+  NEED
+  TEMPLE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+  DEAD
+}
+
+enum ActorKind {
+  USER
+  VERIFIER
+  SYSTEM
+}
+
+enum PdpaKind {
+  EXPORT
+  DELETE
+}
+
+model User {
+  id           String     @id @default(cuid())
+  lineUserId   String?    @unique
+  displayName  String
+  /// Admin (Verifier) login only.
+  email        String?    @unique
+  passwordHash String?
+  totpSecret   String?
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  roles         RoleAssignment[]        @relation("RoleUser")
+  grantedRoles  RoleAssignment[]        @relation("RoleGranter")
+  memberships   TempleMember[]          @relation("MemberUser")
+  identities    IdentityVerification[]
+  createdNeeds  Need[]                  @relation("NeedCreator")
+  endorsements  NeedEndorsement[]
+  decisions     VerificationDecision[]
+  slips         Slip[]
+  donations     Donation[]
+  proofs        Proof[]
+  documents     Document[]
+  sessions      Session[]
+  notifications NotificationOutbox[]
+  reports       Report[]                @relation("Reporter")
+  follows       TempleFollow[]
+  pdpaRequests  PdpaRequest[]
+  inviteCodes   InviteCode[]
+  receiverReqs  ReceiverChangeRequest[] @relation("RcrRequester")
+  approvalsOne  ReceiverChangeRequest[] @relation("RcrFirst")
+  approvalsTwo  ReceiverChangeRequest[] @relation("RcrSecond")
+}
+
+/// A user may hold several roles. Sangha roles are scoped to one temple and granted only after approval.
+model RoleAssignment {
+  id          String    @id @default(cuid())
+  userId      String
+  role        Role
+  templeId    String?
+  grantedById String?
+  grantedAt   DateTime  @default(now())
+  revokedAt   DateTime?
+
+  user      User    @relation("RoleUser", fields: [userId], references: [id])
+  temple    Temple? @relation(fields: [templeId], references: [id])
+  grantedBy User?   @relation("RoleGranter", fields: [grantedById], references: [id])
+
+  @@index([userId, revokedAt])
+  @@index([templeId, role])
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  userId           String
+  /// sha256 of the refresh token. The token itself is never stored.
+  refreshTokenHash String    @unique
+  audience         String    @default("user")
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  replacedById     String?
+  createdAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Foundation {
+  id                String    @id @default(cuid())
+  name              String
+  registrationNo    String?
+  eDonationEnrolled Boolean   @default(false)
+  verifiedAt        DateTime?
+  createdAt         DateTime  @default(now())
+
+  receivers Receiver[]
+}
+
+model Temple {
+  id              String       @id @default(cuid())
+  kind            TempleKind
+  name            String
+  province        String
+  district        String
+  /// ทะเบียนสำนักงานพระพุทธศาสนาแห่งชาติ
+  registryNo      String?
+  lat             Float?
+  lng             Float?
+  description     String?
+  status          TempleStatus @default(PENDING)
+  verifiedAt      DateTime?
+  suspendedAt     DateTime?
+  suspendReason   String?
+  /// Current receiving account (temple's own or a partner foundation's). Changed only via ReceiverChangeRequest (2P).
+  receiverId      String?
+  photoDocumentId String?
+  registeredById  String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  receiver     Receiver?               @relation("TempleCurrentReceiver", fields: [receiverId], references: [id])
+  ownReceivers Receiver[]              @relation("TempleOwnReceivers")
+  members      TempleMember[]
+  roles        RoleAssignment[]
+  needs        Need[]
+  inviteCodes  InviteCode[]
+  identities   IdentityVerification[]
+  receiverReqs ReceiverChangeRequest[]
+  followers    TempleFollow[]
+  documents    Document[]
+
+  @@index([status])
+  @@index([province])
+}
+
+model TempleMember {
+  id                    String         @id @default(cuid())
+  templeId              String
+  userId                String
+  position              MemberPosition
+  status                MemberStatus   @default(PENDING)
+  inviteCodeId          String?
+  /// C3: steward authority evidence (appointment letter).
+  appointmentDocumentId String?
+  approvedById          String?
+  approvedAt            DateTime?
+  createdAt             DateTime       @default(now())
+
+  temple     Temple      @relation(fields: [templeId], references: [id])
+  user       User        @relation("MemberUser", fields: [userId], references: [id])
+  inviteCode InviteCode? @relation(fields: [inviteCodeId], references: [id])
+
+  @@unique([templeId, userId])
+  @@index([userId])
+}
+
+model InviteCode {
+  id          String         @id @default(cuid())
+  code        String         @unique
+  templeId    String
+  position    MemberPosition
+  createdById String
+  expiresAt   DateTime
+  maxUses     Int            @default(1)
+  usedCount   Int            @default(0)
+  revokedAt   DateTime?
+  createdAt   DateTime       @default(now())
+
+  temple    Temple         @relation(fields: [templeId], references: [id])
+  createdBy User           @relation(fields: [createdById], references: [id])
+  members   TempleMember[]
+}
+
+/// Receiving account. Exactly one of templeId / foundationId is set (C2, CHECK in SQL).
+model Receiver {
+  id                 String       @id @default(cuid())
+  type               ReceiverType
+  templeId           String?
+  foundationId       String?
+  accountName        String
+  bankCode           String
+  accountNumber      String
+  /// 13-digit juristic tax id used as PromptPay target. Personal (phone) PromptPay is not accepted.
+  promptPayTaxId     String?
+  eDonationEnrolled  Boolean      @default(false)
+  eDonationUnitNo    String?
+  passbookDocumentId String?
+  verifiedAt         DateTime?
+  createdAt          DateTime     @default(now())
+
+  temple         Temple?                 @relation("TempleOwnReceivers", fields: [templeId], references: [id])
+  foundation     Foundation?             @relation(fields: [foundationId], references: [id])
+  currentFor     Temple[]                @relation("TempleCurrentReceiver")
+  needs          Need[]
+  slips          Slip[]
+  donations      Donation[]
+  changeRequests ReceiverChangeRequest[]
+}
+
+/// Two-person rule (2P): approved only by two different Verifiers, neither of them the requester.
+model ReceiverChangeRequest {
+  id                 String        @id @default(cuid())
+  templeId           String
+  proposedReceiverId String
+  requestedById      String
+  reason             String
+  status             RequestStatus @default(PENDING)
+  firstApproverId    String?
+  firstApprovedAt    DateTime?
+  secondApproverId   String?
+  secondApprovedAt   DateTime?
+  rejectedById       String?
+  rejectedAt         DateTime?
+  createdAt          DateTime      @default(now())
+
+  temple           Temple   @relation(fields: [templeId], references: [id])
+  proposedReceiver Receiver @relation(fields: [proposedReceiverId], references: [id])
+  requestedBy      User     @relation("RcrRequester", fields: [requestedById], references: [id])
+  firstApprover    User?    @relation("RcrFirst", fields: [firstApproverId], references: [id])
+  secondApprover   User?    @relation("RcrSecond", fields: [secondApproverId], references: [id])
+
+  @@index([status])
+}
+
+model IdentityVerification {
+  id                    String         @id @default(cuid())
+  userId                String
+  templeId              String
+  position              MemberPosition
+  chaya                 String?
+  formerName            String
+  pansa                 Int?
+  ordinationDocumentId  String?
+  selfieDocumentId      String
+  appointmentDocumentId String?
+  consentAt             DateTime
+  status                IdentityStatus @default(SUBMITTED)
+  endorsedById          String?
+  endorsedAt            DateTime?
+  /// Abbot identities need 2 different Verifiers (2P); others need 1.
+  requiredApprovals     Int            @default(1)
+  approvedAt            DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id])
+  temple Temple @relation(fields: [templeId], references: [id])
+
+  @@index([status])
+  @@index([userId])
+}
+
+model Need {
+  id               String       @id @default(cuid())
+  templeId         String
+  createdById      String
+  type             NeedType
+  category         NeedCategory
+  title            String
+  /// Public, factual reason. Must never contain health details (C6); those go in MEDICAL_DOC documents.
+  reason           String
+  targetSatang     Int
+  deadline         DateTime
+  urgent           Boolean      @default(false)
+  status           NeedStatus   @default(DRAFT)
+  /// Snapshot of the receiving account at verification time.
+  receiverId       String?
+  submittedAt      DateTime?
+  endorsedAt       DateTime?
+  verifiedAt       DateTime?
+  fundedAt         DateTime?
+  expiredAt        DateTime?
+  fulfilledAt      DateTime?
+  closedAt         DateTime?
+  rejectedAt       DateTime?
+  /// Set once by the proof job when the proof deadline passes (temple is then blocked from new Needs).
+  proofOverdueAt   DateTime?
+  /// Set once by the proof job at the escalation threshold (60 days).
+  escalatedAt      DateTime?
+  pausedAt         DateTime?
+  pausedReason     String?
+  lastVerifierNote String?
+  version          Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  temple       Temple            @relation(fields: [templeId], references: [id])
+  createdBy    User              @relation("NeedCreator", fields: [createdById], references: [id])
+  receiver     Receiver?         @relation(fields: [receiverId], references: [id])
+  endorsements NeedEndorsement[]
+  slips        Slip[]
+  donations    Donation[]
+  proofs       Proof[]
+  documents    Document[]
+  followUps    NeedFollowUp[]
+
+  @@index([status, deadline])
+  @@index([templeId, status])
+  @@index([category, status])
+}
+
+model NeedEndorsement {
+  id               String              @id @default(cuid())
+  needId           String
+  abbotId          String
+  decision         EndorsementDecision
+  note             String?
+  statementVersion String
+  createdAt        DateTime            @default(now())
+
+  need  Need @relation(fields: [needId], references: [id])
+  abbot User @relation(fields: [abbotId], references: [id])
+
+  @@index([needId])
+}
+
+/// Append-only (AO).
+model VerificationDecision {
+  id         String         @id @default(cuid())
+  targetType DecisionTarget
+  targetId   String
+  verifierId String
+  decision   Decision
+  checklist  Json?
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  verifier User @relation(fields: [verifierId], references: [id])
+
+  @@index([targetType, targetId])
+}
+
+model Slip {
+  id             String     @id @default(cuid())
+  needId         String
+  donorId        String
+  receiverId     String
+  documentId     String     @unique
+  /// Amount the donor says they transferred.
+  claimedSatang  Int
+  /// Amount read from the slip by the SlipVerifier (null when unreadable).
+  slipSatang     Int?
+  sha256         String     @unique
+  transRef       String?    @unique
+  receiverOnSlip String?
+  transferredAt  DateTime?
+  anonymous      Boolean    @default(false)
+  status         SlipStatus @default(PENDING)
+  issues         String[]
+  verifierRaw    Json?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime   @default(now())
+
+  need     Need       @relation(fields: [needId], references: [id])
+  donor    User       @relation(fields: [donorId], references: [id])
+  receiver Receiver   @relation(fields: [receiverId], references: [id])
+  document Document   @relation(fields: [documentId], references: [id])
+  donation Donation[]
+
+  @@index([status])
+  @@index([needId])
+  @@index([donorId])
+}
+
+/// Append-only (AO). A record that money moved from a donor directly to the receiver. Never a balance.
+/// ADJUSTMENT rows correct an earlier row (adjustsId) with a signed delta.
+model Donation {
+  id            String       @id @default(cuid())
+  needId        String
+  donorId       String
+  receiverId    String
+  slipId        String?
+  kind          DonationKind @default(CONTRIBUTION)
+  amountSatang  Int
+  adjustsId     String?
+  anonymous     Boolean      @default(false)
+  confirmedBy   ActorKind
+  confirmedById String?
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  need       Need       @relation(fields: [needId], references: [id])
+  donor      User       @relation(fields: [donorId], references: [id])
+  receiver   Receiver   @relation(fields: [receiverId], references: [id])
+  slip       Slip?      @relation(fields: [slipId], references: [id])
+  adjusts    Donation?  @relation("DonationAdjusts", fields: [adjustsId], references: [id])
+  adjustedBy Donation[] @relation("DonationAdjusts")
+
+  @@index([needId])
+  @@index([donorId])
+}
+
+/// Append-only (AO). "ส่งแล้วแก้ไม่ได้" — corrections are new rows with correctsId.
+model Proof {
+  id              String    @id @default(cuid())
+  needId          String
+  uploadedById    String
+  kind            ProofKind
+  documentId      String?
+  text            String?
+  spentSatang     Int?
+  surplusNote     String?
+  messageToDonors String?
+  correctsId      String?
+  createdAt       DateTime  @default(now())
+
+  need        Need      @relation(fields: [needId], references: [id])
+  uploadedBy  User      @relation(fields: [uploadedById], references: [id])
+  document    Document? @relation(fields: [documentId], references: [id])
+  corrects    Proof?    @relation("ProofCorrects", fields: [correctsId], references: [id])
+  correctedBy Proof[]   @relation("ProofCorrects")
+
+  @@index([needId])
+}
+
+model Document {
+  id          String              @id @default(cuid())
+  bucket      DocumentBucket
+  key         String              @unique
+  purpose     DocumentPurpose
+  sensitivity DocumentSensitivity
+  mimeType    String
+  sizeBytes   Int
+  sha256      String
+  ownerId     String
+  needId      String?
+  templeId    String?
+  createdAt   DateTime            @default(now())
+
+  owner  User    @relation(fields: [ownerId], references: [id])
+  need   Need?   @relation(fields: [needId], references: [id])
+  temple Temple? @relation(fields: [templeId], references: [id])
+  slip   Slip?
+  proofs Proof[]
+
+  @@index([needId])
+  @@index([ownerId])
+}
+
+/// Append-only (AO). No health data, documents or tokens in before/after/meta (C6).
+model AuditLog {
+  id         String    @id @default(cuid())
+  actorKind  ActorKind
+  actorId    String?
+  actorRole  String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  meta       Json?
+  createdAt  DateTime  @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([actorKind, createdAt])
+}
+
+model NotificationOutbox {
+  id             String       @id @default(cuid())
+  userId         String
+  template       String
+  payload        Json
+  idempotencyKey String       @unique
+  status         OutboxStatus @default(PENDING)
+  attempts       Int          @default(0)
+  nextAttemptAt  DateTime     @default(now())
+  lastError      String?
+  sentAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([status, nextAttemptAt])
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  reporterId   String?
+  targetType   ReportTarget
+  targetId     String
+  reason       String
+  detail       String?
+  status       ReportStatus @default(OPEN)
+  resolvedById String?
+  resolvedAt   DateTime?
+  resolution   String?
+  createdAt    DateTime     @default(now())
+
+  reporter User? @relation("Reporter", fields: [reporterId], references: [id])
+
+  @@index([status])
+}
+
+model TempleFollow {
+  userId    String
+  templeId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  temple Temple @relation(fields: [templeId], references: [id])
+
+  @@id([userId, templeId])
+}
+
+/// Verifier follow-up notes for overdue proof (UI-A4 "บันทึกการติดตาม").
+model NeedFollowUp {
+  id         String   @id @default(cuid())
+  needId     String
+  verifierId String
+  channel    String
+  note       String
+  createdAt  DateTime @default(now())
+
+  need Need @relation(fields: [needId], references: [id])
+
+  @@index([needId])
+}
+
+model PdpaRequest {
+  id          String        @id @default(cuid())
+  userId      String
+  kind        PdpaKind
+  note        String?
+  status      RequestStatus @default(PENDING)
+  completedAt DateTime?
+  createdAt   DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
