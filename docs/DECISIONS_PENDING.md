@@ -90,3 +90,21 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P5-11 | OG image font | IBM Plex Sans Thai Looped SemiBold TTF (SIL OFL) committed in `apps/web/assets/fonts` with its licence | OG renderer can't use woff2 or Google Fonts at runtime | — |
 | P5-12 | Need evidence (invoice/quotation) | Listed as links under the gallery, not shown as photos | Evidence may be PDF | `app/needs/[id]/page.tsx` |
 | P5-13 | Account number on the QR card | Full juristic account number shown under the QR (P4-2) | Donors without QR support can transfer manually | `give-flow.tsx` |
+
+## Phase 6 — LIFF (lay + sangha)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P6-1 ⚑ | UI-M0 offers "เจ้าอาวาส", but the api only lets abbots in through temple registration (T0) | Choosing เจ้าอาวาส in M0 shows a link to "ลงทะเบียนวัด". An abbot of a temple already registered by its steward has **no path yet** | Abbot identity needs 2 Verifiers (2P); adding an "abbot joins existing temple" path changes who can endorse → PO decision | `onboarding.service.ts` requestToJoin |
+| P6-2 ⚑ | UI-Mobile-MonkRequest has no deadline or reason field, but a Need requires both | Deadline = today + 30 days; reason = the detail text, or the subject when empty. Abbot and Verifier see both | Keeps the monk form as designed | `components/liff/request-form.tsx` |
+| P6-3 | Monk quick picks → category/type | ยาสามัญ, ของใช้, ผ้าไตรจีวร, ผ้าอาบน้ำฝน → SUPPLIES/MATERIAL; อุปกรณ์เรียน → OTHER/MATERIAL; ค่ารักษา → MEDICAL/FINANCIAL; อื่น ๆ → OTHER/FINANCIAL | No mapping in the design | same file |
+| P6-4 ⚑ | Endorsement statement wording ("ยืนยันว่าเป็นความต้องการของวัด") | Used as in UI-T3, recorded as `statementVersion: v1-draft` with every endorsement | Design says the wording needs the monk advisor's review | `endorse-form.tsx` |
+| P6-5 | M0 also lets **ไวยาวัจกร** join an existing temple (appointment letter required, C3) | Added a 4th position button | Design shows only monk positions, but stewards of registered temples need a path | `verify-form.tsx` |
+| P6-6 | Abbots cannot create Needs (they endorse) | T1 hides "แจ้งความต้องการใหม่" for abbots; api already refuses | An abbot endorsing his own Need would defeat C1 | `domain/permissions.ts` |
+| P6-7 | Rich menu tap targets | All tiles open `RICHMENU_BASE_URL` + path (set it to `https://liff.line.me/<LIFF_ID>` with the LIFF endpoint = site root). Lay is the default menu; per-user sangha linking happens on role grant via the notification outbox (Phase 8) using `RICHMENU_SANGHA_ID` | One LIFF app serves both donor and sangha pages | `packages/shared/src/richmenu.ts` |
+| P6-8 | Rich menu tile border `#5A2E36` (not a token) | `brand-cream` at 18% opacity | Tokens only | `scripts/richmenu-build.ts` |
+| P6-9 | Rich menu PNGs | Committed in `apps/api/assets/richmenu/` (rebuild with `pnpm richmenu:build`) | Deploy runs without a browser | — |
+| P6-10 | New dependency `@line/liff` 2.27.2 (web) | Loaded only in the browser, only when not in fake mode | Official LIFF SDK; required for LINE Login inside LINE | — |
+| P6-11 | Members see the receiving account as name + bank + last 4 digits only | `GET /v1/temples/:id/profile` never returns the full number | Members don't need it; changes go through 2 Verifiers | `onboarding.service.ts` |
+| P6-12 | Silent session refresh | Next middleware rotates the refresh cookie when the 15-min access cookie is gone | LIFF sessions stay open for long | `src/middleware.ts` |
+| P6-13 | E2E runs against the dev DB | Each run adds one fresh LINE user + one endorsed Need titled `…e2e-<hex>`; `pnpm db:seed` does not remove them | No reset allowed (BUILD_MVP rule) | use a separate DB for e2e in CI |

@@ -8,6 +8,8 @@ import type {
   SlipIssue,
   MemberPosition,
   ProofKind,
+  TempleStatus,
+  MemberStatus,
 } from './enums';
 
 /** Public DTOs. They never contain health data, identity documents or private notes (C6). */
@@ -124,4 +126,60 @@ export interface SlipReviewItem {
   receiverMatches: boolean;
   imageUrl: string | null;
   status: SlipStatus;
+}
+
+/** LIFF: a temple's Needs as members see them (GET /v1/sangha/temples/:id/needs). */
+export interface SanghaNeedRow {
+  id: string;
+  title: string;
+  type: NeedType;
+  category: NeedCategory;
+  status: NeedStatus;
+  submitted: boolean;
+  submittedAt: string | null;
+  endorsedAt: string | null;
+  verifiedAt: string | null;
+  createdById: string;
+  createdByName: string;
+  reason: string;
+  urgent: boolean;
+  donorCount: number;
+  proofCount: number;
+  targetSatang: number;
+  raisedSatang: number;
+  deadline: string;
+  createdAt: string;
+  lastVerifierNote: string | null;
+  lastAbbotDecision: { decision: 'ENDORSE' | 'RETURN' | 'DECLINE'; note: string | null } | null;
+  proofDueAt: string | null;
+  proofOverdue: boolean;
+  daysLeft: number | null;
+}
+
+/** LIFF T1/T5 header (GET /v1/temples/:id/profile). */
+export interface SanghaTempleProfile {
+  id: string;
+  name: string;
+  kind: TempleKind;
+  province: string;
+  district: string;
+  status: TempleStatus;
+  myPosition: MemberPosition;
+  receiver: {
+    type: 'TEMPLE' | 'FOUNDATION';
+    accountName: string;
+    bankName: string;
+    accountNumberLast4: string;
+    eDonationEnrolled: boolean;
+    foundationName: string | null;
+  } | null;
+}
+
+export interface TempleMemberRow {
+  id: string;
+  userId: string;
+  displayName: string;
+  position: MemberPosition;
+  status: MemberStatus;
+  identityStatus: string | null;
 }

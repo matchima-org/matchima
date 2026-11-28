@@ -1,3 +1,4 @@
+import { liff } from './th-liff';
 /**
  * All donor-web copy in one place (i18n-ready; only `th` exists). Wording rules: docs/design/README.md
  * — "ร่วมบุญ" not "บริจาค", money goes "เข้าบัญชีวัด/มูลนิธิ", tax label only for e-Donation receivers (C7).
@@ -251,6 +252,7 @@ export const th = {
     as: 'เข้าสู่ระบบ',
     error: 'เข้าสู่ระบบไม่สำเร็จ',
   },
+  liff,
   errors: {
     generic: 'เกิดข้อผิดพลาด กรุณาลองใหม่',
     notFound: 'ไม่พบหน้าที่ต้องการ',

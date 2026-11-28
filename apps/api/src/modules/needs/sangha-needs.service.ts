@@ -6,6 +6,7 @@ import type {
   EndorseBody,
   PolicyConfig,
   ProofBody,
+  SanghaNeedRow,
   UpdateNeedBody,
 } from '@sahadhammika/shared';
 import { POLICY } from '../../config/config.module';
@@ -276,7 +277,7 @@ export class SanghaNeedsService {
   }
 
   /** M2 / T-list: Needs of a temple for its members (includes non-public statuses). Health docs are never returned. */
-  async templeNeeds(actor: Actor, templeId: string) {
+  async templeNeeds(actor: Actor, templeId: string): Promise<SanghaNeedRow[]> {
     if (!activePosition(actor, templeId)) throw new DomainError('FORBIDDEN', 'เฉพาะสมาชิกของวัดนี้');
     const now = this.clock.now();
     const rows = await this.prisma.need.findMany({
@@ -286,6 +287,8 @@ export class SanghaNeedsService {
       include: {
         donations: { select: { donorId: true, amountSatang: true } },
         endorsements: { orderBy: { createdAt: 'desc' }, take: 1 },
+        createdBy: { select: { displayName: true } },
+        _count: { select: { proofs: true } },
       },
     });
     return rows.map((n) => {
@@ -302,7 +305,16 @@ export class SanghaNeedsService {
         category: n.category,
         status: n.status,
         submitted: !!n.submittedAt,
+        submittedAt: n.submittedAt?.toISOString() ?? null,
+        endorsedAt: n.endorsedAt?.toISOString() ?? null,
+        verifiedAt: n.verifiedAt?.toISOString() ?? null,
         createdById: n.createdById,
+        createdByName: n.createdBy.displayName,
+        reason: n.reason,
+        urgent: n.urgent,
+        donorCount: new Set(n.donations.filter((d) => d.amountSatang > 0).map((d) => d.donorId))
+          .size,
+        proofCount: n._count.proofs,
         targetSatang: n.targetSatang,
         raisedSatang: raised,
         deadline: n.deadline.toISOString(),

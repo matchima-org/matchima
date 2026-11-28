@@ -8,7 +8,12 @@ import { ACCESS, CSRF, CSRF_HEADER, REFRESH, setSession } from '@/lib/session';
  */
 const MAX_BODY = 11 * 1024 * 1024;
 
-async function forward(req: NextRequest, path: string[], token: string | undefined) {
+async function forward(
+  req: NextRequest,
+  path: string[],
+  body: ArrayBuffer | undefined,
+  token: string | undefined,
+) {
   const url = new URL(`${API_URL}/v1/${path.map(encodeURIComponent).join('/')}`);
   req.nextUrl.searchParams.forEach((v, k) => url.searchParams.append(k, v));
   const headers = new Headers();
@@ -19,7 +24,6 @@ async function forward(req: NextRequest, path: string[], token: string | undefin
   if (token) headers.set('authorization', `Bearer ${token}`);
   const fwd = req.headers.get('x-forwarded-for');
   if (fwd) headers.set('x-forwarded-for', fwd);
-  const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await req.arrayBuffer();
   return fetch(url, { method: req.method, headers, body, cache: 'no-store' });
 }
 
@@ -39,7 +43,11 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY)
       return NextResponse.json({ code: 'VALIDATION', message: 'ไฟล์ใหญ่เกิน 10 MB' }, { status: 413 });
   }
-  let res = await forward(req.clone() as NextRequest, path, req.cookies.get(ACCESS)?.value);
+  // Read the body once so it can be replayed after a token refresh.
+  const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await req.arrayBuffer();
+  if (body && body.byteLength > MAX_BODY)
+    return NextResponse.json({ code: 'VALIDATION', message: 'ไฟล์ใหญ่เกิน 10 MB' }, { status: 413 });
+  let res = await forward(req, path, body, req.cookies.get(ACCESS)?.value);
   // Access token expired: refresh once with the refresh cookie, then retry.
   if (res.status === 401 && req.cookies.get(REFRESH)) {
     const r = await fetch(`${API_URL}/v1/auth/refresh`, {
@@ -51,7 +59,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     if (r.ok) {
       const tokens = (await r.json()) as { accessToken: string; refreshToken: string };
       await setSession(tokens);
-      res = await forward(req, path, tokens.accessToken);
+      res = await forward(req, path, body, tokens.accessToken);
     }
   }
   const out = new NextResponse(res.status === 204 ? null : await res.arrayBuffer(), {

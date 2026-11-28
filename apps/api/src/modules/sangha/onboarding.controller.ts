@@ -63,6 +63,12 @@ export class OnboardingController {
     return this.svc.registerTemple(a, b);
   }
 
+  @Get('temples/:templeId/profile')
+  @Sangha()
+  profile(@CurrentActor() a: Actor, @Param('templeId', IdParam) templeId: string) {
+    return this.svc.templeProfile(a, templeId);
+  }
+
   @Get('temples/:templeId/members')
   @Sangha('ABBOT', 'STEWARD')
   members(@CurrentActor() a: Actor, @Param('templeId', IdParam) templeId: string) {

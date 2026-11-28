@@ -7,6 +7,8 @@ import {
   type MemberPosition,
   type PolicyConfig,
   type RegisterTempleBody,
+  type SanghaTempleProfile,
+  type TempleMemberRow,
 } from '@sahadhammika/shared';
 import { randomInt } from 'node:crypto';
 import { POLICY } from '../../config/config.module';
@@ -18,6 +20,7 @@ import { DomainError } from '../../domain/errors';
 import { assertAbbotOf, assertCanApproveMember, assertVerifier } from '../../domain/permissions';
 import { identityApproval } from '../../domain/two-person';
 import { roleForPosition } from '../auth/actor.service';
+import { bankName } from '../needs/need-views';
 
 export type OnboardingEvent =
   | { type: 'identity.approved'; userId: string; templeId: string; position: MemberPosition }
@@ -205,7 +208,38 @@ export class OnboardingService {
   }
 
   /** T5: pending members + identities awaiting the abbot. */
-  async templeMembers(actor: Actor, templeId: string) {
+  /** T1/T5 header: temple facts + the current receiving account (read-only here; changes need 2 Verifiers). */
+  async templeProfile(actor: Actor, templeId: string): Promise<SanghaTempleProfile> {
+    const position = activePosition(actor, templeId);
+    if (!position) throw new DomainError('FORBIDDEN', 'เฉพาะสมาชิกของวัดนี้');
+    const t = await this.prisma.temple.findUnique({
+      where: { id: templeId },
+      include: { receiver: { include: { foundation: { select: { name: true } } } } },
+    });
+    if (!t) throw new DomainError('NOT_FOUND', 'ไม่พบวัด');
+    const r = t.receiver;
+    return {
+      id: t.id,
+      name: t.name,
+      kind: t.kind,
+      province: t.province,
+      district: t.district,
+      status: t.status,
+      myPosition: position,
+      receiver: r
+        ? {
+            type: r.type,
+            accountName: r.accountName,
+            bankName: bankName(r.bankCode),
+            accountNumberLast4: r.accountNumber.slice(-4),
+            eDonationEnrolled: r.eDonationEnrolled,
+            foundationName: r.foundation?.name ?? null,
+          }
+        : null,
+    };
+  }
+
+  async templeMembers(actor: Actor, templeId: string): Promise<TempleMemberRow[]> {
     const pos = activePosition(actor, templeId);
     if (pos !== 'ABBOT' && pos !== 'STEWARD')
       throw new DomainError('FORBIDDEN', 'เฉพาะเจ้าอาวาสหรือไวยาวัจกรของวัดนี้');

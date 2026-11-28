@@ -557,3 +557,27 @@ it('optional query params may be omitted (regression: /v1/temples without ?q)', 
     .query({ q: 'x'.repeat(81) })
     .expect(400);
 });
+
+it('temple profile is members-only and shows only the last 4 digits of the account', async () => {
+  const w = await makeWorld(t.prisma);
+  const other = await makeWorld(t.prisma);
+  const steward = await t.login(w.steward);
+  const res = await t
+    .http()
+    .get(`/v1/temples/${w.templeId}/profile`)
+    .set(bearer(steward))
+    .expect(200);
+  expect(res.body.myPosition).toBe('STEWARD');
+  expect(res.body.receiver.accountNumberLast4).toHaveLength(4);
+  expect(JSON.stringify(res.body)).not.toMatch(/"accountNumber"/);
+  await t
+    .http()
+    .get(`/v1/temples/${w.templeId}/profile`)
+    .set(bearer(await t.login(w.donor)))
+    .expect(403);
+  await t
+    .http()
+    .get(`/v1/temples/${w.templeId}/profile`)
+    .set(bearer(await t.login(other.steward)))
+    .expect(403);
+});

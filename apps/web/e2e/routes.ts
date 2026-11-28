@@ -15,3 +15,18 @@ export const WIDTHS = [
   { label: '390', width: 390, height: 844 },
   { label: '1440', width: 1440, height: 900 },
 ] as const;
+
+/** LIFF screens (mobile only, 390px), each as the seeded user who would see it. */
+export const LIFF_ROUTES = [
+  { name: 'liff-L0-role', path: '/liff/role', login: 'seed-new-user' },
+  { name: 'liff-L1-merit', path: '/liff/merit', login: 'seed-donor-1' },
+  { name: 'liff-M0-verify', path: '/liff/verify', login: 'seed-new-user' },
+  { name: 'liff-M2-requests', path: '/liff/requests', login: 'seed-t1-monk' },
+  { name: 'liff-monk-request', path: '/liff/request', login: 'seed-t1-monk' },
+  { name: 'liff-T0-register', path: '/liff/temple/register', login: 'seed-new-user' },
+  { name: 'liff-T1-temple', path: '/liff/temple', login: 'seed-t1-steward' },
+  { name: 'liff-T2-new-need', path: '/liff/temple/new', login: 'seed-t1-steward' },
+  { name: 'liff-T3-endorse', path: '/liff/temple/endorse', login: 'seed-t1-abbot' },
+  { name: 'liff-T4-proof', path: '/liff/temple/proof/seed-need-funded', login: 'seed-t1-steward' },
+  { name: 'liff-T5-members', path: '/liff/temple/members', login: 'seed-t1-abbot' },
+] as const;
