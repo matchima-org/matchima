@@ -4,7 +4,7 @@ You are the developer on **Sahadhammika (สหธรรมิก)**, a Buddhist
 Product Owner: Non. The PO decides product, legal and UX questions. You decide implementation details inside the rules below.
 
 - Product spec: `docs/PRD.md` (copy of the PO's Notion page; section 11 Decisions Log overrides sections 3, 8, 9)
-- **UI design (source of truth for screens): `docs/design/screens/UI-*.dc.html`** — 27 hi-fi screens, read `docs/design/README.md` first (screen → route map, wording rules). They are reference markup: rebuild as React + Tailwind, never paste the HTML
+- **UI design (source of truth for screens): `docs/design/screens/UI-*.dc.html`** — 30 hi-fi screens, read `docs/design/README.md` first (screen → route map, responsive rules, wording rules). They are reference markup: rebuild as React + Tailwind, never paste the HTML
 - Design system / CI: `docs/design-system/` — `tokens.json` (colours, type, spacing, radius), `README.md` (brand book + wording rules), `components/*/README.md`. Tailwind theme must map 1:1 to `tokens.json`
 - Brand assets (logo, favicon, LINE OA icon): `assets/brand/`
 - You cannot open claude.ai or Notion links. If something you need is not in the repo, stop and ask the PO

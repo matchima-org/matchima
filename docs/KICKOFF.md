@@ -36,7 +36,7 @@ UI screens, LINE rich menus, slip verification provider, R2 integration (interfa
 ## Sprint 1 preview (do not start yet)
 Build UI in this order, one PR per group, matching `docs/design/screens/`:
 1. Shared components from `docs/design-system/components/` (Button, Badge, ProgressBar, NeedCard, Input) + web header/footer with the disclaimer
-2. Donor web: UI-Web-Home → UI-Web-Needs → UI-Web-Need → UI-Mobile-Give (QR + slip upload) → UI-M-MyGiving
+2. Donor web, each page responsive in one route (desktop `UI-Web-*` + mobile `UI-M-*` pair, see responsive rules in `docs/design/README.md`): Home → Needs → Need → Give (QR + slip upload) → MyGiving → Temple → About
 3. Sangha LIFF: UI-L0-Role → UI-M0-Verify → UI-Mobile-MonkRequest / UI-T2-NewNeed → UI-T3-Endorse → UI-T4-Proof
 4. Admin: UI-A1-Queue → UI-A2-Identity → UI-A3-Slips → UI-A4-Overdue → UI-A5-Audit
 
