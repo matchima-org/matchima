@@ -8,7 +8,7 @@
     "start": "node dist/main.js",
     "lint": "eslint --no-error-on-unmatched-pattern src test prisma/seed.ts scripts",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
-    "test": "jest --runInBand",
+    "test": "jest --runInBand --coverage",
     "test:unit": "jest --selectProjects unit",
     "test:cov": "jest --runInBand --coverage",
     "db:migrate": "prisma migrate dev",
