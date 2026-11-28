@@ -1,0 +1,81 @@
+# Security — Sahadhammika MVP
+
+Status of the MVP against the OWASP Top 10 (2021), plus the platform's own non-negotiable rules (CLAUDE.md §2).
+Each line names where the control lives and which test proves it. "Open" items are listed at the end and in
+`docs/DECISIONS_PENDING.md`.
+
+Report a vulnerability privately to the platform team (contact on `/contact`); do not open a public issue.
+
+## Platform rules that are security controls
+
+| Rule | Control | Proof |
+|---|---|---|
+| C5 the platform never holds money | No payment, wallet or payout module exists. Donors pay the receiver's own account (QR = receiver account). `platformHeldSatang` is a constant 0 | `test/flows.e2e-spec.ts`, `test/slips.e2e-spec.ts` |
+| C2 receiver is an institution | Account-name rule + Verifier checklist; a slip paid to another account can only be rejected | `schemas.test.ts` (shared), `slips.e2e-spec.ts` "wrong receiver" |
+| C6 health data private | `MEDICAL_DOC` / identity files go to the private bucket; signed URLs (≤ 15 min, default 2 min) only for Verifiers; every view writes `document.view` to the AuditLog; never in public DTOs or logs | `flows.e2e-spec.ts`, `web/e2e/admin-screens.spec.ts` (C6 test) |
+| AO append-only | DB triggers + `REVOKE UPDATE, DELETE, TRUNCATE` on Donation, Proof, AuditLog, VerificationDecision; corrections are new rows | `test/append-only.int-spec.ts` |
+| SM / 2P | Need status only via `NeedLifecycleService`; receiver change and abbot identity need two different Verifiers | `need-state-machine.spec.ts`, `web/e2e/admin.spec.ts` (2P) |
+
+## OWASP Top 10
+
+### A01 Broken access control
+- Every api route is guarded: `@Authed()` (LINE user), `@Sangha(...positions)` (verified temple role), `@Admin()` (Verifier). Role is re-read from the DB on each request; an anonymised user is rejected at once (`ActorService.forUser`).
+- Temple-scoped checks in `domain/permissions.ts` (abbot of *this* temple, steward of *this* temple, creator of *this* Need). Unit-tested.
+- Verifier session is server-side (revocable), separate JWT secret and audience; separate web cookie `sd_adm` (SameSite=Strict) and proxy `/bff-admin` that only forwards `admin/*`.
+- Role × endpoint matrix: `test/auth.e2e-spec.ts`.
+
+### A02 Cryptographic failures
+- TLS terminates at Vercel / Railway; HSTS (2 years, preload) on web and api.
+- Refresh tokens stored only as SHA-256 hashes, rotated on every use (reuse → session revoked). Verifier passwords bcrypt; TOTP 2FA mandatory.
+- Secrets only in env vars; `.env` files are git-ignored, only `.env.example` is committed. Production refuses to start with fake auth, fake notifier or memory storage (`config/env.ts`).
+
+### A03 Injection
+- All input validated with shared Zod schemas at the api boundary (`ZodPipe`); unknown fields stripped.
+- Prisma queries; the few raw SQL queries use tagged templates (parameterised) — `kpi.service.ts`, row locks.
+- React escapes output; no `dangerouslySetInnerHTML` with user data. LINE messages are plain text.
+
+### A04 Insecure design
+- Money never touches the platform (C5). Donations are recorded only from a confirmed slip, inside a row lock on the Need (no double-filling: `slips.e2e-spec.ts` concurrency test).
+- Notifications use a transactional outbox: a message exists only if the change committed.
+
+### A05 Security misconfiguration
+- api: `@fastify/helmet` (CSP, nosniff, frameguard, HSTS), CORS limited to `WEB_ORIGIN`, body limit 1 MB, multipart 10 MB / 1 file / 10 fields. Swagger `/docs` off in production unless `API_DOCS_ENABLED=true`.
+- web: CSP (`frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`), `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy, no `x-powered-by`. Admin pages `noindex`.
+- Tests: `test/hardening.e2e-spec.ts`, `web/e2e/hardening.spec.ts`.
+
+### A06 Vulnerable and outdated components
+- `pnpm audit`: **0 critical, 0 high** (2 moderate in `@nestjs/cli` build tooling: `glob`/`minimatch`, not shipped at runtime).
+- Transitive pins with reasons in `pnpm-workspace.yaml` (`overrides`). Exact versions in every `package.json`; only listed packages may run install scripts (`allowBuilds`).
+- CI runs `pnpm audit --audit-level high` on every push (`.github/workflows/ci.yml`); it was failing before Phase 10 and passes now.
+
+### A07 Identification and authentication failures
+- Donors/sangha: LINE Login (LIFF ID token verified by the api) → own JWT (15 min) + refresh (30 days, httpOnly, rotated). Web keeps tokens only in httpOnly cookies.
+- Verifiers: email + bcrypt + TOTP, 5 attempts/min per IP, 8-hour session, no refresh.
+- Choosing "พระสงฆ์ / ผู้ดูแลวัด" grants nothing: an invite or temple approval + identity verification is required.
+
+### A08 Software and data integrity failures
+- CSRF: double-submit cookie (`sd_csrf` + `x-sd-csrf` header) and Origin check on every non-GET through `/bff` and `/bff-admin`; admin cookie SameSite=Strict.
+- Uploads: real type sniffed from magic bytes (declared type/name ignored); images re-encoded with sharp (EXIF/GPS stripped, orientation applied, max 2400 px, 40 MP input cap). `sanitize.spec.ts`.
+- Duplicate slips: SHA-256 of the image (refused) and bank reference (review).
+
+### A09 Security logging and monitoring failures
+- AuditLog row for every state change and every Verifier action, written in the same transaction; read-only console with CSV export.
+- Request logs: method, path (no query string), status, time. Authorization, cookies and bodies are redacted (`main.ts`). The notification outbox and its ops view never show message text.
+- Failed LINE deliveries are visible at `GET /v1/admin/notifications?status=DEAD`.
+- Health: api `/health/live`, `/health/ready` (DB); web `/healthz`.
+
+### A10 Server-side request forgery
+- The api only calls fixed hosts: LINE (`api.line.me`, `api-data.line.me`) and the configured S3/R2 endpoint. No user-supplied URL is ever fetched.
+
+## Privacy (PDPA)
+- `/privacy` (placeholder text pending legal review): signed-in users can download their data (`GET /v1/me/data-export`, JSON, audited) and delete their account (`POST /v1/me/delete`, typed confirmation).
+- Delete = anonymise: name replaced, LINE id removed, sessions/roles/memberships revoked, follows removed, queued messages dropped. Donations, slips, proofs and audit rows stay (append-only) and now point to an anonymous user.
+- Verifier accounts cannot self-delete through this endpoint.
+
+## Open items (need a decision or a later phase)
+1. CSP `script-src` allows `'unsafe-inline'` (Next.js inline bootstrap). Move to nonces via middleware.
+2. Retention period and deletion of identity / medical documents after anonymisation (legal advice needed).
+3. Rate limiting is per api instance (in memory). With more than one instance, use a shared store.
+4. Slip-reader provider not chosen; when chosen, review what slip data leaves our systems.
+5. Add dependency update automation (Renovate/Dependabot) so pins in `pnpm-workspace.yaml` get removed when parents are fixed.
+6. Malware scanning of uploaded PDFs is not done (images are re-encoded; PDFs are stored as-is in the private bucket and only opened by Verifiers).

@@ -14,5 +14,14 @@ allowBuilds:
 overrides:
   # @fastify/middie >= 9.3.8 depends on path-to-regexp 9 (ESM-only), which cannot be require()d on Node 22 (api is CommonJS).
   '@fastify/middie': 9.3.5
-  # transitive via @nestjs/cli → webpack; pin below the release-age gate instead of excluding it
-  postcss: 8.5.6
+  # Security pins for transitive dependencies (pnpm audit, Phase 10). Remove when the parents ship fixed versions.
+  # postcss via @nestjs/cli → webpack (build tooling only): GHSA path traversal / file read, fixed in 8.5.18+
+  postcss: 8.5.25
+  # effect + deepmerge-ts via prisma 6 → @prisma/config (no fixed prisma 6.x): ReDoS / stack exhaustion
+  effect: 3.22.5
+  deepmerge-ts: 8.0.2
+  # @fastify/static ≥ 10.1.2 (security fix) pulls content-disposition 3 (ESM-only); the api is CommonJS and Jest
+  # cannot require ESM. 1.x has the same API.
+  '@fastify/static>content-disposition': 1.1.0
+  # sharp via next (optional image optimiser) — same libvips/libheif/librsvg fixes as the api
+  sharp: 0.35.5

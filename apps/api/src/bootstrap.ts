@@ -25,6 +25,10 @@ export async function configureApp(app: NestFastifyApplication, env: Env) {
   app.enableCors({ origin: env.WEB_ORIGIN.split(','), credentials: false });
   app.setGlobalPrefix('v1', { exclude: ['health/(.*)', 'docs', 'docs/(.*)'] });
   app.enableShutdownHooks();
+  const docs = env.API_DOCS_ENABLED
+    ? env.API_DOCS_ENABLED === 'true' || env.API_DOCS_ENABLED === '1'
+    : env.NODE_ENV !== 'production';
+  if (!docs) return app;
   const doc = new DocumentBuilder()
     .setTitle('Sahadhammika API')
     .setDescription('Sangha Needs Board. The platform never holds or moves money (C5).')

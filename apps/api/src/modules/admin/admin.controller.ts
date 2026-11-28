@@ -22,6 +22,7 @@ import { Admin } from '../auth/guards';
 import { DocumentsService } from '../documents/documents.service';
 import { DonationsService } from '../donations/donations.service';
 import { AdminService } from './admin.service';
+import { KpiService } from './kpi.service';
 
 const IdP = new ZodPipe(Id);
 const SlipTab = z.enum(['mismatch', 'unreadable', 'auto']).default('mismatch');
@@ -35,7 +36,14 @@ export class AdminController {
     private readonly svc: AdminService,
     private readonly donations: DonationsService,
     private readonly docs: DocumentsService,
+    private readonly kpi: KpiService,
   ) {}
+
+  /** PRD §7 pilot KPIs (aggregates only). */
+  @Get('stats')
+  stats() {
+    return this.kpi.report();
+  }
 
   @Get('queues')
   counts() {

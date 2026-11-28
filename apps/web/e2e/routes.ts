@@ -41,4 +41,5 @@ export const ADMIN_ROUTES = [
   { name: 'admin-A4-overdue', path: '/admin/overdue' },
   { name: 'admin-A5-audit', path: '/admin/audit' },
   { name: 'admin-reports', path: '/admin/reports' },
+  { name: 'admin-stats', path: '/admin/stats' },
 ] as const;

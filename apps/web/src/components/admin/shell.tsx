@@ -12,6 +12,7 @@ const NAV = [
   ['/admin/overdue', th.admin.nav.overdue, 'overdue'],
   ['/admin/reports', th.admin.nav.reports, 'reports'],
   ['/admin/audit', th.admin.nav.audit, 'audit'],
+  ['/admin/stats', th.admin.nav.stats, 'stats'],
 ] as const;
 
 /** UI-A* frame: sidebar + content, desktop only (≥ 1024px). Smaller screens get a notice instead of the console. */

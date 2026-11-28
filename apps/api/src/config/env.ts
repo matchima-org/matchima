@@ -57,6 +57,8 @@ const EnvSchema = z
       .transform((s) => s.split(',').filter(Boolean).map(Number)),
     POLICY_REPORT_AUTO_PAUSE: bool(DEFAULT_POLICY.reportAutoPause),
     JOBS_ENABLED: bool(true),
+    /** Swagger UI at /docs. Default: on outside production, off in production. */
+    API_DOCS_ENABLED: z.enum(['true', 'false', '1', '0']).optional(),
     /** Rich menu ids printed by `pnpm richmenu:deploy`; per-user linking after a sangha role is granted (outbox). */
     RICHMENU_LAY_ID: z.string().optional(),
     RICHMENU_SANGHA_ID: z.string().optional(),

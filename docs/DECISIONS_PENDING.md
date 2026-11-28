@@ -149,3 +149,18 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P9-3 | Slip above what is left (or after FUNDED / EXPIRED) | Goes to review (OVER_TARGET). If the Verifier records it, the real amount is recorded and the Need can show more than its target | The transfer already reached the temple; records must match reality. Surplus follows the expired/surplus policy (D4) | PO: confirm |
 | P9-4 | Slip on a CLOSED / REJECTED / DRAFT Need | Refused (409 DONATIONS_CLOSED) | Nothing left to fund | — |
 | P9-5 | Slip reader provider | Still the fake reader behind `SlipVerifier` | CLAUDE.md §6: provider not chosen | **PO: choose a provider** (cost + data leaves our systems) |
+| P9-6 | Missed proof reminders | A reminder is sent only within 2 days of its day; older ones are skipped, not sent late | Stops the hourly job from re-checking every past reminder; avoids a burst of stale messages after downtime | `REMINDER_CATCH_UP_DAYS` in `domain/proof-deadline.ts` |
+
+## Phase 10 — Hardening
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P10-1 | **Delete my account (PDPA)** | Self-service on `/privacy`: anonymise at once (name, LINE link, sessions, roles, memberships, follows, queued messages). Donations / slips / proofs / audit stay (append-only) linked to an anonymous user. Identity and medical files are kept | Append-only rule; files may be needed as evidence | **PO + lawyer: retention period for identity/medical files and for anonymised money records** |
+| P10-2 | CSP allows inline scripts | `script-src 'self' 'unsafe-inline'` (+ LINE SDK host) | Next.js App Router inline bootstrap; nonces need middleware work | SECURITY.md open item 1 |
+| P10-3 | Sangha members deleting their account | Allowed; roles and membership are revoked. A temple may lose its abbot/steward and must re-invite | PDPA right applies to everyone | PO: confirm, or route sangha deletions through the team |
+| P10-4 | KPI definitions (PRD §7) | Verification = approved ÷ (approved + rejected). Funding = funded ÷ published money Needs that funded or expired. Proof = proof within 30 days ÷ Needs whose window ended or that sent proof. Repeat = gave to a **different** Need within 60 days ÷ donors whose first gift is ≥ 60 days old (or already repeated). Time to fund = median days published → funded, per category | PRD gives names and targets, not formulas | PO: confirm formulas; `kpi.service.ts` + views in migration `20261129000000_kpi_views` |
+| P10-5 | KPI colours | "Target met" is not green | Design System: green (bodhi) means verified/done only | — |
+| P10-6 | `/admin/stats` has no hi-fi screen | Plain tables from Design System parts | Needed for the pilot review | design: add a screen |
+| P10-7 | Swagger `/docs` in production | Off unless `API_DOCS_ENABLED=true` | Less attack surface | env |
+| P10-8 | Dependency upgrades for `pnpm audit` | sharp 0.35.5, @fastify/static 10.1.11, AWS SDK 3.1169.0, vitest 4.1.12; pins for postcss, effect, deepmerge-ts, content-disposition (CJS) | 0 high / 0 critical left; 2 moderate in Nest CLI build tooling | `pnpm-workspace.yaml` overrides (remove when parents are fixed) |
+| P10-9 | Prisma 6 → 7 | Not upgraded (warning about `package.json#prisma` remains) | Major upgrade outside MVP scope; the vulnerable transitive deps are pinned instead | later |

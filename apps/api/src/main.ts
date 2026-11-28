@@ -27,7 +27,7 @@ async function main() {
   );
   await configureApp(app, env);
   await app.listen(env.PORT, '0.0.0.0');
-  console.info(`api listening on :${env.PORT} (docs: /docs)`);
+  console.info(`api listening on :${env.PORT}`);
 }
 
 /** Request logging redacts everything that may carry documents, slips, tokens or health data (C6). */

@@ -16,6 +16,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { DonationsModule } from './modules/donations/donations.module';
 import { PublicModule } from './modules/public/public.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
@@ -39,6 +40,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     JobsModule,
     SanghaModule,
     NotificationsModule,
+    PrivacyModule,
   ],
   controllers: [HealthController],
   providers: [

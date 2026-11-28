@@ -11,3 +11,4 @@ export * from './schemas/temples';
 export * from './schemas/admin';
 export * from './views';
 export * from './richmenu';
+export * from './kpi';
