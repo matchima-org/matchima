@@ -1,0 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600&family=IBM+Plex+Sans+Thai+Looped:wght@400;600&display=swap");
+/* Sahadhammika components — CSS only. Every value comes from tokens.css. */
+.sd{font-family:var(--font-sans);color:var(--ink);}
+/* Button */
+.sd-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--space-12);padding:0 20px;border-radius:var(--radius-md);font-family:var(--font-sans);font-size:16px;font-weight:600;line-height:22px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.sd-btn--primary{background:var(--kasaya-deep);color:var(--surface)}
+.sd-btn--secondary{background:var(--surface);color:var(--ink);border-color:var(--border)}
+.sd-btn--quiet{background:transparent;color:var(--kasaya-deep);text-decoration:underline;padding:0 8px}
+.sd-btn--block{display:flex;width:100%}
+.sd-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sd-btn[disabled]{background:var(--line);color:var(--ink-muted);border-color:var(--line);cursor:not-allowed}
+/* Badge */
+.sd-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:13px;font-weight:600;line-height:20px;border:1px solid var(--border);color:var(--ink);background:var(--surface)}
+.sd-badge--verified{background:var(--bodhi);border-color:var(--bodhi);color:var(--surface)}
+.sd-badge--open{border-color:var(--kasaya-deep);color:var(--kasaya-deep)}
+.sd-badge--overdue{border-color:var(--alert);color:var(--alert)}
+/* Progress */
+.sd-progress{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.sd-progress>span{display:block;height:100%;background:var(--kasaya);border-radius:5px}
+.sd-progress--done>span{background:var(--bodhi)}
+/* Card */
+.sd-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
+/* Field */
+.sd-field{display:flex;flex-direction:column;gap:6px;font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--ink)}
+.sd-input{min-height:var(--space-12);box-sizing:border-box;border:1px solid var(--border);border-radius:var(--radius-md);padding:0 14px;font:400 16px/24px var(--font-sans);color:var(--ink);background:var(--surface)}
+.sd-input:focus{outline:3px solid var(--kasaya-deep);outline-offset:0;border-color:var(--kasaya-deep)}
+.sd-field__hint{font-weight:400;font-size:13px;color:var(--ink-muted)}
+.sd-field--error .sd-input{border-color:var(--alert)}
+.sd-field--error .sd-field__hint{color:var(--alert)}

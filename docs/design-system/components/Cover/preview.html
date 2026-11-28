@@ -1,0 +1,47 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600&family=IBM+Plex+Sans+Thai+Looped:wght@400&display=swap">
+<style>
+html,body{margin:0;background:var(--ground,#FAF7F0)}
+.cover{position:relative;width:960px;height:288px;background:var(--ground,#FAF7F0);overflow:hidden}
+.maroon{fill:var(--brand-maroon,#3B1E24)}
+.kasaya{fill:var(--kasaya,#C0732A)}
+.ring{fill:none;stroke:var(--brand-cream,#EFD9A7);stroke-width:4}
+.deep{fill:var(--kasaya-deep,#8F4F14)}
+.bodhi{fill:var(--bodhi,#2F6B4F)}
+.ink{fill:var(--ink,#1E2A2B)}
+.cut{fill:var(--ground,#FAF7F0)}
+.text{position:absolute;left:48px;bottom:40px;max-width:880px}
+.name{margin:0;font-family:"Noto Serif Thai",Georgia,serif;font-weight:600;font-size:64px;line-height:.95;color:var(--ink,#1E2A2B)}
+.tag{margin:12px 0 0;font-family:"IBM Plex Sans Thai Looped","Noto Sans Thai",system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--ink-muted,#5B6667)}
+</style>
+</head>
+<body>
+<div class="cover">
+<svg width="960" height="112" viewBox="0 0 960 112" aria-hidden="true" style="position:absolute;left:0;top:0">
+<!--
+blocks: brand-maroon 528x112, kasaya 192x112, kasaya-deep 144x112, bodhi 96x112 (widths are space-12 multiples), flush strip of unequal bands bleeding off the top and right
+arrangement: top-band skeleton (the wordmark is too wide for the 440px zone), maroon leads because it is the logo ground
+pattern: literal motif (the Dharmachakra rim) -> five brand-cream rings on the maroon band, the wheel set in motion
+scales: ring radius 24 (half of space-12), pitch 96 (2 x space-12), centre line y=56; square band corners (flat, no shadows)
+-->
+<rect class="maroon" x="0" y="0" width="528" height="112"/>
+<rect class="kasaya" x="528" y="0" width="192" height="112"/>
+<rect class="deep" x="720" y="0" width="144" height="112"/>
+<rect class="bodhi" x="864" y="0" width="96" height="112"/>
+<circle class="ring" cx="72" cy="56" r="24"/>
+<circle class="ring" cx="168" cy="56" r="24"/>
+<circle class="ring" cx="264" cy="56" r="24"/>
+<circle class="ring" cx="360" cy="56" r="24"/>
+<circle class="ring" cx="456" cy="56" r="24"/>
+</svg>
+<div class="text">
+<p class="name">Sahadhammika</p>
+<p class="tag">สหธรรมิก · การเกื้อกูลกันด้วยศรัทธา อย่างถูกต้องและโปร่งใส</p>
+</div>
+</div>
+</body>
+</html>
