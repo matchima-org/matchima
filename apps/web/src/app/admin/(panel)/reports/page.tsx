@@ -9,7 +9,14 @@ import { thaiDate } from '@/lib/format';
 export const metadata: Metadata = { title: th.admin.reports.title };
 export const dynamic = 'force-dynamic';
 
-type Report = { id: string; targetType: 'NEED' | 'TEMPLE'; targetId: string; reason: keyof typeof th.report.reasons; detail: string | null; createdAt: string };
+type Report = {
+  id: string;
+  targetType: 'NEED' | 'TEMPLE';
+  targetId: string;
+  reason: keyof typeof th.report.reasons;
+  detail: string | null;
+  createdAt: string;
+};
 
 /** Reports from donors ("รายงานสิ่งผิดปกติ"). No hi-fi screen: Design System parts (DECISIONS_PENDING P7-3). */
 export default async function Reports() {
@@ -22,21 +29,37 @@ export default async function Reports() {
       {rows.length === 0 && <p className="text-ink-muted">{t.empty}</p>}
       <div className="grid grid-cols-2 gap-4">
         {rows.map((r) => (
-          <section key={r.id} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+          <section
+            key={r.id}
+            className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4"
+          >
             <div className="flex justify-between text-[14px]">
               <b>{th.report.reasons[r.reason]}</b>
               <span className="text-ink-muted">{thaiDate(r.createdAt)}</span>
             </div>
-            <Link href={r.targetType === 'NEED' ? `/admin?id=${r.targetId}` : `/temples/${r.targetId}`}>
+            <Link
+              href={r.targetType === 'NEED' ? `/admin?id=${r.targetId}` : `/temples/${r.targetId}`}
+            >
               {r.targetType === 'NEED' ? 'Need' : 'วัด'} {r.targetId}
             </Link>
-            {r.reason === 'HEALTH_DATA_EXPOSED' && <span className="text-[14px] font-semibold text-alert">{t.paused}</span>}
+            {r.reason === 'HEALTH_DATA_EXPOSED' && (
+              <span className="text-[14px] font-semibold text-alert">{t.paused}</span>
+            )}
             {r.detail && <p className="whitespace-pre-line text-[15px]">{r.detail}</p>}
             <NoteActions
               noteLabel={t.note}
               actions={[
-                { label: t.resolve, endpoint: `/admin/reports/${r.id}/resolve`, body: { dismiss: false } },
-                { label: t.dismiss, endpoint: `/admin/reports/${r.id}/resolve`, body: { dismiss: true }, tone: 'secondary' },
+                {
+                  label: t.resolve,
+                  endpoint: `/admin/reports/${r.id}/resolve`,
+                  body: { dismiss: false },
+                },
+                {
+                  label: t.dismiss,
+                  endpoint: `/admin/reports/${r.id}/resolve`,
+                  body: { dismiss: true },
+                  tone: 'secondary',
+                },
               ]}
             />
           </section>

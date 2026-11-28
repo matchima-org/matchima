@@ -123,3 +123,19 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P7-8 | Receiving-account change list shows the proposed account name + last 4 digits; full number only in the detail panel | — | Enough to tell requests apart without exposing numbers in lists | — |
 | P7-9 | E2E tests reuse one Verifier session per worker | The api's admin login limit (5/min) stays on during tests | Don't weaken rate limits for tests | `e2e/helpers.ts` |
 | P7-10 | Overdue screen "ใกล้ครบกำหนด" = due within 7 days | `GET /admin/overdue` returns `{overdue, soon}` | UI-A4 shows the group; PRD gives no number | PO: confirm 7 days |
+
+## Phase 8 — Notifications
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P8-1 | Who gets temple-side messages | Need creator + every active steward (who uploads proof); endorsement requests go to every abbot of the temple | Stewards upload proof; the creator follows the request | `notification-events.ts` `sangha()` |
+| P8-2 | When is "proof published" | When a Verifier closes the Need (CLOSED), not when the temple submits (FULFILLED) | CLAUDE.md §4: donors are notified at CLOSED | — |
+| P8-3 | Messages beyond the BUILD_MVP list | Added: slip rejected (donor), need expired (temple), proof needs changes (temple), identity approved (user) | Without them the person never learns the outcome | PO: approve or drop |
+| P8-4 | Proof reminders | Days 23 / 27 / 30 after FUNDED → "อีก 7 วัน", "อีก 3 วัน", "เลยกำหนด" | Matches policy default `proofReminderDays` | env `POLICY_PROOF_REMINDER_DAYS` |
+| P8-5 | Retry policy | Backoff 1 min doubling, max 6 h; DEAD after 8 attempts or on a permanent LINE error (4xx except 409/429) | LINE retry key makes resends safe | `outbox.service.ts` |
+| P8-6 | Watching failed messages | `GET /v1/admin/notifications?status=DEAD` + `POST …/:id/retry` (audited). No console page | Ops need it; no hi-fi screen exists | PO/design: add a screen if wanted |
+| P8-7 | **Message copy for monks and abbots** | Written to the wording rules (no "ขอเงิน/ขอบริจาค", "ยอดเข้าบัญชีวัด"); tested | Design-system README: final monk/abbot wording is approved by the monk advisor | **PO: send `templates.ts` to the monk advisor** |
+| P8-8 | Message format | Plain text with links (no Flex messages) | Simplest, accessible, works on every LINE client | Flex later |
+| P8-9 | Switch back to the lay rich menu | Not built | MVP has no role-revoke flow | build with role revoke |
+| P8-10 | Verifiers on LINE | Not notified (they sign in by email; queues are in /admin) | Verifiers have no LINE id | — |
+| P8-11 | Content stored in the outbox | Need title, amount for the donor's own gift, receiver account name. Never health data. Ops view and logs never show text | PII minimisation | — |

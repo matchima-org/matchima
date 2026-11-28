@@ -15,13 +15,26 @@ const NAV = [
 ] as const;
 
 /** UI-A* frame: sidebar + content, desktop only (≥ 1024px). Smaller screens get a notice instead of the console. */
-export async function AdminShell({ active, me, children }: { active: (typeof NAV)[number][2]; me: { displayName: string }; children: React.ReactNode }) {
+export async function AdminShell({
+  active,
+  me,
+  children,
+}: {
+  active: (typeof NAV)[number][2];
+  me: { displayName: string };
+  children: React.ReactNode;
+}) {
   const csrf = (await cookies()).get(CSRF)?.value ?? '';
   return (
     <>
-      <p className="flex min-h-dvh items-center justify-center p-6 text-center text-[18px] font-semibold lg:hidden">{th.admin.desktopOnly}</p>
+      <p className="flex min-h-dvh items-center justify-center p-6 text-center text-[18px] font-semibold lg:hidden">
+        {th.admin.desktopOnly}
+      </p>
       <div className="hidden min-h-dvh lg:flex">
-        <nav aria-label="เมนูผู้ตรวจ" className="flex w-[240px] shrink-0 flex-col gap-1 bg-ink p-4 text-surface">
+        <nav
+          aria-label="เมนูผู้ตรวจ"
+          className="flex w-[240px] shrink-0 flex-col gap-1 bg-ink p-4 text-surface"
+        >
           <div className="mb-4 flex items-center gap-2">
             <Mark size={32} />
             <span className="flex flex-col leading-tight">
@@ -30,7 +43,15 @@ export async function AdminShell({ active, me, children }: { active: (typeof NAV
             </span>
           </div>
           {NAV.map(([href, label, key]) => (
-            <Link key={key} href={href} aria-current={active === key ? 'page' : undefined} className={cn('rounded-md px-3 py-2 text-[15px] text-surface no-underline hover:bg-surface/10 hover:text-surface', active === key && 'bg-surface/15 font-semibold')}>
+            <Link
+              key={key}
+              href={href}
+              aria-current={active === key ? 'page' : undefined}
+              className={cn(
+                'rounded-md px-3 py-2 text-[15px] text-surface no-underline hover:bg-surface/10 hover:text-surface',
+                active === key && 'bg-surface/15 font-semibold',
+              )}
+            >
               {label}
             </Link>
           ))}
@@ -50,13 +71,29 @@ export async function AdminShell({ active, me, children }: { active: (typeof NAV
   );
 }
 
-export function Tabs({ items }: { items: { href: string; label: string; count?: number; active: boolean }[] }) {
+export function Tabs({
+  items,
+}: {
+  items: { href: string; label: string; count?: number; active: boolean }[];
+}) {
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((t) => (
-        <Link key={t.href} href={t.href} aria-current={t.active ? 'page' : undefined} className={cn('flex min-h-touch items-center gap-2 rounded-md border px-4 text-[15px] no-underline', t.active ? 'border-2 border-kasaya-deep bg-surface font-semibold text-kasaya-deep' : 'border-border bg-surface text-ink hover:text-ink')}>
+        <Link
+          key={t.href}
+          href={t.href}
+          aria-current={t.active ? 'page' : undefined}
+          className={cn(
+            'flex min-h-touch items-center gap-2 rounded-md border px-4 text-[15px] no-underline',
+            t.active
+              ? 'border-2 border-kasaya-deep bg-surface font-semibold text-kasaya-deep'
+              : 'border-border bg-surface text-ink hover:text-ink',
+          )}
+        >
           {t.label}
-          {t.count !== undefined && <span className="rounded-full bg-ground px-2 text-[13px]">{t.count}</span>}
+          {t.count !== undefined && (
+            <span className="rounded-full bg-ground px-2 text-[13px]">{t.count}</span>
+          )}
         </Link>
       ))}
     </div>
@@ -70,7 +107,9 @@ export function Table({ cols, children }: { cols: readonly string[]; children: R
         <thead>
           <tr className="border-b border-line bg-ground">
             {cols.map((c, i) => (
-              <th key={i} scope="col" className="px-3 py-2 font-semibold">{c}</th>
+              <th key={i} scope="col" className="px-3 py-2 font-semibold">
+                {c}
+              </th>
             ))}
           </tr>
         </thead>
@@ -80,12 +119,22 @@ export function Table({ cols, children }: { cols: readonly string[]; children: R
   );
 }
 
-export function RowLink({ href, selected, children }: { href: string; selected?: boolean; children: React.ReactNode }) {
+export function RowLink({
+  href,
+  selected,
+  children,
+}: {
+  href: string;
+  selected?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <tr className={cn('border-b border-line last:border-0', selected && 'bg-ground')}>
       {children}
       <td className="whitespace-nowrap px-3 py-2 text-right">
-        <Link href={href} className="font-semibold">เปิดดู</Link>
+        <Link href={href} className="font-semibold">
+          เปิดดู
+        </Link>
       </td>
     </tr>
   );
@@ -93,7 +142,10 @@ export function RowLink({ href, selected, children }: { href: string; selected?:
 
 export function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+    <section
+      aria-label={title}
+      className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
+    >
       <h2 className="text-[20px]">{title}</h2>
       {children}
     </section>

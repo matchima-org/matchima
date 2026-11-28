@@ -13,8 +13,20 @@ test('admin screens: screenshot + axe', async ({ page }) => {
     await page.goto(r.path);
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: path.join(OUT, `${r.name}-1440.png`), fullPage: true });
-    const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${r.name} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+    const res = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      res.violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map(
+          (v) =>
+            `${r.name} ${v.id}: ${v.nodes
+              .map((n) => n.target.join(' '))
+              .slice(0, 3)
+              .join(' | ')}`,
+        ),
+    ).toEqual([]);
   }
 });
 
@@ -29,6 +41,10 @@ test('opening a health document is written to the audit log (C6)', async ({ page
   await expect(page.getByRole('cell', { name: 'เปิดดูเอกสาร' }).first()).toBeVisible();
   // Never reachable without a Verifier session.
   await page.context().clearCookies();
-  expect((await page.request.get('/bff-admin/admin/documents/seed-doc-medical-1/url')).status()).toBe(401);
-  expect((await page.request.get('/bff/admin/documents/seed-doc-medical-1/url')).status()).toBe(401);
+  expect(
+    (await page.request.get('/bff-admin/admin/documents/seed-doc-medical-1/url')).status(),
+  ).toBe(401);
+  expect((await page.request.get('/bff/admin/documents/seed-doc-medical-1/url')).status()).toBe(
+    401,
+  );
 });

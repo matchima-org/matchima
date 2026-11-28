@@ -40,7 +40,17 @@ function Err({ error }: { error: string | null }) {
 }
 
 /** Opens a document through a short-lived signed URL. Every view is written to the AuditLog by the api (C6). */
-export function DocButton({ id, label, isPrivate, slipId }: { id?: string; label: string; isPrivate?: boolean; slipId?: string }) {
+export function DocButton({
+  id,
+  label,
+  isPrivate,
+  slipId,
+}: {
+  id?: string;
+  label: string;
+  isPrivate?: boolean;
+  slipId?: string;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   return (
@@ -51,7 +61,9 @@ export function DocButton({ id, label, isPrivate, slipId }: { id?: string; label
         onClick={async () => {
           setError(null);
           try {
-            const r = await adminBff<{ url: string }>(slipId ? `/admin/slips/${slipId}/image` : `/admin/documents/${id}/url`);
+            const r = await adminBff<{ url: string }>(
+              slipId ? `/admin/slips/${slipId}/image` : `/admin/documents/${id}/url`,
+            );
             setUrl(r.url);
             window.open(r.url, '_blank', 'noopener,noreferrer');
           } catch (e) {
@@ -95,28 +107,68 @@ export function ChecklistDecision({
   const { busy, error, run } = useAction(after);
   const all = checklist.every(([k]) => checked[k]);
   const decide = (decision: Decision) =>
-    run(() => adminBff(endpoint, { json: { decision, note: note.trim() || undefined, checklist: Object.fromEntries(checklist.map(([k]) => [k, !!checked[k]])) } }));
+    run(() =>
+      adminBff(endpoint, {
+        json: {
+          decision,
+          note: note.trim() || undefined,
+          checklist: Object.fromEntries(checklist.map(([k]) => [k, !!checked[k]])),
+        },
+      }),
+    );
   return (
     <div className="flex flex-col gap-2">
       <fieldset className="flex flex-col gap-1">
         <legend className="sr-only">checklist</legend>
         {checklist.map(([k, label]) => (
           <label key={k} className="flex min-h-9 items-center gap-2 text-[15px]">
-            <input type="checkbox" className="h-5 w-5 accent-kasaya-deep" checked={!!checked[k]} onChange={(e) => setChecked({ ...checked, [k]: e.target.checked })} />
+            <input
+              type="checkbox"
+              className="h-5 w-5 accent-kasaya-deep"
+              checked={!!checked[k]}
+              onChange={(e) => setChecked({ ...checked, [k]: e.target.checked })}
+            />
             {label}
           </label>
         ))}
       </fieldset>
       <label className="flex flex-col gap-1 text-[14px] font-semibold">
         {noteLabel}
-        <textarea rows={2} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} className={area} />
+        <textarea
+          rows={2}
+          value={note}
+          maxLength={1000}
+          onChange={(e) => setNote(e.target.value)}
+          className={area}
+        />
       </label>
       {disabled && <p className="text-[14px] text-ink-muted">{disabled}</p>}
       <Err error={error} />
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={primary} disabled={!all || busy || !!disabled} onClick={() => decide('APPROVE')}>{labels.APPROVE}</button>
-        <button type="button" className={secondary} disabled={!note.trim() || busy} onClick={() => decide('REQUEST_CHANGES')}>{labels.REQUEST_CHANGES}</button>
-        <button type="button" className={danger} disabled={!note.trim() || busy} onClick={() => decide('REJECT')}>{labels.REJECT}</button>
+        <button
+          type="button"
+          className={primary}
+          disabled={!all || busy || !!disabled}
+          onClick={() => decide('APPROVE')}
+        >
+          {labels.APPROVE}
+        </button>
+        <button
+          type="button"
+          className={secondary}
+          disabled={!note.trim() || busy}
+          onClick={() => decide('REQUEST_CHANGES')}
+        >
+          {labels.REQUEST_CHANGES}
+        </button>
+        <button
+          type="button"
+          className={danger}
+          disabled={!note.trim() || busy}
+          onClick={() => decide('REJECT')}
+        >
+          {labels.REJECT}
+        </button>
       </div>
     </div>
   );
@@ -129,7 +181,13 @@ export function NoteActions({
   noteRequired = 'always',
   after,
 }: {
-  actions: { label: string; endpoint: string; body: Record<string, unknown>; tone?: 'primary' | 'secondary' | 'danger'; needsNote?: boolean }[];
+  actions: {
+    label: string;
+    endpoint: string;
+    body: Record<string, unknown>;
+    tone?: 'primary' | 'secondary' | 'danger';
+    needsNote?: boolean;
+  }[];
   noteLabel: string;
   noteRequired?: 'always' | 'some';
   after?: string;
@@ -140,7 +198,13 @@ export function NoteActions({
     <div className="flex flex-col gap-2">
       <label className="flex flex-col gap-1 text-[14px] font-semibold">
         {noteLabel}
-        <textarea rows={2} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className={area} />
+        <textarea
+          rows={2}
+          value={note}
+          maxLength={500}
+          onChange={(e) => setNote(e.target.value)}
+          className={area}
+        />
       </label>
       <Err error={error} />
       <div className="flex flex-wrap gap-2">
@@ -150,7 +214,11 @@ export function NoteActions({
             type="button"
             disabled={busy || ((noteRequired === 'always' || a.needsNote) && !note.trim())}
             className={a.tone === 'danger' ? danger : a.tone === 'secondary' ? secondary : primary}
-            onClick={() => run(() => adminBff(a.endpoint, { json: { ...a.body, note: note.trim() || undefined } }))}
+            onClick={() =>
+              run(() =>
+                adminBff(a.endpoint, { json: { ...a.body, note: note.trim() || undefined } }),
+              )
+            }
           >
             {a.label}
           </button>
@@ -185,14 +253,29 @@ export function FollowUpForm({ needId }: { needId: string }) {
         });
       }}
     >
-      <select aria-label="ช่องทาง" value={channel} onChange={(e) => setChannel(e.target.value as typeof channel)} className="min-h-touch rounded-md border border-border bg-surface px-2">
+      <select
+        aria-label="ช่องทาง"
+        value={channel}
+        onChange={(e) => setChannel(e.target.value as typeof channel)}
+        className="min-h-touch rounded-md border border-border bg-surface px-2"
+      >
         {(Object.keys(t.channel) as (keyof typeof t.channel)[]).map((c) => (
-          <option key={c} value={c}>{t.channel[c]}</option>
+          <option key={c} value={c}>
+            {t.channel[c]}
+          </option>
         ))}
       </select>
-      <input aria-label="บันทึก" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="min-h-touch rounded-md border border-border px-2" />
+      <input
+        aria-label="บันทึก"
+        value={note}
+        maxLength={500}
+        onChange={(e) => setNote(e.target.value)}
+        className="min-h-touch rounded-md border border-border px-2"
+      />
       <Err error={error} />
-      <button className={primary} disabled={busy || !note.trim()}>{t.save}</button>
+      <button className={primary} disabled={busy || !note.trim()}>
+        {t.save}
+      </button>
     </form>
   );
 }

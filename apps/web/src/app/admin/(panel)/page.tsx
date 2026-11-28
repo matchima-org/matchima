@@ -9,8 +9,25 @@ import { baht, thaiDate } from '@/lib/format';
 export const metadata: Metadata = { title: th.admin.queue.title };
 export const dynamic = 'force-dynamic';
 
-type Counts = { needs: number; proofs: number; identities: number; slips: number; temples: number; receivers: number; reports: number; overdue: number };
-type Row = { id: string; title: string; category: NeedCategory; type: string; targetSatang: number; endorsedAt: string | null; temple: { name: string } };
+type Counts = {
+  needs: number;
+  proofs: number;
+  identities: number;
+  slips: number;
+  temples: number;
+  receivers: number;
+  reports: number;
+  overdue: number;
+};
+type Row = {
+  id: string;
+  title: string;
+  category: NeedCategory;
+  type: string;
+  targetSatang: number;
+  endorsedAt: string | null;
+  temple: { name: string };
+};
 type Doc = { id: string; purpose: string; bucket: 'PUBLIC' | 'PRIVATE' };
 type Review = {
   id: string;
@@ -25,22 +42,51 @@ type Review = {
   createdBy: { displayName: string };
   creatorIdentity: { chaya: string | null; position: string } | null;
   endorsements: { decision: string; createdAt: string; abbot: { displayName: string } }[];
-  receiver: { accountName: string; bankName: string; accountNumber: string; eDonationEnrolled: boolean; institutional: boolean } | null;
+  receiver: {
+    accountName: string;
+    bankName: string;
+    accountNumber: string;
+    eDonationEnrolled: boolean;
+    institutional: boolean;
+  } | null;
   documents: Doc[];
   decisions: { decision: string; note: string | null; createdAt: string }[];
-  proofs: { id: string; kind: 'RECEIPT' | 'DELIVERY_PHOTO' | 'REPORT'; documentId: string | null; text: string | null; spentSatang: number | null; surplusNote: string | null; messageToDonors: string | null }[];
+  proofs: {
+    id: string;
+    kind: 'RECEIPT' | 'DELIVERY_PHOTO' | 'REPORT';
+    documentId: string | null;
+    text: string | null;
+    spentSatang: number | null;
+    surplusNote: string | null;
+    messageToDonors: string | null;
+  }[];
 };
 
-const PURPOSE: Record<string, string> = { NEED_EVIDENCE: 'ใบแจ้งหนี้ / ใบเสนอราคา', NEED_PHOTO: 'รูปประกอบ', MEDICAL_DOC: 'เอกสารแพทย์', PROOF_RECEIPT: 'ใบเสร็จ', PROOF_PHOTO: 'รูปการส่งมอบ' };
+const PURPOSE: Record<string, string> = {
+  NEED_EVIDENCE: 'ใบแจ้งหนี้ / ใบเสนอราคา',
+  NEED_PHOTO: 'รูปประกอบ',
+  MEDICAL_DOC: 'เอกสารแพทย์',
+  PROOF_RECEIPT: 'ใบเสร็จ',
+  PROOF_PHOTO: 'รูปการส่งมอบ',
+};
 
 /** UI-A1-Queue: endorsed Needs (6-item checklist) and submitted proofs waiting to close. */
-export default async function Queue({ searchParams }: { searchParams: Promise<{ tab?: string; id?: string }> }) {
+export default async function Queue({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; id?: string }>;
+}) {
   const me = await requireAdmin();
   const sp = await searchParams;
   const tab = sp.tab === 'proofs' ? 'proofs' : 'needs';
   const t = th.admin.queue;
-  const [counts, rows] = await Promise.all([adminApi<Counts>('/admin/queues'), adminApi<Row[]>(tab === 'proofs' ? '/admin/proofs' : '/admin/needs')]);
-  const review = sp.id ? await adminApi<Review>(`/admin/needs/${encodeURIComponent(sp.id)}`).catch(() => null) : null;
+  const [counts, rows] = await Promise.all([
+    adminApi<Counts>('/admin/queues'),
+    adminApi<Row[]>(tab === 'proofs' ? '/admin/proofs' : '/admin/needs'),
+  ]);
+  const review = sp.id
+    ? await adminApi<Review>(`/admin/needs/${encodeURIComponent(sp.id)}`).catch(() => null)
+    : null;
 
   return (
     <AdminShell active="queue" me={me}>
@@ -48,9 +94,19 @@ export default async function Queue({ searchParams }: { searchParams: Promise<{ 
       <Tabs
         items={[
           { href: '/admin', label: t.tabs.needs, count: counts.needs, active: tab === 'needs' },
-          { href: '/admin/identities?tab=temples', label: t.tabs.temples, count: counts.temples, active: false },
+          {
+            href: '/admin/identities?tab=temples',
+            label: t.tabs.temples,
+            count: counts.temples,
+            active: false,
+          },
           { href: '/admin/slips', label: t.tabs.slips, count: counts.slips, active: false },
-          { href: '/admin?tab=proofs', label: t.tabs.proofs, count: counts.proofs, active: tab === 'proofs' },
+          {
+            href: '/admin?tab=proofs',
+            label: t.tabs.proofs,
+            count: counts.proofs,
+            active: tab === 'proofs',
+          },
           { href: '/admin/overdue', label: t.tabs.overdue, count: counts.overdue, active: false },
         ]}
       />
@@ -58,11 +114,17 @@ export default async function Queue({ searchParams }: { searchParams: Promise<{ 
         <Table cols={[...t.cols, '']}>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">{t.empty}</td>
+              <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">
+                {t.empty}
+              </td>
             </tr>
           )}
           {rows.map((r) => (
-            <RowLink key={r.id} href={`/admin?${tab === 'proofs' ? 'tab=proofs&' : ''}id=${r.id}`} selected={r.id === sp.id}>
+            <RowLink
+              key={r.id}
+              href={`/admin?${tab === 'proofs' ? 'tab=proofs&' : ''}id=${r.id}`}
+              selected={r.id === sp.id}
+            >
               <td className="px-3 py-2 font-semibold">{r.title}</td>
               <td className="px-3 py-2">{r.temple.name}</td>
               <td className="px-3 py-2">{NEED_CATEGORY_LABEL[r.category]}</td>
@@ -72,7 +134,13 @@ export default async function Queue({ searchParams }: { searchParams: Promise<{ 
             </RowLink>
           ))}
         </Table>
-        {review ? <ReviewPanel n={review} /> : <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">{t.pick}</p>}
+        {review ? (
+          <ReviewPanel n={review} />
+        ) : (
+          <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
+            {t.pick}
+          </p>
+        )}
       </div>
     </AdminShell>
   );
@@ -86,11 +154,18 @@ function ReviewPanel({ n }: { n: Review }) {
       <dl className="grid grid-cols-2 gap-2 text-[14px]">
         <div>
           <dt className="text-ink-muted">วัด</dt>
-          <dd>{n.temple.name} · {n.temple.province}</dd>
+          <dd>
+            {n.temple.name} · {n.temple.province}
+          </dd>
         </div>
         <div>
           <dt className="text-ink-muted">{t.creator}</dt>
-          <dd>{n.creatorIdentity?.chaya ?? n.createdBy.displayName} · {n.creatorIdentity ? th.liff.verify.positions[n.creatorIdentity.position as 'MONK'] : 'ไม่พบการยืนยันตัวตน'}</dd>
+          <dd>
+            {n.creatorIdentity?.chaya ?? n.createdBy.displayName} ·{' '}
+            {n.creatorIdentity
+              ? th.liff.verify.positions[n.creatorIdentity.position as 'MONK']
+              : 'ไม่พบการยืนยันตัวตน'}
+          </dd>
         </div>
         <div>
           <dt className="text-ink-muted">ยอด</dt>
@@ -103,13 +178,21 @@ function ReviewPanel({ n }: { n: Review }) {
         <div className="col-span-2">
           <dt className="text-ink-muted">{t.receiver}</dt>
           <dd>
-            {n.receiver ? `${n.receiver.accountName} · ${n.receiver.bankName} ${n.receiver.accountNumber}${n.receiver.eDonationEnrolled ? ' · e-Donation' : ''}` : '–'}
-            {n.receiver && !n.receiver.institutional && <span className="ml-2 font-semibold text-alert">{t.notInstitutional}</span>}
+            {n.receiver
+              ? `${n.receiver.accountName} · ${n.receiver.bankName} ${n.receiver.accountNumber}${n.receiver.eDonationEnrolled ? ' · e-Donation' : ''}`
+              : '–'}
+            {n.receiver && !n.receiver.institutional && (
+              <span className="ml-2 font-semibold text-alert">{t.notInstitutional}</span>
+            )}
           </dd>
         </div>
         <div className="col-span-2">
           <dt className="text-ink-muted">เจ้าอาวาส</dt>
-          <dd>{n.endorsements.map((e) => `${e.abbot.displayName} · ${e.decision} · ${thaiDate(e.createdAt)}`).join(' / ') || '–'}</dd>
+          <dd>
+            {n.endorsements
+              .map((e) => `${e.abbot.displayName} · ${e.decision} · ${thaiDate(e.createdAt)}`)
+              .join(' / ') || '–'}
+          </dd>
         </div>
       </dl>
       <div>
@@ -121,7 +204,12 @@ function ReviewPanel({ n }: { n: Review }) {
         <div className="flex flex-wrap gap-2">
           {docs.length === 0 && <span className="text-ink-muted">–</span>}
           {docs.map((d) => (
-            <DocButton key={d.id} id={d.id} label={PURPOSE[d.purpose] ?? d.purpose} isPrivate={d.bucket === 'PRIVATE'} />
+            <DocButton
+              key={d.id}
+              id={d.id}
+              label={PURPOSE[d.purpose] ?? d.purpose}
+              isPrivate={d.bucket === 'PRIVATE'}
+            />
           ))}
         </div>
       </div>
@@ -158,13 +246,28 @@ function ProofReview({ n }: { n: Review }) {
     <div className="flex flex-col gap-2 border-t border-line pt-3">
       <b>{c.title}</b>
       <div className="text-[14px]">
-        {c.raised} {baht(n.raisedSatang)} บาท · {c.spent} {last?.spentSatang != null ? `${baht(last.spentSatang)} บาท` : '–'}
+        {c.raised} {baht(n.raisedSatang)} บาท · {c.spent}{' '}
+        {last?.spentSatang != null ? `${baht(last.spentSatang)} บาท` : '–'}
       </div>
-      {last?.surplusNote && <div className="text-[14px]">{c.surplus}: {last.surplusNote}</div>}
-      {last?.messageToDonors && <div className="text-[14px]">{c.message}: {last.messageToDonors}</div>}
+      {last?.surplusNote && (
+        <div className="text-[14px]">
+          {c.surplus}: {last.surplusNote}
+        </div>
+      )}
+      {last?.messageToDonors && (
+        <div className="text-[14px]">
+          {c.message}: {last.messageToDonors}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {n.proofs.map((p) =>
-          p.documentId ? <DocButton key={p.id} id={p.documentId} label={c.kinds[p.kind]} /> : <span key={p.id} className="text-[14px]">{p.text}</span>,
+          p.documentId ? (
+            <DocButton key={p.id} id={p.documentId} label={c.kinds[p.kind]} />
+          ) : (
+            <span key={p.id} className="text-[14px]">
+              {p.text}
+            </span>
+          ),
         )}
       </div>
       <NoteActions
@@ -172,8 +275,18 @@ function ProofReview({ n }: { n: Review }) {
         noteRequired="some"
         after="/admin?tab=proofs"
         actions={[
-          { label: c.approve, endpoint: `/admin/needs/${n.id}/close`, body: { decision: 'APPROVE' } },
-          { label: c.changes, endpoint: `/admin/needs/${n.id}/close`, body: { decision: 'REQUEST_CHANGES' }, tone: 'secondary', needsNote: true },
+          {
+            label: c.approve,
+            endpoint: `/admin/needs/${n.id}/close`,
+            body: { decision: 'APPROVE' },
+          },
+          {
+            label: c.changes,
+            endpoint: `/admin/needs/${n.id}/close`,
+            body: { decision: 'REQUEST_CHANGES' },
+            tone: 'secondary',
+            needsNote: true,
+          },
         ]}
       />
     </div>

@@ -27,7 +27,13 @@ import { bankName } from '../needs/need-views';
 import { SLIP_VERIFIER, type SlipVerifier } from './slip-verifier';
 
 export type DonationEvent =
-  | { type: 'donation.confirmed'; needId: string; donorId: string; amountSatang: number }
+  | {
+      type: 'donation.confirmed';
+      needId: string;
+      donationId: string;
+      donorId: string;
+      amountSatang: number;
+    }
   | { type: 'slip.review'; needId: string; slipId: string; donorId: string }
   | { type: 'slip.rejected'; needId: string; slipId: string; donorId: string };
 export type DonationHook = (tx: Tx, e: DonationEvent) => Promise<void>;
@@ -237,7 +243,13 @@ export class DonationsService {
       after: { amountSatang },
       meta: { needId, slipId, note },
     });
-    await this.emit(tx, { type: 'donation.confirmed', needId, donorId, amountSatang });
+    await this.emit(tx, {
+      type: 'donation.confirmed',
+      needId,
+      donationId: d.id,
+      donorId,
+      amountSatang,
+    });
     await this.lifecycle.autoFundIfComplete(tx, needId);
     return d;
   }

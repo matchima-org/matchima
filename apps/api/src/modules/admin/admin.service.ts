@@ -13,7 +13,7 @@ import type { z } from 'zod';
 import type { FollowUpBody, TempleDecisionBody } from '@sahadhammika/shared';
 import { POLICY } from '../../config/config.module';
 import { AuditService } from '../../common/audit.service';
-import { PrismaService } from '../../common/prisma.service';
+import { PrismaService, type Tx } from '../../common/prisma.service';
 import type { Actor } from '../../domain/actor';
 import { CLOCK, type Clock } from '../../domain/clock';
 import { DomainError } from '../../domain/errors';
@@ -37,6 +37,19 @@ const ENTITY_FILTER: Record<AuditQuery['entity'], string[] | null> = {
 /** Verifier work (UI-A1…A5). Verifiers can decide and record; they can never edit donations or audit rows (AO). */
 @Injectable()
 export class AdminService {
+  private proofChangesHooks: ((
+    tx: Tx,
+    needId: string,
+    note: string,
+    auditId: string,
+  ) => Promise<void>)[] = [];
+  /** Notifications subscribe here: "แก้ไขหลักฐาน" goes back to the temple (runs in the same transaction). */
+  onProofChangesRequested(
+    h: (tx: Tx, needId: string, note: string, auditId: string) => Promise<void>,
+  ) {
+    this.proofChangesHooks.push(h);
+  }
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
@@ -218,13 +231,14 @@ export class AdminService {
         return this.lifecycle.apply(id, 'CLOSE', actor, { note: body.note }, tx);
       if (!body.note) throw new DomainError('VALIDATION', 'ระบุสิ่งที่ต้องแก้ไข');
       await tx.need.update({ where: { id }, data: { lastVerifierNote: body.note } });
-      await this.audit.record(tx, {
+      const changes = await this.audit.record(tx, {
         actor,
         action: 'proof.request_changes',
         entityType: 'Need',
         entityId: id,
         meta: { note: body.note },
       });
+      for (const h of this.proofChangesHooks) await h(tx, id, body.note, changes.id);
       return tx.need.findUniqueOrThrow({ where: { id } });
     });
   }
@@ -690,15 +704,32 @@ export class AdminService {
   }
 
   /** Human-readable actor and target names for the audit table (read-only lookup, nothing is changed). */
-  private async withNames<T extends { actorId: string | null; entityType: string; entityId: string }>(rows: T[]) {
-    const ids = (type: string) => [...new Set(rows.filter((r) => r.entityType === type).map((r) => r.entityId))];
+  private async withNames<
+    T extends { actorId: string | null; entityType: string; entityId: string },
+  >(rows: T[]) {
+    const ids = (type: string) => [
+      ...new Set(rows.filter((r) => r.entityType === type).map((r) => r.entityId)),
+    ];
     const [users, needs, temples] = await Promise.all([
       this.prisma.user.findMany({
-        where: { id: { in: [...new Set(rows.map((r) => r.actorId).filter((x): x is string => !!x)), ...ids('User')] } },
+        where: {
+          id: {
+            in: [
+              ...new Set(rows.map((r) => r.actorId).filter((x): x is string => !!x)),
+              ...ids('User'),
+            ],
+          },
+        },
         select: { id: true, displayName: true },
       }),
-      this.prisma.need.findMany({ where: { id: { in: ids('Need') } }, select: { id: true, title: true } }),
-      this.prisma.temple.findMany({ where: { id: { in: ids('Temple') } }, select: { id: true, name: true } }),
+      this.prisma.need.findMany({
+        where: { id: { in: ids('Need') } },
+        select: { id: true, title: true },
+      }),
+      this.prisma.temple.findMany({
+        where: { id: { in: ids('Temple') } },
+        select: { id: true, name: true },
+      }),
     ]);
     const name = new Map<string, string>([
       ...users.map((u) => [u.id, u.displayName] as const),

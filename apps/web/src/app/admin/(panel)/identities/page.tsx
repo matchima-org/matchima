@@ -1,4 +1,11 @@
-import { IDENTITY_CHECKLIST, TEMPLE_KIND_LABEL, THAI_BANKS, type BankCode, type MemberPosition, type TempleKind } from '@sahadhammika/shared';
+import {
+  IDENTITY_CHECKLIST,
+  TEMPLE_KIND_LABEL,
+  THAI_BANKS,
+  type BankCode,
+  type MemberPosition,
+  type TempleKind,
+} from '@sahadhammika/shared';
 import type { Metadata } from 'next';
 import { ChecklistDecision, DocButton, NoteActions } from '@/components/admin/actions';
 import { AdminShell, Panel, RowLink, Table, Tabs } from '@/components/admin/shell';
@@ -26,7 +33,14 @@ type Identity = {
   approvals: string[];
   possibleDuplicate: boolean;
 };
-type Receiver = { accountName: string; bankCode: string; accountNumber: string; eDonationEnrolled: boolean; passbookDocumentId: string | null; type: string };
+type Receiver = {
+  accountName: string;
+  bankCode: string;
+  accountNumber: string;
+  eDonationEnrolled: boolean;
+  passbookDocumentId: string | null;
+  type: string;
+};
 type TempleRow = {
   id: string;
   name: string;
@@ -52,11 +66,20 @@ type Change = {
 };
 
 const bank = (c: string) => THAI_BANKS[c as BankCode] ?? c;
-const acct = (r: Receiver) => `${r.accountName} · ${bank(r.bankCode)} ${r.accountNumber}${r.eDonationEnrolled ? ' · e-Donation' : ''}`;
-const DOC: Record<string, string> = { PASSBOOK: 'หน้าสมุดบัญชี', APPOINTMENT_LETTER: 'หนังสือแต่งตั้ง', TEMPLE_PHOTO: 'รูปวัด' };
+const acct = (r: Receiver) =>
+  `${r.accountName} · ${bank(r.bankCode)} ${r.accountNumber}${r.eDonationEnrolled ? ' · e-Donation' : ''}`;
+const DOC: Record<string, string> = {
+  PASSBOOK: 'หน้าสมุดบัญชี',
+  APPOINTMENT_LETTER: 'หนังสือแต่งตั้ง',
+  TEMPLE_PHOTO: 'รูปวัด',
+};
 
 /** UI-A2-Identity: monks (abbots need 2 Verifiers), temples, and receiving-account changes (2P). */
-export default async function Identities({ searchParams }: { searchParams: Promise<{ tab?: string; id?: string }> }) {
+export default async function Identities({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; id?: string }>;
+}) {
   const me = await requireAdmin();
   const sp = await searchParams;
   const tab = sp.tab === 'temples' || sp.tab === 'receivers' ? sp.tab : 'monks';
@@ -68,8 +91,18 @@ export default async function Identities({ searchParams }: { searchParams: Promi
   ]);
   const tabs = [
     { href: '/admin/identities', label: t.tabs.monks, count: ids.length, active: tab === 'monks' },
-    { href: '/admin/identities?tab=temples', label: t.tabs.temples, count: temples.length, active: tab === 'temples' },
-    { href: '/admin/identities?tab=receivers', label: t.tabs.receivers, count: changes.length, active: tab === 'receivers' },
+    {
+      href: '/admin/identities?tab=temples',
+      label: t.tabs.temples,
+      count: temples.length,
+      active: tab === 'temples',
+    },
+    {
+      href: '/admin/identities?tab=receivers',
+      label: t.tabs.receivers,
+      count: changes.length,
+      active: tab === 'receivers',
+    },
   ];
   const pos = th.liff.verify.positions;
 
@@ -86,7 +119,13 @@ export default async function Identities({ searchParams }: { searchParams: Promi
                   <td className="px-3 py-2 font-semibold">{i.chaya ?? i.formerName}</td>
                   <td className="px-3 py-2">{i.temple.name}</td>
                   <td className="px-3 py-2">{pos[i.position]}</td>
-                  <td className="px-3 py-2">{i.position === 'ABBOT' ? t.callTemple : i.status === 'ENDORSED' ? t.abbotEndorsed : t.waitAbbot}</td>
+                  <td className="px-3 py-2">
+                    {i.position === 'ABBOT'
+                      ? t.callTemple
+                      : i.status === 'ENDORSED'
+                        ? t.abbotEndorsed
+                        : t.waitAbbot}
+                  </td>
                   <td className="px-3 py-2">{th.admin.ago(i.createdAt)}</td>
                 </RowLink>
               ))}
@@ -98,11 +137,17 @@ export default async function Identities({ searchParams }: { searchParams: Promi
           <>
             <Table cols={['วัด', 'จังหวัด', 'ประเภท', 'ผู้ลงทะเบียน', 'รอมา', '']}>
               {temples.map((x) => (
-                <RowLink key={x.id} href={`/admin/identities?tab=temples&id=${x.id}`} selected={x.id === sp.id}>
+                <RowLink
+                  key={x.id}
+                  href={`/admin/identities?tab=temples&id=${x.id}`}
+                  selected={x.id === sp.id}
+                >
                   <td className="px-3 py-2 font-semibold">{x.name}</td>
                   <td className="px-3 py-2">{x.province}</td>
                   <td className="px-3 py-2">{TEMPLE_KIND_LABEL[x.kind]}</td>
-                  <td className="px-3 py-2">{x.members.map((m) => `${m.user.displayName} (${pos[m.position]})`).join(', ')}</td>
+                  <td className="px-3 py-2">
+                    {x.members.map((m) => `${m.user.displayName} (${pos[m.position]})`).join(', ')}
+                  </td>
                   <td className="px-3 py-2">{th.admin.ago(x.createdAt)}</td>
                 </RowLink>
               ))}
@@ -114,9 +159,15 @@ export default async function Identities({ searchParams }: { searchParams: Promi
           <>
             <Table cols={['วัด', 'บัญชีใหม่', 'ผู้ขอ', 'ผู้ตรวจ', 'รอมา', '']}>
               {changes.map((c) => (
-                <RowLink key={c.id} href={`/admin/identities?tab=receivers&id=${c.id}`} selected={c.id === sp.id}>
+                <RowLink
+                  key={c.id}
+                  href={`/admin/identities?tab=receivers&id=${c.id}`}
+                  selected={c.id === sp.id}
+                >
                   <td className="px-3 py-2 font-semibold">{c.temple.name}</td>
-                  <td className="px-3 py-2">{c.proposedReceiver.accountName} ···{c.proposedReceiver.accountNumber.slice(-4)}</td>
+                  <td className="px-3 py-2">
+                    {c.proposedReceiver.accountName} ···{c.proposedReceiver.accountNumber.slice(-4)}
+                  </td>
                   <td className="px-3 py-2">{c.requestedBy.displayName}</td>
                   <td className="px-3 py-2">{c.firstApprover ? '1/2' : '0/2'}</td>
                   <td className="px-3 py-2">{th.admin.ago(c.createdAt)}</td>
@@ -132,7 +183,11 @@ export default async function Identities({ searchParams }: { searchParams: Promi
 }
 
 function Empty() {
-  return <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">{th.admin.queue.pick}</p>;
+  return (
+    <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
+      {th.admin.queue.pick}
+    </p>
+  );
 }
 
 function IdentityPanel({ i, me }: { i?: Identity; me: AdminMe }) {
@@ -140,17 +195,27 @@ function IdentityPanel({ i, me }: { i?: Identity; me: AdminMe }) {
   const t = th.admin.identity;
   const mine = i.approvals.includes(me.id);
   return (
-    <Panel title={`${i.chaya ?? i.formerName} · ${th.liff.verify.positions[i.position]} · ${i.temple.name}`}>
+    <Panel
+      title={`${i.chaya ?? i.formerName} · ${th.liff.verify.positions[i.position]} · ${i.temple.name}`}
+    >
       <span className="text-[14px] text-ink-muted">
         {i.formerName} · {t.pansa(i.pansa)} · {t.sentAt} {thaiDate(i.createdAt)}
       </span>
       {i.possibleDuplicate && <p className="font-semibold text-alert">{t.duplicate}</p>}
       <div className="flex flex-wrap gap-2">
-        {i.ordinationDocumentId && <DocButton id={i.ordinationDocumentId} label={t.docs.ordination} isPrivate />}
-        {i.selfieDocumentId && <DocButton id={i.selfieDocumentId} label={t.docs.selfie} isPrivate />}
-        {i.appointmentDocumentId && <DocButton id={i.appointmentDocumentId} label={t.docs.appointment} isPrivate />}
+        {i.ordinationDocumentId && (
+          <DocButton id={i.ordinationDocumentId} label={t.docs.ordination} isPrivate />
+        )}
+        {i.selfieDocumentId && (
+          <DocButton id={i.selfieDocumentId} label={t.docs.selfie} isPrivate />
+        )}
+        {i.appointmentDocumentId && (
+          <DocButton id={i.appointmentDocumentId} label={t.docs.appointment} isPrivate />
+        )}
       </div>
-      {i.requiredApprovals > 1 && <b className="text-[14px]">{t.approvals(i.approvals.length, i.requiredApprovals)}</b>}
+      {i.requiredApprovals > 1 && (
+        <b className="text-[14px]">{t.approvals(i.approvals.length, i.requiredApprovals)}</b>
+      )}
       <ChecklistDecision
         endpoint={`/admin/identities/${i.id}/decision`}
         checklist={IDENTITY_CHECKLIST}
@@ -170,12 +235,18 @@ function TemplePanel({ x }: { x?: TempleRow }) {
   return (
     <Panel title={x.name}>
       <span className="text-[14px]">
-        {TEMPLE_KIND_LABEL[x.kind]} · {x.district} {x.province} {x.registryNo ? `· ทะเบียน ${x.registryNo}` : ''}
+        {TEMPLE_KIND_LABEL[x.kind]} · {x.district} {x.province}{' '}
+        {x.registryNo ? `· ทะเบียน ${x.registryNo}` : ''}
       </span>
       {r && <span className="text-[14px]">บัญชีรับเงิน: {acct(r)}</span>}
       <div className="flex flex-wrap gap-2">
         {x.documents.map((d) => (
-          <DocButton key={d.id} id={d.id} label={DOC[d.purpose] ?? d.purpose} isPrivate={d.sensitivity !== 'NORMAL'} />
+          <DocButton
+            key={d.id}
+            id={d.id}
+            label={DOC[d.purpose] ?? d.purpose}
+            isPrivate={d.sensitivity !== 'NORMAL'}
+          />
         ))}
       </div>
       <NoteActions
@@ -183,9 +254,25 @@ function TemplePanel({ x }: { x?: TempleRow }) {
         noteRequired="some"
         after="/admin/identities?tab=temples"
         actions={[
-          { label: th.admin.identity.templeApprove, endpoint: `/admin/temples/${x.id}/decision`, body: { decision: 'APPROVE' } },
-          { label: th.admin.identity.changes, endpoint: `/admin/temples/${x.id}/decision`, body: { decision: 'REQUEST_CHANGES' }, tone: 'secondary', needsNote: true },
-          { label: th.admin.identity.reject, endpoint: `/admin/temples/${x.id}/decision`, body: { decision: 'REJECT' }, tone: 'danger', needsNote: true },
+          {
+            label: th.admin.identity.templeApprove,
+            endpoint: `/admin/temples/${x.id}/decision`,
+            body: { decision: 'APPROVE' },
+          },
+          {
+            label: th.admin.identity.changes,
+            endpoint: `/admin/temples/${x.id}/decision`,
+            body: { decision: 'REQUEST_CHANGES' },
+            tone: 'secondary',
+            needsNote: true,
+          },
+          {
+            label: th.admin.identity.reject,
+            endpoint: `/admin/temples/${x.id}/decision`,
+            body: { decision: 'REJECT' },
+            tone: 'danger',
+            needsNote: true,
+          },
         ]}
       />
     </Panel>
@@ -206,7 +293,9 @@ function ChangePanel({ c, me }: { c?: Change; me: AdminMe }) {
           <dt className="text-ink-muted">{t.proposed}</dt>
           <dd className="font-semibold">
             {acct(c.proposedReceiver)}
-            {!c.proposedInstitutional && <span className="ml-2 text-alert">{th.admin.queue.notInstitutional}</span>}
+            {!c.proposedInstitutional && (
+              <span className="ml-2 text-alert">{th.admin.queue.notInstitutional}</span>
+            )}
           </dd>
         </div>
         <div>
@@ -216,7 +305,9 @@ function ChangePanel({ c, me }: { c?: Change; me: AdminMe }) {
           </dd>
         </div>
       </dl>
-      {c.proposedReceiver.passbookDocumentId && <DocButton id={c.proposedReceiver.passbookDocumentId} label="หน้าสมุดบัญชี" isPrivate />}
+      {c.proposedReceiver.passbookDocumentId && (
+        <DocButton id={c.proposedReceiver.passbookDocumentId} label="หน้าสมุดบัญชี" isPrivate />
+      )}
       {c.firstApprover && <b className="text-[14px]">{t.firstBy(c.firstApprover.displayName)}</b>}
       {c.firstApproverId === me.id ? (
         <p className="text-[14px] text-ink-muted">{t.youApproved}</p>
@@ -226,8 +317,18 @@ function ChangePanel({ c, me }: { c?: Change; me: AdminMe }) {
           noteRequired="some"
           after="/admin/identities?tab=receivers"
           actions={[
-            { label: t.receiverApprove, endpoint: `/admin/receiver-changes/${c.id}/decision`, body: { approve: true } },
-            { label: t.receiverReject, endpoint: `/admin/receiver-changes/${c.id}/decision`, body: { approve: false }, tone: 'danger', needsNote: true },
+            {
+              label: t.receiverApprove,
+              endpoint: `/admin/receiver-changes/${c.id}/decision`,
+              body: { approve: true },
+            },
+            {
+              label: t.receiverReject,
+              endpoint: `/admin/receiver-changes/${c.id}/decision`,
+              body: { approve: false },
+              tone: 'danger',
+              needsNote: true,
+            },
           ]}
         />
       )}

@@ -57,6 +57,9 @@ const EnvSchema = z
       .transform((s) => s.split(',').filter(Boolean).map(Number)),
     POLICY_REPORT_AUTO_PAUSE: bool(DEFAULT_POLICY.reportAutoPause),
     JOBS_ENABLED: bool(true),
+    /** Rich menu ids printed by `pnpm richmenu:deploy`; per-user linking after a sangha role is granted (outbox). */
+    RICHMENU_LAY_ID: z.string().optional(),
+    RICHMENU_SANGHA_ID: z.string().optional(),
   })
   .superRefine((e, ctx) => {
     if (e.NODE_ENV === 'production') {
@@ -65,6 +68,12 @@ const EnvSchema = z
           code: 'custom',
           path: ['AUTH_PROVIDER'],
           message: 'fake auth is not allowed in production',
+        });
+      if (e.NOTIFIER === 'line' && !e.LINE_CHANNEL_ACCESS_TOKEN)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['LINE_CHANNEL_ACCESS_TOKEN'],
+          message: 'required when NOTIFIER=line',
         });
       if (e.NOTIFIER === 'fake')
         ctx.addIssue({

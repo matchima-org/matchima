@@ -47,7 +47,13 @@ export async function refreshToken(): Promise<string | null> {
 
 export async function setAdminSession(token: string, ttlSeconds: number) {
   const jar = await cookies();
-  jar.set(ADMIN, token, { httpOnly: true, secure, sameSite: 'strict', path: '/', maxAge: ttlSeconds });
+  jar.set(ADMIN, token, {
+    httpOnly: true,
+    secure,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: ttlSeconds,
+  });
   if (!jar.get(CSRF))
     jar.set(CSRF, randomBytes(24).toString('base64url'), {
       httpOnly: false,

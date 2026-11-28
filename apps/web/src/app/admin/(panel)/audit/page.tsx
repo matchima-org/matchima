@@ -24,7 +24,11 @@ type Row = {
 };
 type PageT = { items: Row[]; total: number; page: number; pageSize: number };
 
-const fmt = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
+const fmt = new Intl.DateTimeFormat('th-TH', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Bangkok',
+});
 
 /** Short detail line. Values are already minimised by the api (no documents, slips or health data in the log). */
 function detail(r: Row) {
@@ -39,7 +43,11 @@ function detail(r: Row) {
 }
 
 /** UI-A5-Audit: read-only, filterable, CSV export. No edit or delete exists anywhere (append-only). */
-export default async function Audit({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function Audit({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const me = await requireAdmin();
   const sp = await searchParams;
   const actor = AUDIT_ACTOR_FILTERS.includes(sp.actor as never) ? sp.actor! : 'ALL';
@@ -52,7 +60,8 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
   const csv = new URLSearchParams({ actor, entity, ...(q ? { q } : {}) });
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
   const sel = 'min-h-touch rounded-md border border-border bg-surface px-2';
-  const link = (p: number) => `/admin/audit?${new URLSearchParams({ ...Object.fromEntries(qs), page: String(p) })}`;
+  const link = (p: number) =>
+    `/admin/audit?${new URLSearchParams({ ...Object.fromEntries(qs), page: String(p) })}`;
   return (
     <AdminShell active="audit" me={me}>
       <h1 className="text-[28px]">{t.title}</h1>
@@ -61,7 +70,9 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
           {t.actor}
           <select name="actor" defaultValue={actor} className={sel}>
             {AUDIT_ACTOR_FILTERS.map((a) => (
-              <option key={a} value={a}>{t.actors[a]}</option>
+              <option key={a} value={a}>
+                {t.actors[a]}
+              </option>
             ))}
           </select>
         </label>
@@ -69,7 +80,9 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
           {t.entity}
           <select name="entity" defaultValue={entity} className={sel}>
             {AUDIT_ENTITY_FILTERS.map((a) => (
-              <option key={a} value={a}>{t.entities[a]}</option>
+              <option key={a} value={a}>
+                {t.entities[a]}
+              </option>
             ))}
           </select>
         </label>
@@ -77,8 +90,13 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
           {t.search}
           <input name="q" defaultValue={q} className={sel} />
         </label>
-        <button className="min-h-touch rounded-md border border-border bg-surface px-4 font-semibold">{t.filter}</button>
-        <a href={`/bff-admin/admin/audit.csv?${csv}`} className="ml-auto inline-flex min-h-touch items-center rounded-md bg-kasaya-deep px-4 font-semibold text-surface no-underline hover:text-surface">
+        <button className="min-h-touch rounded-md border border-border bg-surface px-4 font-semibold">
+          {t.filter}
+        </button>
+        <a
+          href={`/bff-admin/admin/audit.csv?${csv}`}
+          className="ml-auto inline-flex min-h-touch items-center rounded-md bg-kasaya-deep px-4 font-semibold text-surface no-underline hover:text-surface"
+        >
           {t.csv}
         </a>
       </form>
@@ -86,9 +104,15 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
         {data.items.map((r) => (
           <tr key={r.id} className="border-b border-line align-top last:border-0">
             <td className="whitespace-nowrap px-3 py-2">{fmt.format(new Date(r.createdAt))}</td>
-            <td className="px-3 py-2">{r.actorKind === 'SYSTEM' ? t.system : `${r.actorName ?? '–'}${r.actorRole ? ` (${r.actorRole})` : ''}`}</td>
+            <td className="px-3 py-2">
+              {r.actorKind === 'SYSTEM'
+                ? t.system
+                : `${r.actorName ?? '–'}${r.actorRole ? ` (${r.actorRole})` : ''}`}
+            </td>
             <td className="px-3 py-2">{t.actions[r.action] ?? r.action}</td>
-            <td className="px-3 py-2">{r.targetName ?? `${r.entityType} ${r.entityId.slice(0, 10)}`}</td>
+            <td className="px-3 py-2">
+              {r.targetName ?? `${r.entityType} ${r.entityId.slice(0, 10)}`}
+            </td>
             <td className="px-3 py-2 text-ink-muted">{detail(r)}</td>
           </tr>
         ))}

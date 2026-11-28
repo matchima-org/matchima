@@ -20,7 +20,15 @@ test('verifier approves an endorsed Need → the public page shows it', async ({
   const sp = await sangha.newPage();
   await devLogin(sp, 'seed-t1-monk');
   const deadline = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
-  const n = (await bffCall(sp, 'POST', '/sangha/needs', { templeId: 'seed-temple-1', type: 'FINANCIAL', category: 'UTILITIES', title, reason: 'ค่าน้ำประปาเดือนนี้', targetSatang: 150_000, deadline })) as { id: string };
+  const n = (await bffCall(sp, 'POST', '/sangha/needs', {
+    templeId: 'seed-temple-1',
+    type: 'FINANCIAL',
+    category: 'UTILITIES',
+    title,
+    reason: 'ค่าน้ำประปาเดือนนี้',
+    targetSatang: 150_000,
+    deadline,
+  })) as { id: string };
   await bffCall(sp, 'POST', `/sangha/needs/${n.id}/submit`);
   await sangha.clearCookies();
   await devLogin(sp, 'seed-t1-abbot');
@@ -31,7 +39,10 @@ test('verifier approves an endorsed Need → the public page shows it', async ({
   expect((await page.request.get(`/needs/${n.id}`)).status()).toBe(404);
 
   await adminLoginUi(page, 'verifier-a@example.test');
-  await page.getByRole('row', { name: new RegExp(title) }).getByRole('link', { name: 'เปิดดู' }).click();
+  await page
+    .getByRole('row', { name: new RegExp(title) })
+    .getByRole('link', { name: 'เปิดดู' })
+    .click();
   const panel = page.getByRole('region', { name: title });
   const approve = panel.getByRole('button', { name: 'อนุมัติและเผยแพร่' });
   await expect(approve).toBeDisabled();
@@ -49,17 +60,27 @@ test('verifier approves an endorsed Need → the public page shows it', async ({
   await expect(page.getByRole('button', { name: /ลบ|แก้ไข/ })).toHaveCount(0);
 });
 
-test('receiving-account change needs a second, different verifier (2P)', async ({ page, browser }) => {
+test('receiving-account change needs a second, different verifier (2P)', async ({
+  page,
+  browser,
+}) => {
   const digits = String(Date.now()).slice(-10);
   // A request left by an earlier interrupted run is closed through the normal decision (never deleted: append-only history).
   const va = await adminApi(page);
   for (const c of await va.get<{ id: string; templeId: string }[]>('/admin/receiver-changes'))
-    if (c.templeId === 'seed-temple-2') await va.post(`/admin/receiver-changes/${c.id}/decision`, { approve: false, note: 'ปิดคำขอค้างจากการทดสอบ' });
+    if (c.templeId === 'seed-temple-2')
+      await va.post(`/admin/receiver-changes/${c.id}/decision`, {
+        approve: false,
+        note: 'ปิดคำขอค้างจากการทดสอบ',
+      });
   // Steward of temple 2 asks to change the account.
   const temple = await browser.newContext();
   const tp = await temple.newPage();
   await devLogin(tp, 'seed-t2-steward');
-  const doc = (await bffCall(tp, 'POST', '/documents', undefined, { purpose: 'PASSBOOK', file: file('passbook.png') })) as { id: string };
+  const doc = (await bffCall(tp, 'POST', '/documents', undefined, {
+    purpose: 'PASSBOOK',
+    file: file('passbook.png'),
+  })) as { id: string };
   await bffCall(tp, 'POST', '/sangha/temples/seed-temple-2/receiver-change', {
     receiverType: 'TEMPLE',
     account: { bankCode: 'KTB', accountName: 'สำนักสงฆ์ถ้ำเขาแก้ว', accountNumber: digits },
@@ -71,10 +92,17 @@ test('receiving-account change needs a second, different verifier (2P)', async (
   // Verifier A approves: still pending, A cannot approve again.
   await adminLoginUi(page, 'verifier-a@example.test');
   await page.goto('/admin/identities?tab=receivers');
-  await page.getByRole('row', { name: new RegExp(digits.slice(-4)) }).first().getByRole('link', { name: 'เปิดดู' }).click();
+  await page
+    .getByRole('row', { name: new RegExp(digits.slice(-4)) })
+    .first()
+    .getByRole('link', { name: 'เปิดดู' })
+    .click();
   await page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' }).click();
   await page.waitForURL('**/admin/identities?tab=receivers');
-  const row = page.getByRole('row').filter({ hasText: digits.slice(-4) }).filter({ hasText: '1/2' });
+  const row = page
+    .getByRole('row')
+    .filter({ hasText: digits.slice(-4) })
+    .filter({ hasText: '1/2' });
   await expect(row.first()).toBeVisible();
   await row.first().getByRole('link', { name: 'เปิดดู' }).click();
   await expect(page.getByText('ท่านอนุมัติแล้ว ต้องเป็นผู้ตรวจอีกคน')).toBeVisible();
@@ -88,7 +116,12 @@ test('receiving-account change needs a second, different verifier (2P)', async (
   await page.context().clearCookies();
   await adminLoginUi(page, 'verifier-b@example.test');
   await page.goto('/admin/identities?tab=receivers');
-  await page.getByRole('row').filter({ hasText: digits.slice(-4) }).first().getByRole('link', { name: 'เปิดดู' }).click();
+  await page
+    .getByRole('row')
+    .filter({ hasText: digits.slice(-4) })
+    .first()
+    .getByRole('link', { name: 'เปิดดู' })
+    .click();
   await page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' }).click();
   await page.waitForURL('**/admin/identities?tab=receivers');
   await expect(page.getByRole('row').filter({ hasText: digits.slice(-4) })).toHaveCount(0);

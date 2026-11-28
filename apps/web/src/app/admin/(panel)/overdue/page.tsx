@@ -12,7 +12,16 @@ export const metadata: Metadata = { title: th.admin.overdue.title };
 export const dynamic = 'force-dynamic';
 
 type FollowUp = { channel: 'PHONE' | 'LINE' | 'COORDINATOR'; note: string; createdAt: string };
-type Item = { id: string; title: string; temple: { name: string }; dueAt: string | null; daysLeft: number | null; daysOverdue?: number; escalated?: boolean; followUps: FollowUp[] };
+type Item = {
+  id: string;
+  title: string;
+  temple: { name: string };
+  dueAt: string | null;
+  daysLeft: number | null;
+  daysOverdue?: number;
+  escalated?: boolean;
+  followUps: FollowUp[];
+};
 
 /** UI-A4-Overdue: proof due within 7 days, overdue (temple blocked), over 60 days (escalated). */
 export default async function Overdue() {
@@ -20,7 +29,13 @@ export default async function Overdue() {
   const t = th.admin.overdue;
   const { overdue, soon } = await adminApi<{ overdue: Item[]; soon: Item[] }>('/admin/overdue');
   const escalated = overdue.filter((o) => o.escalated);
-  const rows = [...overdue.map((o) => ({ ...o, kind: o.escalated ? ('escalated' as const) : ('blocked' as const) })), ...soon.map((s) => ({ ...s, kind: 'soon' as const }))];
+  const rows = [
+    ...overdue.map((o) => ({
+      ...o,
+      kind: o.escalated ? ('escalated' as const) : ('blocked' as const),
+    })),
+    ...soon.map((s) => ({ ...s, kind: 'soon' as const })),
+  ];
   const box = 'flex flex-col gap-1 rounded-lg border bg-surface p-4';
   return (
     <AdminShell active="overdue" me={me}>
@@ -40,13 +55,17 @@ export default async function Overdue() {
         <div className={`${box} border-alert`}>
           <b>{t.escalated(DEFAULT_POLICY.proofEscalationDays)[0]}</b>
           <span className="text-[28px] font-semibold">{escalated.length}</span>
-          <span className="text-[13px] text-ink-muted">{t.escalated(DEFAULT_POLICY.proofEscalationDays)[1]}</span>
+          <span className="text-[13px] text-ink-muted">
+            {t.escalated(DEFAULT_POLICY.proofEscalationDays)[1]}
+          </span>
         </div>
       </div>
       <Table cols={t.cols}>
         {rows.length === 0 && (
           <tr>
-            <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">{th.admin.queue.empty}</td>
+            <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">
+              {th.admin.queue.empty}
+            </td>
           </tr>
         )}
         {rows.map((r) => {
@@ -58,8 +77,12 @@ export default async function Overdue() {
                 <Link href={`/admin?id=${r.id}`}>{r.title}</Link>
               </td>
               <td className="px-3 py-2">{r.dueAt ? thaiDate(r.dueAt) : '–'}</td>
-              <td className="px-3 py-2">{r.kind === 'soon' ? t.left(r.daysLeft ?? 0) : t.over(r.daysOverdue ?? 0)}</td>
-              <td className="px-3 py-2">{f ? `${t.channel[f.channel]} · ${thaiDate(f.createdAt)}` : t.auto}</td>
+              <td className="px-3 py-2">
+                {r.kind === 'soon' ? t.left(r.daysLeft ?? 0) : t.over(r.daysOverdue ?? 0)}
+              </td>
+              <td className="px-3 py-2">
+                {f ? `${t.channel[f.channel]} · ${thaiDate(f.createdAt)}` : t.auto}
+              </td>
               <td className="px-3 py-2">
                 <Badge tone={r.kind === 'soon' ? 'open' : 'overdue'}>{t.status[r.kind]}</Badge>
               </td>
