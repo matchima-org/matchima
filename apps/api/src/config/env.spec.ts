@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadEnv, policyFromEnv } from './env';
 
 const base = {
@@ -17,6 +19,20 @@ describe('env', () => {
       proofEscalationDays: 60,
     });
     expect(p.proofReminderDays).toEqual([23, 27, 30]);
+  });
+  it('accepts .env.example as committed (fresh clone: cp .env.example .env)', () => {
+    const example = Object.fromEntries(
+      readFileSync(join(__dirname, '../../.env.example'), 'utf8')
+        .split('\n')
+        .filter((l) => /^[A-Z_]+=/.test(l))
+        .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
+    );
+    const env = loadEnv(example);
+    expect(env.JOBS_ENABLED).toBe(true);
+    expect(env.API_DOCS_ENABLED).toBe('');
+  });
+  it('treats an empty boolean flag as its default', () => {
+    expect(loadEnv({ ...base, JOBS_ENABLED: '' }).JOBS_ENABLED).toBe(true);
   });
   it('refuses any platform fee (C5/D5)', () => {
     expect(() => loadEnv({ ...base, POLICY_PLATFORM_FEE_BPS: '100' })).toThrow(/C5/);

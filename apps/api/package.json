@@ -13,10 +13,10 @@
     "test:cov": "jest --runInBand --coverage",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "prisma generate && tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
     "richmenu:deploy": "tsx scripts/richmenu-deploy.ts",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "admin:create": "prisma generate && tsx scripts/create-admin.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -164,3 +164,12 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P10-7 | Swagger `/docs` in production | Off unless `API_DOCS_ENABLED=true` | Less attack surface | env |
 | P10-8 | Dependency upgrades for `pnpm audit` | sharp 0.35.5, @fastify/static 10.1.11, AWS SDK 3.1169.0, vitest 4.1.12; pins for postcss, effect, deepmerge-ts, content-disposition (CJS) | 0 high / 0 critical left; 2 moderate in Nest CLI build tooling | `pnpm-workspace.yaml` overrides (remove when parents are fixed) |
 | P10-9 | Prisma 6 → 7 | Not upgraded (warning about `package.json#prisma` remains) | Major upgrade outside MVP scope; the vulnerable transitive deps are pinned instead | later |
+
+## Phase 11 — Handover
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P11-1 | Fresh clone could not seed: pnpm 11 does not run `@prisma/client`'s install script | `db:seed` and `admin:create` run `prisma generate` first (as `dev`, `build`, `typecheck` already did) | Fresh-clone DoD | `apps/api/package.json` |
+| P11-2 | Empty flags copied from `.env.example` (`API_DOCS_ENABLED=`) crashed the api | Empty boolean = default; a test now loads `.env.example` as committed | Fresh-clone DoD | `config/env.ts` |
+| P11-3 | Deploy order and hosting settings | Written in `docs/DEPLOY.md` but **never executed** (no accounts / credentials) | Hard stop: no paid accounts or production deploy | PO: follow DEPLOY.md, report any step that differs |
+| P11-4 ⚑ | Launch gate | Donations must not open in production until a real slip reader is chosen and wired (`SLIP_VERIFIER`) | Fake reader trusts the file name | PO: choose provider |

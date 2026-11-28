@@ -3,9 +3,10 @@ import { DEFAULT_POLICY, EXPIRED_POLICIES, type PolicyConfig } from '@sahadhammi
 
 const bool = (d: boolean) =>
   z
-    .enum(['true', 'false', '1', '0'])
+    .enum(['true', 'false', '1', '0', ''])
     .optional()
-    .transform((v) => (v === undefined ? d : v === 'true' || v === '1'));
+    // `FLAG=` (empty, as copied from .env.example) means "use the default"
+    .transform((v) => (v === undefined || v === '' ? d : v === 'true' || v === '1'));
 
 const EnvSchema = z
   .object({
@@ -58,7 +59,8 @@ const EnvSchema = z
     POLICY_REPORT_AUTO_PAUSE: bool(DEFAULT_POLICY.reportAutoPause),
     JOBS_ENABLED: bool(true),
     /** Swagger UI at /docs. Default: on outside production, off in production. */
-    API_DOCS_ENABLED: z.enum(['true', 'false', '1', '0']).optional(),
+    // Empty = default (on outside production, off in production); see bootstrap.ts
+    API_DOCS_ENABLED: z.enum(['true', 'false', '1', '0', '']).optional(),
     /** Rich menu ids printed by `pnpm richmenu:deploy`; per-user linking after a sangha role is granted (outbox). */
     RICHMENU_LAY_ID: z.string().optional(),
     RICHMENU_SANGHA_ID: z.string().optional(),
