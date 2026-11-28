@@ -1,0 +1,120 @@
+'use client';
+import { parseBahtToSatang } from '@sahadhammika/shared';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { th } from '@/i18n/th';
+import { cn } from '@/lib/cn';
+import { baht } from '@/lib/format';
+
+const PRESETS = [10_000, 30_000, 50_000];
+
+/**
+ * Amount selection (desktop sidebar of UI-Web-Need, step 1 of UI-Mobile-Give). Amounts are integer satang;
+ * never more than the remaining amount ("Donations stop at target").
+ */
+export function AmountPicker({
+  needId,
+  remaining,
+  initial,
+  withRest = false,
+  onChange,
+  submitLabel,
+  hint,
+}: {
+  needId: string;
+  remaining: number;
+  initial?: number;
+  withRest?: boolean;
+  onChange?: (satang: number | null) => void;
+  submitLabel?: string;
+  hint?: string;
+}) {
+  const router = useRouter();
+  const presets = PRESETS.filter((p) => p <= remaining);
+  const [amount, setAmount] = useState<number | null>(
+    initial ?? (presets.includes(30_000) ? 30_000 : (presets[0] ?? remaining)),
+  );
+  const [custom, setCustom] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const pick = (v: number | null) => {
+    setAmount(v);
+    onChange?.(v);
+  };
+  const choices = [
+    ...presets.map((p) => ({ v: p, label: baht(p) })),
+    ...(withRest && remaining > 0 ? [{ v: remaining, label: th.give.rest }] : []),
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className={cn('grid gap-2', choices.length >= 4 ? 'grid-cols-4' : 'grid-cols-3')}>
+        {choices.map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            aria-pressed={amount === c.v && !custom}
+            onClick={() => {
+              setCustom('');
+              setError(null);
+              pick(c.v);
+            }}
+            className={cn(
+              'min-h-control rounded-md font-semibold',
+              amount === c.v && !custom
+                ? 'border-2 border-kasaya-deep bg-ground text-kasaya-deep'
+                : 'border border-border bg-surface text-ink',
+              c.label === th.give.rest && 'text-[14px]',
+            )}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <label className="flex flex-col gap-[6px] text-[14px] font-semibold">
+        {th.need.custom}
+        <input
+          inputMode="decimal"
+          value={custom}
+          placeholder={th.need.customHint}
+          aria-invalid={!!error || undefined}
+          onChange={(e) => {
+            setCustom(e.target.value);
+            const s = parseBahtToSatang(e.target.value);
+            if (!e.target.value) {
+              setError(null);
+              return pick(presets[0] ?? null);
+            }
+            if (s === null || s <= 0) {
+              setError(th.give.invalid);
+              return pick(null);
+            }
+            if (s > remaining) {
+              setError(`${th.need.customHint} (${baht(remaining)} บาท)`);
+              return pick(null);
+            }
+            setError(null);
+            pick(s);
+          }}
+          className={cn(
+            'min-h-control rounded-md border bg-surface px-[14px] text-[16px] font-normal',
+            error ? 'border-alert' : 'border-border',
+          )}
+        />
+        {error && <span className="text-[13px] font-normal text-alert">{error}</span>}
+      </label>
+      {submitLabel && (
+        <>
+          <button
+            type="button"
+            disabled={!amount}
+            onClick={() => amount && router.push(`/needs/${needId}/give?amount=${amount}`)}
+            className="flex min-h-[52px] items-center justify-center rounded-md bg-kasaya-deep text-[17px] font-semibold text-surface disabled:bg-line disabled:text-ink-muted"
+          >
+            {submitLabel}
+          </button>
+          {hint && <span className="text-center text-[13px] text-ink-muted">{hint}</span>}
+        </>
+      )}
+    </div>
+  );
+}

@@ -547,3 +547,13 @@ it('donor follows and unfollows a temple', async () => {
   await t.http().delete(`/v1/me/follows/${w.templeId}`).set(bearer(tok)).expect(204);
   expect((await t.http().get('/v1/me/follows').set(bearer(tok)).expect(200)).body).toEqual([]);
 });
+
+it('optional query params may be omitted (regression: /v1/temples without ?q)', async () => {
+  await t.http().get('/v1/temples').expect(200);
+  await t.http().get('/v1/needs').expect(200);
+  await t
+    .http()
+    .get('/v1/temples')
+    .query({ q: 'x'.repeat(81) })
+    .expect(400);
+});

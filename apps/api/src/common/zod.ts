@@ -6,7 +6,9 @@ import { z, type ZodType } from 'zod';
 export class ZodPipe<T extends ZodType> implements PipeTransform<unknown, z.infer<T>> {
   constructor(private readonly schema: T) {}
   transform(value: unknown): z.infer<T> {
-    const r = this.schema.safeParse(value ?? {});
+    // Missing optional params stay undefined; a missing body/query object is validated as {} (so defaults apply).
+    let r = this.schema.safeParse(value);
+    if (!r.success && value === undefined) r = this.schema.safeParse({});
     if (!r.success) {
       throw new BadRequestException({
         code: 'VALIDATION',

@@ -10,6 +10,7 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
   transpilePackages: ['@sahadhammika/shared'],
   images: {
     remotePatterns: [

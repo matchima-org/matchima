@@ -41,7 +41,7 @@ export class PublicService {
       pausedAt: null,
       deadline: { gt: now },
       temple: { status: 'VERIFIED', ...(q.province ? { province: q.province } : {}) },
-      ...(q.category ? { category: q.category } : {}),
+      ...(q.category?.length ? { category: { in: q.category } } : {}),
       ...(q.templeId ? { templeId: q.templeId } : {}),
       ...(q.closingSoon ? { deadline: { gt: now, lte: addDays(now, 7) } } : {}),
       ...(q.q

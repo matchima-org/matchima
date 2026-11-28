@@ -3,8 +3,13 @@ import { NEED_CATEGORIES, NEED_TYPES, ENDORSEMENT_DECISIONS, DECISIONS } from '.
 import { BoolQuery, Id, IsoDate, MAX_SATANG, PageQuery, Satang, ThaiText } from './common';
 
 export const NEED_SORTS = ['deadline', 'remaining', 'newest'] as const;
+/** Comma-separated list in the query string (`?category=MEDICAL,UTILITIES`). */
+const CategoryList = z.preprocess(
+  (v) => (typeof v === 'string' ? v.split(',').filter(Boolean) : v),
+  z.array(z.enum(NEED_CATEGORIES)).max(NEED_CATEGORIES.length),
+);
 export const NeedListQuery = PageQuery.extend({
-  category: z.enum(NEED_CATEGORIES).optional(),
+  category: CategoryList.optional(),
   province: z.string().max(80).optional(),
   taxDeductible: BoolQuery.optional(),
   closingSoon: BoolQuery.optional(),

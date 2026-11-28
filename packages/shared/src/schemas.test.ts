@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CreateNeedBody,
   NeedDecisionBody,
+  NeedListQuery,
   isInstitutionalAccountName,
   ReceiverAccountInput,
   IdentitySubmitBody,
@@ -9,7 +10,6 @@ import {
   ReceiverChangeBody,
   GiveIntentBody,
   SlipUploadFields,
-  NeedListQuery,
 } from './index';
 import { needStatusBadge, NEED_STATUSES, DEFAULT_POLICY } from './index';
 
@@ -182,5 +182,16 @@ describe('labels & policy', () => {
     expect(DEFAULT_POLICY.templeFundEnabled).toBe(false);
     expect(DEFAULT_POLICY.proofDueDays).toBe(30);
     expect(DEFAULT_POLICY.proofEscalationDays).toBe(60);
+  });
+});
+
+describe('NeedListQuery', () => {
+  it('parses comma-separated categories and rejects unknown ones', () => {
+    expect(NeedListQuery.parse({ category: 'MEDICAL,UTILITIES' }).category).toEqual([
+      'MEDICAL',
+      'UTILITIES',
+    ]);
+    expect(NeedListQuery.parse({}).category).toBeUndefined();
+    expect(NeedListQuery.safeParse({ category: 'MEDICAL,NOPE' }).success).toBe(false);
   });
 });

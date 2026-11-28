@@ -72,3 +72,21 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P4-11 | Audit CSV | Max 10 000 rows per export, UTF-8 BOM (Excel + Thai), formula-injection escaped; the export itself is audited | A5 | `AdminService.auditCsv` |
 | P4-12 | Fake slip verifier input | Reads amount/ref/account from the **file name** (`slip_amt-300.00_ref-ABC123.jpg`) | Lets demo + e2e drive every branch without a provider | `FakeSlipVerifier` |
 | P4-13 | Proof that does not yet satisfy the rules (e.g. MATERIAL without delivery photo) | Rows are stored (append-only) and the response says what is missing; the Need moves to FULFILLED when complete | Steward may upload in several sittings | `SanghaNeedsService.submitProof` |
+
+## Phase 5 — Donor web
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P5-1 ⚑ | Design shows "ลดหย่อนภาษีได้" badges in **bodhi green**; design README says bodhi is only for "ตรวจสอบแล้ว" | Tax badge uses the **kasaya-deep outline** (`info` tone). Green stays reserved for verified/proof | README rule is explicit; a tax label is a fact about the receiver, not a verification | `components/ui/badge.tsx` |
+| P5-2 | Colours `#E6DFD0` (photo placeholder) and `#F3EDE1` (section / selected amount) are not in `tokens.json` | Replaced with `ground` + `line` outline (the brand book's placeholder spec) and `surface` | Tailwind theme must map 1:1 to tokens | add tokens if the PO wants them |
+| P5-3 ⚑ | UI-Web-About says "ระบบจะ**พัก**รายการระหว่างตรวจสอบ" after a report; `POLICY_REPORT_AUTO_PAUSE` default is off | Copy changed to "ทีมตรวจจะพิจารณาและพักรายการหากจำเป็น" (health-data reports always pause, P4-10) | Copy must match behaviour | `i18n/th.ts` `about.reportBody` |
+| P5-4 ⚑ | About page "ผู้ร่วมกำกับดูแล" (monk advisor, legal adviser, partner foundation) and platform fee (D5) | Shown as "รอประกาศ" and "ไม่หักจากยอดร่วมบุญ" | Names not in repo; fee is 0 by config | `i18n/th.ts` |
+| P5-5 | Home "ใกล้ครบกำหนด" grid | Shows the 6 nearest deadlines (urgent first), not strictly ≤ 7 days | Pilot data is sparse; an almost-empty grid looks broken | `app/page.tsx` |
+| P5-6 ⚑ | Pages without a hi-fi screen: `/temples` (header link "วัดในเครือข่าย"), `/report`, `/login`, `/privacy`, `/terms`, `/contact`, 404/error | Built from Design System parts; legal pages are marked as drafts | Design README: use existing components and tell the PO | — |
+| P5-7 | Category filter | Multi-select (checkboxes) as in UI-Web-Needs; api `category` accepts a comma list | Design | `NeedListQuery` |
+| P5-8 | Mobile "โหลดเพิ่ม" | Link to the next page (server-rendered), not infinite append | Works without JS; simpler | `app/needs/page.tsx` |
+| P5-9 | Web session | BFF: api tokens in httpOnly SameSite=Lax cookies; browser mutations go through `/bff/*` with a double-submit CSRF header + Origin check; web never calls the DB | CLAUDE.md §7 | `lib/session.ts`, `app/bff` |
+| P5-10 | Sharing | "แชร์ทาง LINE" uses LINE's public share URL (user-initiated link, no SDK/tracking) | No third-party script | `share-buttons.tsx` |
+| P5-11 | OG image font | IBM Plex Sans Thai Looped SemiBold TTF (SIL OFL) committed in `apps/web/assets/fonts` with its licence | OG renderer can't use woff2 or Google Fonts at runtime | — |
+| P5-12 | Need evidence (invoice/quotation) | Listed as links under the gallery, not shown as photos | Evidence may be PDF | `app/needs/[id]/page.tsx` |
+| P5-13 | Account number on the QR card | Full juristic account number shown under the QR (P4-2) | Donors without QR support can transfer manually | `give-flow.tsx` |
