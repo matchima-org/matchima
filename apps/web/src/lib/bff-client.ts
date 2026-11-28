@@ -20,7 +20,7 @@ export class BffError extends Error {
 
 export async function bff<T>(
   path: string,
-  init: { method?: string; json?: unknown; form?: FormData } = {},
+  init: { method?: string; json?: unknown; form?: FormData; base?: '/bff' | '/bff-admin' } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json', [CSRF_HEADER]: csrf() };
   let body: BodyInit | undefined;
@@ -28,7 +28,7 @@ export async function bff<T>(
     headers['content-type'] = 'application/json';
     body = JSON.stringify(init.json);
   } else if (init.form) body = init.form;
-  const res = await fetch(`/bff${path}`, {
+  const res = await fetch(`${init.base ?? '/bff'}${path}`, {
     method: init.method ?? (body ? 'POST' : 'GET'),
     headers,
     body,
@@ -40,3 +40,7 @@ export async function bff<T>(
   }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
+
+/** Verifier calls go through /bff-admin (admin cookie, admin/* paths only). */
+export const adminBff = <T>(path: string, init: { method?: string; json?: unknown } = {}) =>
+  bff<T>(path, { ...init, base: '/bff-admin' });

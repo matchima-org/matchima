@@ -70,3 +70,30 @@ export const PNG = Buffer.from(
   'base64',
 );
 export const file = (name: string) => ({ name, mimeType: 'image/png', buffer: PNG });
+
+/** Browser-session call through /bff (what the UI does), with the CSRF double-submit header. */
+export async function bffCall(page: Page, method: 'POST' | 'GET', path: string, data?: unknown, multipart?: Record<string, string | { name: string; mimeType: string; buffer: Buffer }>) {
+  const csrf = (await page.context().cookies()).find((c) => c.name === 'sd_csrf')?.value ?? '';
+  const r = await page.request.fetch(`/bff${path}`, { method, headers: { 'x-sd-csrf': csrf }, ...(multipart ? { multipart } : data !== undefined ? { data } : {}) });
+  if (!r.ok()) throw new Error(`${method} ${path}: ${r.status()} ${await r.text()}`);
+  return r.status() === 204 ? null : r.json();
+}
+
+/** Signs in to /admin through the real login form once per worker, then reuses that Verifier session. */
+const uiSessions = new Map<string, { name: string; value: string }[]>();
+export async function adminLoginUi(page: Page, email: string) {
+  const cached = uiSessions.get(email);
+  if (cached) {
+    const url = new URL(page.url().startsWith('http') ? page.url() : 'http://localhost:3000');
+    await page.context().addCookies(cached.map((c) => ({ ...c, url: (process.env.E2E_BASE_URL ?? url.origin) })));
+    await page.goto('/admin');
+    return;
+  }
+  await page.goto('/admin/login');
+  await page.getByLabel('อีเมล').fill(email);
+  await page.getByLabel('รหัสผ่าน').fill(ADMIN.password);
+  await page.getByLabel('รหัส 2FA (6 หลัก)').fill(totp(ADMIN.totpSecret));
+  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
+  await page.waitForURL((u) => u.pathname === '/admin');
+  uiSessions.set(email, (await page.context().cookies()).filter((c) => c.name === 'sd_adm' || c.name === 'sd_csrf').map(({ name, value }) => ({ name, value })));
+}

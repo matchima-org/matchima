@@ -30,3 +30,15 @@ export const LIFF_ROUTES = [
   { name: 'liff-T4-proof', path: '/liff/temple/proof/seed-need-funded', login: 'seed-t1-steward' },
   { name: 'liff-T5-members', path: '/liff/temple/members', login: 'seed-t1-abbot' },
 ] as const;
+
+/** Verifier console (desktop only, 1440px). */
+export const ADMIN_ROUTES = [
+  { name: 'admin-A1-queue', path: '/admin?id=seed-need-endorsed-medical' },
+  { name: 'admin-A1-proofs', path: '/admin?tab=proofs&id=seed-need-fulfilled' },
+  { name: 'admin-A2-identity', path: '/admin/identities' },
+  { name: 'admin-A2-receivers', path: '/admin/identities?tab=receivers' },
+  { name: 'admin-A3-slips', path: '/admin/slips' },
+  { name: 'admin-A4-overdue', path: '/admin/overdue' },
+  { name: 'admin-A5-audit', path: '/admin/audit' },
+  { name: 'admin-reports', path: '/admin/reports' },
+] as const;

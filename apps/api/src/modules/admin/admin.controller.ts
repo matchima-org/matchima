@@ -47,6 +47,11 @@ export class AdminController {
   needQueue() {
     return this.svc.needQueue();
   }
+  @Get('proofs')
+  proofQueue() {
+    return this.svc.proofQueue();
+  }
+
   @Get('needs/:id')
   need(@Param('id', IdP) id: string) {
     return this.svc.needForReview(id);
@@ -165,8 +170,9 @@ export class AdminController {
 
   // A4
   @Get('overdue')
-  overdue() {
-    return this.svc.overdue();
+  async overdue() {
+    const [overdue, soon] = await Promise.all([this.svc.overdue(), this.svc.dueSoon()]);
+    return { overdue, soon };
   }
   @Post('follow-ups')
   @ApiZodBody(FollowUpBody)

@@ -79,8 +79,10 @@ export class AdminService {
       this.prisma.receiverChangeRequest.count({ where: { status: 'PENDING' } }),
       this.prisma.report.count({ where: { status: 'OPEN' } }),
     ]);
+    const proofs = await this.prisma.need.count({ where: { status: 'FULFILLED' } });
     return {
       needs,
+      proofs,
       identities,
       slips,
       temples,
@@ -561,11 +563,70 @@ export class AdminService {
           daysOverdue,
           escalated: ps.escalate || !!n.escalatedAt,
           overdue: ps.overdue,
+          daysLeft: ps.daysLeft,
+          blocked: ps.overdue,
           followUps: n.followUps,
         };
       })
       .filter((n) => n.overdue)
       .sort((a, b) => b.daysOverdue - a.daysOverdue);
+  }
+
+  /** UI-A4 "ใกล้ครบกำหนด (≤ 7 วัน)": funded, no proof yet, due within the window. */
+  async dueSoon(withinDays = 7) {
+    const now = this.clock.now();
+    const rows = await this.prisma.need.findMany({
+      where: { status: { in: ['FUNDED', 'EXPIRED'] } },
+      include: {
+        temple: { select: { id: true, name: true, province: true } },
+        donations: { select: { donorId: true, amountSatang: true } },
+        followUps: { orderBy: { createdAt: 'desc' }, take: 3 },
+      },
+    });
+    return rows
+      .map((n) => {
+        const raised = netRaised(n.donations);
+        const ps = proofState(
+          { status: n.status, fundedAt: n.fundedAt, expiredAt: n.expiredAt, raisedSatang: raised },
+          now,
+          this.policy,
+        );
+        return {
+          id: n.id,
+          title: n.title,
+          temple: n.temple,
+          raisedSatang: raised,
+          dueAt: ps.dueAt?.toISOString() ?? null,
+          daysLeft: ps.daysLeft,
+          followUps: n.followUps,
+          overdue: ps.overdue,
+        };
+      })
+      .filter((n) => !n.overdue && n.daysLeft !== null && n.daysLeft <= withinDays)
+      .sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
+  }
+
+  /** UI-A1 "หลักฐานรอปิด": proof submitted (FULFILLED), waiting for a Verifier to close. */
+  async proofQueue() {
+    const rows = await this.prisma.need.findMany({
+      where: { status: 'FULFILLED' },
+      orderBy: { fulfilledAt: 'asc' },
+      include: {
+        temple: { select: { id: true, name: true, province: true, status: true } },
+        createdBy: { select: { displayName: true } },
+      },
+    });
+    return rows.map((n) => ({
+      id: n.id,
+      title: n.title,
+      type: n.type,
+      category: n.category,
+      urgent: n.urgent,
+      targetSatang: n.targetSatang,
+      endorsedAt: n.fulfilledAt?.toISOString() ?? null,
+      temple: n.temple,
+      createdBy: n.createdBy.displayName,
+    }));
   }
 
   async followUp(actor: Actor, body: z.infer<typeof FollowUpBody>) {
@@ -625,7 +686,30 @@ export class AdminService {
       }),
       this.prisma.auditLog.count({ where }),
     ]);
-    return { items, total, page: q.page, pageSize: q.pageSize };
+    return { items: await this.withNames(items), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  /** Human-readable actor and target names for the audit table (read-only lookup, nothing is changed). */
+  private async withNames<T extends { actorId: string | null; entityType: string; entityId: string }>(rows: T[]) {
+    const ids = (type: string) => [...new Set(rows.filter((r) => r.entityType === type).map((r) => r.entityId))];
+    const [users, needs, temples] = await Promise.all([
+      this.prisma.user.findMany({
+        where: { id: { in: [...new Set(rows.map((r) => r.actorId).filter((x): x is string => !!x)), ...ids('User')] } },
+        select: { id: true, displayName: true },
+      }),
+      this.prisma.need.findMany({ where: { id: { in: ids('Need') } }, select: { id: true, title: true } }),
+      this.prisma.temple.findMany({ where: { id: { in: ids('Temple') } }, select: { id: true, name: true } }),
+    ]);
+    const name = new Map<string, string>([
+      ...users.map((u) => [u.id, u.displayName] as const),
+      ...needs.map((n) => [n.id, n.title] as const),
+      ...temples.map((t) => [t.id, t.name] as const),
+    ]);
+    return rows.map((r) => ({
+      ...r,
+      actorName: r.actorId ? (name.get(r.actorId) ?? null) : null,
+      targetName: name.get(r.entityId) ?? null,
+    }));
   }
 
   async auditCsv(actor: Actor, q: AuditQuery) {

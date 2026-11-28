@@ -468,7 +468,8 @@ describe('temple blocked by overdue proof; suspended temple; reports', () => {
       .get('/v1/admin/overdue')
       .set(bearer(await t.adminLogin(w.verifierA)))
       .expect(200);
-    expect(od.body.map((x: { id: string }) => x.id)).toContain(n.id);
+    expect(od.body.overdue.map((x: { id: string }) => x.id)).toContain(n.id);
+    expect(od.body.soon.map((x: { id: string }) => x.id)).not.toContain(n.id);
   });
 
   it('report of exposed health data pauses the Need immediately; anonymous reports allowed', async () => {

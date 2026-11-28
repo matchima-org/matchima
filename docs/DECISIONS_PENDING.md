@@ -108,3 +108,18 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P6-11 | Members see the receiving account as name + bank + last 4 digits only | `GET /v1/temples/:id/profile` never returns the full number | Members don't need it; changes go through 2 Verifiers | `onboarding.service.ts` |
 | P6-12 | Silent session refresh | Next middleware rotates the refresh cookie when the 15-min access cookie is gone | LIFF sessions stay open for long | `src/middleware.ts` |
 | P6-13 | E2E runs against the dev DB | Each run adds one fresh LINE user + one endorsed Need titled `…e2e-<hex>`; `pnpm db:seed` does not remove them | No reset allowed (BUILD_MVP rule) | use a separate DB for e2e in CI |
+
+## Phase 7 — Admin
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P7-1 | Admin session is a separate cookie `sd_adm` (httpOnly, SameSite=Strict, no refresh) and a separate proxy `/bff-admin` that forwards only `admin/*`, GET/POST, JSON ≤ 64 KB | Verifier token never travels through the donor/LIFF proxy | Narrow blast radius for the most privileged session | `app/bff-admin`, `lib/session.ts` |
+| P7-2 | UI-A1 nav items "Need ทั้งหมด" and "มูลนิธิพันธมิตร" not built | Sidebar: queue, identities, slips, overdue, reports, audit | No PRD requirement or api for browsing all Needs / managing foundations in MVP | PO: confirm if needed |
+| P7-3 | Reports page (`/admin/reports`) has no hi-fi screen | Built with design-system parts (cards + note + resolve/dismiss) | Reports endpoint exists (Phase 4); Verifiers need a place to act on them | PO/design: add a screen |
+| P7-4 | "ติดต่อผู้บริจาค" button in UI-A3 omitted | Slip detail has image, amounts, resolve actions only | The platform has no channel to a donor other than LINE notifications (Phase 8) | PO: confirm |
+| P7-5 | Pause/unpause and temple suspension have api endpoints but no buttons in the console | Only available via api | Not in UI-A1…A5; reports with HEALTH_DATA_EXPOSED auto-pause | PO: where should these buttons live |
+| P7-6 | Document links open a signed URL in a new tab; each click is a new `document.view` AuditLog row | "เปิดอีกครั้ง" link shown because the URL expires quickly | C6: every view logged | `components/admin/actions.tsx` |
+| P7-7 | Approve is disabled until every checklist item is ticked; changes/reject need a note | Same rules re-checked by the shared Zod schema in the api | Checklist is the Verifier's evidence | — |
+| P7-8 | Receiving-account change list shows the proposed account name + last 4 digits; full number only in the detail panel | — | Enough to tell requests apart without exposing numbers in lists | — |
+| P7-9 | E2E tests reuse one Verifier session per worker | The api's admin login limit (5/min) stays on during tests | Don't weaken rate limits for tests | `e2e/helpers.ts` |
+| P7-10 | Overdue screen "ใกล้ครบกำหนด" = due within 7 days | `GET /admin/overdue` returns `{overdue, soon}` | UI-A4 shows the group; PRD gives no number | PO: confirm 7 days |

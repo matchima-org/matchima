@@ -1,6 +1,6 @@
 import 'server-only';
 import { API_URL } from './env';
-import { accessToken } from './session';
+import { accessToken, adminToken } from './session';
 
 export class ApiError extends Error {
   constructor(
@@ -15,19 +15,19 @@ export class ApiError extends Error {
 /** Server-side call to the api. Public reads are cached briefly; authenticated reads never are. */
 export async function api<T>(
   path: string,
-  init: RequestInit & { auth?: boolean; revalidate?: number } = {},
+  init: RequestInit & { auth?: boolean; admin?: boolean; revalidate?: number } = {},
 ): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('accept', 'application/json');
-  if (init.auth) {
-    const tok = await accessToken();
+  if (init.auth || init.admin) {
+    const tok = init.admin ? await adminToken() : await accessToken();
     if (!tok) throw new ApiError(401, 'UNAUTHENTICATED', 'กรุณาเข้าสู่ระบบ');
     headers.set('authorization', `Bearer ${tok}`);
   }
   const res = await fetch(`${API_URL}/v1${path}`, {
     ...init,
     headers,
-    ...(init.auth
+    ...(init.auth || init.admin
       ? { cache: 'no-store' as const }
       : { next: { revalidate: init.revalidate ?? 30 } }),
   });

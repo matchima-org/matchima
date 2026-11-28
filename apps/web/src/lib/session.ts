@@ -10,6 +10,8 @@ export const ACCESS = 'sd_at';
 export const REFRESH = 'sd_rt';
 export const CSRF = 'sd_csrf';
 export const CSRF_HEADER = 'x-sd-csrf';
+/** Verifier session (separate audience, no refresh: sign in again after ADMIN_SESSION_TTL). */
+export const ADMIN = 'sd_adm';
 
 const secure = process.env.NODE_ENV === 'production';
 
@@ -41,4 +43,25 @@ export async function accessToken(): Promise<string | null> {
 }
 export async function refreshToken(): Promise<string | null> {
   return (await cookies()).get(REFRESH)?.value ?? null;
+}
+
+export async function setAdminSession(token: string, ttlSeconds: number) {
+  const jar = await cookies();
+  jar.set(ADMIN, token, { httpOnly: true, secure, sameSite: 'strict', path: '/', maxAge: ttlSeconds });
+  if (!jar.get(CSRF))
+    jar.set(CSRF, randomBytes(24).toString('base64url'), {
+      httpOnly: false,
+      secure,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 30 * 24 * 3600,
+    });
+}
+
+export async function clearAdminSession() {
+  (await cookies()).delete(ADMIN);
+}
+
+export async function adminToken(): Promise<string | null> {
+  return (await cookies()).get(ADMIN)?.value ?? null;
 }

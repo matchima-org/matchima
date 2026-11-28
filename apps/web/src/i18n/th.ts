@@ -1,3 +1,4 @@
+import { admin } from './th-admin';
 import { liff } from './th-liff';
 /**
  * All donor-web copy in one place (i18n-ready; only `th` exists). Wording rules: docs/design/README.md
@@ -253,6 +254,7 @@ export const th = {
     error: 'เข้าสู่ระบบไม่สำเร็จ',
   },
   liff,
+  admin,
   errors: {
     generic: 'เกิดข้อผิดพลาด กรุณาลองใหม่',
     notFound: 'ไม่พบหน้าที่ต้องการ',
