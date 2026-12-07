@@ -55,7 +55,7 @@ flowchart LR
 Requirements: Node 22+, pnpm 11 (`corepack enable`), Docker.
 
 ```bash
-git clone https://github.com/sahadhammika/sahadhammika.git && cd sahadhammika
+git clone https://github.com/matchima-org/matchima.git && cd matchima
 pnpm install
 
 # Postgres 16 (+ test database) and S3-compatible storage (SeaweedFS on :9100)
