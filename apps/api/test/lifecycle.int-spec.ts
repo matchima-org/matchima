@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { DEFAULT_POLICY } from '@sahadhammika/shared';
+import { DEFAULT_POLICY } from '@matchima/shared';
 import { AuditService } from '../src/common/audit.service';
 import { PrismaService } from '../src/common/prisma.service';
 import { ENV, POLICY } from '../src/config/config.module';

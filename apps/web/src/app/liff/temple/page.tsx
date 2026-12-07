@@ -2,7 +2,7 @@ import {
   NEED_CATEGORY_LABEL,
   type SanghaNeedRow,
   type SanghaTempleProfile,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';

@@ -30,7 +30,7 @@ export async function configureApp(app: NestFastifyApplication, env: Env) {
     : env.NODE_ENV !== 'production';
   if (!docs) return app;
   const doc = new DocumentBuilder()
-    .setTitle('Sahadhammika API')
+    .setTitle('Matchima API')
     .setDescription('Sangha Needs Board. The platform never holds or moves money (C5).')
     .setVersion('0.1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer' }, 'user')

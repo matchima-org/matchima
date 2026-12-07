@@ -1,5 +1,5 @@
 {
-  "name": "@sahadhammika/api",
+  "name": "@matchima/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -35,7 +35,7 @@
     "@nestjs/swagger": "11.4.8",
     "@nestjs/throttler": "6.8.0",
     "@prisma/client": "6.19.3",
-    "@sahadhammika/shared": "workspace:*",
+    "@matchima/shared": "workspace:*",
     "bcryptjs": "3.0.3",
     "fastify": "5.12.8",
     "otplib": "12.0.1",

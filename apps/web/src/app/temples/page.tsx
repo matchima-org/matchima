@@ -1,4 +1,4 @@
-import { TEMPLE_KIND_LABEL, type TempleKind } from '@sahadhammika/shared';
+import { TEMPLE_KIND_LABEL, type TempleKind } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shell } from '@/components/site/shell';

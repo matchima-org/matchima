@@ -1,11 +1,11 @@
-import { NEED_CATEGORY_SHORT, TAX_BADGE, type NeedCardView } from '@sahadhammika/shared';
+import { NEED_CATEGORY_SHORT, TAX_BADGE, type NeedCardView } from '@matchima/shared';
 import Link from 'next/link';
 import { th } from '@/i18n/th';
 import { baht, daysLeft } from '@/lib/format';
 import { Badge } from '../ui/badge';
 import { Photo } from '../ui/photo';
 import { ProgressBar } from '../ui/progress';
-import { fundedPercent, remainingSatang } from '@sahadhammika/shared';
+import { fundedPercent, remainingSatang } from '@matchima/shared';
 
 /**
  * NeedCard (components/NeedCard): whole card is one link. Fixed order: meta (type · province · time left) → title →

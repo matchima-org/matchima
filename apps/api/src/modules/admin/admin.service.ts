@@ -8,9 +8,9 @@ import {
   type ReceiverChangeBody,
   type ReportBody,
   isInstitutionalAccountName,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import type { z } from 'zod';
-import type { FollowUpBody, TempleDecisionBody } from '@sahadhammika/shared';
+import type { FollowUpBody, TempleDecisionBody } from '@matchima/shared';
 import { POLICY } from '../../config/config.module';
 import { AuditService } from '../../common/audit.service';
 import { PrismaService, type Tx } from '../../common/prisma.service';

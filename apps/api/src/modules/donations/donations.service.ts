@@ -8,7 +8,7 @@ import {
   type PolicyConfig,
   type SlipResolveBody,
   type SlipReviewItem,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { createHash } from 'node:crypto';
 import { POLICY } from '../../config/config.module';
 import { AuditService } from '../../common/audit.service';

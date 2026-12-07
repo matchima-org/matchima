@@ -1,4 +1,4 @@
-import type { ExpiredPolicy, NeedStatus, NeedType } from '@sahadhammika/shared';
+import type { ExpiredPolicy, NeedStatus, NeedType } from '@matchima/shared';
 import { activePosition, type Actor } from './actor';
 import { DomainError } from './errors';
 

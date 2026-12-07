@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import type { MemberPosition } from '@sahadhammika/shared';
+import type { MemberPosition } from '@matchima/shared';
 import type { AuthedRequest } from '../../common/request';
 import { DomainError } from '../../domain/errors';
 import { ActorService } from './actor.service';

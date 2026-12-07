@@ -3,8 +3,8 @@
  * Vinaya rule: monk-facing wording never asks for money ("ขอเงิน"): use "แจ้งความต้องการ", "ปัจจัยเข้าบัญชีวัด".
  */
 export const liff = {
-  welcome: 'ยินดีต้อนรับสู่ Sahadhammika',
-  tagline: 'สหธรรมิก · ผู้มีการประพฤติธรรมร่วมกัน',
+  welcome: 'ยินดีต้อนรับสู่ Matchima',
+  tagline: 'มัชฌิมา · การเกื้อกูลกันด้วยศรัทธา',
   roleTitle: 'ท่านใช้งานในฐานะ',
   lay: ['ญาติโยม', 'ร่วมบุญตามที่วัดขาดแคลน และติดตามผล'],
   sangha: ['พระสงฆ์ / ผู้ดูแลวัด', 'แจ้งความต้องการ และจัดการรายการของวัด'],
@@ -185,7 +185,7 @@ export const liff = {
     inviteNote: 'ผู้ใช้รหัสยังต้องรอเจ้าอาวาสหรือไวยาวัจกรอนุมัติ',
     identityPending: 'รอทีมตรวจ',
     shareText: (temple: string, code: string) =>
-      `รหัสเชิญเข้าร่วม ${temple} บน Sahadhammika: ${code} (ใช้ได้ 7 วัน)`,
+      `รหัสเชิญเข้าร่วม ${temple} บน Matchima: ${code} (ใช้ได้ 7 วัน)`,
   },
   register: {
     title: 'ลงทะเบียนวัด',

@@ -1,4 +1,4 @@
-import { NEED_CATEGORY_LABEL, NEED_CHECKLIST, type NeedCategory } from '@sahadhammika/shared';
+import { NEED_CATEGORY_LABEL, NEED_CHECKLIST, type NeedCategory } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { ChecklistDecision, DocButton, NoteActions } from '@/components/admin/actions';
 import { AdminShell, Panel, RowLink, Table, Tabs } from '@/components/admin/shell';

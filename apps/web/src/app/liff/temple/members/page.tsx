@@ -1,4 +1,4 @@
-import type { SanghaTempleProfile, TempleMemberRow } from '@sahadhammika/shared';
+import type { SanghaTempleProfile, TempleMemberRow } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { LiffFrame } from '@/components/liff/frame';

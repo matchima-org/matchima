@@ -1,4 +1,4 @@
-import type { SanghaNeedRow } from '@sahadhammika/shared';
+import type { SanghaNeedRow } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';

@@ -1,4 +1,4 @@
-import type { SanghaTempleProfile } from '@sahadhammika/shared';
+import type { SanghaTempleProfile } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { LiffFrame, Notice } from '@/components/liff/frame';

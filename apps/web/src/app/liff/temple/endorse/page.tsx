@@ -1,4 +1,4 @@
-import type { SanghaTempleProfile } from '@sahadhammika/shared';
+import type { SanghaTempleProfile } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';

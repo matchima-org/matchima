@@ -1,6 +1,6 @@
 /**
  * Creates (or resets) a Verifier account with password + TOTP. Prints the otpauth:// URI to scan once.
- * Usage: pnpm --filter @sahadhammika/api admin:create -- --email someone@example.org --name "ชื่อผู้ตรวจ"
+ * Usage: pnpm --filter @matchima/api admin:create -- --email someone@example.org --name "ชื่อผู้ตรวจ"
  * The password is read from ADMIN_PASSWORD (never pass it as an argument: shell history).
  */
 import { PrismaClient } from '@prisma/client';
@@ -46,7 +46,7 @@ async function main() {
     },
   });
   console.info(`Verifier ${email} ready. Scan this in an authenticator app (shown once):`);
-  console.info(authenticator.keyuri(email, 'Sahadhammika', secret));
+  console.info(authenticator.keyuri(email, 'Matchima', secret));
   await prisma.$disconnect();
 }
 void main();

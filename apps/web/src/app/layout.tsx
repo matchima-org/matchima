@@ -6,7 +6,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Sahadhammika · สหธรรมิก', template: '%s · Sahadhammika' },
+  title: { default: 'Matchima · มัชฌิมา', template: '%s · Matchima' },
   description: 'แพลตฟอร์มร่วมบุญที่ตรวจสอบได้ ร่วมบุญตรงกับสิ่งที่วัดขาดแคลนจริง เงินเข้าบัญชีวัดโดยตรง',
   icons: {
     icon: [

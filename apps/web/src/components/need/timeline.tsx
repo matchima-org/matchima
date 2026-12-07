@@ -1,4 +1,4 @@
-import type { NeedDetailView } from '@sahadhammika/shared';
+import type { NeedDetailView } from '@matchima/shared';
 import { th } from '@/i18n/th';
 import { cn } from '@/lib/cn';
 import { thaiDate } from '@/lib/format';

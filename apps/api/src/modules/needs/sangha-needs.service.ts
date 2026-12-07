@@ -8,7 +8,7 @@ import type {
   ProofBody,
   SanghaNeedRow,
   UpdateNeedBody,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { POLICY } from '../../config/config.module';
 import { AuditService } from '../../common/audit.service';
 import { PrismaService, type Tx } from '../../common/prisma.service';

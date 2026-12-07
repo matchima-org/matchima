@@ -1,4 +1,4 @@
-import { NEED_CATEGORIES, NEED_CATEGORY_LABEL } from '@sahadhammika/shared';
+import { NEED_CATEGORIES, NEED_CATEGORY_LABEL } from '@matchima/shared';
 import { th } from '@/i18n/th';
 import type { NeedFilters } from '@/lib/needs-query';
 import { Checkbox, Select } from '../ui/field';

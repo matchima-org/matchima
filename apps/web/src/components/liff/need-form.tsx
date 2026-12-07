@@ -4,7 +4,7 @@ import {
   NEED_CATEGORY_LABEL,
   type NeedCategory,
   type NeedType,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';

@@ -1,4 +1,4 @@
-# Deploy — Sahadhammika MVP
+# Deploy — Matchima MVP
 
 Target: **web on Vercel**, **api on Railway (Singapore)**, **PostgreSQL on Neon**, **files on Cloudflare R2**, **LINE**
 for login, LIFF and messages. Everything is configured through environment variables; nothing in the code is
@@ -9,22 +9,22 @@ provider-specific except the S3 API (R2 speaks it), so the api can run anywhere 
 
 ## 0. Before you start
 
-- A domain for the web app, e.g. `sahadhammika.org` (web) and `api.sahadhammika.org` (api). Not registered yet (PRD D6).
+- A domain for the web app, e.g. `matchima.org` (web) and `api.matchima.org` (api). Not registered yet (PRD D6).
 - Two people for the Verifier role (two-person rules need two different Verifiers).
 - Generate secrets: `openssl rand -base64 48` (twice: `JWT_SECRET`, `ADMIN_JWT_SECRET`).
 
 ## 1. Neon (PostgreSQL)
 
 1. Create a project in region **AWS Asia Pacific (Singapore)**, Postgres 16.
-2. Create database `sahadhammika`. Copy the **pooled** connection string with `?sslmode=require` → `DATABASE_URL`.
+2. Create database `matchima`. Copy the **pooled** connection string with `?sslmode=require` → `DATABASE_URL`.
 3. Do not create the tables yourself: the api applies migrations on every start (`prisma migrate deploy`, never destructive).
 4. Never run `pnpm db:reset` or `prisma migrate reset` against Neon: it drops all data, including append-only records.
 
 ## 2. Cloudflare R2 (files)
 
-1. Create two buckets: `sahadhammika-public` (proof photos, need photos, receipts) and `sahadhammika-private`
+1. Create two buckets: `matchima-public` (proof photos, need photos, receipts) and `matchima-private`
    (identity documents, medical documents, slips, passbooks).
-2. Public bucket only: enable public access through a custom domain (e.g. `files.sahadhammika.org`) or the
+2. Public bucket only: enable public access through a custom domain (e.g. `files.matchima.org`) or the
    `r2.dev` URL → `S3_PUBLIC_BASE_URL`. **The private bucket must never be public** (C6); it is read only through
    short-lived signed URLs issued to Verifiers.
 3. Create an R2 API token with *Object Read & Write* on both buckets → `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
@@ -36,8 +36,8 @@ provider-specific except the S3 API (R2 speaks it), so the api can run anywhere 
 You need one **LINE Login channel** (with a LIFF app) and one **Messaging API channel** (the Official Account),
 under the same provider so user IDs match.
 
-1. LINE Developers → create a Provider (e.g. "Sahadhammika").
-2. **Messaging API channel** (the OA "สหธรรมิก"): profile icon from `assets/brand/icon-line-oa-640.png`.
+1. LINE Developers → create a Provider (e.g. "Matchima").
+2. **Messaging API channel** (the OA "มัชฌิมา"): profile icon from `assets/brand/icon-line-oa-640.png`.
    - Issue a long-lived **channel access token** → `LINE_CHANNEL_ACCESS_TOKEN` (api).
    - Turn off auto-reply / greeting messages that would contradict the wording rules, or rewrite them in Thai with the PO.
    - The OA's add-friend URL → `NEXT_PUBLIC_LINE_OA_URL` (web).
@@ -67,7 +67,7 @@ under the same provider so user IDs match.
 6. Run one instance in the MVP: rate limits and the job scheduler are in-process (see SECURITY.md open items).
 7. Create the Verifier accounts (once per person), from Railway's shell or a machine with `DATABASE_URL`:
    ```bash
-   ADMIN_PASSWORD='<at least 12 characters>' pnpm --filter @sahadhammika/api admin:create -- --email person@org --name "ชื่อ"
+   ADMIN_PASSWORD='<at least 12 characters>' pnpm --filter @matchima/api admin:create -- --email person@org --name "ชื่อ"
    ```
    It prints an `otpauth://` URI: open it as a QR in an authenticator app on the Verifier's phone, then delete it.
    Do **not** run `pnpm db:seed` in production (it creates demo data and dev-only Verifiers).
@@ -76,7 +76,7 @@ under the same provider so user IDs match.
 
 1. New project → import the repository. **Root directory: `apps/web`**. Framework: Next.js.
    Install command: `pnpm install --frozen-lockfile` (Vercel detects pnpm from the lockfile at the root).
-   Build command: `pnpm --filter @sahadhammika/shared build && pnpm build`.
+   Build command: `pnpm --filter @matchima/shared build && pnpm build`.
 2. Region for functions: **Singapore (sin1)** (close to the api and database).
 3. Add the variables from [the web table](#web-appsweb). Domain `<domain>` and `www` redirect.
 4. Do not enable Vercel KV / Postgres / Blob: the web app keeps no data of its own (portability rule, CLAUDE.md §6).
@@ -120,7 +120,7 @@ under the same provider so user IDs match.
 | `S3_ENDPOINT` | yes | `https://<account>.r2.cloudflarestorage.com` | |
 | `S3_REGION` | no | `auto` | |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | yes | R2 token | **secret** |
-| `S3_PUBLIC_BUCKET` / `S3_PRIVATE_BUCKET` | no | `sahadhammika-public` / `sahadhammika-private` | |
+| `S3_PUBLIC_BUCKET` / `S3_PRIVATE_BUCKET` | no | `matchima-public` / `matchima-private` | |
 | `S3_PUBLIC_BASE_URL` | yes | `https://files.<domain>` or r2.dev URL | public bucket only |
 | `S3_FORCE_PATH_STYLE` | no | `true` | |
 | `SIGNED_URL_TTL_SECONDS` | no | `120` | private files, 30–900 |

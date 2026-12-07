@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { MemberPosition, Role } from '@sahadhammika/shared';
+import type { MemberPosition, Role } from '@matchima/shared';
 import { PrismaService } from '../../common/prisma.service';
 import type { Actor } from '../../domain/actor';
 

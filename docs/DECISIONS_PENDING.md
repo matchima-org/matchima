@@ -51,7 +51,7 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P3-4 | When a sangha role becomes active | Only when **membership APPROVED + identity APPROVED** → a `RoleAssignment` row is granted. The L0 choice is stored as `User.roleIntent` and grants nothing | CLAUDE.md §5 | `ActorService`, `grantIfComplete` |
 | P3-5 | Invite codes | 6 digits, valid 7 days, single use, bound to one position (MONK / NOVICE / STEWARD) | UI-T5 copy; single use limits leakage | `PolicyConfig.inviteCodeValidDays`, `InviteCode.maxUses` |
 | P3-6 | Token lifetimes | User: access JWT 15 min + refresh 30 days (rotated, hashed in DB, reuse revokes all sessions). Admin: separate secret/audience, 8 h, no refresh, server-side revocable | Short-lived tokens; LIFF re-login is cheap | env `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_DAYS`, `ADMIN_SESSION_TTL_SECONDS` |
-| P3-7 | Admin 2FA | TOTP (RFC 6238, any authenticator app); admins are created with `pnpm --filter @sahadhammika/api admin:create` which prints the otpauth URI | BUILD_MVP: no email provider needed | — |
+| P3-7 | Admin 2FA | TOTP (RFC 6238, any authenticator app); admins are created with `pnpm --filter @matchima/api admin:create` which prints the otpauth URI | BUILD_MVP: no email provider needed | — |
 | P3-8 | Password hashing | `bcryptjs` (cost 10) | Pure JS, no native build on Railway; adequate for a handful of admin accounts | swap for argon2 if admin count grows |
 | P3-9 | Dependency pin | `@fastify/middie` overridden to 9.3.5: 9.3.8+ pulls ESM-only `path-to-regexp@9`, which crashes `require()` on Node 22 | Without it the api cannot start on Node 22 | `pnpm-workspace.yaml` `overrides` |
 
@@ -173,3 +173,14 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P11-2 | Empty flags copied from `.env.example` (`API_DOCS_ENABLED=`) crashed the api | Empty boolean = default; a test now loads `.env.example` as committed | Fresh-clone DoD | `config/env.ts` |
 | P11-3 | Deploy order and hosting settings | Written in `docs/DEPLOY.md` but **never executed** (no accounts / credentials) | Hard stop: no paid accounts or production deploy | PO: follow DEPLOY.md, report any step that differs |
 | P11-4 ⚑ | Launch gate | Donations must not open in production until a real slip reader is chosen and wired (`SLIP_VERIFIER`) | Fake reader trusts the file name | PO: choose provider |
+
+## Rename — Sahadhammika → Matchima (2026-12-08)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| R-1 | New product name | PO decision: **Matchima (มัชฌิมา)**, domain `matchima.org` (+ `api.`, `files.`), LINE OA `@matchima`. Replaced everywhere: UI copy, packages `@matchima/*`, local/CI DB and buckets, docs, design screens, SVG `aria-label` | PO instruction | — |
+| R-2 ⚑ | Meaning of the name (PRD, design-system README) | "มัชฌิมา (ป. มชฺฌิมา) = กลาง, ทางสายกลาง (มัชฌิมาปฏิปทา)" — the old meaning (ผู้มีการประพฤติธรรมร่วมกัน) belonged to สหธรรมิก | Old text would be wrong for the new name | **PO + monk advisor: confirm the wording** |
+| R-3 ⚑ | LIFF tagline under the name (UI-L0, `th-liff.ts`) | "มัชฌิมา · การเกื้อกูลกันด้วยศรัทธา" (the existing brand tagline from the design-system README) | The old tagline described the old name | PO: confirm or give new copy |
+| R-4 | DB function `sahadhammika_forbid_mutation` | New migration `20261208000000_rename_forbid_mutation_fn` renames it; the applied migration is not edited | Editing an applied migration breaks its checksum; triggers bind by OID so AO keeps working | — |
+| R-5 ⚑ | Raster brand files (`assets/brand/*.png`, `docs/screenshots/*.png`) | Not changed: the PNG icons are the mark only, and the screenshots still show the old name until `pnpm screenshots` is re-run | Cannot edit text inside images | Re-run `pnpm screenshots`; designer: check the LINE OA icon |
+| R-6 | Local dev database | `docker-compose.yml` now creates user/DB `matchima`. An existing local volume still has the old `sahadhammika` user | Postgres init runs only on an empty volume | `docker compose down -v && docker compose up -d`, then update `apps/api/.env` from `.env.example` |

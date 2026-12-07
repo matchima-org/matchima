@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@sahadhammika/shared';
+import type { BadgeTone } from '@matchima/shared';
 import { cn } from '@/lib/cn';
 
 /**

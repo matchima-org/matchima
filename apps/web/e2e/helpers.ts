@@ -1,4 +1,4 @@
-import { IDENTITY_CHECKLIST } from '@sahadhammika/shared';
+import { IDENTITY_CHECKLIST } from '@matchima/shared';
 import { createHmac, randomBytes } from 'node:crypto';
 import { type Page } from '@playwright/test';
 

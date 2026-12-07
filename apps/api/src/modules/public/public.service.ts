@@ -10,7 +10,7 @@ import {
   type TempleStats,
   type TemplePublicView,
   type TransparencyStats,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { POLICY } from '../../config/config.module';
 import { PrismaService } from '../../common/prisma.service';
 import { CLOCK, addDays, type Clock } from '../../domain/clock';

@@ -1,4 +1,4 @@
-import { DEFAULT_POLICY } from '@sahadhammika/shared';
+import { DEFAULT_POLICY } from '@matchima/shared';
 import type { Actor } from './actor';
 import { activePosition, actorId, actorRoleLabel } from './actor';
 import { addDays, daysBetween, FakeClock, systemClock } from './clock';

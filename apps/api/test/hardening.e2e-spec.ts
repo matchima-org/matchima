@@ -1,4 +1,4 @@
-import type { KpiReport } from '@sahadhammika/shared';
+import type { KpiReport } from '@matchima/shared';
 import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { ANONYMISED_NAME } from '../src/modules/privacy/privacy.service';

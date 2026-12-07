@@ -1,5 +1,5 @@
 'use client';
-import { parseBahtToSatang } from '@sahadhammika/shared';
+import { parseBahtToSatang } from '@matchima/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';

@@ -1,4 +1,4 @@
-import { TAX_BADGE, type NeedCardView } from '@sahadhammika/shared';
+import { TAX_BADGE, type NeedCardView } from '@matchima/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NeedCard } from './need-card';

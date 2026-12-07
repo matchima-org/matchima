@@ -7,7 +7,7 @@
  * Runs for real only when NOTIFIER=line and LINE_CHANNEL_ACCESS_TOKEN is set. Otherwise (fake mode) it only logs the plan.
  * Tap targets: RICHMENU_BASE_URL (e.g. https://liff.line.me/<LIFF_ID>, LIFF endpoint = site root), else WEB_ORIGIN.
  */
-import { RICH_MENUS, RICHMENU_SIZE, richMenuAreas } from '@sahadhammika/shared';
+import { RICH_MENUS, RICHMENU_SIZE, richMenuAreas } from '@matchima/shared';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 

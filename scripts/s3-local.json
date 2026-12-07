@@ -2,9 +2,9 @@
   "identities": [
     {
       "name": "local-admin",
-      "credentials": [{ "accessKey": "sahadhammika", "secretKey": "sahadhammika_local" }],
+      "credentials": [{ "accessKey": "matchima", "secretKey": "matchima_local" }],
       "actions": ["Admin", "Read", "Write", "List", "Tagging"]
     },
-    { "name": "anonymous", "actions": ["Read:sahadhammika-public"] }
+    { "name": "anonymous", "actions": ["Read:matchima-public"] }
   ]
 }

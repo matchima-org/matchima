@@ -4,12 +4,7 @@
  * Layout + tap areas come from packages/shared/src/richmenu.ts so image and areas never drift apart.
  */
 import { chromium } from '@playwright/test';
-import {
-  RICH_MENUS,
-  RICHMENU_SIZE,
-  type RichMenuDef,
-  type RichMenuTile,
-} from '@sahadhammika/shared';
+import { RICH_MENUS, RICHMENU_SIZE, type RichMenuDef, type RichMenuTile } from '@matchima/shared';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import tokens from '../../../docs/design-system/tokens.json';

@@ -1,4 +1,4 @@
-import { DISCLAIMER } from '@sahadhammika/shared';
+import { DISCLAIMER } from '@matchima/shared';
 import Link from 'next/link';
 import { th } from '@/i18n/th';
 

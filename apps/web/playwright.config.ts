@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * E2E + screenshots run against a running stack (api :4000 with the seed, web :3000 in fake auth mode):
- *   docker compose up -d && pnpm db:seed && pnpm dev   →   pnpm --filter @sahadhammika/web e2e
+ *   docker compose up -d && pnpm db:seed && pnpm dev   →   pnpm --filter @matchima/web e2e
  * Set E2E_BASE_URL to point elsewhere.
  */
 export default defineConfig({

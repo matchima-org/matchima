@@ -1,4 +1,4 @@
-import type { TransparencyStats } from '@sahadhammika/shared';
+import type { TransparencyStats } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shell } from '@/components/site/shell';
@@ -9,8 +9,7 @@ import { api } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: th.about.eyebrow,
-  description:
-    'วิธีตรวจสอบของ Sahadhammika: ยืนยันวัด ยืนยันตัวตนพระ ตรวจก่อนเผยแพร่ และปิดรายการด้วยหลักฐานเท่านั้น',
+  description: 'วิธีตรวจสอบของ Matchima: ยืนยันวัด ยืนยันตัวตนพระ ตรวจก่อนเผยแพร่ และปิดรายการด้วยหลักฐานเท่านั้น',
 };
 export const dynamic = 'force-dynamic';
 

@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import type { PolicyConfig } from '@sahadhammika/shared';
+import type { PolicyConfig } from '@matchima/shared';
 import { ENV, POLICY } from '../../config/config.module';
 import type { Env } from '../../config/env';
 import { AuditService } from '../../common/audit.service';

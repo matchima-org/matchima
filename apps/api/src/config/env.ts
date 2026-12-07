@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DEFAULT_POLICY, EXPIRED_POLICIES, type PolicyConfig } from '@sahadhammika/shared';
+import { DEFAULT_POLICY, EXPIRED_POLICIES, type PolicyConfig } from '@matchima/shared';
 
 const bool = (d: boolean) =>
   z
@@ -33,9 +33,9 @@ const EnvSchema = z
     S3_REGION: z.string().default('auto'),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
-    S3_PUBLIC_BUCKET: z.string().default('sahadhammika-public'),
-    S3_PRIVATE_BUCKET: z.string().default('sahadhammika-private'),
-    S3_PUBLIC_BASE_URL: z.string().default('http://localhost:9000/sahadhammika-public'),
+    S3_PUBLIC_BUCKET: z.string().default('matchima-public'),
+    S3_PRIVATE_BUCKET: z.string().default('matchima-private'),
+    S3_PUBLIC_BASE_URL: z.string().default('http://localhost:9000/matchima-public'),
     S3_FORCE_PATH_STYLE: bool(true),
     SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(30).max(900).default(120),
     POLICY_TEMPLE_FUND_ENABLED: bool(DEFAULT_POLICY.templeFundEnabled),

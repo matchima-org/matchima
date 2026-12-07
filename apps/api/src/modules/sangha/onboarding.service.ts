@@ -9,7 +9,7 @@ import {
   type RegisterTempleBody,
   type SanghaTempleProfile,
   type TempleMemberRow,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { randomInt } from 'node:crypto';
 import { POLICY } from '../../config/config.module';
 import { AuditService } from '../../common/audit.service';

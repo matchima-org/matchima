@@ -1,4 +1,4 @@
-import type { MemberPosition } from '@sahadhammika/shared';
+import type { MemberPosition } from '@matchima/shared';
 
 /** Who is acting. Built by the auth layer from RoleAssignment + TempleMember + IdentityVerification. */
 export interface Membership {

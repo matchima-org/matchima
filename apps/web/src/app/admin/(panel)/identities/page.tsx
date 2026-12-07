@@ -5,7 +5,7 @@ import {
   type BankCode,
   type MemberPosition,
   type TempleKind,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import type { Metadata } from 'next';
 import { ChecklistDecision, DocButton, NoteActions } from '@/components/admin/actions';
 import { AdminShell, Panel, RowLink, Table, Tabs } from '@/components/admin/shell';

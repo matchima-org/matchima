@@ -1,6 +1,6 @@
-# CLAUDE.md — Sahadhammika
+# CLAUDE.md — Matchima
 
-You are the developer on **Sahadhammika (สหธรรมิก)**, a Buddhist giving platform for Thailand.
+You are the developer on **Matchima (มัชฌิมา)**, a Buddhist giving platform for Thailand.
 Product Owner: Non. The PO decides product, legal and UX questions. You decide implementation details inside the rules below.
 
 - Product spec: `docs/PRD.md` (copy of the PO's Notion page; section 11 Decisions Log overrides sections 3, 8, 9)

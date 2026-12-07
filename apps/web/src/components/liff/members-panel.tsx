@@ -1,5 +1,5 @@
 'use client';
-import type { TempleMemberRow } from '@sahadhammika/shared';
+import type { TempleMemberRow } from '@matchima/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';

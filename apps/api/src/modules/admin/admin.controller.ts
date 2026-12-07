@@ -13,7 +13,7 @@ import {
   SuspendTempleBody,
   TempleDecisionBody,
   ThaiText,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { z } from 'zod';
 import { CurrentActor } from '../../common/request';
 import { ApiZodBody, ApiZodQuery, ZodPipe } from '../../common/zod';

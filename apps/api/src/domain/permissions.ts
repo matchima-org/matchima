@@ -1,4 +1,4 @@
-import type { MemberPosition, TempleStatus } from '@sahadhammika/shared';
+import type { MemberPosition, TempleStatus } from '@matchima/shared';
 import { activePosition, type Actor } from './actor';
 import { DomainError } from './errors';
 

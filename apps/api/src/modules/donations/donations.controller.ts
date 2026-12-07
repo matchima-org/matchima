@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { GiveIntentBody, Id, SlipUploadFields } from '@sahadhammika/shared';
+import { GiveIntentBody, Id, SlipUploadFields } from '@matchima/shared';
 import { type AuthedRequest, CurrentActor } from '../../common/request';
 import { ApiZodBody, ZodPipe } from '../../common/zod';
 import type { Actor } from '../../domain/actor';
