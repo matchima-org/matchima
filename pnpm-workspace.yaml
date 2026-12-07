@@ -25,3 +25,6 @@ overrides:
   '@fastify/static>content-disposition': 1.1.0
   # sharp via next (optional image optimiser) — same libvips/libheif/librsvg fixes as the api
   sharp: 0.35.5
+  # cross-spawn via eslint / typescript-eslint (dev tooling only): Windows command/argument injection
+  # (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), fixed in 7.1.1+
+  cross-spawn: 7.1.2
