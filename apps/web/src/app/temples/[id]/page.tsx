@@ -1,4 +1,4 @@
-import { type TemplePublicView } from '@sahadhammika/shared';
+import { type TemplePublicView } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';

@@ -1,6 +1,6 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import { DEFAULT_POLICY } from '@sahadhammika/shared';
+import { DEFAULT_POLICY } from '@matchima/shared';
 import { authenticator } from 'otplib';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';

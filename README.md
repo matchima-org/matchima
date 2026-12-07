@@ -1,4 +1,4 @@
-# Sahadhammika (สหธรรมิก)
+# Matchima (มัชฌิมา)
 
 Sangha Needs Board — a Buddhist giving platform for Thailand. Verified temples post specific needs; donors give
 any amount **directly to the temple's (or a partner foundation's) bank account**; the temple uploads proof; a Need
@@ -64,8 +64,8 @@ docker compose up -d
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 
-pnpm --filter @sahadhammika/shared build
-pnpm --filter @sahadhammika/api db:deploy   # apply migrations
+pnpm --filter @matchima/shared build
+pnpm --filter @matchima/api db:deploy   # apply migrations
 pnpm db:seed                                 # demo temples, Needs, donations, users
 
 pnpm dev                                     # api :4000, web :3000
@@ -86,20 +86,20 @@ Fake slips: the local slip reader takes values from the file name, e.g. `slip_am
 
 ## Scripts
 
-| Command                                                              | What it does                                                                 |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev`                                                           | api + web in watch mode                                                      |
-| `pnpm lint` · `pnpm typecheck` · `pnpm test`                         | All packages (Turborepo). api integration tests need `TEST_DATABASE_URL`     |
-| `pnpm format` · `pnpm format:check`                                  | Prettier                                                                     |
-| `pnpm build`                                                         | Production builds                                                            |
-| `pnpm e2e`                                                           | Playwright against a running `pnpm dev` (screenshots to `docs/screenshots/`) |
-| `pnpm screenshots`                                                   | Only the screenshot + accessibility pass                                     |
-| `pnpm db:seed`                                                       | Seed demo data (skips if already seeded)                                     |
-| `pnpm --filter @sahadhammika/api db:deploy`                          | Apply migrations (safe, never drops data)                                    |
-| `pnpm db:reset`                                                      | **Drops** the local database and re-seeds. Local only                        |
-| `pnpm --filter @sahadhammika/api admin:create -- --email … --name …` | Create a Verifier (password from `ADMIN_PASSWORD`; prints the TOTP URI)      |
-| `pnpm richmenu:build` · `pnpm richmenu:deploy`                       | Render and upload the two LINE rich menus                                    |
-| `pnpm tokens` · `pnpm erd`                                           | Regenerate Tailwind tokens from `tokens.json` / the ERD doc                  |
+| Command                                                          | What it does                                                                 |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `pnpm dev`                                                       | api + web in watch mode                                                      |
+| `pnpm lint` · `pnpm typecheck` · `pnpm test`                     | All packages (Turborepo). api integration tests need `TEST_DATABASE_URL`     |
+| `pnpm format` · `pnpm format:check`                              | Prettier                                                                     |
+| `pnpm build`                                                     | Production builds                                                            |
+| `pnpm e2e`                                                       | Playwright against a running `pnpm dev` (screenshots to `docs/screenshots/`) |
+| `pnpm screenshots`                                               | Only the screenshot + accessibility pass                                     |
+| `pnpm db:seed`                                                   | Seed demo data (skips if already seeded)                                     |
+| `pnpm --filter @matchima/api db:deploy`                          | Apply migrations (safe, never drops data)                                    |
+| `pnpm db:reset`                                                  | **Drops** the local database and re-seeds. Local only                        |
+| `pnpm --filter @matchima/api admin:create -- --email … --name …` | Create a Verifier (password from `ADMIN_PASSWORD`; prints the TOTP URI)      |
+| `pnpm richmenu:build` · `pnpm richmenu:deploy`                   | Render and upload the two LINE rich menus                                    |
+| `pnpm tokens` · `pnpm erd`                                       | Regenerate Tailwind tokens from `tokens.json` / the ERD doc                  |
 
 ## Environment variables
 

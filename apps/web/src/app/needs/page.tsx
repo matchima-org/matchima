@@ -1,4 +1,4 @@
-import { NEED_CATEGORY_SHORT, type NeedCardView, type Page } from '@sahadhammika/shared';
+import { NEED_CATEGORY_SHORT, type NeedCardView, type Page } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';

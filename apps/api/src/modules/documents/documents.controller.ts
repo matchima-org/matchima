@@ -1,7 +1,7 @@
 import { Controller, Post, Req } from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { DOCUMENT_PURPOSES, Id } from '@sahadhammika/shared';
+import { DOCUMENT_PURPOSES, Id } from '@matchima/shared';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { AuthedRequest } from '../../common/request';

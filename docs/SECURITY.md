@@ -1,4 +1,4 @@
-# Security — Sahadhammika MVP
+# Security — Matchima MVP
 
 Status of the MVP against the OWASP Top 10 (2021), plus the platform's own non-negotiable rules (CLAUDE.md §2).
 Each line names where the control lives and which test proves it. "Open" items are listed at the end and in

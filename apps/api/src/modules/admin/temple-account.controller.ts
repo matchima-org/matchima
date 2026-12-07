@@ -1,7 +1,7 @@
 import { Body, Controller, Post, Param, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Id, ReceiverChangeBody, ReportBody } from '@sahadhammika/shared';
+import { Id, ReceiverChangeBody, ReportBody } from '@matchima/shared';
 import { CurrentActor, OptionalActor } from '../../common/request';
 import { ApiZodBody, ZodPipe } from '../../common/zod';
 import type { Actor } from '../../domain/actor';

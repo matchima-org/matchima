@@ -31,7 +31,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  transpilePackages: ['@sahadhammika/shared'],
+  transpilePackages: ['@matchima/shared'],
   images: {
     remotePatterns: [
       { protocol: 'http', hostname: 'localhost', port: '9100' },

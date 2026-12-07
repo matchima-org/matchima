@@ -1,5 +1,5 @@
 import { $Enums } from '@prisma/client';
-import * as S from '@sahadhammika/shared';
+import * as S from '@matchima/shared';
 
 /** packages/shared is the single source of truth for enums; the Prisma schema must mirror it exactly. */
 describe('shared enums mirror Prisma enums', () => {

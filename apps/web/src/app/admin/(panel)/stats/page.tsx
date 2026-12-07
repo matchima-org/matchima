@@ -1,4 +1,4 @@
-import { NEED_CATEGORY_LABEL, type KpiRate, type KpiReport } from '@sahadhammika/shared';
+import { NEED_CATEGORY_LABEL, type KpiRate, type KpiReport } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { AdminShell, Table } from '@/components/admin/shell';
 import { Badge } from '@/components/ui/badge';

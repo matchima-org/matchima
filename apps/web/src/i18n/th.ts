@@ -5,7 +5,7 @@ import { liff } from './th-liff';
  * — "ร่วมบุญ" not "บริจาค", money goes "เข้าบัญชีวัด/มูลนิธิ", tax label only for e-Donation receivers (C7).
  */
 export const th = {
-  brand: { name: 'Sahadhammika', thai: 'สหธรรมิก' },
+  brand: { name: 'Matchima', thai: 'มัชฌิมา' },
   nav: {
     needs: 'รายการร่วมบุญ',
     temples: 'วัดในเครือข่าย',
@@ -97,7 +97,7 @@ export const th = {
     creator: 'ผู้แจ้ง',
     endorsedBy: 'รับรองโดย',
     verifiedBy: 'ตรวจโดย',
-    team: 'ทีม Sahadhammika',
+    team: 'ทีม Matchima',
     receiver: 'ผู้รับเงิน',
     receiverTemple: (n: string) => `บัญชีวัด ${n}`,
     receiverFoundation: (n: string) => `บัญชีมูลนิธิ ${n}`,

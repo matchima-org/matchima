@@ -11,15 +11,15 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: sahadhammika
-          POSTGRES_PASSWORD: sahadhammika_local
-          POSTGRES_DB: sahadhammika_test
+          POSTGRES_USER: matchima
+          POSTGRES_PASSWORD: matchima_local
+          POSTGRES_DB: matchima_test
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U sahadhammika" --health-interval 3s --health-retries 20
+          --health-cmd "pg_isready -U matchima" --health-interval 3s --health-retries 20
     env:
-      DATABASE_URL: postgresql://sahadhammika:sahadhammika_local@localhost:5432/sahadhammika_test
-      TEST_DATABASE_URL: postgresql://sahadhammika:sahadhammika_local@localhost:5432/sahadhammika_test
+      DATABASE_URL: postgresql://matchima:matchima_local@localhost:5432/matchima_test
+      TEST_DATABASE_URL: postgresql://matchima:matchima_local@localhost:5432/matchima_test
       JWT_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
       ADMIN_JWT_SECRET: ci-only-admin-secret-0123456789abcdef0123456789
       STORAGE_DRIVER: memory

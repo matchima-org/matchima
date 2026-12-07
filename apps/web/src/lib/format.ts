@@ -1,4 +1,4 @@
-import { formatBaht } from '@sahadhammika/shared';
+import { formatBaht } from '@matchima/shared';
 
 export const baht = (satang: number) => formatBaht(satang);
 

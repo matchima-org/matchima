@@ -1,10 +1,5 @@
 'use client';
-import {
-  TAX_BADGE,
-  remainingSatang,
-  type GiveIntent,
-  type NeedCardView,
-} from '@sahadhammika/shared';
+import { TAX_BADGE, remainingSatang, type GiveIntent, type NeedCardView } from '@matchima/shared';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'react';
@@ -213,7 +208,7 @@ export function GiveFlow({
                   {qr && (
                     <a
                       href={qr}
-                      download={`sahadhammika-qr-${need.id}.png`}
+                      download={`matchima-qr-${need.id}.png`}
                       className="inline-flex min-h-touch items-center rounded-md border border-brand-cream px-[18px] text-[14px] font-semibold text-brand-cream no-underline hover:text-brand-cream"
                     >
                       {th.give.saveQr}

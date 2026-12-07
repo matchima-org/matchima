@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Id } from '@sahadhammika/shared';
+import { Id } from '@matchima/shared';
 import { z } from 'zod';
 import { AuditService } from '../../common/audit.service';
 import { PrismaService } from '../../common/prisma.service';

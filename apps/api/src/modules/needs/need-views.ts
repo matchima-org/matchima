@@ -1,10 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import {
-  THAI_BANKS,
-  type NeedCardView,
-  type PolicyConfig,
-  type BankCode,
-} from '@sahadhammika/shared';
+import { THAI_BANKS, type NeedCardView, type PolicyConfig, type BankCode } from '@matchima/shared';
 import { donorCount, netRaised } from '../../domain/funding';
 import { proofState } from '../../domain/proof-deadline';
 

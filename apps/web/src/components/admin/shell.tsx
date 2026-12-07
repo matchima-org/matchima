@@ -39,7 +39,7 @@ export async function AdminShell({
           <div className="mb-4 flex items-center gap-2">
             <Mark size={32} />
             <span className="flex flex-col leading-tight">
-              <b>Sahadhammika</b>
+              <b>Matchima</b>
               <span className="text-[13px] opacity-80">{th.admin.team}</span>
             </span>
           </div>

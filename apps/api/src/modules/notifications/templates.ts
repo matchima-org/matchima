@@ -1,4 +1,4 @@
-import { formatBaht } from '@sahadhammika/shared';
+import { formatBaht } from '@matchima/shared';
 
 /**
  * LINE message copy (Thai). Wording rules (docs/design-system/README.md):

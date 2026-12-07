@@ -1,4 +1,4 @@
-import { NEED_CATEGORIES, NEED_SORTS, type NeedCategory } from '@sahadhammika/shared';
+import { NEED_CATEGORIES, NEED_SORTS, type NeedCategory } from '@matchima/shared';
 
 /** URL ⇄ filter state for /needs. Kept in the URL so lists are shareable and work without JavaScript. */
 export interface NeedFilters {

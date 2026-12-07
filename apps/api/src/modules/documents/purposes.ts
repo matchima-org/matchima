@@ -1,4 +1,4 @@
-import type { DocumentBucket, DocumentPurpose, DocumentSensitivity } from '@sahadhammika/shared';
+import type { DocumentBucket, DocumentPurpose, DocumentSensitivity } from '@matchima/shared';
 import type { SniffedType } from './file-sniff';
 
 /**

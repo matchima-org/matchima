@@ -1,4 +1,4 @@
-import { DEFAULT_POLICY } from '@sahadhammika/shared';
+import { DEFAULT_POLICY } from '@matchima/shared';
 import { FakeNotifier, LineNotifier, PermanentNotifyError, retryUuid } from './notifier';
 import { backoffMs, MAX_ATTEMPTS } from './outbox.service';
 import { render, SANGHA_TEMPLATES, type NotificationPayload } from './templates';

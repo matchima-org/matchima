@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Inject, Post, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { AdminLoginBody, DevLoginBody, LiffLoginBody, RefreshBody } from '@sahadhammika/shared';
+import { AdminLoginBody, DevLoginBody, LiffLoginBody, RefreshBody } from '@matchima/shared';
 import bcrypt from 'bcryptjs';
 import { authenticator } from 'otplib';
 import { z } from 'zod';

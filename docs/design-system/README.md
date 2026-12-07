@@ -1,10 +1,10 @@
-# Sahadhammika
+# Matchima
 
-> Spelling: **Sahadhammika** — the Pali form of สหธรรมิก (ผู้มีการประพฤติธรรมร่วมกัน: monks and lay followers alike). Always this spelling in Latin script; never "Sahadharmmika".
+> Spelling: **Matchima** — Latin spelling of มัชฌิมา (Pali *majjhimā*, "the middle", as in the Middle Way). Always this spelling in Latin script. Renamed from "Sahadhammika" (สหธรรมิก) on 2026-12-08.
 
-**สหธรรมิก — การเกื้อกูลกันด้วยศรัทธา ให้ผู้ที่ต้องการความช่วยเหลือได้รับการสนับสนุนอย่างถูกต้องและโปร่งใส**
+**มัชฌิมา — การเกื้อกูลกันด้วยศรัทธา ให้ผู้ที่ต้องการความช่วยเหลือได้รับการสนับสนุนอย่างถูกต้องและโปร่งใส**
 
-Sahadhammika is a verified giving platform that connects Thai temples and monks with lay donors. The identity should feel **calm, trustworthy and humble**: like a well-kept temple ledger, not a fundraising campaign. It must never look flashy, urgent-for-the-sake-of-it, or commercial. This is a first, small system (v1): one light theme, twelve colours, seven text styles. The logo is the Dharmachakra Lamp (see Logo).
+Matchima is a verified giving platform that connects Thai temples and monks with lay donors. The identity should feel **calm, trustworthy and humble**: like a well-kept temple ledger, not a fundraising campaign. It must never look flashy, urgent-for-the-sake-of-it, or commercial. This is a first, small system (v1): one light theme, twelve colours, seven text styles. The logo is the Dharmachakra Lamp (see Logo).
 
 ## Brand principles
 
@@ -63,7 +63,7 @@ An eight-spoked Dharmachakra (the Noble Eightfold Path) whose hub holds a lotus 
 | `icon-line-oa.svg`, `icon-line-oa-640.png` | LINE OA profile icon (LINE crops to a circle; the mark sits inside the safe area) |
 | `favicon.svg`, `favicon-512.png` | Favicon and app icon. Simplified: no knobs, no flame cut-out |
 
-- **Lockup:** mark on the left, "Sahadhammika" in Noto Serif Thai 600 on the right, "สหธรรมิก" beneath in the sans at `caption`. Gap between mark and text = half the mark's width.
+- **Lockup:** mark on the left, "Matchima" in Noto Serif Thai 600 on the right, "มัชฌิมา" beneath in the sans at `caption`. Gap between mark and text = half the mark's width.
 - **Colours:** cream on maroon, or maroon on ivory/white. Never on photos, never gradients or gold-foil effects, never recoloured to kasaya or bodhi.
 - **Clear space:** three knob diameters on every side. **Minimum size:** 24px; below 48px use `favicon.svg`.
-- **Not an official seal:** wherever the logo appears publicly, the site states that Sahadhammika is not a government body or an organ of the Sangha. Trademark clearance is pending legal review.
+- **Not an official seal:** wherever the logo appears publicly, the site states that Matchima is not a government body or an organ of the Sangha. Trademark clearance is pending legal review.

@@ -1,5 +1,5 @@
 'use client';
-import { REPORT_REASONS } from '@sahadhammika/shared';
+import { REPORT_REASONS } from '@matchima/shared';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';

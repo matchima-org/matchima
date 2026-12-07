@@ -5,7 +5,7 @@ import {
   type KpiReport,
   type NeedCategory,
   type PolicyConfig,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { POLICY } from '../../config/config.module';
 import { PrismaService } from '../../common/prisma.service';
 import { CLOCK, type Clock } from '../../domain/clock';

@@ -1,4 +1,4 @@
-# Status — Sahadhammika MVP build
+# Status — Matchima MVP build
 
 Branch `build/mvp`, one commit per phase (`git log --oneline`). Nothing pushed or merged. Built autonomously from
 `docs/BUILD_MVP.md`; every assumption is in [`DECISIONS_PENDING.md`](DECISIONS_PENDING.md) (⚑ = needs the PO).

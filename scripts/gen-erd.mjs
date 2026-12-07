@@ -35,7 +35,7 @@ for (const m of models) {
   lines.push(`  ${m.name} {`, ...fields, '  }');
 }
 const out = [
-  '# ERD — Sahadhammika',
+  '# ERD — Matchima',
   '',
   'Generated from `apps/api/prisma/schema.prisma` by `pnpm erd`. Do not edit by hand.',
   '',

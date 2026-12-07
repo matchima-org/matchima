@@ -26,7 +26,7 @@ export interface RichMenuDef {
 export const RICH_MENUS: RichMenuDef[] = [
   {
     key: 'lay',
-    name: 'sahadhammika-lay',
+    name: 'matchima-lay',
     chatBarText: 'เมนูญาติโยม',
     tiles: [
       { title: 'ทำบุญ', sub: 'เลือกหมวด', icon: 'heart', path: '/liff/merit', col: 0, row: 0 },
@@ -46,7 +46,7 @@ export const RICH_MENUS: RichMenuDef[] = [
   },
   {
     key: 'sangha',
-    name: 'sahadhammika-sangha',
+    name: 'matchima-sangha',
     chatBarText: 'เมนูพระ / วัด',
     tiles: [
       {

@@ -87,4 +87,4 @@ export const SLIP_ISSUE_LABEL: Record<SlipIssue, string> = {
 /** "ลดหย่อนภาษีได้" is only ever derived from the receiver (C7). */
 export const TAX_BADGE = 'ลดหย่อนภาษีได้';
 export const TAX_BADGE_LONG = 'ลดหย่อนภาษีได้ (e-Donation)';
-export const DISCLAIMER = 'Sahadhammika ไม่ใช่หน่วยงานของรัฐ และไม่ใช่องค์กรของคณะสงฆ์';
+export const DISCLAIMER = 'Matchima ไม่ใช่หน่วยงานของรัฐ และไม่ใช่องค์กรของคณะสงฆ์';

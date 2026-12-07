@@ -1,4 +1,4 @@
-# BUILD_MVP — Build the whole Sahadhammika MVP (autonomous run)
+# BUILD_MVP — Build the whole Matchima MVP (autonomous run)
 
 You are the developer. Build the complete MVP described in this repo, end to end, without waiting for PO approval between steps. This file replaces the step-by-step stops in `docs/KICKOFF.md`; its Sprint 0 steps are now Phase 0–2 below.
 

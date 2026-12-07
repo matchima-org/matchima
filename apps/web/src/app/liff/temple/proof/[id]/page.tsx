@@ -1,4 +1,4 @@
-import type { SanghaNeedRow } from '@sahadhammika/shared';
+import type { SanghaNeedRow } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { LiffFrame, Notice } from '@/components/liff/frame';

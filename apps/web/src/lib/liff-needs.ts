@@ -1,4 +1,4 @@
-import type { NeedStatus, SanghaNeedRow } from '@sahadhammika/shared';
+import type { NeedStatus, SanghaNeedRow } from '@matchima/shared';
 
 /** Where a Need sits for the people who wrote it (LIFF M2 / T1 tabs). */
 export type SanghaStage =

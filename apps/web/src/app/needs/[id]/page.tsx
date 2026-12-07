@@ -7,7 +7,7 @@ import {
   needStatusBadge,
   remainingSatang,
   type NeedDetailView,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';

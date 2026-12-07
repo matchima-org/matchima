@@ -3,15 +3,15 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: sahadhammika
-      POSTGRES_PASSWORD: sahadhammika_local
-      POSTGRES_DB: sahadhammika
+      POSTGRES_USER: matchima
+      POSTGRES_PASSWORD: matchima_local
+      POSTGRES_DB: matchima
     ports: ['5432:5432']
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./scripts/pg-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U sahadhammika']
+      test: ['CMD-SHELL', 'pg_isready -U matchima']
       interval: 3s
       retries: 20
   # S3-compatible object storage for local dev (stand-in for Cloudflare R2).

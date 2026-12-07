@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Document } from '@prisma/client';
-import type { DocumentPurpose } from '@sahadhammika/shared';
+import type { DocumentPurpose } from '@matchima/shared';
 import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { ENV } from '../../config/config.module';

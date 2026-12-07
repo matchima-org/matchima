@@ -9,11 +9,11 @@ FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter @sahadhammika/api...
+RUN pnpm install --frozen-lockfile --filter @matchima/api...
 COPY packages/shared packages/shared
 COPY apps/api apps/api
-RUN pnpm --filter @sahadhammika/shared build && pnpm --filter @sahadhammika/api build \
- && pnpm deploy --filter @sahadhammika/api --prod --legacy /out \
+RUN pnpm --filter @matchima/shared build && pnpm --filter @matchima/api build \
+ && pnpm deploy --filter @matchima/api --prod --legacy /out \
  && cp -r apps/api/dist apps/api/prisma /out/ \
  && cd /out && npx prisma generate
 

@@ -4,7 +4,7 @@ import {
   type NeedStatus,
   type NeedType,
   type PolicyConfig,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import { DomainError } from './errors';
 import { ACCEPTS_DONATIONS } from './need-state-machine';
 

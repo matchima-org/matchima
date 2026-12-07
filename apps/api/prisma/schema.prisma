@@ -1,4 +1,4 @@
-// Sahadhammika data model.
+// Matchima data model.
 // Rules encoded here (see CLAUDE.md §2):
 //  - Money is integer satang (Int). No Float/Decimal money columns anywhere.
 //  - C2: a Receiver belongs to exactly one Temple or one Foundation (CHECK constraint in raw SQL). There is no field for a person's account.

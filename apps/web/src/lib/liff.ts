@@ -1,5 +1,5 @@
 import 'server-only';
-import type { MemberPosition } from '@sahadhammika/shared';
+import type { MemberPosition } from '@matchima/shared';
 import { currentUser, type SessionUser } from './me';
 
 export type ActiveMembership = SessionUser['memberships'][number] & { position: MemberPosition };

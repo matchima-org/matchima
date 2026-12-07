@@ -1,4 +1,4 @@
-import { DEFAULT_POLICY } from '@sahadhammika/shared';
+import { DEFAULT_POLICY } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FollowUpForm } from '@/components/admin/actions';

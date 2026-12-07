@@ -1,4 +1,4 @@
-import type { SlipIssue } from '@sahadhammika/shared';
+import type { SlipIssue } from '@matchima/shared';
 
 /** What a SlipVerifier read from the slip image. */
 export interface SlipReading {

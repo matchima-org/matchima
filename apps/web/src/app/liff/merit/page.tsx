@@ -1,9 +1,4 @@
-import {
-  NEED_CATEGORIES,
-  type NeedCardView,
-  type NeedCategory,
-  type Page,
-} from '@sahadhammika/shared';
+import { NEED_CATEGORIES, type NeedCardView, type NeedCategory, type Page } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LiffFrame } from '@/components/liff/frame';

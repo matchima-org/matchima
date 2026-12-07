@@ -1,4 +1,4 @@
-import { AUDIT_ACTOR_FILTERS, AUDIT_ENTITY_FILTERS } from '@sahadhammika/shared';
+import { AUDIT_ACTOR_FILTERS, AUDIT_ENTITY_FILTERS } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminShell, Table } from '@/components/admin/shell';

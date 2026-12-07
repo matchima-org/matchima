@@ -1,5 +1,5 @@
 {
-  "name": "sahadhammika",
+  "name": "matchima",
   "private": true,
   "packageManager": "pnpm@11.20.0",
   "engines": {
@@ -14,14 +14,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "tokens": "node scripts/gen-tokens.mjs",
-    "db:reset": "pnpm --filter @sahadhammika/api db:reset",
-    "db:migrate": "pnpm --filter @sahadhammika/api db:migrate",
-    "db:seed": "pnpm --filter @sahadhammika/api db:seed",
+    "db:reset": "pnpm --filter @matchima/api db:reset",
+    "db:migrate": "pnpm --filter @matchima/api db:migrate",
+    "db:seed": "pnpm --filter @matchima/api db:seed",
     "erd": "node scripts/gen-erd.mjs",
-    "richmenu:build": "pnpm --filter @sahadhammika/web richmenu:build",
-    "richmenu:deploy": "pnpm --filter @sahadhammika/api richmenu:deploy",
-    "e2e": "pnpm --filter @sahadhammika/web e2e",
-    "screenshots": "pnpm --filter @sahadhammika/web screenshots"
+    "richmenu:build": "pnpm --filter @matchima/web richmenu:build",
+    "richmenu:deploy": "pnpm --filter @matchima/api richmenu:deploy",
+    "e2e": "pnpm --filter @matchima/web e2e",
+    "screenshots": "pnpm --filter @matchima/web screenshots"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

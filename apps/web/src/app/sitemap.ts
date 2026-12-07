@@ -1,4 +1,4 @@
-import type { NeedCardView, Page } from '@sahadhammika/shared';
+import type { NeedCardView, Page } from '@matchima/shared';
 import type { MetadataRoute } from 'next';
 import { api } from '@/lib/api';
 import { SITE_URL } from '@/lib/env';

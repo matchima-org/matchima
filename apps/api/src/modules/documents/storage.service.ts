@@ -7,7 +7,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import type { DocumentBucket } from '@sahadhammika/shared';
+import type { DocumentBucket } from '@matchima/shared';
 import { ENV } from '../../config/config.module';
 import type { Env } from '../../config/env';
 

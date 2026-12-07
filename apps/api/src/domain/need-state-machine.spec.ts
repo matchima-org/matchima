@@ -1,4 +1,4 @@
-import { NEED_STATUSES, type NeedStatus } from '@sahadhammika/shared';
+import { NEED_STATUSES, type NeedStatus } from '@matchima/shared';
 import type { Actor } from './actor';
 import { DomainError } from './errors';
 import {

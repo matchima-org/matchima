@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Need } from '@prisma/client';
-import type { PolicyConfig } from '@sahadhammika/shared';
+import type { PolicyConfig } from '@matchima/shared';
 import { POLICY } from '../../config/config.module';
 import { AuditService } from '../../common/audit.service';
 import { PrismaService, type Tx } from '../../common/prisma.service';

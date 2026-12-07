@@ -1,4 +1,4 @@
-# ERD — Sahadhammika
+# ERD — Matchima
 
 Generated from `apps/api/prisma/schema.prisma` by `pnpm erd`. Do not edit by hand.
 

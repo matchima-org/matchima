@@ -1,5 +1,5 @@
 'use client';
-import type { DocumentPurpose } from '@sahadhammika/shared';
+import type { DocumentPurpose } from '@matchima/shared';
 import { useId, useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';

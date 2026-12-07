@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { CreateNeedBody, EndorseBody, Id, ProofBody, UpdateNeedBody } from '@sahadhammika/shared';
+import { CreateNeedBody, EndorseBody, Id, ProofBody, UpdateNeedBody } from '@matchima/shared';
 import { CurrentActor } from '../../common/request';
 import { ApiZodBody, ZodPipe } from '../../common/zod';
 import type { Actor } from '../../domain/actor';

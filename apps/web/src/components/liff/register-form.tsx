@@ -1,5 +1,5 @@
 'use client';
-import { THAI_BANKS, type BankCode, type TempleKind } from '@sahadhammika/shared';
+import { THAI_BANKS, type BankCode, type TempleKind } from '@matchima/shared';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';

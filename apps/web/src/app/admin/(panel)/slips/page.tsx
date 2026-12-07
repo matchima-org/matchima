@@ -1,4 +1,4 @@
-import type { SlipReviewItem } from '@sahadhammika/shared';
+import type { SlipReviewItem } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { DocButton, NoteActions } from '@/components/admin/actions';
 import { AdminShell, Panel, RowLink, Table, Tabs } from '@/components/admin/shell';

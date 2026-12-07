@@ -4,7 +4,7 @@ import {
   type NeedCardView,
   type Page,
   type TransparencyStats,
-} from '@sahadhammika/shared';
+} from '@matchima/shared';
 import Link from 'next/link';
 import { NeedCard } from '@/components/need/need-card';
 import { Shell } from '@/components/site/shell';

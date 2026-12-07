@@ -1,4 +1,4 @@
-import { type NeedCardView } from '@sahadhammika/shared';
+import { type NeedCardView } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { GiveFlow } from '@/components/need/give-flow';

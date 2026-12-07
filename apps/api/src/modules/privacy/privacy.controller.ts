@@ -20,7 +20,7 @@ export class PrivacyController {
 
   @Get('data-export')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @Header('content-disposition', 'attachment; filename="sahadhammika-my-data.json"')
+  @Header('content-disposition', 'attachment; filename="matchima-my-data.json"')
   @Header('cache-control', 'no-store')
   export(@CurrentActor() a: Actor) {
     return this.svc.export(a);

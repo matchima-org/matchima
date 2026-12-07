@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Id, NeedListQuery } from '@sahadhammika/shared';
+import { Id, NeedListQuery } from '@matchima/shared';
 import { z } from 'zod';
 import { ApiZodQuery, ZodPipe } from '../../common/zod';
 import { PublicService } from './public.service';

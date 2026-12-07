@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import type { PolicyConfig } from '@sahadhammika/shared';
+import type { PolicyConfig } from '@matchima/shared';
 import { loadEnv, policyFromEnv, type Env } from './env';
 
 export const ENV = Symbol('ENV');

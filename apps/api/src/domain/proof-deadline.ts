@@ -1,4 +1,4 @@
-import type { NeedStatus, PolicyConfig } from '@sahadhammika/shared';
+import type { NeedStatus, PolicyConfig } from '@matchima/shared';
 import { addDays, daysBetween } from './clock';
 
 /** Proof rules (CLAUDE.md §4): 30 days after FUNDED → temple blocked; 60 days → escalation. Configurable. */

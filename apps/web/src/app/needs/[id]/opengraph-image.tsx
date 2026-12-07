@@ -1,17 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  formatBaht,
-  fundedPercent,
-  remainingSatang,
-  type NeedDetailView,
-} from '@sahadhammika/shared';
+import { formatBaht, fundedPercent, remainingSatang, type NeedDetailView } from '@matchima/shared';
 import { ImageResponse } from 'next/og';
 import { apiOrNull } from '@/lib/api';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'รายการร่วมบุญบน Sahadhammika';
+export const alt = 'รายการร่วมบุญบน Matchima';
 
 // Colours are the design tokens (OG images cannot read CSS variables).
 const C = {
@@ -56,7 +51,7 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
           fontSize: 32,
         }}
       >
-        <span>Sahadhammika · สหธรรมิก</span>
+        <span>Matchima · มัชฌิมา</span>
         <span style={{ fontSize: 24 }}>ร่วมบุญที่ตรวจสอบได้</span>
       </div>
       <div

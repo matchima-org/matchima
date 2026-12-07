@@ -1,4 +1,4 @@
-import { fundedPercent } from '@sahadhammika/shared';
+import { fundedPercent } from '@matchima/shared';
 import { cn } from '@/lib/cn';
 
 /** ProgressBar (components/ProgressBar): always paired with the amounts in text; bodhi when fully funded; no animation. */
