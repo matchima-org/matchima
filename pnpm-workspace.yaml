@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+# Only these dependencies may run install scripts (native binaries / generated clients).
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  prisma: true
+  # sharp ships prebuilt binaries (@img/*); its install script only builds from source.
+  sharp: false
+  esbuild: true
+  '@parcel/watcher': false
+  '@scarf/scarf': false
+overrides:
+  # @fastify/middie >= 9.3.8 depends on path-to-regexp 9 (ESM-only), which cannot be require()d on Node 22 (api is CommonJS).
+  '@fastify/middie': 9.3.5
+  # Security pins for transitive dependencies (pnpm audit, Phase 10). Remove when the parents ship fixed versions.
+  # postcss via @nestjs/cli → webpack (build tooling only): GHSA path traversal / file read, fixed in 8.5.18+
+  postcss: 8.5.25
+  # effect + deepmerge-ts via prisma 6 → @prisma/config (no fixed prisma 6.x): ReDoS / stack exhaustion
+  effect: 3.22.5
+  deepmerge-ts: 8.0.2
+  # @fastify/static ≥ 10.1.2 (security fix) pulls content-disposition 3 (ESM-only); the api is CommonJS and Jest
+  # cannot require ESM. 1.x has the same API.
+  '@fastify/static>content-disposition': 1.1.0
+  # sharp via next (optional image optimiser) — same libvips/libheif/librsvg fixes as the api
+  sharp: 0.35.5
+  # cross-spawn via eslint / typescript-eslint (dev tooling only): Windows command/argument injection
+  # (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), fixed in 7.1.1+
+  cross-spawn: 7.1.2

@@ -1,0 +1,110 @@
+/** Single source of truth for domain enums. Prisma enums mirror these names exactly (checked by a test in apps/api). */
+const e = <const T extends readonly string[]>(...values: T) => values;
+
+export const ROLES = e('DONOR', 'MONK', 'STEWARD', 'ABBOT', 'VERIFIER');
+export type Role = (typeof ROLES)[number];
+export const SANGHA_ROLES: readonly Role[] = ['MONK', 'STEWARD', 'ABBOT'];
+
+export const NEED_STATUSES = e(
+  'DRAFT',
+  'ENDORSED',
+  'OPEN',
+  'FUNDED',
+  'FULFILLED',
+  'CLOSED',
+  'REJECTED',
+  'CHANGES_REQUESTED',
+  'EXPIRED',
+);
+export type NeedStatus = (typeof NEED_STATUSES)[number];
+
+export const NEED_TYPES = e('FINANCIAL', 'MATERIAL', 'SERVICE');
+export type NeedType = (typeof NEED_TYPES)[number];
+
+/** Public category shown to donors. MEDICAL never carries a diagnosis (C6). */
+export const NEED_CATEGORIES = e('MEDICAL', 'UTILITIES', 'SUPPLIES', 'OTHER');
+export type NeedCategory = (typeof NEED_CATEGORIES)[number];
+
+export const TEMPLE_KINDS = e('WAT', 'SAMNAK_SONG', 'THI_PHAK_SONG');
+export type TempleKind = (typeof TEMPLE_KINDS)[number];
+
+export const TEMPLE_STATUSES = e('PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED');
+export type TempleStatus = (typeof TEMPLE_STATUSES)[number];
+
+export const MEMBER_POSITIONS = e('ABBOT', 'MONK', 'NOVICE', 'STEWARD');
+export type MemberPosition = (typeof MEMBER_POSITIONS)[number];
+
+export const MEMBER_STATUSES = e('PENDING', 'APPROVED', 'REJECTED', 'REMOVED');
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+export const RECEIVER_TYPES = e('TEMPLE', 'FOUNDATION');
+export type ReceiverType = (typeof RECEIVER_TYPES)[number];
+
+export const IDENTITY_STATUSES = e(
+  'SUBMITTED',
+  'ENDORSED',
+  'CHANGES_REQUESTED',
+  'APPROVED',
+  'REJECTED',
+);
+export type IdentityStatus = (typeof IDENTITY_STATUSES)[number];
+
+export const SLIP_STATUSES = e('PENDING', 'CONFIRMED', 'NEEDS_REVIEW', 'REJECTED');
+export type SlipStatus = (typeof SLIP_STATUSES)[number];
+
+export const SLIP_ISSUES = e(
+  'AMOUNT_MISMATCH',
+  'WRONG_RECEIVER',
+  'DUPLICATE_REF',
+  'UNREADABLE',
+  'OVER_TARGET',
+  'DATE_OUT_OF_RANGE',
+);
+export type SlipIssue = (typeof SLIP_ISSUES)[number];
+
+export const DONATION_KINDS = e('CONTRIBUTION', 'ADJUSTMENT');
+export type DonationKind = (typeof DONATION_KINDS)[number];
+
+export const PROOF_KINDS = e('RECEIPT', 'DELIVERY_PHOTO', 'REPORT', 'CORRECTION');
+export type ProofKind = (typeof PROOF_KINDS)[number];
+
+export const DOCUMENT_BUCKETS = e('PUBLIC', 'PRIVATE');
+export type DocumentBucket = (typeof DOCUMENT_BUCKETS)[number];
+
+/** IDENTITY and HEALTH are always stored in the PRIVATE bucket (C6). */
+export const DOCUMENT_SENSITIVITIES = e('NORMAL', 'IDENTITY', 'HEALTH', 'FINANCIAL');
+export type DocumentSensitivity = (typeof DOCUMENT_SENSITIVITIES)[number];
+
+export const DOCUMENT_PURPOSES = e(
+  'NEED_PHOTO',
+  'NEED_EVIDENCE',
+  'MEDICAL_DOC',
+  'ORDINATION_CERT',
+  'SELFIE_WITH_CERT',
+  'APPOINTMENT_LETTER',
+  'PASSBOOK',
+  'TEMPLE_PHOTO',
+  'SLIP',
+  'PROOF_RECEIPT',
+  'PROOF_PHOTO',
+);
+export type DocumentPurpose = (typeof DOCUMENT_PURPOSES)[number];
+
+export const DECISION_TARGETS = e('NEED', 'IDENTITY', 'TEMPLE', 'SLIP', 'PROOF', 'RECEIVER_CHANGE');
+export type DecisionTarget = (typeof DECISION_TARGETS)[number];
+
+export const DECISIONS = e('APPROVE', 'REQUEST_CHANGES', 'REJECT');
+export type Decision = (typeof DECISIONS)[number];
+
+export const ENDORSEMENT_DECISIONS = e('ENDORSE', 'RETURN', 'DECLINE');
+export type EndorsementDecision = (typeof ENDORSEMENT_DECISIONS)[number];
+
+export const REPORT_TARGETS = e('NEED', 'TEMPLE');
+export type ReportTarget = (typeof REPORT_TARGETS)[number];
+
+export const REQUEST_STATUSES = e('PENDING', 'APPROVED', 'REJECTED');
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+/** D4 (open): what happens to money when a Need expires underfunded. */
+export const EXPIRED_POLICIES = e('USE_FOR_SAME_PURPOSE', 'HOLD_FOR_REVIEW');
+export type ExpiredPolicy = (typeof EXPIRED_POLICIES)[number];

@@ -1,0 +1,79 @@
+import { type NextRequest, NextResponse } from 'next/server';
+import { API_URL } from '@/lib/env';
+import { ACCESS, CSRF, CSRF_HEADER, REFRESH, setSession } from '@/lib/session';
+
+/**
+ * Backend-for-frontend proxy: forwards browser calls to the api with the bearer token from the httpOnly cookie.
+ * Only /v1 paths; request bodies are streamed through untouched and never logged.
+ */
+const MAX_BODY = 11 * 1024 * 1024;
+
+async function forward(
+  req: NextRequest,
+  path: string[],
+  body: ArrayBuffer | undefined,
+  token: string | undefined,
+) {
+  const url = new URL(`${API_URL}/v1/${path.map(encodeURIComponent).join('/')}`);
+  req.nextUrl.searchParams.forEach((v, k) => url.searchParams.append(k, v));
+  const headers = new Headers();
+  for (const h of ['content-type', 'accept']) {
+    const v = req.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  if (token) headers.set('authorization', `Bearer ${token}`);
+  const fwd = req.headers.get('x-forwarded-for');
+  if (fwd) headers.set('x-forwarded-for', fwd);
+  return fetch(url, { method: req.method, headers, body, cache: 'no-store' });
+}
+
+async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  if (req.method !== 'GET') {
+    // CSRF: double-submit cookie + same-origin check.
+    const cookie = req.cookies.get(CSRF)?.value;
+    const header = req.headers.get(CSRF_HEADER);
+    const origin = req.headers.get('origin');
+    if (origin && new URL(origin).host !== req.nextUrl.host)
+      return NextResponse.json({ code: 'FORBIDDEN', message: 'คำขอไม่ถูกต้อง' }, { status: 403 });
+    if (req.cookies.get(ACCESS) || req.cookies.get(REFRESH)) {
+      if (!cookie || cookie !== header)
+        return NextResponse.json({ code: 'FORBIDDEN', message: 'กรุณาโหลดหน้าใหม่' }, { status: 403 });
+    }
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY)
+      return NextResponse.json({ code: 'VALIDATION', message: 'ไฟล์ใหญ่เกิน 10 MB' }, { status: 413 });
+  }
+  // Read the body once so it can be replayed after a token refresh.
+  const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await req.arrayBuffer();
+  if (body && body.byteLength > MAX_BODY)
+    return NextResponse.json({ code: 'VALIDATION', message: 'ไฟล์ใหญ่เกิน 10 MB' }, { status: 413 });
+  let res = await forward(req, path, body, req.cookies.get(ACCESS)?.value);
+  // Access token expired: refresh once with the refresh cookie, then retry.
+  if (res.status === 401 && req.cookies.get(REFRESH)) {
+    const r = await fetch(`${API_URL}/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refreshToken: req.cookies.get(REFRESH)!.value }),
+      cache: 'no-store',
+    });
+    if (r.ok) {
+      const tokens = (await r.json()) as { accessToken: string; refreshToken: string };
+      await setSession(tokens);
+      res = await forward(req, path, body, tokens.accessToken);
+    }
+  }
+  const out = new NextResponse(res.status === 204 ? null : await res.arrayBuffer(), {
+    status: res.status,
+  });
+  for (const h of ['content-type', 'content-disposition', 'retry-after']) {
+    const v = res.headers.get(h);
+    if (v) out.headers.set(h, v);
+  }
+  out.headers.set('cache-control', 'no-store');
+  return out;
+}
+
+export const GET = handle;
+export const POST = handle;
+export const PATCH = handle;
+export const DELETE = handle;

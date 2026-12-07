@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { liffLogin } from './helpers';
+
+test('security headers on pages (CSP, framing, nosniff)', async ({ page }) => {
+  const r = await page.goto('/');
+  const h = r!.headers();
+  expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(h['content-security-policy']).toContain("object-src 'none'");
+  expect(h['x-frame-options']).toBe('DENY');
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['x-powered-by']).toBeUndefined();
+  expect((await page.request.get('/healthz')).ok()).toBe(true);
+});
+
+test('cross-site POST to the BFF is refused (CSRF)', async ({ page }) => {
+  await liffLogin(page, 'csrf');
+  const r = await page.request.post('/bff/me/delete', {
+    headers: { origin: 'https://evil.example' },
+    data: { confirm: 'ลบบัญชี' },
+  });
+  expect(r.status()).toBe(403);
+  const noToken = await page.request.post('/bff/me/delete', { data: { confirm: 'ลบบัญชี' } });
+  expect(noToken.status()).toBe(403);
+});
+
+test('PDPA: download my data, then delete my account (anonymise) from /privacy', async ({
+  page,
+}) => {
+  await liffLogin(page, 'ผู้ใช้ทดสอบลบบัญชี');
+  await page.goto('/privacy');
+  const exp = await page.request.get('/bff/me/data-export');
+  expect(exp.ok()).toBe(true);
+  expect(exp.headers()['content-disposition']).toContain('attachment');
+  expect((await exp.json()).user.displayName).toBe('ผู้ใช้ทดสอบลบบัญชี');
+
+  const del = page.getByRole('button', { name: 'ลบบัญชีของฉัน' });
+  await expect(del).toBeDisabled();
+  await page.getByLabel('พิมพ์คำว่า “ลบบัญชี” เพื่อยืนยัน').fill('ลบบัญชี');
+  await del.click();
+  await page.waitForURL((u) => u.pathname === '/');
+  await page.goto('/me/giving');
+  await expect(page).toHaveURL(/\/login/);
+});

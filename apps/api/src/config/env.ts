@@ -1,0 +1,130 @@
+import { z } from 'zod';
+import { DEFAULT_POLICY, EXPIRED_POLICIES, type PolicyConfig } from '@sahadhammika/shared';
+
+const bool = (d: boolean) =>
+  z
+    .enum(['true', 'false', '1', '0', ''])
+    .optional()
+    // `FLAG=` (empty, as copied from .env.example) means "use the default"
+    .transform((v) => (v === undefined || v === '' ? d : v === 'true' || v === '1'));
+
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().default(4000),
+    DATABASE_URL: z.string().min(1),
+    WEB_ORIGIN: z.string().default('http://localhost:3000'),
+    JWT_SECRET: z.string().min(32),
+    ADMIN_JWT_SECRET: z.string().min(32),
+    ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().default(900),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().default(30),
+    ADMIN_SESSION_TTL_SECONDS: z.coerce
+      .number()
+      .int()
+      .default(8 * 3600),
+    AUTH_PROVIDER: z.enum(['fake', 'line']).default('fake'),
+    LINE_LOGIN_CHANNEL_ID: z.string().optional(),
+    NOTIFIER: z.enum(['fake', 'line']).default('fake'),
+    LINE_CHANNEL_ACCESS_TOKEN: z.string().optional(),
+    LIFF_URL: z.string().default('http://localhost:3000/liff'),
+    SLIP_VERIFIER: z.enum(['fake']).default('fake'),
+    STORAGE_DRIVER: z.enum(['s3', 'memory']).default('s3'),
+    S3_ENDPOINT: z.string().optional(),
+    S3_REGION: z.string().default('auto'),
+    S3_ACCESS_KEY_ID: z.string().optional(),
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
+    S3_PUBLIC_BUCKET: z.string().default('sahadhammika-public'),
+    S3_PRIVATE_BUCKET: z.string().default('sahadhammika-private'),
+    S3_PUBLIC_BASE_URL: z.string().default('http://localhost:9000/sahadhammika-public'),
+    S3_FORCE_PATH_STYLE: bool(true),
+    SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(30).max(900).default(120),
+    POLICY_TEMPLE_FUND_ENABLED: bool(DEFAULT_POLICY.templeFundEnabled),
+    POLICY_EXPIRED: z.enum(EXPIRED_POLICIES).default(DEFAULT_POLICY.expiredPolicy),
+    POLICY_PLATFORM_FEE_BPS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(0, 'C5/D5: no deduction from donations in MVP')
+      .default(0),
+    POLICY_PROOF_DUE_DAYS: z.coerce.number().int().min(1).default(DEFAULT_POLICY.proofDueDays),
+    POLICY_PROOF_ESCALATION_DAYS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .default(DEFAULT_POLICY.proofEscalationDays),
+    POLICY_PROOF_REMINDER_DAYS: z
+      .string()
+      .default(DEFAULT_POLICY.proofReminderDays.join(','))
+      .transform((s) => s.split(',').filter(Boolean).map(Number)),
+    POLICY_REPORT_AUTO_PAUSE: bool(DEFAULT_POLICY.reportAutoPause),
+    JOBS_ENABLED: bool(true),
+    /** Swagger UI at /docs. Default: on outside production, off in production. */
+    // Empty = default (on outside production, off in production); see bootstrap.ts
+    API_DOCS_ENABLED: z.enum(['true', 'false', '1', '0', '']).optional(),
+    /** Rich menu ids printed by `pnpm richmenu:deploy`; per-user linking after a sangha role is granted (outbox). */
+    RICHMENU_LAY_ID: z.string().optional(),
+    RICHMENU_SANGHA_ID: z.string().optional(),
+  })
+  .superRefine((e, ctx) => {
+    if (e.NODE_ENV === 'production') {
+      if (e.AUTH_PROVIDER === 'fake')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['AUTH_PROVIDER'],
+          message: 'fake auth is not allowed in production',
+        });
+      if (e.NOTIFIER === 'line' && !e.LINE_CHANNEL_ACCESS_TOKEN)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['LINE_CHANNEL_ACCESS_TOKEN'],
+          message: 'required when NOTIFIER=line',
+        });
+      if (e.NOTIFIER === 'fake')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['NOTIFIER'],
+          message: 'fake notifier is not allowed in production',
+        });
+      if (e.STORAGE_DRIVER === 'memory')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['STORAGE_DRIVER'],
+          message: 'memory storage is not allowed in production',
+        });
+      if (e.JWT_SECRET.startsWith('change-me'))
+        ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'set a real secret' });
+      if (e.ADMIN_JWT_SECRET.startsWith('change-me'))
+        ctx.addIssue({ code: 'custom', path: ['ADMIN_JWT_SECRET'], message: 'set a real secret' });
+    }
+    if (e.POLICY_PROOF_ESCALATION_DAYS <= e.POLICY_PROOF_DUE_DAYS)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['POLICY_PROOF_ESCALATION_DAYS'],
+        message: 'must be greater than POLICY_PROOF_DUE_DAYS',
+      });
+  });
+
+export type Env = z.infer<typeof EnvSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const r = EnvSchema.safeParse(source);
+  if (!r.success) {
+    const msg = r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Invalid environment: ${msg}`);
+  }
+  return r.data;
+}
+
+export function policyFromEnv(env: Env): PolicyConfig {
+  return {
+    templeFundEnabled: env.POLICY_TEMPLE_FUND_ENABLED,
+    expiredPolicy: env.POLICY_EXPIRED,
+    stopAtTarget: true,
+    platformFeeBps: env.POLICY_PLATFORM_FEE_BPS,
+    proofDueDays: env.POLICY_PROOF_DUE_DAYS,
+    proofEscalationDays: env.POLICY_PROOF_ESCALATION_DAYS,
+    proofReminderDays: env.POLICY_PROOF_REMINDER_DAYS,
+    inviteCodeValidDays: DEFAULT_POLICY.inviteCodeValidDays,
+    reportAutoPause: env.POLICY_REPORT_AUTO_PAUSE,
+  };
+}

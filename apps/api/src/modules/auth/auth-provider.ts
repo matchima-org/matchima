@@ -1,0 +1,46 @@
+import { Injectable } from '@nestjs/common';
+import { DomainError } from '../../domain/errors';
+
+export interface LineIdentity {
+  lineUserId: string;
+  displayName: string;
+}
+
+/** LINE Login / LIFF ID-token verification, swappable (CLAUDE.md §6). */
+export interface AuthProvider {
+  readonly mode: 'fake' | 'line';
+  verifyIdToken(idToken: string): Promise<LineIdentity>;
+}
+export const AUTH_PROVIDER = Symbol('AUTH_PROVIDER');
+
+/** Real LINE verification: https://developers.line.biz/en/reference/line-login/#verify-id-token */
+@Injectable()
+export class LineAuthProvider implements AuthProvider {
+  readonly mode = 'line' as const;
+  constructor(
+    private readonly channelId: string,
+    private readonly fetchFn: typeof fetch = fetch,
+  ) {}
+  async verifyIdToken(idToken: string): Promise<LineIdentity> {
+    const res = await this.fetchFn('https://api.line.me/oauth2/v2.1/verify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ id_token: idToken, client_id: this.channelId }),
+    });
+    if (!res.ok) throw new DomainError('UNAUTHENTICATED', 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ');
+    const body = (await res.json()) as { sub?: string; name?: string; aud?: string };
+    if (!body.sub || body.aud !== this.channelId)
+      throw new DomainError('UNAUTHENTICATED', 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ');
+    return { lineUserId: body.sub, displayName: body.name ?? 'ผู้ใช้ LINE' };
+  }
+}
+
+/** Local/dev only: accepts "fake:<lineUserId>:<name>". Refused in production by env validation. */
+export class FakeAuthProvider implements AuthProvider {
+  readonly mode = 'fake' as const;
+  async verifyIdToken(idToken: string): Promise<LineIdentity> {
+    const m = /^fake:([A-Za-z0-9_-]{3,64}):(.{1,80})$/.exec(idToken);
+    if (!m) throw new DomainError('UNAUTHENTICATED', 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ');
+    return { lineUserId: m[1]!, displayName: m[2]! };
+  }
+}

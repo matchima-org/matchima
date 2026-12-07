@@ -1,0 +1,10 @@
+{
+  "identities": [
+    {
+      "name": "local-admin",
+      "credentials": [{ "accessKey": "sahadhammika", "secretKey": "sahadhammika_local" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    { "name": "anonymous", "actions": ["Read:sahadhammika-public"] }
+  ]
+}

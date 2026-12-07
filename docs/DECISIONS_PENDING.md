@@ -1,0 +1,175 @@
+# Decisions pending PO review
+
+Every assumption made during the autonomous MVP build (`docs/BUILD_MVP.md`). Rule used when unclear: pick the option that is **safest for donors and monks and easiest to change later**.
+Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked ⚑ are the ones most worth the PO's time.
+
+## Phase 0 — Monorepo
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P0-1 | Which major versions? (Next 16, Nest 12, Prisma 8-rc, TS 7, Tailwind 4 are "latest" on npm today) | Next 15.5, React 19.1, Nest 11, Prisma 6.19, TypeScript 5.9, Tailwind 3.4, ESLint 9, Zod 4 | Mature, well-documented majors; Prisma "latest" is a release candidate; TS 7 (native compiler) is not yet supported by ts-jest / Nest CLI | Bump in each `package.json`; Tailwind 4 needs the config moved to CSS `@theme` (generator in `scripts/tokens-lib.mjs` is the single place to adapt) |
+| P0-2 | MinIO for local S3 (BUILD_MVP §1) | **SeaweedFS 4.50** (`chrislusf/seaweedfs`) in `docker-compose.yml`, host port **9100** | MinIO no longer publishes Docker images (pull access denied on Docker Hub and quay.io). SeaweedFS is Apache-2.0 and speaks the same S3 API; code only uses `@aws-sdk/client-s3`, so R2 in production is unaffected. Port 9000 was reset by something on the dev machine | Replace the `s3` service; only `S3_ENDPOINT` / `S3_PUBLIC_BASE_URL` change |
+| P0-3 | pnpm 11 blocks packages published < 24 h ago | Pinned slightly older versions (`@aws-sdk/*` 3.940, `postcss` 8.5.6, `autoprefixer` 10.4.21) instead of adding exclusions | Supply-chain safety: the release-age gate is a good default | — |
+| P0-4 | Tailwind palette | Default Tailwind colours are **removed**; only the 12 design-system colours exist | "Tailwind theme must map 1:1 to tokens.json" — makes off-palette colours impossible | `apps/web/tailwind.config.ts` |
+| P0-5 | Node version | `engines: >=20.11`, Docker + CI use Node 22 LTS | Railway/Vercel default LTS | `apps/api/Dockerfile`, `.github/workflows/ci.yml` |
+
+## Phase 1 — Data model
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P1-1 ⚑ | `Donation` is append-only, but a donation goes through "checking slip" → confirmed / rejected | The pending state lives on **`Slip`** (mutable status). A `Donation` row is inserted **only when money is confirmed**. Corrections are `ADJUSTMENT` rows with a signed delta referencing the original (`adjustsId`) — matches UI-A3/A5 "ปรับปรุงยอด 300 → 30" | Keeps AO strict: no row ever changes after it is written | `apps/api/prisma/schema.prisma` (`Slip`, `Donation`) |
+| P1-2 | Entities beyond the list in BUILD_MVP | Added `Foundation`, `Session` (hashed refresh tokens), `TempleFollow` ("ติดตามวัดนี้ทาง LINE"), `NeedFollowUp` (UI-A4 "บันทึกการติดตาม"), `PdpaRequest` (Phase 10) | Each is required by a screen or phase | — |
+| P1-3 | "VERIFIED(OPEN)" status name | Stored as `OPEN`; `verifiedAt` records when the Verifier approved | One status per state; the timestamp keeps the KPI | `NeedStatus` enum |
+| P1-4 | Strength of the append-only guarantee | Triggers block UPDATE, DELETE **and TRUNCATE** for every role; `REVOKE … FROM PUBLIC`. Production should run the app with a DB role that cannot ALTER/DROP (see `docs/DEPLOY.md`) | A table owner can still drop a trigger; only a separate role closes that gap | migration `…_append_only_and_checks` |
+| P1-5 ⚑ | `pnpm db:reset` (DoD) | Script exists (`prisma migrate reset --force` + seed). **I did not run it**: Prisma refuses destructive resets started by an AI agent unless the user explicitly consents. I checked the same path non-destructively instead (`migrate deploy` + seed on a brand-new database: OK) | Respect the tool's safety guard | PO: run `pnpm db:reset` once locally to confirm |
+| P1-6 | PromptPay target | Only a **13-digit juristic tax id** is accepted (DB CHECK + Zod). Phone-number PromptPay is refused | Phone PromptPay is always a personal account (C2) | `ReceiverAccountInput`, CHECK `receiver_promptpay_juristic` |
+| P1-7 | Detecting a personal account name automatically | Heuristic `isInstitutionalAccountName`: must contain วัด / สำนักสงฆ์ / ที่พักสงฆ์ / มูลนิธิ / สมาคม and must not start with a personal title (นาย, นาง, พระ…). The Verifier checklist ("บัญชีรับเงินเป็นของวัด / มูลนิธิ") stays the authoritative check | Cheap first line of defence for C2 | `packages/shared/src/schemas/receiver.ts` |
+| P1-8 ⚑ | Retention of identity documents (UI-A2: "เก็บตามระยะที่ทนายกำหนด แล้วลบอัตโนมัติ") | **Not implemented** — waiting for the lawyer's retention period. Documents stay in the private bucket | Deleting identity evidence too early would break C3 audits | Add a scheduled purge job once the period is known |
+| P1-9 | Seed admin credentials | Two Verifiers with a shared local password and TOTP secret, printed by the seed, `@example.test` emails | Local demo only; production admins are created by hand (see `docs/DEPLOY.md`) | `apps/api/prisma/seed.ts` |
+
+## Phase 2 — Domain rules
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P2-1 ⚑ | UI-T3 gives the abbot three buttons (รับรอง · ส่งกลับให้แก้ · ไม่รับรอง) but the lifecycle has no abbot-side REJECTED/CHANGES_REQUESTED from DRAFT | **Lifecycle kept exactly as PRD §4.** "ส่งกลับให้แก้" and "ไม่รับรอง" are recorded as `NeedEndorsement` rows (`RETURN` / `DECLINE`); the Need stays `DRAFT` and its submission is cleared, so it is never published. Only `ENDORSE` moves it to `ENDORSED` | PRD/CLAUDE.md win over the design; no new states | Add transitions in `domain/need-state-machine.ts` if the PO wants abbot-side REJECTED |
+| P2-2 ⚑ | What happens to an underfunded Need at the deadline (D4, open) | Flag `POLICY_EXPIRED`, default **`USE_FOR_SAME_PURPOSE`** (PRD proposal): OPEN → EXPIRED, then the temple must still submit proof for what was received (EXPIRED → FULFILLED → CLOSED) and the 30/60-day proof clock starts at expiry. `HOLD_FOR_REVIEW` blocks that path until the PO decides | PRD §8 proposal; proof is never skipped | env `POLICY_EXPIRED` |
+| P2-3 | SERVICE Needs ("แสดงได้ ยังไม่รับเงิน") have no money, so they can never be FUNDED | SERVICE: OPEN → FULFILLED with a temple report (`Proof.kind = REPORT`) → CLOSED by a Verifier. Donations are refused | PRD §4 table: closing evidence for Service = "รายงานจากวัด" | `need-state-machine.ts` |
+| P2-4 | Who may create a Need | Active (approved + identity-verified) **MONK, NOVICE or STEWARD** of a VERIFIED temple. **Not the abbot**: nobody else could endorse it (creator ≠ endorser) | Separation of duties | `domain/permissions.ts` `NEED_CREATORS` |
+| P2-5 | Who uploads proof / moves FUNDED → FULFILLED | **Steward only** (CLAUDE.md §5); a monk cannot | Monks do not handle money matters | `permissions.ts`, `need-state-machine.ts` |
+| P2-6 | "Temple blocked" after 30 days vs. "temple suspended" | Two different things: **blocked** (system, computed from overdue proof) = cannot create new Needs; recorded once in AuditLog as `temple.blocked_overdue_proof`. **Suspended** (Verifier action, `Temple.status = SUSPENDED`) = also stops donations and hides the temple's open Needs | A late receipt should not freeze donations already flowing to other Needs of the temple | `ProofDeadlineJob`, admin suspend endpoint |
+| P2-7 | Proof reminders | Days **23, 27, 30** after FUNDED (UI-A4), env `POLICY_PROOF_REMINDER_DAYS` | Matches the admin screen copy; BUILD_MVP's "7 days / overdue" is covered by 23 (7 days left) and 30 | env |
+| P2-8 | A Verifier approving a Need after its deadline | Refused ("วันปิดรับผ่านไปแล้ว"); the creator revises the date | Prevents publishing a Need that cannot receive donations | `need-state-machine.ts` |
+| P2-9 | Concurrency | Every transition is an optimistic `UPDATE … WHERE status = from AND version = v`; a lost race returns 409 | Two Verifiers clicking at once cannot double-transition | `NeedLifecycleService` |
+
+## Phase 3 — Auth & roles
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P3-1 ⚑ | UI-T5 says "ผู้ใช้รหัสยังต้องรอ**เจ้าอาวาสหรือไวยาวัจกร**อนุมัติ", CLAUDE.md §5 lists approving members and issuing invite codes under the **Abbot** only | **Abbot only** approves members and issues invite codes (CLAUDE.md wins). Stewards can *see* the member list | Stricter option; the abbot is the one who vouches | `domain/permissions.ts` `assertCanApproveMember`, `OnboardingService.createInvite` |
+| P3-2 | Abbot's membership approval vs. "เจ้าอาวาสรับรอง" step of identity (M0) | One abbot action does both: approving a pending member also endorses their submitted identity. The Verifier can act only after that | Fewer taps for elderly abbots; same evidence chain | `OnboardingService.decideMember` |
+| P3-3 | Who approves an abbot | No abbot endorsement; **two different Verifiers** (2P) approve the identity, which also approves the abbot's membership. Checklist item "(เจ้าอาวาส) โทรยืนยันกับวัด" is required for abbots, optional for others | PRD §13 | `OnboardingService.decideIdentity` |
+| P3-4 | When a sangha role becomes active | Only when **membership APPROVED + identity APPROVED** → a `RoleAssignment` row is granted. The L0 choice is stored as `User.roleIntent` and grants nothing | CLAUDE.md §5 | `ActorService`, `grantIfComplete` |
+| P3-5 | Invite codes | 6 digits, valid 7 days, single use, bound to one position (MONK / NOVICE / STEWARD) | UI-T5 copy; single use limits leakage | `PolicyConfig.inviteCodeValidDays`, `InviteCode.maxUses` |
+| P3-6 | Token lifetimes | User: access JWT 15 min + refresh 30 days (rotated, hashed in DB, reuse revokes all sessions). Admin: separate secret/audience, 8 h, no refresh, server-side revocable | Short-lived tokens; LIFF re-login is cheap | env `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_DAYS`, `ADMIN_SESSION_TTL_SECONDS` |
+| P3-7 | Admin 2FA | TOTP (RFC 6238, any authenticator app); admins are created with `pnpm --filter @sahadhammika/api admin:create` which prints the otpauth URI | BUILD_MVP: no email provider needed | — |
+| P3-8 | Password hashing | `bcryptjs` (cost 10) | Pure JS, no native build on Railway; adequate for a handful of admin accounts | swap for argon2 if admin count grows |
+| P3-9 | Dependency pin | `@fastify/middie` overridden to 9.3.5: 9.3.8+ pulls ESM-only `path-to-regexp@9`, which crashes `require()` on Node 22 | Without it the api cannot start on Node 22 | `pnpm-workspace.yaml` `overrides` |
+
+## Phase 4 — API
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P4-1 | Bucket for an upload | Decided **server-side from `purpose`** (identity / health / passbook / slip → private). Client cannot choose. File type is sniffed from bytes; images are re-encoded (EXIF/GPS stripped, max 2400 px) | C6 | `modules/documents/purposes.ts` |
+| P4-2 | Account number on the give screen | Shown **in full** (it is the temple's / foundation's juristic account, so donors can transfer without the QR). Personal accounts can't exist (C2 + DB CHECK) | UI-Mobile-Give shows the account | `GiveIntent.receiver.accountNumber` |
+| P4-3 | Public list sorting/filtering | Done in memory over at most 500 OPEN Needs | Pilot has tens of Needs; keeps the `remaining` sort simple. Move to SQL view when > 500 | `PublicService.listNeeds` |
+| P4-4 ⚑ | Slip arriving after the Need is FUNDED or EXPIRED (donor paid just before it filled) | **Accepted and queued for review** (OVER_TARGET); a Verifier can record it because the money already reached the temple. Surplus then follows D4 | The money is real; refusing the slip would hide it | `DonationsService.SLIP_STATUSES` |
+| P4-5 | Over-target at QR time | `give` refuses amounts above the remaining amount (422) | CLAUDE.md §4 "Donations stop at target" | `assertCanGive` |
+| P4-6 | Abbot RETURN / DECLINE | Recorded as `NeedEndorsement`; Need stays DRAFT (not a state-machine status), creator can edit and resubmit | PRD lifecycle has no "returned by abbot" state | `SanghaNeedsService.endorse` |
+| P4-7 | Editing after Verifier "ขอแก้ไข" | Edit triggers REVISE (CHANGES_REQUESTED → DRAFT) and the Need must be **endorsed by the abbot again** | Abbot vouches for the content that is published | `SanghaNeedsService.update` |
+| P4-8 | Receiver approval at Need approval | The temple's *current, verified* receiver is snapshotted onto the Need when the Verifier approves. Later receiver changes (2P) affect only new Needs | Donors of an open Need keep the account they saw | `AdminService.decideNeed` |
+| P4-9 | Temple registration approval | One Verifier approves the temple + its own receiving account together; account name must look institutional (วัด / มูลนิธิ / สำนักสงฆ์ …). Later account **changes** require 2 Verifiers | CLAUDE.md 2P covers *changing* the account | `AdminService.decideTemple` |
+| P4-10 | Report "health data exposed" | Pauses the Need immediately regardless of `POLICY_REPORT_AUTO_PAUSE`; other reasons pause only when the flag is on (default off) | C6 harm is immediate | `AdminService.report` |
+| P4-11 | Audit CSV | Max 10 000 rows per export, UTF-8 BOM (Excel + Thai), formula-injection escaped; the export itself is audited | A5 | `AdminService.auditCsv` |
+| P4-12 | Fake slip verifier input | Reads amount/ref/account from the **file name** (`slip_amt-300.00_ref-ABC123.jpg`) | Lets demo + e2e drive every branch without a provider | `FakeSlipVerifier` |
+| P4-13 | Proof that does not yet satisfy the rules (e.g. MATERIAL without delivery photo) | Rows are stored (append-only) and the response says what is missing; the Need moves to FULFILLED when complete | Steward may upload in several sittings | `SanghaNeedsService.submitProof` |
+
+## Phase 5 — Donor web
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P5-1 ⚑ | Design shows "ลดหย่อนภาษีได้" badges in **bodhi green**; design README says bodhi is only for "ตรวจสอบแล้ว" | Tax badge uses the **kasaya-deep outline** (`info` tone). Green stays reserved for verified/proof | README rule is explicit; a tax label is a fact about the receiver, not a verification | `components/ui/badge.tsx` |
+| P5-2 | Colours `#E6DFD0` (photo placeholder) and `#F3EDE1` (section / selected amount) are not in `tokens.json` | Replaced with `ground` + `line` outline (the brand book's placeholder spec) and `surface` | Tailwind theme must map 1:1 to tokens | add tokens if the PO wants them |
+| P5-3 ⚑ | UI-Web-About says "ระบบจะ**พัก**รายการระหว่างตรวจสอบ" after a report; `POLICY_REPORT_AUTO_PAUSE` default is off | Copy changed to "ทีมตรวจจะพิจารณาและพักรายการหากจำเป็น" (health-data reports always pause, P4-10) | Copy must match behaviour | `i18n/th.ts` `about.reportBody` |
+| P5-4 ⚑ | About page "ผู้ร่วมกำกับดูแล" (monk advisor, legal adviser, partner foundation) and platform fee (D5) | Shown as "รอประกาศ" and "ไม่หักจากยอดร่วมบุญ" | Names not in repo; fee is 0 by config | `i18n/th.ts` |
+| P5-5 | Home "ใกล้ครบกำหนด" grid | Shows the 6 nearest deadlines (urgent first), not strictly ≤ 7 days | Pilot data is sparse; an almost-empty grid looks broken | `app/page.tsx` |
+| P5-6 ⚑ | Pages without a hi-fi screen: `/temples` (header link "วัดในเครือข่าย"), `/report`, `/login`, `/privacy`, `/terms`, `/contact`, 404/error | Built from Design System parts; legal pages are marked as drafts | Design README: use existing components and tell the PO | — |
+| P5-7 | Category filter | Multi-select (checkboxes) as in UI-Web-Needs; api `category` accepts a comma list | Design | `NeedListQuery` |
+| P5-8 | Mobile "โหลดเพิ่ม" | Link to the next page (server-rendered), not infinite append | Works without JS; simpler | `app/needs/page.tsx` |
+| P5-9 | Web session | BFF: api tokens in httpOnly SameSite=Lax cookies; browser mutations go through `/bff/*` with a double-submit CSRF header + Origin check; web never calls the DB | CLAUDE.md §7 | `lib/session.ts`, `app/bff` |
+| P5-10 | Sharing | "แชร์ทาง LINE" uses LINE's public share URL (user-initiated link, no SDK/tracking) | No third-party script | `share-buttons.tsx` |
+| P5-11 | OG image font | IBM Plex Sans Thai Looped SemiBold TTF (SIL OFL) committed in `apps/web/assets/fonts` with its licence | OG renderer can't use woff2 or Google Fonts at runtime | — |
+| P5-12 | Need evidence (invoice/quotation) | Listed as links under the gallery, not shown as photos | Evidence may be PDF | `app/needs/[id]/page.tsx` |
+| P5-13 | Account number on the QR card | Full juristic account number shown under the QR (P4-2) | Donors without QR support can transfer manually | `give-flow.tsx` |
+
+## Phase 6 — LIFF (lay + sangha)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P6-1 ⚑ | UI-M0 offers "เจ้าอาวาส", but the api only lets abbots in through temple registration (T0) | Choosing เจ้าอาวาส in M0 shows a link to "ลงทะเบียนวัด". An abbot of a temple already registered by its steward has **no path yet** | Abbot identity needs 2 Verifiers (2P); adding an "abbot joins existing temple" path changes who can endorse → PO decision | `onboarding.service.ts` requestToJoin |
+| P6-2 ⚑ | UI-Mobile-MonkRequest has no deadline or reason field, but a Need requires both | Deadline = today + 30 days; reason = the detail text, or the subject when empty. Abbot and Verifier see both | Keeps the monk form as designed | `components/liff/request-form.tsx` |
+| P6-3 | Monk quick picks → category/type | ยาสามัญ, ของใช้, ผ้าไตรจีวร, ผ้าอาบน้ำฝน → SUPPLIES/MATERIAL; อุปกรณ์เรียน → OTHER/MATERIAL; ค่ารักษา → MEDICAL/FINANCIAL; อื่น ๆ → OTHER/FINANCIAL | No mapping in the design | same file |
+| P6-4 ⚑ | Endorsement statement wording ("ยืนยันว่าเป็นความต้องการของวัด") | Used as in UI-T3, recorded as `statementVersion: v1-draft` with every endorsement | Design says the wording needs the monk advisor's review | `endorse-form.tsx` |
+| P6-5 | M0 also lets **ไวยาวัจกร** join an existing temple (appointment letter required, C3) | Added a 4th position button | Design shows only monk positions, but stewards of registered temples need a path | `verify-form.tsx` |
+| P6-6 | Abbots cannot create Needs (they endorse) | T1 hides "แจ้งความต้องการใหม่" for abbots; api already refuses | An abbot endorsing his own Need would defeat C1 | `domain/permissions.ts` |
+| P6-7 | Rich menu tap targets | All tiles open `RICHMENU_BASE_URL` + path (set it to `https://liff.line.me/<LIFF_ID>` with the LIFF endpoint = site root). Lay is the default menu; per-user sangha linking happens on role grant via the notification outbox (Phase 8) using `RICHMENU_SANGHA_ID` | One LIFF app serves both donor and sangha pages | `packages/shared/src/richmenu.ts` |
+| P6-8 | Rich menu tile border `#5A2E36` (not a token) | `brand-cream` at 18% opacity | Tokens only | `scripts/richmenu-build.ts` |
+| P6-9 | Rich menu PNGs | Committed in `apps/api/assets/richmenu/` (rebuild with `pnpm richmenu:build`) | Deploy runs without a browser | — |
+| P6-10 | New dependency `@line/liff` 2.27.2 (web) | Loaded only in the browser, only when not in fake mode | Official LIFF SDK; required for LINE Login inside LINE | — |
+| P6-11 | Members see the receiving account as name + bank + last 4 digits only | `GET /v1/temples/:id/profile` never returns the full number | Members don't need it; changes go through 2 Verifiers | `onboarding.service.ts` |
+| P6-12 | Silent session refresh | Next middleware rotates the refresh cookie when the 15-min access cookie is gone | LIFF sessions stay open for long | `src/middleware.ts` |
+| P6-13 | E2E runs against the dev DB | Each run adds one fresh LINE user + one endorsed Need titled `…e2e-<hex>`; `pnpm db:seed` does not remove them | No reset allowed (BUILD_MVP rule) | use a separate DB for e2e in CI |
+
+## Phase 7 — Admin
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P7-1 | Admin session is a separate cookie `sd_adm` (httpOnly, SameSite=Strict, no refresh) and a separate proxy `/bff-admin` that forwards only `admin/*`, GET/POST, JSON ≤ 64 KB | Verifier token never travels through the donor/LIFF proxy | Narrow blast radius for the most privileged session | `app/bff-admin`, `lib/session.ts` |
+| P7-2 | UI-A1 nav items "Need ทั้งหมด" and "มูลนิธิพันธมิตร" not built | Sidebar: queue, identities, slips, overdue, reports, audit | No PRD requirement or api for browsing all Needs / managing foundations in MVP | PO: confirm if needed |
+| P7-3 | Reports page (`/admin/reports`) has no hi-fi screen | Built with design-system parts (cards + note + resolve/dismiss) | Reports endpoint exists (Phase 4); Verifiers need a place to act on them | PO/design: add a screen |
+| P7-4 | "ติดต่อผู้บริจาค" button in UI-A3 omitted | Slip detail has image, amounts, resolve actions only | The platform has no channel to a donor other than LINE notifications (Phase 8) | PO: confirm |
+| P7-5 | Pause/unpause and temple suspension have api endpoints but no buttons in the console | Only available via api | Not in UI-A1…A5; reports with HEALTH_DATA_EXPOSED auto-pause | PO: where should these buttons live |
+| P7-6 | Document links open a signed URL in a new tab; each click is a new `document.view` AuditLog row | "เปิดอีกครั้ง" link shown because the URL expires quickly | C6: every view logged | `components/admin/actions.tsx` |
+| P7-7 | Approve is disabled until every checklist item is ticked; changes/reject need a note | Same rules re-checked by the shared Zod schema in the api | Checklist is the Verifier's evidence | — |
+| P7-8 | Receiving-account change list shows the proposed account name + last 4 digits; full number only in the detail panel | — | Enough to tell requests apart without exposing numbers in lists | — |
+| P7-9 | E2E tests reuse one Verifier session per worker | The api's admin login limit (5/min) stays on during tests | Don't weaken rate limits for tests | `e2e/helpers.ts` |
+| P7-10 | Overdue screen "ใกล้ครบกำหนด" = due within 7 days | `GET /admin/overdue` returns `{overdue, soon}` | UI-A4 shows the group; PRD gives no number | PO: confirm 7 days |
+
+## Phase 8 — Notifications
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P8-1 | Who gets temple-side messages | Need creator + every active steward (who uploads proof); endorsement requests go to every abbot of the temple | Stewards upload proof; the creator follows the request | `notification-events.ts` `sangha()` |
+| P8-2 | When is "proof published" | When a Verifier closes the Need (CLOSED), not when the temple submits (FULFILLED) | CLAUDE.md §4: donors are notified at CLOSED | — |
+| P8-3 | Messages beyond the BUILD_MVP list | Added: slip rejected (donor), need expired (temple), proof needs changes (temple), identity approved (user) | Without them the person never learns the outcome | PO: approve or drop |
+| P8-4 | Proof reminders | Days 23 / 27 / 30 after FUNDED → "อีก 7 วัน", "อีก 3 วัน", "เลยกำหนด" | Matches policy default `proofReminderDays` | env `POLICY_PROOF_REMINDER_DAYS` |
+| P8-5 | Retry policy | Backoff 1 min doubling, max 6 h; DEAD after 8 attempts or on a permanent LINE error (4xx except 409/429) | LINE retry key makes resends safe | `outbox.service.ts` |
+| P8-6 | Watching failed messages | `GET /v1/admin/notifications?status=DEAD` + `POST …/:id/retry` (audited). No console page | Ops need it; no hi-fi screen exists | PO/design: add a screen if wanted |
+| P8-7 | **Message copy for monks and abbots** | Written to the wording rules (no "ขอเงิน/ขอบริจาค", "ยอดเข้าบัญชีวัด"); tested | Design-system README: final monk/abbot wording is approved by the monk advisor | **PO: send `templates.ts` to the monk advisor** |
+| P8-8 | Message format | Plain text with links (no Flex messages) | Simplest, accessible, works on every LINE client | Flex later |
+| P8-9 | Switch back to the lay rich menu | Not built | MVP has no role-revoke flow | build with role revoke |
+| P8-10 | Verifiers on LINE | Not notified (they sign in by email; queues are in /admin) | Verifiers have no LINE id | — |
+| P8-11 | Content stored in the outbox | Need title, amount for the donor's own gift, receiver account name. Never health data. Ops view and logs never show text | PII minimisation | — |
+
+## Phase 9 — Slips & money confirmation
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P9-1 | **Slip whose receiving account is not the Need's receiver** | Can only be rejected ("ไม่นับยอด"); the api refuses both record actions, the console hides them | C2/C5: money that did not reach the temple/foundation account never counts. If a real slip reader misreads the account, the Verifier cannot override | PO: should an override with a second Verifier exist? |
+| P9-2 | Who sets REJECTED | Only a Verifier. An identical image is refused at upload (409, nothing stored); every other problem goes to review | A reader error should never silently reject a real gift | — |
+| P9-3 | Slip above what is left (or after FUNDED / EXPIRED) | Goes to review (OVER_TARGET). If the Verifier records it, the real amount is recorded and the Need can show more than its target | The transfer already reached the temple; records must match reality. Surplus follows the expired/surplus policy (D4) | PO: confirm |
+| P9-4 | Slip on a CLOSED / REJECTED / DRAFT Need | Refused (409 DONATIONS_CLOSED) | Nothing left to fund | — |
+| P9-5 | Slip reader provider | Still the fake reader behind `SlipVerifier` | CLAUDE.md §6: provider not chosen | **PO: choose a provider** (cost + data leaves our systems) |
+| P9-6 | Missed proof reminders | A reminder is sent only within 2 days of its day; older ones are skipped, not sent late | Stops the hourly job from re-checking every past reminder; avoids a burst of stale messages after downtime | `REMINDER_CATCH_UP_DAYS` in `domain/proof-deadline.ts` |
+
+## Phase 10 — Hardening
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P10-1 | **Delete my account (PDPA)** | Self-service on `/privacy`: anonymise at once (name, LINE link, sessions, roles, memberships, follows, queued messages). Donations / slips / proofs / audit stay (append-only) linked to an anonymous user. Identity and medical files are kept | Append-only rule; files may be needed as evidence | **PO + lawyer: retention period for identity/medical files and for anonymised money records** |
+| P10-2 | CSP allows inline scripts | `script-src 'self' 'unsafe-inline'` (+ LINE SDK host) | Next.js App Router inline bootstrap; nonces need middleware work | SECURITY.md open item 1 |
+| P10-3 | Sangha members deleting their account | Allowed; roles and membership are revoked. A temple may lose its abbot/steward and must re-invite | PDPA right applies to everyone | PO: confirm, or route sangha deletions through the team |
+| P10-4 | KPI definitions (PRD §7) | Verification = approved ÷ (approved + rejected). Funding = funded ÷ published money Needs that funded or expired. Proof = proof within 30 days ÷ Needs whose window ended or that sent proof. Repeat = gave to a **different** Need within 60 days ÷ donors whose first gift is ≥ 60 days old (or already repeated). Time to fund = median days published → funded, per category | PRD gives names and targets, not formulas | PO: confirm formulas; `kpi.service.ts` + views in migration `20261129000000_kpi_views` |
+| P10-5 | KPI colours | "Target met" is not green | Design System: green (bodhi) means verified/done only | — |
+| P10-6 | `/admin/stats` has no hi-fi screen | Plain tables from Design System parts | Needed for the pilot review | design: add a screen |
+| P10-7 | Swagger `/docs` in production | Off unless `API_DOCS_ENABLED=true` | Less attack surface | env |
+| P10-8 | Dependency upgrades for `pnpm audit` | sharp 0.35.5, @fastify/static 10.1.11, AWS SDK 3.1169.0, vitest 4.1.12; pins for postcss, effect, deepmerge-ts, content-disposition (CJS) | 0 high / 0 critical left; 2 moderate in Nest CLI build tooling | `pnpm-workspace.yaml` overrides (remove when parents are fixed) |
+| P10-9 | Prisma 6 → 7 | Not upgraded (warning about `package.json#prisma` remains) | Major upgrade outside MVP scope; the vulnerable transitive deps are pinned instead | later |
+
+## Phase 11 — Handover
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| P11-1 | Fresh clone could not seed: pnpm 11 does not run `@prisma/client`'s install script | `db:seed` and `admin:create` run `prisma generate` first (as `dev`, `build`, `typecheck` already did) | Fresh-clone DoD | `apps/api/package.json` |
+| P11-2 | Empty flags copied from `.env.example` (`API_DOCS_ENABLED=`) crashed the api | Empty boolean = default; a test now loads `.env.example` as committed | Fresh-clone DoD | `config/env.ts` |
+| P11-3 | Deploy order and hosting settings | Written in `docs/DEPLOY.md` but **never executed** (no accounts / credentials) | Hard stop: no paid accounts or production deploy | PO: follow DEPLOY.md, report any step that differs |
+| P11-4 ⚑ | Launch gate | Donations must not open in production until a real slip reader is chosen and wired (`SLIP_VERIFIER`) | Fake reader trusts the file name | PO: choose provider |

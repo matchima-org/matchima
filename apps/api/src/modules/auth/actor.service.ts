@@ -1,0 +1,75 @@
+import { Injectable } from '@nestjs/common';
+import type { MemberPosition, Role } from '@sahadhammika/shared';
+import { PrismaService } from '../../common/prisma.service';
+import type { Actor } from '../../domain/actor';
+
+export const roleForPosition = (p: MemberPosition): Role =>
+  p === 'ABBOT' ? 'ABBOT' : p === 'STEWARD' ? 'STEWARD' : 'MONK';
+
+/**
+ * Builds the Actor for a user. A sangha membership is *active* only when the temple member row is APPROVED
+ * and a matching RoleAssignment was granted (which happens only after identity verification). Choosing a role in L0 grants nothing.
+ */
+@Injectable()
+export class ActorService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async forUser(userId: string): Promise<Actor | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        roles: { where: { revokedAt: null } },
+        memberships: { where: { status: 'APPROVED', temple: { status: { not: 'REJECTED' } } } },
+      },
+    });
+    if (!user || user.status !== 'ACTIVE') return null;
+    return {
+      kind: 'USER',
+      userId,
+      memberships: user.memberships.map((m) => ({
+        templeId: m.templeId,
+        position: m.position,
+        active: user.roles.some(
+          (r) => r.templeId === m.templeId && r.role === roleForPosition(m.position),
+        ),
+      })),
+    };
+  }
+
+  async isVerifier(userId: string): Promise<boolean> {
+    return (
+      (await this.prisma.roleAssignment.count({
+        where: { userId, role: 'VERIFIER', revokedAt: null },
+      })) > 0
+    );
+  }
+
+  async sessionUser(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: {
+        roles: { where: { revokedAt: null } },
+        memberships: { include: { temple: { select: { name: true, status: true } } } },
+      },
+    });
+    const actor = await this.forUser(userId);
+    return {
+      id: user.id,
+      displayName: user.displayName,
+      roleIntent: user.roleIntent,
+      roles: user.roles.map((r) => ({ role: r.role, templeId: r.templeId })),
+      identityVerified: actor?.kind === 'USER' && actor.memberships.some((m) => m.active),
+      memberships: user.memberships.map((m) => ({
+        id: m.id,
+        templeId: m.templeId,
+        templeName: m.temple.name,
+        templeStatus: m.temple.status,
+        position: m.position,
+        status: m.status,
+        active:
+          actor?.kind === 'USER' &&
+          actor.memberships.some((a) => a.templeId === m.templeId && a.active),
+      })),
+    };
+  }
+}
