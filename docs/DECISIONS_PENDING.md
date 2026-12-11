@@ -257,3 +257,14 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-4-6 | Permalinks | `https://arnon.in.th/id/<corpus>/<ref>` (constant `IDENTITY_ORIGIN`, test pins it) | Work order: do not change IDENTITY_ORIGIN or `/id/` | — |
 | MO-4-7 | Volume spines on mobile | Hidden below 768px; the "รายเล่ม ๔๕ เล่ม" list is linked instead | 45 spines do not fit 390px with 44px targets (TipiVolMapM shows a list) | `knowledge/page.tsx` |
 | MO-4-8 | Breadcrumb links | Underlined everywhere (`nav[aria-label='ตำแหน่ง'] a`) | axe link-in-text-block | `globals.css` |
+
+## Matchima.org — step 5 · ปริยัติ ปฏิบัติ ปฏิเวธ (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-5-1 ⚑ | What stays real in the templates | Track names (นักธรรม, ธรรมศึกษา, เปรียญธรรม, บาลี, อภิธรรม), level names, the two ways (สมถกรรมฐาน, วิปัสสนากรรมฐาน) and the lesson stage labels; **all** subjects, lessons, methods, steps, schedules and Pativedha topics are `[…]` | Work order: board samples are layout only; no doctrine written by the agent | Course author fills `src/lib/learning.ts` (or a CMS later, step 7 lists it) |
+| MO-5-2 ⚑ | Safety page (PatipattiSafety) symptom list and help steps | Blank `[รายการรอผู้เชี่ยวชาญตรวจ]`; only the hotlines 1323 / 1669 and "no medical advice" line are shown | Health-adjacent wording must be reviewed by a qualified person; no health advice | PO supplies reviewed text |
+| MO-5-3 | Track status badges ("เปิดแล้ว", "เปิดเมื่อเนื้อหาพร้อม") | Not shown | Nothing is open yet; a "soon" badge is banned | Show when a track has content |
+| MO-5-4 | Exercises, วาทะปริยัติ, practice log, progress | Hidden | Need storage of personal answers/logs; no scores or streaks | Build with a privacy review |
+| MO-5-5 | Timer options | 10 / 20 / 30 minutes (PatipattiHome); custom time hidden | Board; custom input not designed in detail | `meditation-timer.tsx` |
+| MO-5-6 | Course page "เริ่มคอร์ส · เข้าสู่ระบบเพื่อบันทึก" | Hidden | Nothing is recorded | — |

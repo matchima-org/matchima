@@ -25,6 +25,17 @@ export const SITE_ROUTES: { name: string; path: string; login?: string }[] = [
   { name: 'knowledge-source', path: '/knowledge/sources/main' },
   { name: 'library-doc', path: '/library/notes/n-1' },
   { name: 'library-down', path: '/library/unavailable/n-1' },
+  // step 5 · ปริยัติ ปฏิบัติ ปฏิเวธ (templates, content blank)
+  { name: 'pariyatti-home', path: '/pariyatti' },
+  { name: 'pariyatti-track', path: '/pariyatti/naktham' },
+  { name: 'pariyatti-level', path: '/pariyatti/naktham/tri' },
+  { name: 'pariyatti-lesson', path: '/pariyatti/naktham/tri/s1-1' },
+  { name: 'patipatti-home', path: '/patipatti' },
+  { name: 'patipatti-start', path: '/patipatti/start' },
+  { name: 'patipatti-safety', path: '/patipatti/safety' },
+  { name: 'patipatti-way', path: '/patipatti/samatha/m1' },
+  { name: 'patipatti-course', path: '/patipatti/course/sample' },
+  { name: 'pativedha', path: '/pativedha' },
 ];
 
 /** Designed but hidden until real content exists: must answer 404 and be absent from menus. */
