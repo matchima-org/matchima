@@ -1,0 +1,185 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600&family=Noto+Serif+Thai:wght@600&family=Sarabun:wght@400;600&display=swap");
+/* Matchima.org theme — generated from tokens.json */
+:root, [data-theme="light"] {
+  --mc-color-neutral-0: #FFFFFF;
+  --mc-color-neutral-50: #FAF7F0;
+  --mc-color-neutral-100: #F3EEE2;
+  --mc-color-neutral-200: #DCD6C8;
+  --mc-color-neutral-300: #D0CDC9;
+  --mc-color-neutral-400: #A6A4A0;
+  --mc-color-neutral-500: #82807C;
+  --mc-color-neutral-600: #65635F;
+  --mc-color-neutral-700: #5B6667;
+  --mc-color-neutral-800: #34332F;
+  --mc-color-neutral-900: #1E2A2B;
+  --mc-color-neutral-950: #110F0D;
+  --mc-color-oneness-50: #FAF7F0;
+  --mc-color-oneness-100: #F6EBD0;
+  --mc-color-oneness-200: #F3E3BE;
+  --mc-color-oneness-300: #EFD9A7;
+  --mc-color-oneness-400: #C0732A;
+  --mc-color-oneness-500: #A85F1E;
+  --mc-color-oneness-600: #A0591A;
+  --mc-color-oneness-700: #8F4F14;
+  --mc-color-oneness-800: #713D0E;
+  --mc-color-oneness-900: #4A262D;
+  --mc-color-wellness-50: #ECFAF6;
+  --mc-color-wellness-100: #DBF3EC;
+  --mc-color-wellness-200: #B6E3D6;
+  --mc-color-wellness-300: #8AD2BD;
+  --mc-color-wellness-400: #47C29D;
+  --mc-color-wellness-500: #28A17C;
+  --mc-color-wellness-600: #138462;
+  --mc-color-wellness-700: #08664A;
+  --mc-color-wellness-800: #064B37;
+  --mc-color-wellness-900: #053124;
+  --mc-color-wholeness-50: #F8F5FE;
+  --mc-color-wholeness-100: #F0E9FC;
+  --mc-color-wholeness-200: #DED2F4;
+  --mc-color-wholeness-300: #CAB9E8;
+  --mc-color-wholeness-400: #B59ED8;
+  --mc-color-wholeness-500: #9680B7;
+  --mc-color-wholeness-600: #7A6699;
+  --mc-color-wholeness-700: #604E7A;
+  --mc-color-wholeness-800: #46385A;
+  --mc-color-wholeness-900: #2D233C;
+  --mc-color-bg-canvas: #FAF7F0;
+  --mc-color-bg-surface: #FFFFFF;
+  --mc-color-bg-surface-subtle: #F3EEE2;
+  --mc-color-border-default: #DCD6C8;
+  --mc-color-border-strong: #82807C;
+  --mc-color-text-primary: #1E2A2B;
+  --mc-color-text-secondary: #5B6667;
+  --mc-color-text-muted: #65635F;
+  --mc-color-text-disabled: #D0CDC9;
+  --mc-color-oneness-action-primary: #8F4F14;
+  --mc-color-oneness-action-primary-hover: #713D0E;
+  --mc-color-oneness-action-on-primary: #FFFFFF;
+  --mc-color-oneness-accent: #C0732A;
+  --mc-color-wellness-action-primary: #08664A;
+  --mc-color-wellness-action-primary-hover: #064B37;
+  --mc-color-wellness-action-on-primary: #FFFFFF;
+  --mc-color-wellness-accent: #47C29D;
+  --mc-color-wholeness-action-primary: #604E7A;
+  --mc-color-wholeness-action-primary-hover: #46385A;
+  --mc-color-wholeness-action-on-primary: #FFFFFF;
+  --mc-color-wholeness-accent: #B59ED8;
+  --mc-color-status-success: #246E3A;
+  --mc-color-status-warning: #9C5313;
+  --mc-color-status-danger: #AC3031;
+  --mc-color-status-info: #415D90;
+  --mc-shadow-none: none;
+  --mc-shadow-sm: 0 1px 2px rgba(30,29,26,.06);
+  --mc-shadow-raised: 0 2px 8px rgba(30,29,26,.08);
+  --mc-shadow-md: 0 8px 24px rgba(30,29,26,.12);
+  --mc-shadow-lg: 0 16px 48px rgba(30,29,26,.2);
+}
+[data-theme="dark"] {
+  --mc-color-bg-canvas: #110F0D;
+  --mc-color-bg-surface: #1E2A2B;
+  --mc-color-bg-surface-subtle: #34332F;
+  --mc-color-border-default: #5B6667;
+  --mc-color-text-primary: #FAF7F0;
+  --mc-color-text-secondary: #D0CDC9;
+  --mc-color-text-muted: #A6A4A0;
+  --mc-color-text-disabled: #65635F;
+  --mc-color-oneness-action-primary: #EFD9A7;
+  --mc-color-oneness-action-primary-hover: #F3E3BE;
+  --mc-color-oneness-action-on-primary: #110F0D;
+  --mc-color-wellness-action-primary: #8AD2BD;
+  --mc-color-wellness-action-primary-hover: #B6E3D6;
+  --mc-color-wellness-action-on-primary: #110F0D;
+  --mc-color-wellness-accent: #47C29D;
+  --mc-color-wholeness-action-primary: #CAB9E8;
+  --mc-color-wholeness-action-primary-hover: #DED2F4;
+  --mc-color-wholeness-action-on-primary: #110F0D;
+  --mc-color-wholeness-accent: #B59ED8;
+  --mc-color-status-success: #95CEA0;
+  --mc-color-status-warning: #EEAD82;
+  --mc-color-status-danger: #FF9C94;
+  --mc-color-status-info: #A5BFED;
+  --mc-shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --mc-shadow-raised: 0 2px 8px rgba(0,0,0,.45);
+  --mc-shadow-md: 0 8px 24px rgba(0,0,0,.5);
+  --mc-shadow-lg: 0 16px 48px rgba(0,0,0,.6);
+}
+:root {
+  --mc-space-0: 0;
+  --mc-space-0-5: 0.125rem;
+  --mc-space-1: 0.25rem;
+  --mc-space-2: 0.5rem;
+  --mc-space-3: 0.75rem;
+  --mc-space-4: 1rem;
+  --mc-space-5: 1.25rem;
+  --mc-space-6: 1.5rem;
+  --mc-space-8: 2rem;
+  --mc-space-10: 2.5rem;
+  --mc-space-12: 3rem;
+  --mc-space-14: 3.5rem;
+  --mc-space-16: 4rem;
+  --mc-space-20: 5rem;
+  --mc-space-24: 6rem;
+  --mc-space-32: 8rem;
+  --mc-radius-none: 0;
+  --mc-radius-xs: 0.125rem;
+  --mc-radius-sm: 0.25rem;
+  --mc-radius-md: 0.5rem;
+  --mc-radius-lg: 0.75rem;
+  --mc-radius-xl: 1rem;
+  --mc-radius-2xl: 1.25rem;
+  --mc-radius-pill: 999px;
+  --mc-radius-circle: 50%;
+  --mc-z-base: 0;
+  --mc-z-sticky: 100;
+  --mc-z-dropdown: 400;
+  --mc-z-overlay: 700;
+  --mc-z-modal: 800;
+  --mc-z-toast: 900;
+  --mc-z-tooltip: 1000;
+  --mc-border-width-default: 1px;
+  --mc-border-width-strong: 2px;
+  --mc-focus-ring-width: 2px;
+  --mc-focus-ring-offset: 2px;
+  --mc-layout-container-max-width: 75rem;
+  --mc-layout-content-max-width: 45rem;
+  --mc-layout-reader-max-width: 58ch;
+  --mc-layout-sidebar-width: 15.5rem;
+  --mc-layout-page-gutter: 2rem;
+  --font-sans: "IBM Plex Sans Thai Looped", sans-serif;
+  --font-reading: "TH Sarabun New", "Sarabun", sans-serif;
+}
+.type\.display\.xl { font-family: var(--font-sans); font-size: 3.2rem; line-height: 1.25; font-weight: 600; }
+.type\.display\.l { font-family: var(--font-sans); font-size: 2.8rem; line-height: 1.25; font-weight: 600; }
+.type\.heading\.1 { font-family: var(--font-sans); font-size: 2.2rem; line-height: 1.3; font-weight: 600; }
+.type\.heading\.2 { font-family: var(--font-sans); font-size: 1.8rem; line-height: 1.45; font-weight: 600; }
+.type\.heading\.3 { font-family: var(--font-sans); font-size: 1.5rem; line-height: 1.45; font-weight: 600; }
+.type\.heading\.4 { font-family: var(--font-sans); font-size: 1.3rem; line-height: 1.5; font-weight: 600; }
+.type\.body\.large { font-family: var(--font-sans); font-size: 1.1rem; line-height: 1.65; font-weight: 400; }
+.type\.body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.65; font-weight: 400; }
+.type\.body\.small { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.65; font-weight: 400; }
+.type\.caption { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.6; font-weight: 400; }
+.type\.label { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.45; font-weight: 600; }
+.type\.button { font-family: var(--font-sans); font-size: 1rem; line-height: 1.35; font-weight: 600; }
+.type\.citation { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.75; font-weight: 400; }
+.type\.source\.metadata { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.65; font-weight: 400; }
+.type\.code { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.7; font-weight: 400; }
+.type\.scholarly { font-family: var(--font-reading); font-size: 1.1rem; line-height: 1.95; font-weight: 400; }
+.type\.reader { font-family: var(--font-reading); font-size: 1rem; line-height: 1.9; font-weight: 400; }
+
+/* Reading font (owner ruling 21 Nov 2026): scripture body text in reading rooms = TH Sarabun New (SIPA).
+.arnon-reading, .arnon-reading p, .arnon-reading h3 { font-family: var(--font-reading); }
+
+/* Matchima.org: หัวเรื่องใช้ Noto Serif Thai · ห้องอ่านใช้ TH Sarabun New */
+h1,h2,.logo{font-family:"Noto Serif Thai",serif;font-weight:600}
+
+/* โลโก้ชุดเดียวทุกหน้า: ไอคอน 30px + ตัวอักษร Noto Serif Thai 600 ขนาด 21px */
+header[data-nav]>a[href^="OnlineHomeV3"]:first-child>svg{width:30px!important;height:30px!important;flex:none!important}
+header[data-nav]>a[href^="OnlineHomeV3"]:first-child>span{font-size:21px!important;font-family:"Noto Serif Thai",serif!important;font-weight:600!important}
+.f3 .f3name{font-family:"Noto Serif Thai",serif!important;font-weight:600!important;font-size:21px!important;letter-spacing:0!important}
+/* หัวเว็บมือถือ: ย่อปุ่มให้โลโก้ 21px พอดีความกว้าง 390px */
+header[data-nav][style*="height: 56px"]>a[href^="OnlineHomeV3"]:first-child{gap:8px!important;padding-left:6px!important}
+header[data-nav][style*="height: 56px"]>a[href^="OnlineHomeV3"]:first-child~a[aria-label="ค้นหา"]{width:36px!important}
+header[data-nav][style*="height: 56px"]>a[href^="OnlineHomeV3"]:first-child~a[href^="UI-M-Home"],header[data-nav][style*="height: 56px"]>a[href^="OnlineHomeV3"]:first-child~a[href^="OnlineLogin"]{padding:0 10px!important;font-size:13px!important;margin:0 2px!important}
+/* โลโก้ในแถบข้างของถาม AI ใช้ชุดเดียวกัน */
+a[href^="OnlineHomeV3"]>span[style*="border-radius: 50%"][style*="width: 11px"]{width:30px!important;height:30px!important;border-radius:0!important;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 aria-hidden=%22true%22 width=%2230%22 height=%2230%22 viewBox=%220 0 160 160%22 style=%22flex:none%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2232%22 fill=%22%233B1E24%22/%3E%3Cg transform=%22translate(8 8) scale(0.9)%22%3E%3Ccircle cx=%2280%22 cy=%2280%22 r=%2258%22 fill=%22none%22 stroke=%22%23EFD9A7%22 stroke-width=%229%22/%3E%3Ccircle cx=%2280%22 cy=%2280%22 r=%2231%22 fill=%22none%22 stroke=%22%23EFD9A7%22 stroke-width=%226%22/%3E%3Cg transform=%22rotate(22.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(67.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(112.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(157.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(202.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(247.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(292.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate(337.5 80 80)%22%3E%3Cpath d=%22M80 18 L80 49%22 stroke=%22%23EFD9A7%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(80 81) scale(0.62) translate(-80 -76)%22%3E%3Cpath d=%22M80 98 C69 88 69 68 80 44 C91 68 91 88 80 98 Z%22 fill=%22%23EFD9A7%22/%3E%3Cpath d=%22M78 100 C64 99 53 91 48 78 C61 80 72 87 78 100 Z%22 fill=%22%23EFD9A7%22/%3E%3Cpath d=%22M82 100 C96 99 107 91 112 78 C99 80 88 87 82 100 Z%22 fill=%22%23EFD9A7%22/%3E%3Cpath d=%22M54 108 L106 108%22 stroke=%22%23EFD9A7%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat!important}
+a[href^="OnlineHomeV3"]>span[style*="width: 11px"]+b{font-family:"Noto Serif Thai",serif!important;font-weight:600!important;font-size:21px!important;line-height:1}
