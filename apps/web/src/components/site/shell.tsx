@@ -19,6 +19,7 @@ export async function Shell({
   narrow,
   className,
   fab = true,
+  sub,
 }: {
   children: React.ReactNode;
   back?: { href: string; title: string };
@@ -26,6 +27,8 @@ export async function Shell({
   narrow?: 'tablet' | 'liff';
   className?: string;
   fab?: boolean;
+  /** Section sub-menu under the header (giving: GivingNav). */
+  sub?: React.ReactNode;
 }) {
   const me = await currentUser();
   return (
@@ -37,6 +40,7 @@ export async function Shell({
         {site.skip}
       </a>
       <SiteHeader next={next} />
+      {sub}
       {back && <BackBar {...back} />}
       <main
         id="main"

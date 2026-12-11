@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import { baht } from '@/lib/format';
 import { IconUpload } from '../ui/icons';
 import { AmountPicker } from './amount-picker';
+import { ProgressBar } from '../ui/progress';
 
 type Result = { id: string; status: 'CONFIRMED' | 'NEEDS_REVIEW'; issues: string[] };
 
@@ -96,170 +97,199 @@ export function GiveFlow({
   }
 
   const toFoundation = (intent?.receiver.type ?? need.receiverType) === 'FOUNDATION';
-  const loginHref = `/login?next=${encodeURIComponent(`/needs/${need.id}/give${amount ? `?amount=${amount}` : ''}`)}`;
+  const loginHref = `/login?next=${encodeURIComponent(`/giving/needs/${need.id}/give${amount ? `?amount=${amount}` : ''}`)}`;
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-5 px-4 py-5">
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-[14px]">
-          <div
-            className="h-14 w-14 shrink-0 rounded-md border border-line bg-ground"
-            aria-hidden="true"
-          />
-          <div className="flex min-w-0 flex-col text-[14px]">
-            <b className="text-[15px]">{need.title}</b>
-            <span className="text-ink-muted">
-              {need.templeName} · {th.card.remaining(baht(remaining))}
-            </span>
-          </div>
-        </div>
-        <ol aria-label="ขั้นตอน" className="grid grid-cols-3 gap-2 text-[13px]">
+      <div className="flex flex-col gap-5 px-4 py-5 lg:mx-auto lg:grid lg:w-full lg:max-w-[1152px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-8 lg:px-6 lg:py-8">
+        <ol
+          aria-label="ขั้นตอน"
+          className="grid grid-cols-3 gap-2 text-[13px] lg:order-first lg:col-span-2 lg:flex lg:gap-6 lg:text-[15px]"
+        >
           {th.give.steps.map((s, i) => (
             <li
               key={s}
               aria-current={step === i + 1 ? 'step' : undefined}
               className={cn(
-                'border-t-4 pt-[6px]',
+                'border-t-4 pt-[6px] lg:flex lg:items-center lg:gap-2 lg:border-0 lg:pt-0',
                 step > i ? 'border-kasaya-deep font-semibold' : 'border-line text-ink-muted',
               )}
             >
-              {i + 1} {s}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'hidden h-7 w-7 items-center justify-center rounded-full border text-[13px] lg:inline-flex',
+                  step > i ? 'border-kasaya-deep bg-kasaya-deep text-surface' : 'border-border',
+                )}
+              >
+                {i + 1}
+              </span>
+              <span className="lg:hidden">{i + 1} </span>
+              {s}
             </li>
           ))}
         </ol>
-
-        {result ? (
-          <section
-            aria-live="polite"
-            className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 text-center"
+        <aside className="order-first flex items-center gap-3 rounded-lg border border-line bg-surface p-[14px] lg:order-none lg:flex-col lg:items-stretch lg:gap-4 lg:p-6">
+          <Link
+            href={`/giving/needs/${need.id}`}
+            className="hidden text-[14px] font-semibold underline lg:block"
           >
-            <b className="text-[18px]">
-              {result.status === 'CONFIRMED' ? th.give.confirmed : th.give.review}
+            ‹ {th.give.backToNeed}
+          </Link>
+          <div
+            className="h-14 w-14 shrink-0 rounded-md border border-line bg-ground lg:hidden"
+            aria-hidden="true"
+          />
+          <div className="flex min-w-0 flex-col text-[14px]">
+            <b className="text-[15px] lg:font-serif lg:text-[22px] lg:font-semibold">
+              {need.title}
             </b>
-            <Link
-              href="/me/giving"
-              className="flex min-h-control items-center justify-center rounded-md border border-border font-semibold text-ink no-underline"
+            <span className="text-ink-muted lg:text-[15px]">
+              {need.templeName} · {th.card.remaining(baht(remaining))}
+            </span>
+          </div>
+          <div className="hidden lg:flex lg:flex-col lg:gap-4">
+            <ProgressBar raised={need.raisedSatang} target={need.targetSatang} />
+            <p className="rounded-md bg-sand p-3 text-[14px]">
+              {th.give.directNote(need.receiverType === 'FOUNDATION')}
+            </p>
+            <p className="text-[13px] text-ink-muted">{th.give.eDonationNote}</p>
+          </div>
+        </aside>
+        <div className="flex flex-col gap-5">
+          {result ? (
+            <section
+              aria-live="polite"
+              className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 text-center"
             >
-              {th.give.toMine}
-            </Link>
-          </section>
-        ) : (
-          <>
-            <div className="flex flex-col gap-[10px]">
-              <b className="text-[17px]">{th.give.amount}</b>
-              <AmountPicker
-                needId={need.id}
-                remaining={remaining}
-                initial={amount ?? undefined}
-                withRest
-                onChange={setAmount}
-              />
-              <label className="flex min-h-touch items-center gap-[10px] text-[15px]">
-                <input
-                  type="checkbox"
-                  checked={anonymous}
-                  onChange={(e) => setAnonymous(e.target.checked)}
-                  className="h-[22px] w-[22px] accent-kasaya-deep"
+              <b className="text-[18px]">
+                {result.status === 'CONFIRMED' ? th.give.confirmed : th.give.review}
+              </b>
+              <Link
+                href="/me/giving"
+                className="flex min-h-control items-center justify-center rounded-md border border-border font-semibold text-ink no-underline"
+              >
+                {th.give.toMine}
+              </Link>
+            </section>
+          ) : (
+            <>
+              <div className="flex flex-col gap-[10px]">
+                <b className="text-[17px]">{th.give.amount}</b>
+                <AmountPicker
+                  needId={need.id}
+                  remaining={remaining}
+                  initial={amount ?? undefined}
+                  withRest
+                  onChange={setAmount}
                 />
-                {th.give.anonymous}
-              </label>
-              {!intent && (
-                <button
-                  type="button"
-                  disabled={!amount || busy}
-                  onClick={showQr}
-                  className="flex min-h-[52px] items-center justify-center rounded-md bg-kasaya-deep text-[17px] font-semibold text-surface disabled:bg-line disabled:text-ink-muted"
-                >
-                  {th.give.showQr}
-                </button>
-              )}
-            </div>
+                <label className="flex min-h-touch items-center gap-[10px] text-[15px]">
+                  <input
+                    type="checkbox"
+                    checked={anonymous}
+                    onChange={(e) => setAnonymous(e.target.checked)}
+                    className="h-[22px] w-[22px] accent-kasaya-deep"
+                  />
+                  {th.give.anonymous}
+                </label>
+                {!intent && (
+                  <button
+                    type="button"
+                    disabled={!amount || busy}
+                    onClick={showQr}
+                    className="flex min-h-[52px] items-center justify-center rounded-md bg-kasaya-deep text-[17px] font-semibold text-surface disabled:bg-line disabled:text-ink-muted"
+                  >
+                    {th.give.showQr}
+                  </button>
+                )}
+              </div>
 
-            {intent && (
-              <>
-                <section
-                  ref={qrSection}
-                  className="flex flex-col items-center gap-[14px] rounded-[20px] bg-brand-maroon px-5 py-6 text-center text-brand-cream"
-                >
-                  <span className="text-[13px] opacity-90">{th.give.direct(toFoundation)}</span>
-                  {qr ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- data: URL generated in the browser
-                    <img
-                      src={qr}
-                      alt={th.give.qrAlt(intent.receiver.accountName)}
-                      width={220}
-                      height={220}
-                      className="rounded-[12px] bg-surface p-2"
-                    />
-                  ) : (
-                    <div className="flex h-[220px] w-[220px] items-center justify-center rounded-[12px] bg-surface p-4 text-[13px] text-ink-muted">
-                      {th.give.noQr}
+              {intent && (
+                <>
+                  <section
+                    ref={qrSection}
+                    className="flex flex-col items-center gap-[14px] rounded-[20px] bg-brand-maroon px-5 py-6 text-center text-brand-cream"
+                  >
+                    <span className="text-[13px] opacity-90">{th.give.direct(toFoundation)}</span>
+                    {qr ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- data: URL generated in the browser
+                      <img
+                        src={qr}
+                        alt={th.give.qrAlt(intent.receiver.accountName)}
+                        width={220}
+                        height={220}
+                        className="rounded-[12px] bg-surface p-2"
+                      />
+                    ) : (
+                      <div className="flex h-[220px] w-[220px] items-center justify-center rounded-[12px] bg-surface p-4 text-[13px] text-ink-muted">
+                        {th.give.noQr}
+                      </div>
+                    )}
+                    <div className="flex flex-col">
+                      <b className="text-[18px] text-ground">{intent.receiver.accountName}</b>
+                      <span className="text-[14px]">
+                        {intent.receiver.bankName} · {baht(intent.amountSatang)} บาท
+                      </span>
+                      <span className="text-[14px]">
+                        {th.give.account} {intent.receiver.accountNumber}
+                      </span>
+                    </div>
+                    {qr && (
+                      <a
+                        href={qr}
+                        download={`matchima-qr-${need.id}.png`}
+                        className="inline-flex min-h-touch items-center rounded-md border border-brand-cream px-[18px] text-[14px] font-semibold text-brand-cream no-underline hover:text-brand-cream"
+                      >
+                        {th.give.saveQr}
+                      </a>
+                    )}
+                  </section>
+                  {intent.taxDeductible && (
+                    <div className="rounded-[12px] border border-line bg-surface px-[14px] py-3 text-[14px]">
+                      <b className="text-kasaya-deep">{TAX_BADGE}</b> · {th.give.taxNote}
                     </div>
                   )}
-                  <div className="flex flex-col">
-                    <b className="text-[18px] text-ground">{intent.receiver.accountName}</b>
-                    <span className="text-[14px]">
-                      {intent.receiver.bankName} · {baht(intent.amountSatang)} บาท
-                    </span>
-                    <span className="text-[14px]">
-                      {th.give.account} {intent.receiver.accountNumber}
-                    </span>
+                  <div className="flex flex-col gap-[10px]">
+                    <b className="text-[17px]">{th.give.slip}</b>
+                    {signedIn ? (
+                      <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-lg border-2 border-dashed border-border bg-surface p-4 text-center text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
+                        <IconUpload />
+                        <span className="font-semibold">
+                          {file ? th.give.picked(file.name) : th.give.pick}
+                        </span>
+                        <span className="text-[13px] text-ink-muted">{th.give.pickHint}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="sr-only"
+                          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                        />
+                      </label>
+                    ) : (
+                      <Link
+                        href={loginHref}
+                        className="flex min-h-control items-center justify-center rounded-md border border-border bg-surface font-semibold text-ink no-underline"
+                      >
+                        {th.give.loginToSend}
+                      </Link>
+                    )}
                   </div>
-                  {qr && (
-                    <a
-                      href={qr}
-                      download={`matchima-qr-${need.id}.png`}
-                      className="inline-flex min-h-touch items-center rounded-md border border-brand-cream px-[18px] text-[14px] font-semibold text-brand-cream no-underline hover:text-brand-cream"
-                    >
-                      {th.give.saveQr}
-                    </a>
-                  )}
-                </section>
-                {intent.taxDeductible && (
-                  <div className="rounded-[12px] border border-line bg-surface px-[14px] py-3 text-[14px]">
-                    <b className="text-kasaya-deep">{TAX_BADGE}</b> · {th.give.taxNote}
-                  </div>
-                )}
-                <div className="flex flex-col gap-[10px]">
-                  <b className="text-[17px]">{th.give.slip}</b>
-                  {signedIn ? (
-                    <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-lg border-2 border-dashed border-border bg-surface p-4 text-center text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
-                      <IconUpload />
-                      <span className="font-semibold">
-                        {file ? th.give.picked(file.name) : th.give.pick}
-                      </span>
-                      <span className="text-[13px] text-ink-muted">{th.give.pickHint}</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="sr-only"
-                        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                      />
-                    </label>
-                  ) : (
-                    <Link
-                      href={loginHref}
-                      className="flex min-h-control items-center justify-center rounded-md border border-border bg-surface font-semibold text-ink no-underline"
-                    >
-                      {th.give.loginToSend}
-                    </Link>
-                  )}
-                </div>
-              </>
-            )}
-            {error && (
-              <p
-                role="alert"
-                className="rounded-md border border-alert bg-surface p-3 text-[15px] text-alert"
-              >
-                {error}
-              </p>
-            )}
-          </>
-        )}
+                </>
+              )}
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-alert bg-surface p-3 text-[15px] text-alert"
+                >
+                  {error}
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
       {intent && signedIn && !result && (
-        <div className="sticky bottom-0 border-t border-line bg-surface px-4 pb-5 pt-3">
+        <div className="sticky bottom-0 border-t border-line bg-surface px-4 pb-5 pt-3 lg:static lg:mx-auto lg:w-full lg:max-w-[1152px] lg:border-0 lg:bg-transparent lg:px-6 lg:pt-0">
           <button
             type="button"
             disabled={!file || busy}

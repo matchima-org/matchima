@@ -2,6 +2,7 @@
 export const admin = {
   desktopOnly: 'กรุณาใช้คอมพิวเตอร์สำหรับงานตรวจสอบ',
   team: 'ทีมตรวจสอบ',
+  console: 'หลังบ้าน',
   nav: {
     queue: 'คิวตรวจสอบ',
     identities: 'วัดและพระ',

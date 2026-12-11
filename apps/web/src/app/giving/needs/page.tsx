@@ -6,6 +6,7 @@ import { FilterFields } from '@/components/needs/filter-form';
 import { FilterSheet } from '@/components/needs/filter-sheet';
 import { SortSelect } from '@/components/needs/sort-select';
 import { NeedCard } from '@/components/need/need-card';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { Chip } from '@/components/ui/chip';
 import { IconSearch } from '@/components/ui/icons';
@@ -42,7 +43,7 @@ export default async function NeedsPage({
   const withPage = (page: number) => `/needs${filtersToSearch({ ...f, page })}`;
 
   return (
-    <Shell next={`/giving/needs${filtersToSearch(f)}`}>
+    <Shell sub={<GivingNav />} next={`/giving/needs${filtersToSearch(f)}`}>
       <div className="mx-auto flex max-w-content flex-col gap-[14px] px-4 pb-[72px] pt-4 sm:max-w-tablet lg:max-w-content lg:gap-6 lg:px-6 lg:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-[2px] lg:gap-[6px]">

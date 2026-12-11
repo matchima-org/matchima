@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { NeedCard } from '@/components/need/need-card';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { FollowButton } from '@/components/temple/follow-button';
 import { Badge } from '@/components/ui/badge';
@@ -39,7 +40,11 @@ export default async function TemplePage({ params, searchParams }: Props) {
   const place = `${t.district} ${t.province}`;
 
   return (
-    <Shell back={{ href: '/giving/needs', title: t.name }} next={`/giving/temples/${t.id}`}>
+    <Shell
+      sub={<GivingNav />}
+      back={{ href: '/giving/needs', title: t.name }}
+      next={`/giving/temples/${t.id}`}
+    >
       <section className="bg-brand-maroon text-brand-cream">
         <div className="mx-auto flex max-w-content flex-wrap items-center gap-6 px-4 py-6 sm:max-w-tablet lg:max-w-content lg:gap-8 lg:px-6 lg:py-10">
           <Photo

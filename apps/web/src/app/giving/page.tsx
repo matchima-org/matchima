@@ -7,6 +7,7 @@ import {
 } from '@matchima/shared';
 import Link from 'next/link';
 import { NeedCard } from '@/components/need/need-card';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { Step } from '@/components/site/step';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export default async function Home({
   const noFilter = !f.category.length && !f.taxDeductible;
 
   return (
-    <Shell>
+    <Shell sub={<GivingNav />}>
       {/* Hero — desktop */}
       <section className="hidden bg-brand-maroon text-brand-cream lg:block">
         <div className="mx-auto flex max-w-content flex-wrap items-center gap-12 px-6 pb-24 pt-[88px]">

@@ -14,6 +14,7 @@ import { notFound } from 'next/navigation';
 import { AmountPicker } from '@/components/need/amount-picker';
 import { ShareButtons } from '@/components/need/share-buttons';
 import { Timeline } from '@/components/need/timeline';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { Badge } from '@/components/ui/badge';
 import { Photo } from '@/components/ui/photo';
@@ -117,7 +118,11 @@ export default async function NeedPage({ params }: Props) {
   );
 
   return (
-    <Shell back={{ href: '/giving/needs', title: th.need.detail }} next={`/giving/needs/${n.id}`}>
+    <Shell
+      sub={<GivingNav />}
+      back={{ href: '/giving/needs', title: th.need.detail }}
+      next={`/giving/needs/${n.id}`}
+    >
       {/* Mobile hero photo */}
       <Photo
         src={n.photos[0] ?? null}

@@ -1,0 +1,50 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/cn';
+
+/** Giving sub-menu under the site header (boards MC-Give, UI-Web-*). One row; scrolls sideways on small screens. */
+export const GIVING_NAV: [string, string][] = [
+  ['ภาพรวม', '/giving'],
+  ['รายการร่วมบุญ', '/giving/needs'],
+  ['วัดในเครือข่าย', '/giving/temples'],
+  ['ความโปร่งใส', '/giving/transparency'],
+];
+export const GIVING_SANGHA: [string, string] = ['สำหรับวัดและพระสงฆ์', '/liff'];
+
+const active = (path: string, href: string) =>
+  href === '/giving' ? path === '/giving' : path === href || path.startsWith(`${href}/`);
+
+export function GivingNav() {
+  const path = usePathname();
+  return (
+    <nav aria-label="ร่วมบุญ" data-testid="giving-nav" className="border-b border-line bg-surface">
+      <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 md:gap-3 md:px-10">
+        <span className="mr-2 hidden whitespace-nowrap font-semibold text-ink md:inline">
+          ร่วมบุญ
+        </span>
+        {GIVING_NAV.map(([label, href]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active(path, href) ? 'page' : undefined}
+            className={cn(
+              'flex min-h-touch items-center whitespace-nowrap px-2 text-[15px] no-underline',
+              active(path, href)
+                ? 'font-semibold text-ink shadow-[inset_0_-3px_0_var(--kasaya)]'
+                : 'text-ink-muted hover:text-ink',
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+        <Link
+          href={GIVING_SANGHA[1]}
+          className="ml-auto flex min-h-touch items-center whitespace-nowrap px-2 text-[14px] font-semibold underline"
+        >
+          {GIVING_SANGHA[0]}
+        </Link>
+      </div>
+    </nav>
+  );
+}

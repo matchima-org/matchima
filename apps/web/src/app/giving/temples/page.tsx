@@ -1,6 +1,7 @@
 import { TEMPLE_KIND_LABEL, type TempleKind } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { Badge } from '@/components/ui/badge';
 import { IconSearch } from '@/components/ui/icons';
@@ -29,7 +30,7 @@ export default async function TemplesPage({
   const { q } = await searchParams;
   const rows = await api<Row[]>(`/temples${q ? `?q=${encodeURIComponent(q.slice(0, 80))}` : ''}`);
   return (
-    <Shell>
+    <Shell sub={<GivingNav />}>
       <div className="mx-auto flex max-w-content flex-col gap-5 px-4 pb-[72px] pt-4 sm:max-w-tablet lg:max-w-content lg:px-6 lg:pt-10">
         <div className="flex flex-col gap-[6px]">
           <h1 className="text-[24px] lg:text-[36px]">{th.temple.listTitle}</h1>

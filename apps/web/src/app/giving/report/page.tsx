@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ReportForm } from '@/components/report-form';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { th } from '@/i18n/th';
 
@@ -15,6 +16,7 @@ export default async function ReportPage({
   const targetType = target === 'TEMPLE' ? 'TEMPLE' : 'NEED';
   return (
     <Shell
+      sub={<GivingNav />}
       back={{
         href: id
           ? targetType === 'TEMPLE'

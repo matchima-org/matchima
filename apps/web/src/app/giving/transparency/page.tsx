@@ -1,6 +1,7 @@
 import type { TransparencyStats } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { Step } from '@/components/site/step';
 import { IconFlag } from '@/components/ui/icons';
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export default async function AboutPage() {
   const s = await api<TransparencyStats>('/stats/transparency', { revalidate: 300 });
   return (
-    <Shell>
+    <Shell sub={<GivingNav />}>
       <section className="bg-brand-maroon text-brand-cream">
         <div className="mx-auto flex max-w-[900px] flex-col gap-4 px-4 py-10 lg:px-6 lg:py-[72px]">
           <span className="text-[14px] tracking-[0.08em]">{th.about.eyebrow}</span>

@@ -5,23 +5,18 @@ import { cn } from '@/lib/cn';
 import { CSRF } from '@/lib/session';
 import { Mark } from '../ui/logo';
 
-const NAV = [
-  ['/admin/giving', th.admin.nav.queue, 'queue'],
-  ['/admin/giving/identity', th.admin.nav.identities, 'identities'],
-  ['/admin/giving/slips', th.admin.nav.slips, 'slips'],
-  ['/admin/giving/overdue', th.admin.nav.overdue, 'overdue'],
-  ['/admin/giving/reports', th.admin.nav.reports, 'reports'],
-  ['/admin/audit', th.admin.nav.audit, 'audit'],
-  ['/admin/giving/stats', th.admin.nav.stats, 'stats'],
-] as const;
+import { ADMIN_NAV, type AdminKey } from './nav';
 
-/** UI-A* frame: sidebar + content, desktop only (≥ 1024px). Smaller screens get a notice instead of the console. */
+/**
+ * One /admin frame (UI-A1…A5, MC-Admin-*): maroon sidebar grouped by เรียนธรรม · ร่วมบุญ · ระบบ, then content.
+ * Desktop only (≥ 1024px); smaller screens get a notice instead of the console.
+ */
 export async function AdminShell({
   active,
   me,
   children,
 }: {
-  active: (typeof NAV)[number][2];
+  active: AdminKey;
   me: { displayName: string };
   children: React.ReactNode;
 }) {
@@ -34,33 +29,40 @@ export async function AdminShell({
       <div className="hidden min-h-dvh lg:flex">
         <nav
           aria-label="เมนูผู้ตรวจ"
-          className="flex w-[240px] shrink-0 flex-col gap-1 bg-ink p-4 text-surface"
+          data-testid="admin-nav"
+          className="flex w-[240px] shrink-0 flex-col gap-1 bg-brand-maroon p-[14px] text-brand-cream"
         >
-          <div className="mb-4 flex items-center gap-2">
-            <Mark size={32} />
-            <span className="flex flex-col leading-tight">
-              <b>Matchima</b>
-              <span className="text-[13px] opacity-80">{th.admin.team}</span>
-            </span>
+          <div className="mb-3 flex items-center gap-2 px-1 py-2">
+            <Mark size={30} />
+            <b className="text-[17px] text-cream-soft">{th.admin.console}</b>
           </div>
-          {NAV.map(([href, label, key]) => (
-            <Link
-              key={key}
-              href={href}
-              aria-current={active === key ? 'page' : undefined}
-              className={cn(
-                'rounded-md px-3 py-2 text-[15px] text-surface no-underline hover:bg-surface/10 hover:text-surface',
-                active === key && 'bg-surface/15 font-semibold',
-              )}
-            >
-              {label}
-            </Link>
+          {ADMIN_NAV.map((g) => (
+            <div key={g.group} className="flex flex-col gap-1">
+              <h2 className="mt-3 px-0 font-sans text-[13px] font-semibold text-brand-cream/80">
+                {g.group}
+              </h2>
+              {g.items.map(([href, label, key]) => (
+                <Link
+                  key={key}
+                  href={href}
+                  aria-current={active === key ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-[40px] items-center rounded-[10px] px-3 text-[15px] font-semibold no-underline',
+                    active === key
+                      ? 'bg-cream-soft text-brand-maroon hover:text-brand-maroon'
+                      : 'text-cream-soft hover:bg-white/10 hover:text-cream-soft',
+                  )}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
           ))}
-          <div className="mt-auto flex flex-col gap-2 border-t border-surface/20 pt-3 text-[14px]">
+          <div className="mt-auto flex flex-col gap-2 border-t border-white/20 pt-3 text-[14px]">
             <span>{me.displayName}</span>
             <form action="/auth/admin-logout" method="post">
               <input type="hidden" name="csrf" value={csrf} />
-              <button className="text-surface underline">{th.admin.logout}</button>
+              <button className="min-h-touch text-cream-soft underline">{th.admin.logout}</button>
             </form>
           </div>
         </nav>

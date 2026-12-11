@@ -233,3 +233,14 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-2-9 | Language row | Shows "ไทย", no switch | en/zh hidden (MO-1-7) | `SECTIONS['lang.en']` |
 | MO-2-10 | LINE Login channel | Code reads its own env (`NEXT_PUBLIC_LIFF_ID`, LINE channel vars); no channel created or changed; dev/e2e use the fake picker | Work order: Matchima's own channel; no real LINE changes in this run | PO creates the channel and sets env |
 | MO-2-11 | Existing `FakeSlipVerifier` did not check NODE_ENV | It now throws in production (on use, not at start-up, so the rest of the site still starts) | Run rule: every fake refuses in production | `assertNotProduction` |
+
+## Matchima.org — step 3 · giving (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-3-1 | "สำหรับวัดและพระสงฆ์" link target | `/liff` (sangha work happens in LINE) | No web page for temples is designed | `components/giving/giving-nav.tsx` |
+| MO-3-2 | Admin pages the boards do not list (รายงานปัญหา, ตัวชี้วัด) | Kept in the ร่วมบุญ group | They work today; hiding would remove a Verifier tool | `components/admin/nav.ts` |
+| MO-3-3 | Admin learning group (ฉบับและสิทธิ์ · หลักสูตร · ถาม AI) and สมาชิก | Added in step 7 when the pages exist | Menu shows only built pages | `components/admin/nav.ts` |
+| MO-3-4 | Give page copy "ไม่ถือเงินและไม่หักค่าธรรมเนียม" | Kept from MC-Give; says มูลนิธิ when the receiver is a foundation | True under C5 (platform never touches money) | `th.give.directNote` |
+| MO-3-5 | Footnotes about อนุโมทนาบัตร / tax | `[ถ้อยคำรอทนาย]` appended as on the boards | Tax wording waits for the lawyer (C7) | `th.mine.footnote`, `th.give.eDonationNote` |
+| MO-3-6 | Before taking real money | Still open in the MVP status below: slip-reader provider (P11-4) and the other pre-launch items | Work order step 3 note | PO |
