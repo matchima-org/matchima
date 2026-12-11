@@ -1,21 +1,33 @@
 'use client';
 import Link from 'next/link';
-import { th } from '@/i18n/th';
+import { site } from '@/i18n/th-site';
 
-/** Thai error page. No error details are shown to users. */
+/** Error state (board OnlineStateError). No error details are shown to users. */
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+  const s = site.states.error;
   return (
-    <main className="mx-auto flex max-w-liff flex-col items-center gap-4 p-10 text-center">
-      <h1 className="text-[24px]">{th.errors.generic}</h1>
-      <button
-        onClick={reset}
-        className="min-h-control rounded-md border border-border bg-surface px-5 font-semibold"
+    <main id="main" className="px-4">
+      <section
+        role="alert"
+        className="mx-auto my-10 flex w-full max-w-[720px] flex-col items-start gap-2 rounded-lg border border-line bg-surface p-5"
       >
-        ลองอีกครั้ง
-      </button>
-      <Link href="/" className="font-semibold">
-        {th.errors.home}
-      </Link>
+        <h1 className="font-sans text-[20px] font-semibold">{s.title}</h1>
+        <p className="text-ink-muted">{s.body}</p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          <button
+            onClick={reset}
+            className="inline-flex min-h-touch items-center rounded-full bg-kasaya-deep px-5 font-semibold text-surface"
+          >
+            {s.cta}
+          </button>
+          <Link
+            href="/"
+            className="inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-5 font-semibold text-ink no-underline"
+          >
+            {site.states.notFound.cta}
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

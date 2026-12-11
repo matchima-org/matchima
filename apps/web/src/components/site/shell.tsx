@@ -1,38 +1,43 @@
 import { cn } from '@/lib/cn';
+import { currentUser } from '@/lib/me';
+import { site } from '@/i18n/th-site';
+import { AskFab } from './ask-fab';
 import { BackBar } from './back-bar';
 import { SiteFooter } from './footer';
 import { SiteHeader } from './header';
-import { TabBar } from './tab-bar';
+import { BottomNav } from './nav-links';
 
 /**
- * Donor-web page frame. One route for every width (no /m/ URLs, no UA sniffing):
- * < 1024px → mobile layout (header + tab bar, or back bar on detail pages); ≥ 1024px → desktop header/footer.
+ * Page frame for the whole Matchima.org site: one header, one footer, one bottom menu (work order step 1).
+ * One route for every width (no /m/ URLs, no UA sniffing). Below 768px the 4 menus move to the bottom bar;
+ * giving detail pages may add a back bar under the header on small screens.
  */
-export function Shell({
+export async function Shell({
   children,
   back,
   next,
   narrow,
   className,
+  fab = true,
 }: {
   children: React.ReactNode;
   back?: { href: string; title: string };
   next?: string;
   narrow?: 'tablet' | 'liff';
   className?: string;
+  fab?: boolean;
 }) {
+  const me = await currentUser();
   return (
     <div className="flex min-h-dvh flex-col">
-      {back ? (
-        <>
-          <BackBar {...back} />
-          <div className="hidden lg:block">
-            <SiteHeader next={next} />
-          </div>
-        </>
-      ) : (
-        <SiteHeader next={next} />
-      )}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2"
+      >
+        {site.skip}
+      </a>
+      <SiteHeader next={next} />
+      {back && <BackBar {...back} />}
       <main
         id="main"
         className={cn(
@@ -44,9 +49,9 @@ export function Shell({
       >
         {children}
       </main>
-      {/* The disclaimer footer is on every page and every width (design README). */}
       <SiteFooter />
-      {!back && <TabBar />}
+      {fab && <AskFab />}
+      <BottomNav signedIn={!!me} />
     </div>
   );
 }

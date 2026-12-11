@@ -26,6 +26,7 @@ baseline run; no dependency changed.
 | Step | What is done | Tests after the step |
 |---|---|---|
 | 0 Repo | Giving moved under `/giving` (home, needs, need, give, temples, transparency, report) and `/admin/giving` (queue, identity, slips, overdue, reports, stats); old paths redirect 308 with query kept (`src/lib/legacy-redirects.ts`); `/admin` → `/admin/giving`; LINE message links and rich-menu paths point to the new paths; 7 colour tokens + reading font (TH Sarabun New → Sarabun) from the Matchima.org theme; `md`/`xl` breakpoints; CLAUDE.md, AGENTS.md, PRD §0 | api 242 · shared 34 · web 16 (+3) · e2e 64 (+8 redirect tests) · format/lint/typecheck/build pass |
+| 1 Site frame | One header (72 / 56px, logo 30 + 21px) with 4 menus, search, ร่วมบุญ, sign-in; footer 6 columns (folds on mobile); bottom menu < 768px; ถาม AI button; state blocks (404, ref not found, empty, error, loading); `SECTIONS` registry hides designed-but-empty parts; learning home `/`; `/about` `/methodology` `/changelog` `/contact` `/privacy` `/terms`; banned-word checks (source + rendered pages); LIFF coming-soon tiles removed | api 242 · shared 34 · web 22 (+6: banned words 3, sections 3) · e2e 135 (+71: shell at 3 widths on 17 pages, screenshots + axe + 360px on 8 pages, menus, hidden quote, 404) · format/lint/typecheck/build pass |
 
 ### Fakes and switches (all refuse to run when `NODE_ENV=production`)
 
@@ -39,6 +40,8 @@ baseline run; no dependency changed.
 <!-- GAPS -->
 - TH Sarabun New font file is not in the repo; reading rooms fall back to Sarabun (MO-0-6).
 - Notion PRD page not updated for Matchima.org (MO-0-1).
+- Contact form hidden until there is a contact address and mail service (MO-1-3).
+- Legal pages are structure only, `[รอทนาย]` (MO-1-8).
 
 ---
 

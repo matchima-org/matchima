@@ -1,66 +1,63 @@
 import Link from 'next/link';
-import { th } from '@/i18n/th';
-import { csrfToken } from '@/lib/csrf';
-import { LINE_OA_URL } from '@/lib/env';
+import { site } from '@/i18n/th-site';
 import { currentUser } from '@/lib/me';
-import { Lockup } from '../ui/logo';
+import { Mark } from '../ui/logo';
+import { IconSearch } from '../ui/icons';
+import { TopNav } from './nav-links';
 
-/** Desktop: logo + top menu + login. Mobile: logo + login (navigation is the bottom tab bar). */
+/**
+ * One header for every page (work order step 1, board OnlineHomeV3 / V3M / V3Pad):
+ * logo · 4 menus · search · ร่วมบุญ · เข้าสู่ระบบ. Height 72px from 768px up, 56px below.
+ * Logo icon 30px and wordmark 21px at every width.
+ */
 export async function SiteHeader({ next = '/' }: { next?: string }) {
   const me = await currentUser();
-  const csrf = me ? await csrfToken() : '';
   const login = `/login?next=${encodeURIComponent(next)}`;
   return (
-    <header className="border-b border-line bg-surface lg:bg-ground">
-      <div className="mx-auto flex h-[60px] max-w-content items-center gap-6 px-4 lg:h-auto lg:px-6 lg:py-[14px]">
-        <Link href="/" className="no-underline">
-          <span className="lg:hidden">
-            <Lockup compact />
-          </span>
-          <span className="hidden lg:inline">
-            <Lockup />
-          </span>
+    <header
+      data-testid="site-header"
+      className="sticky top-0 z-30 flex h-14 items-center gap-[2px] border-b border-line bg-ground/95 px-[6px] backdrop-blur md:static md:h-[72px] md:gap-3 md:px-4 lg:gap-7 lg:px-10"
+    >
+      <Link
+        href="/"
+        data-testid="site-logo"
+        className="flex min-w-0 flex-1 items-center gap-2 pl-[6px] text-ink no-underline hover:text-ink md:flex-none md:gap-[10px] md:pl-0"
+      >
+        <Mark size={30} className="flex-none" />
+        <span className="whitespace-nowrap font-serif text-[21px] font-semibold leading-none">
+          {site.brand}
+        </span>
+      </Link>
+      <TopNav />
+      <div className="flex flex-none items-center gap-1 md:gap-2">
+        <Link
+          href="/search"
+          aria-label={site.nav.search}
+          className="flex h-11 w-9 items-center justify-center rounded-full text-ink md:w-11 md:border md:border-line"
+        >
+          <IconSearch size={20} />
         </Link>
-        <nav aria-label="เมนูหลัก" className="ml-auto hidden gap-6 text-[15px] lg:flex">
-          <Link href="/giving/needs" className="text-ink no-underline hover:underline">
-            {th.nav.needs}
+        <Link
+          href="/giving"
+          className="flex h-10 items-center whitespace-nowrap rounded-full px-[10px] text-[13px] font-semibold text-kasaya-deep no-underline shadow-[inset_0_0_0_1.5px_var(--kasaya-deep)] hover:text-kasaya-deep md:h-11 md:px-[18px] md:text-[15px]"
+        >
+          {site.nav.giving}
+        </Link>
+        {me ? (
+          <Link
+            href="/me"
+            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
+          >
+            {site.nav.me}
           </Link>
-          <Link href="/giving/temples" className="text-ink no-underline hover:underline">
-            {th.nav.temples}
+        ) : (
+          <Link
+            href={login}
+            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
+          >
+            {site.nav.login}
           </Link>
-          <Link href="/giving/transparency" className="text-ink no-underline hover:underline">
-            {th.nav.about}
-          </Link>
-          <a href={LINE_OA_URL} className="text-ink no-underline hover:underline">
-            {th.nav.forTemples}
-          </a>
-        </nav>
-        <div className="ml-auto lg:ml-0">
-          {me ? (
-            <div className="flex items-center gap-3">
-              <Link
-                href="/me/giving"
-                className="hidden min-h-touch items-center text-[15px] font-semibold text-ink no-underline lg:inline-flex"
-              >
-                {me.displayName}
-              </Link>
-              <form action="/auth/logout" method="post">
-                <input type="hidden" name="csrf" value={csrf} />
-                <button className="inline-flex min-h-touch items-center rounded-md border border-border bg-surface px-4 text-[14px] font-semibold text-ink lg:px-[18px] lg:text-[15px]">
-                  {th.nav.logout}
-                </button>
-              </form>
-            </div>
-          ) : (
-            <Link
-              href={login}
-              className="inline-flex min-h-touch items-center rounded-md border border-border bg-surface px-[18px] text-[14px] font-semibold text-ink no-underline hover:text-ink lg:text-[15px]"
-            >
-              <span className="lg:hidden">{th.nav.loginShort}</span>
-              <span className="hidden lg:inline">{th.nav.login}</span>
-            </Link>
-          )}
-        </div>
+        )}
       </div>
     </header>
   );

@@ -13,6 +13,7 @@ export const DONOR_ROUTES = [
 
 export const WIDTHS = [
   { label: '390', width: 390, height: 844 },
+  { label: '820', width: 820, height: 1180 },
   { label: '1440', width: 1440, height: 900 },
 ] as const;
 

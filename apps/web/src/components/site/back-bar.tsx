@@ -5,7 +5,7 @@ import { IconBack } from '../ui/icons';
 /** Mobile detail header: back button + title (replaces the tab bar on detail pages). */
 export function BackBar({ href, title }: { href: string; title: string }) {
   return (
-    <div className="sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface px-2 lg:hidden">
+    <div className="flex h-12 items-center gap-1 border-b border-line bg-surface px-2 lg:hidden">
       <Link
         href={href}
         aria-label={th.back}

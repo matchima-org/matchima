@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 export const metadata: Metadata = { title: th.liff.merit.title };
 export const dynamic = 'force-dynamic';
 
-/** UI-L1-Merit: pick a category → open Needs by urgency. "Coming soon" tiles are static and disabled (MVP scope). */
+/** UI-L1-Merit: pick a category → open Needs by urgency. The old disabled future-feature tiles are removed (work order §3: hide). */
 export default async function MeritPage({
   searchParams,
 }: {
@@ -46,18 +46,6 @@ export default async function MeritPage({
               {t.count(counts[c] ?? 0)}
             </span>
           </Link>
-        ))}
-      </div>
-      <div className="grid grid-cols-3 gap-2" aria-label={t.soonBadge}>
-        {t.soon.map((s) => (
-          <div
-            key={s}
-            aria-disabled="true"
-            className="flex min-h-[64px] flex-col items-center justify-center rounded-md border border-dashed border-line bg-ground p-2 text-center text-[13px] text-ink-muted"
-          >
-            {s}
-            <span className="text-[12px]">{t.soonBadge}</span>
-          </div>
         ))}
       </div>
       <section className="flex flex-col gap-3">

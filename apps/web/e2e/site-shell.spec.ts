@@ -1,0 +1,105 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import path from 'node:path';
+import { findForbidden } from '../src/lib/forbidden-words';
+import { devLogin, horizontalOverflow } from './helpers';
+import { DONOR_ROUTES } from './routes';
+import { HIDDEN_ROUTES, SITE_ROUTES, THREE_WIDTHS } from './site-routes';
+
+const OUT = path.resolve(__dirname, '../../../docs/screenshots');
+
+/**
+ * Work order step 1 + §7: one header, one footer and one logo size on every page, at desktop / iPad / mobile;
+ * no banned words on any page users see; screenshots at three widths (docs/screenshots).
+ */
+const ALL = [...SITE_ROUTES, ...DONOR_ROUTES.map((r) => ({ ...r }))];
+
+async function open(page: Page, r: { path: string; login?: string }) {
+  if (r.login) await devLogin(page, r.login, r.path);
+  else await page.goto(r.path);
+  await page.waitForLoadState('networkidle');
+}
+
+for (const r of ALL) {
+  test.describe(r.name, () => {
+    for (const w of THREE_WIDTHS) {
+      test(`shell + banned words @${w.label}`, async ({ page }) => {
+        await page.setViewportSize({ width: w.width, height: w.height });
+        await open(page, r);
+        const header = page.getByTestId('site-header');
+        const box = await header.boundingBox();
+        expect(box?.height).toBe(w.width >= 768 ? 72 : 56); // work order step 1
+        const logo = page.getByTestId('site-logo');
+        const icon = await logo.locator('svg').boundingBox();
+        expect(icon?.width).toBe(30);
+        expect(await logo.locator('span').evaluate((e) => getComputedStyle(e).fontSize)).toBe(
+          '21px',
+        );
+        await expect(page.getByTestId('site-footer')).toBeVisible();
+        const cols = page.getByTestId('site-footer').locator('h2');
+        // 6 columns; mobile renders each title in the fold and the open list (one is display:none)
+        expect(await cols.count()).toBe(12);
+        expect(findForbidden(await page.locator('body').innerText())).toEqual([]);
+        const bottomNav = page.getByTestId('bottom-nav');
+        if (w.width < 768) await expect(bottomNav).toBeVisible();
+        else await expect(bottomNav).toBeHidden();
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+        ).toBe(true);
+      });
+    }
+  });
+}
+
+for (const r of SITE_ROUTES) {
+  test(`${r.name} screenshots + axe + 360px`, async ({ page }) => {
+    for (const w of THREE_WIDTHS) {
+      await page.setViewportSize({ width: w.width, height: w.height });
+      await open(page, r);
+      await page.screenshot({ path: path.join(OUT, `${r.name}-${w.label}.png`), fullPage: true });
+    }
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, r);
+      const a11y = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const bad = a11y.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      expect(bad.map((v) => `${width}px ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 360, height: 780 });
+    await open(page, r);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('the four main menus, giving button and sign-in are in the header', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'เมนูหลัก' }).first();
+  for (const m of ['ปริยัติ', 'ปฏิบัติ', 'ปฏิเวธ', 'หอไตร']) {
+    await expect(nav.getByRole('link', { name: m })).toBeVisible();
+  }
+  const header = page.getByTestId('site-header');
+  await expect(header.getByRole('link', { name: 'ค้นหา' })).toHaveAttribute('href', '/search');
+  await expect(header.getByRole('link', { name: 'ร่วมบุญ' })).toHaveAttribute('href', '/giving');
+  await expect(header.getByRole('link', { name: 'เข้าสู่ระบบ' })).toBeVisible();
+});
+
+test('home does not show a scripture quote while no edition is imported', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('ข้อความจากพระไตรปิฎก')).toHaveCount(0);
+});
+
+test('unknown page shows the 404 state inside the site frame', async ({ page }) => {
+  const r = await page.goto('/this-page-does-not-exist');
+  expect(r?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'ไม่พบหน้า (404)' })).toBeVisible();
+  await expect(page.getByTestId('site-footer')).toBeVisible();
+});
+
+for (const p of HIDDEN_ROUTES) {
+  test(`hidden section ${p} answers 404`, async ({ page }) => {
+    const r = await page.goto(p);
+    expect(r?.status()).toBe(404);
+  });
+}

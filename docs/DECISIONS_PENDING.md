@@ -200,3 +200,20 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-0-7 | Colours used by the boards but not in `tokens.json` | Added 7 tokens from the Matchima.org theme (`maroon-deep`, `maroon-card`, `maroon-raised`, `kasaya-warm`, `cream-soft`, `sand`, `surface-subtle`) and a `reading` family. Board-only one-offs (`#E6DFD0`, `#F6FAF8` overrides) not added | Tailwind must map 1:1 to tokens | `docs/design-system/tokens.json` + `pnpm tokens` |
 | MO-0-8 | Rich-menu paths changed in source | `packages/shared/src/richmenu.ts` updated; images and LINE menus **not** rebuilt or deployed | Work order: never touch real LINE channels | run `pnpm richmenu:build` / `richmenu:deploy` when the owner says |
 | MO-0-9 | Logo | The existing `Mark` already is identity B (ธรรมจักรประทีปบัว, `CI-Matchima-Options`), unchanged; lockup sizes change in step 1 | — | — |
+
+## Matchima.org — step 1 · site frame (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-1-1 | Breakpoints for the three board sizes | < 768px mobile (56px header, 4 menus in a bottom bar), 768–1023px iPad (72px header with menus, footer in 2 columns), ≥ 1024px desktop (footer 7 columns) | Boards 390 / 820 / 1440; the iPad board shows the desktop header | `tailwind.config.ts` screens, `site/header.tsx`, `site/footer.tsx` |
+| MO-1-2 | Header when signed in | "เข้าสู่ระบบ" becomes "ของฉัน" (→ `/me`); sign-out moves to `/me` and `/me/account` (boards OnlineMeDesktop, MC-Account) | Boards show no sign-out in the header | `site/header.tsx` |
+| MO-1-3 ⚑ | Contact form (ContactDesktop) | **Hidden.** The page shows `[อีเมลติดต่อ]` and the report link only | There is no contact address or mail service yet; work order: hide what is not real | Add a mail provider (PO: new service) and the form |
+| MO-1-4 ⚑ | Home "ข้อความจากพระไตรปิฎก" quote | **Hidden** (`SECTIONS['home.scriptureQuote']`) | It quotes a real text; no edition is imported or rights-checked | turn on after import is approved |
+| MO-1-5 ⚑ | "No real teacher names" needs a list | `src/lib/forbidden-words.ts`: ARNON, arnon.site, arnon.world, เร็ว ๆ นี้, coming soon, University/Academy/สถาบัน/วิทยาลัย and a **starting** list of well-known Thai teachers. Checked over the web source (Vitest) and on rendered pages (Playwright). `arnon.online` stays allowed (it must be named as the source) | Work order §7 asks for an automatic test | PO: add names to the list |
+| MO-1-6 | Timer card says "บันทึกเป็นของคุณคนเดียว" | Timer stores **nothing**; that phrase is dropped, "ไม่นับวันต่อเนื่อง" kept | Storing sessions would add personal data with no screen to manage it; no streaks rule | `meditation-timer.tsx` |
+| MO-1-7 | Footer language switch "ไทย · English" | Hidden | English / Chinese are hidden until translated (work order §5) | `SECTIONS['lang.en']` |
+| MO-1-8 ⚑ | Privacy / terms text | Board structure with `[รอทนาย]` in every section; the MVP draft text was **removed** (it was written by the agent). PDPA export/delete buttons kept on `/privacy` | Work order: lawyer rewrites; no self-written legal text | `i18n/th-site.ts` `legal` |
+| MO-1-9 | LIFF L1 disabled tiles (ตักบาตรออนไลน์ …, "เร็ว ๆ นี้") | Removed (the new UI-L1-Merit board has none) | Work order §3 | — |
+| MO-1-10 | "ถาม AI" floating button | On every page except `/ai`, `/giving/*`, `/me/giving` | Boards show it on learning pages only | `site/ask-fab.tsx` |
+| MO-1-11 | Old giving bottom tab bar (หน้าแรก · ทำบุญ · บุญของฉัน · ความโปร่งใส) | Replaced by the site bottom menu; giving keeps its own sub-menu (step 3) | One frame for the whole site (MC-Decisions) | — |
+| MO-1-12 | Hero copy "อ่านตัวบทได้ทุกข้อ" while nothing is imported | Kept as designed (it is the board's copy, the site is not deployed) | Changing designed copy is the PO's call | PO: soften before launch if texts are still missing |

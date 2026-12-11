@@ -1,44 +1,93 @@
-import { DISCLAIMER } from '@matchima/shared';
 import Link from 'next/link';
-import { th } from '@/i18n/th';
+import { PLACEHOLDER, site } from '@/i18n/th-site';
 
-/** Footer must carry the disclaimer (design README). */
+/**
+ * One footer for every page (board OnlineHomeV3 `.f3`): brand + 6 columns. 1024px+: one row of 7;
+ * 640–1023px: two columns; below 640px each column folds (details/summary, no JS).
+ * The language switch is hidden until translated content exists (work order §5, SECTIONS lang.*).
+ */
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-ground">
-      <div className="mx-auto flex max-w-content flex-wrap justify-between gap-8 px-4 py-12 lg:px-6">
-        <div className="flex max-w-[420px] flex-col gap-[10px]">
-          <span className="font-serif text-[20px] font-semibold">
-            {th.brand.name} · {th.brand.thai}
-          </span>
-          <span className="text-[14px] opacity-85">{DISCLAIMER}</span>
+    <footer data-testid="site-footer" className="mt-auto bg-brand-maroon text-cream-soft">
+      <div className="mx-auto max-w-[1280px] px-5 pb-7 pt-9 lg:px-10 lg:pb-8 lg:pt-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-[1.25fr_repeat(6,minmax(0,1fr))] lg:gap-10">
+          <div className="mb-4 sm:col-span-2 sm:mb-0 lg:col-span-1">
+            <Link
+              href="/"
+              className="block font-serif text-[21px] font-semibold leading-[1.3] text-surface no-underline hover:text-surface"
+            >
+              {site.brand}
+            </Link>
+            <p className="mt-2 max-w-[300px] text-[14px] leading-[1.6] opacity-85">
+              {site.tagline}
+            </p>
+          </div>
+          {site.footer.cols.map((c) => (
+            <div key={c.title}>
+              {/* Mobile: folded */}
+              <details className="border-t border-surface/15 sm:hidden [&:last-child]:border-b">
+                <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+                  <h2 className="m-0 font-sans text-[15px] font-semibold text-surface">
+                    {c.title}
+                  </h2>
+                  <span
+                    aria-hidden
+                    className="mr-[6px] mt-[-4px] h-2 w-2 rotate-45 border-b-2 border-r-2 border-cream-soft"
+                  />
+                </summary>
+                <ul className="pb-3">
+                  {c.links.map(([label, href]) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        className="flex min-h-touch items-center text-[15px] text-cream-soft no-underline hover:text-surface hover:underline"
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              {/* 640px+: open columns */}
+              <div className="hidden sm:block">
+                <h2 className="mb-[10px] font-sans text-[13px] font-semibold tracking-[.02em] text-surface">
+                  {c.title}
+                </h2>
+                <ul>
+                  {c.links.map(([label, href]) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        className="flex min-h-touch items-center text-[14px] leading-[1.45] text-cream-soft no-underline hover:text-surface hover:underline lg:min-h-[34px]"
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
         </div>
-        <nav aria-label="ลิงก์ท้ายเว็บ" className="flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
-          <Link
-            href="/giving/transparency"
-            className="inline-flex min-h-touch items-center text-ground hover:text-ground"
-          >
-            {th.nav.about}
-          </Link>
+        <div className="mt-5 lg:mt-10 lg:border-t lg:border-surface/15 lg:pt-5">
+          <p className="max-w-[860px] text-[13px] leading-[1.65] opacity-85">{site.footer.note}</p>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+          <span>{PLACEHOLDER.foundation}</span>
+          <span>{PLACEHOLDER.email}</span>
           <Link
             href="/privacy"
-            className="inline-flex min-h-touch items-center text-ground hover:text-ground"
+            className="inline-flex min-h-touch items-center text-cream-soft underline hover:text-surface"
           >
-            {th.footer.privacy}
+            {site.footer.privacy}
           </Link>
           <Link
             href="/terms"
-            className="inline-flex min-h-touch items-center text-ground hover:text-ground"
+            className="inline-flex min-h-touch items-center text-cream-soft underline hover:text-surface"
           >
-            {th.footer.terms}
+            {site.footer.terms}
           </Link>
-          <Link
-            href="/contact"
-            className="inline-flex min-h-touch items-center text-ground hover:text-ground"
-          >
-            {th.footer.contact}
-          </Link>
-        </nav>
+        </div>
       </div>
     </footer>
   );
