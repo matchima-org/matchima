@@ -268,3 +268,14 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-5-4 | Exercises, วาทะปริยัติ, practice log, progress | Hidden | Need storage of personal answers/logs; no scores or streaks | Build with a privacy review |
 | MO-5-5 | Timer options | 10 / 20 / 30 minutes (PatipattiHome); custom time hidden | Board; custom input not designed in detail | `meditation-timer.tsx` |
 | MO-5-6 | Course page "เริ่มคอร์ส · เข้าสู่ระบบเพื่อบันทึก" | Hidden | Nothing is recorded | — |
+
+## Matchima.org — step 6 · ถาม AI and search (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-6-1 ⚑ | AI and search providers | `AskProvider` / `SearchProvider` with fakes in `apps/web/src/lib/{ask,search}`; no network, no keys; refuse in production | Provider not chosen; work order forbids real calls and keys | PO picks providers (cost + data leaving our systems); implement the interface |
+| MO-6-2 | Where the AI rules live | `lib/ask/policy.ts`, run before and after any provider: health → refuse + hotlines; "have I / has X attained" → refuse; answers without volume/paragraph/edition → "no evidence" | Rules must not depend on the provider behaving | Tune the keyword lists with the PO; a real classifier can be added behind the same check |
+| MO-6-3 ⚑ | Visitor quota "นับต่ออุปกรณ์และ IP" | Per-device httpOnly cookie, reset 00:00 Bangkok time; visitor 3, member 20 (board AskDeskChat); IP not stored | Storing IPs is personal data; with a fake there is no cost to protect | With a real provider: server-side counter (api), PO decides whether IP may be used |
+| MO-6-4 | AI history (AskDeskHistory), pinning, reporting an answer | Hidden; questions are not stored for anyone | Storing questions is personal data with no deletion screen yet | Build with `/me/account` data tools |
+| MO-6-5 | Example questions on /ai and the home page | Board wording kept; with the fake they get "ไม่พบหลักฐาน" | Honest demonstration of the no-evidence rule | — |
+| MO-6-6 | Search filters (corpus line, text layer, edition, fuzzy spelling) | Hidden | One sample edition only | Show when real editions exist |

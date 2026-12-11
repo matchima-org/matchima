@@ -31,6 +31,7 @@ baseline run; no dependency changed.
 | 3 Giving | Giving pages use the one site frame plus a giving sub-menu (ภาพรวม · รายการร่วมบุญ · วัดในเครือข่าย · ความโปร่งใส · สำหรับวัดและพระสงฆ์); desktop give page (MC-Give: summary left, steps right); desktop บุญของฉัน (MC-MyGiving: 3 stat cards, กำลังตรวจสลิป tab, table; cards on mobile) under the ของฉัน tabs; one grouped maroon admin sidebar; old LIFF coming-soon tiles already gone (step 1) | api 250 · shared 36 · web 22 · e2e 171 (+10: giving sub-menu on 6 pages, learning pages without it, desktop give, desktop my giving, admin sidebar) · format/lint/typecheck/build pass |
 | 4 หอไตร | `/knowledge` home (3 pitakas, 45-volume spines, editions, tools), `/knowledge/tipitaka` tree, `/volumes`, reading room `/knowledge/tipitaka/[...path]` (TH Sarabun New, numbered paragraphs, text size, copy, source + edition + `arnon.in.th/id/…` permalink, prev/next), `/atthakatha` `/tika` `/anutika` (one template), `/dict` (waiting for rights), `/sources` + `/sources/[id]`, `/library/[corpus]/[ref]` (external note + down state); mahayana / vajrayana 404 (hidden); `CorpusConnector` + `FakeCorpusConnector` (sample data only, no network) | api 250 · shared 36 · web 27 (+5 connector fake) · e2e 219 (+48: หอไตร flow 6, shell/screenshots/axe on 10 pages, 2 hidden routes) · format/lint/typecheck/build pass |
 | 5 Learning | `/pariyatti` → `[track]` → `[level]` → `[lesson]` (4 stages, cite box); `/patipatti`, `/start`, `/safety`, `/[way]/[method]`, `/course/[id]` (timer, nothing stored); `/pativedha` (no attainment checks). Every subject, lesson, method, step, schedule row and safety item is a `[…]` blank (`src/lib/learning.ts`); 1323 / 1669 call links on every practice page | api 250 · shared 36 · web 29 (+2 registry blanks) · e2e 268 (+49: hotlines on 6 practice pages, track→lesson, no scores/streaks, timer stores nothing, shell/screenshots/axe on 10 pages) · format/lint/typecheck/build pass |
+| 6 Ask AI + search | `/ai` (question box, examples, quota line; answer with volume · paragraph · edition + link to the reader; "ไม่พบหลักฐาน"; health refusal with 1323 / 1669; attainment refusal; visitor 3 / member 20 per day) and `/search` (results with edition, empty state → ask AI). Rules in `lib/ask/policy.ts` apply to any provider; `AskProvider` / `SearchProvider` with fakes (no network, no keys) | api 250 · shared 36 · web 37 (+8: policy screens health / attainment / missing citations, fake search) · e2e 287 (+19: sample answer with volume · paragraph · edition → reader, no evidence, health + hotlines, attainment, quota 3 then sign-in, ?q= prefill, search hits + empty; shell/screenshots/axe on 3 pages) · format/lint/typecheck/build pass |
 
 ### Fakes and switches (all refuse to run when `NODE_ENV=production`)
 
@@ -38,6 +39,8 @@ baseline run; no dependency changed.
 | What | Interface | Fake | Why |
 |---|---|---|---|
 | arnon.online corpus | `CorpusConnector` (`apps/web/src/lib/corpus`) | `FakeCorpusConnector`: bracketed names, paragraphs say "not scripture", source + edition on every text, `unavailable` when `FAKE_CORPUS_DOWN=1` or the path contains `unavailable` | contract with arnon.online not agreed; no scripture import (MO-4-1) |
+| Ask AI | `AskProvider` (`apps/web/src/lib/ask`) | `FakeAskProvider`: answers only questions containing "ตัวอย่าง" from the fake corpus, otherwise "no evidence" | provider not chosen (MO-6-1) |
+| Search | `SearchProvider` (`apps/web/src/lib/search`) | `FakeSearchProvider`: matches the fake corpus titles / sample paragraphs | index not chosen (MO-6-1) |
 | Slip reader (existing) | `SlipVerifier` | `FakeSlipVerifier` (refuses in production since step 2) | provider not chosen (P11-4) |
 
 ### Known gaps (Matchima.org)
@@ -50,6 +53,8 @@ baseline run; no dependency changed.
 - หอไตร shows sample data only; the real connector and the scripture import wait for the owner's phrase "อนุมัติคำสั่งตรวจคัมภีร์" (MO-4-1).
 - Reading-room side tools from the boards (search in volume, dictionary, bookmarks, AI panel, listen) are hidden; only text size, copy and source/citation exist (MO-4-4).
 - Learning pages are templates: all course text is blank until the course author sends it; the safety page's symptom list waits for a qualified reviewer (MO-5-2).
+- Ask AI quota is a per-device cookie (no IP, nothing stored about the question); it can be cleared by the user. A real provider needs a server-side limit (MO-6-3).
+- AI history, reporting an answer and the admin AI review queue have no data: questions are not stored (MO-6-4).
 - Legal pages are structure only, `[รอทนาย]` (MO-1-8).
 - Delete requests from `/me/account` are queued only; nobody processes them yet (no admin screen until step 7) and the older `/privacy` self-service anonymise still exists (MO-2-1 ⚑).
 - Consent text and version are placeholders (`v0-draft-2026-12`) until the lawyer's text (MO-2-2).

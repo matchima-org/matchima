@@ -36,6 +36,13 @@ export const SITE_ROUTES: { name: string; path: string; login?: string }[] = [
   { name: 'patipatti-way', path: '/patipatti/samatha/m1' },
   { name: 'patipatti-course', path: '/patipatti/course/sample' },
   { name: 'pativedha', path: '/pativedha' },
+  // step 6 · ถาม AI and search (fake providers)
+  { name: 'ai-home', path: '/ai' },
+  {
+    name: 'search-results',
+    path: '/search?q=%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B8%AD%E0%B8%A2%E0%B9%88%E0%B8%B2%E0%B8%87',
+  },
+  { name: 'search-empty', path: '/search?q=xyz' },
 ];
 
 /** Designed but hidden until real content exists: must answer 404 and be absent from menus. */
