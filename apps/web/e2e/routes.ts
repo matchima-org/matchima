@@ -43,4 +43,10 @@ export const ADMIN_ROUTES = [
   { name: 'admin-A5-audit', path: '/admin/audit' },
   { name: 'admin-reports', path: '/admin/giving/reports' },
   { name: 'admin-stats', path: '/admin/giving/stats' },
+  // step 7 · learning admin + members (MC-Admin-*)
+  { name: 'admin-texts', path: '/admin/texts' },
+  { name: 'admin-courses', path: '/admin/courses' },
+  { name: 'admin-ai', path: '/admin/ai' },
+  { name: 'admin-members', path: '/admin/members' },
+  { name: 'admin-member', path: '/admin/members/seed-donor-1' },
 ] as const;

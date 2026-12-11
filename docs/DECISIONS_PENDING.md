@@ -279,3 +279,13 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-6-4 | AI history (AskDeskHistory), pinning, reporting an answer | Hidden; questions are not stored for anyone | Storing questions is personal data with no deletion screen yet | Build with `/me/account` data tools |
 | MO-6-5 | Example questions on /ai and the home page | Board wording kept; with the fake they get "ไม่พบหลักฐาน" | Honest demonstration of the no-evidence rule | — |
 | MO-6-6 | Search filters (corpus line, text layer, edition, fuzzy spelling) | Hidden | One sample edition only | Show when real editions exist |
+
+## Matchima.org — step 7 · หลังบ้าน (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-7-1 | Editing courses and editions in the console (MC-Admin-Courses "แก้ไข", "เพิ่มบทเรียน"; MC-Admin-Texts "ดูหลักฐานสิทธิ์") | Read-only lists; no edit buttons | No content store chosen; course text must come from the course author; scripture import needs the owner's approval phrase | Choose where course text lives (api tables or CMS), then add edit screens |
+| MO-7-2 ⚑ | Members console actions ("จัดเตรียมไฟล์", "รอผู้ตรวจคนที่ 2 · ตรวจ") | Hidden; the page lists requests and opens one member read-only | Work order step 2: actual deletion only when the owner orders it; export format not decided; the board's 2-Verifier delete flow needs a rule from the PO | PO decides the export format and the delete rule (2 Verifiers?), then build them as audited api actions |
+| MO-7-3 | What a Verifier sees about a member | Name, LINE linked yes/no, joined date, status, active roles, notification choices, consent kinds + versions, data requests. Not shown: LINE user id, email, donations, slips | Least data needed to handle a request | Add fields one at a time with a reason |
+| MO-7-4 | Audit of member views | `member.requests.view` (list, with count) and `member.view` (entity = user id), same transaction as the read; a failed audit write fails the read | Work order step 7: every view of member data is recorded | — |
+| MO-7-5 | `/admin/ai` review queue (MC-Admin-AI) | Shows the rules and an empty state; the counters ("คำถามวันนี้", "% ไม่พบหลักฐาน") are hidden | Questions are not stored (MO-6-4), so there is nothing to count or review | Build with question storage after the privacy review |

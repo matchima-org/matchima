@@ -37,3 +37,31 @@ export interface AccountView {
   consents: { kind: string; version: string; acceptedAt: string }[];
   requests: { id: string; kind: 'EXPORT' | 'DELETE'; status: string; createdAt: string }[];
 }
+
+/** /admin/members (work order step 7). */
+export interface AdminMemberRequestRow {
+  id: string;
+  userId: string;
+  displayName: string;
+  kind: 'EXPORT' | 'DELETE';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface AdminMemberView {
+  id: string;
+  displayName: string;
+  status: string;
+  lineLinked: boolean;
+  createdAt: string;
+  roles: string[];
+  notify: { lessons: boolean; givingReports: boolean; news: boolean };
+  consents: { kind: string; version: string; acceptedAt: string }[];
+  requests: {
+    id: string;
+    kind: 'EXPORT' | 'DELETE';
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    createdAt: string;
+  }[];
+}

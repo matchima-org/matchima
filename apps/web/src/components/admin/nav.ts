@@ -18,6 +18,14 @@ export type AdminKey =
 export const ADMIN_NAV: { group: string; items: [href: string, label: string, key: AdminKey][] }[] =
   [
     {
+      group: 'เรียนธรรม',
+      items: [
+        ['/admin/texts', 'ฉบับและสิทธิ์', 'texts'],
+        ['/admin/courses', 'หลักสูตรและบทเรียน', 'courses'],
+        ['/admin/ai', 'ถาม AI', 'ai'],
+      ],
+    },
+    {
       group: 'ร่วมบุญ',
       items: [
         ['/admin/giving', 'คิวตรวจสอบ', 'queue'],
@@ -30,6 +38,9 @@ export const ADMIN_NAV: { group: string; items: [href: string, label: string, ke
     },
     {
       group: 'ระบบ',
-      items: [['/admin/audit', 'Audit Log', 'audit']],
+      items: [
+        ['/admin/members', 'สมาชิกและคำขอข้อมูล', 'members'],
+        ['/admin/audit', 'Audit Log', 'audit'],
+      ],
     },
   ];
