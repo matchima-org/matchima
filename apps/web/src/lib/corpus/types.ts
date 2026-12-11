@@ -1,0 +1,91 @@
+/**
+ * arnon.online corpus connector (work order §3, step 4). Every text outside หอไตร's own pages comes through this
+ * interface and always carries its source and edition. The provider/contract is not agreed yet, so the app uses
+ * FakeCorpusConnector (sample data that is obviously not scripture) and never calls arnon.online.
+ */
+
+/** Permanent identifiers stay on arnon.in.th: never change IDENTITY_ORIGIN or the /id/ part (work order §3). */
+export const IDENTITY_ORIGIN = 'https://arnon.in.th';
+export const permalink = (corpus: string, ref: string) =>
+  `${IDENTITY_ORIGIN}/id/${encodeURIComponent(corpus)}/${encodeURIComponent(ref)}`;
+
+export type Pitaka = 'vinaya' | 'sutta' | 'abhidhamma';
+export type Commentary = 'atthakatha' | 'tika' | 'anutika';
+
+export interface Edition {
+  id: string;
+  name: string;
+  language: string;
+  publisher: string;
+  year: string;
+  license: string;
+  /** 0 = not checked … 3 = rights fully checked (board LibSourceDesktop). */
+  rightsLevel: 0 | 1 | 2 | 3;
+  /** Volumes in this edition (0 when not volume-based). */
+  volumes: number;
+  primary?: boolean;
+}
+
+/** Where a text came from. `corpus` is always the arnon.online store for now. */
+export interface SourceInfo {
+  corpus: 'arnon.online';
+  edition: Edition;
+  retrievedAt: string;
+}
+
+export interface Volume {
+  n: number;
+  pitaka: Pitaka;
+  title: string;
+}
+
+export interface TreeNode {
+  id: string;
+  label: string;
+  count?: string;
+  /** Present on leaves: open in the reader at /knowledge/tipitaka/<path>. */
+  path?: string;
+  children?: TreeNode[];
+}
+
+export interface Paragraph {
+  n: string;
+  text: string;
+}
+
+export interface Doc {
+  corpus: string;
+  ref: string;
+  title: string;
+  crumbs: string[];
+  volume?: number;
+  paragraphs: Paragraph[];
+  source: SourceInfo;
+  permalink: string;
+  prev?: { path: string; title: string };
+  next?: { path: string; title: string };
+}
+
+export interface CommentaryItem {
+  id: string;
+  title: string;
+  explains: string;
+  source: SourceInfo;
+}
+
+/** A fetch either works, finds nothing, or the corpus cannot be reached right now. */
+export type Fetched<T> =
+  { ok: true; value: T } | { ok: false; reason: 'not_found' | 'unavailable' };
+
+export interface CorpusConnector {
+  readonly name: string;
+  editions(): Promise<Fetched<Edition[]>>;
+  edition(id: string): Promise<Fetched<Edition>>;
+  volumes(): Promise<Fetched<Volume[]>>;
+  tree(pitaka: Pitaka): Promise<Fetched<TreeNode[]>>;
+  /** A text inside หอไตร's Tipitaka, by reader path (e.g. `sutta/sample-1/sample-1-1`). */
+  read(path: string): Promise<Fetched<Doc>>;
+  /** Any other document in the arnon.online store (/library/[corpus]/[ref]). */
+  document(corpus: string, ref: string): Promise<Fetched<Doc>>;
+  commentaries(kind: Commentary): Promise<Fetched<CommentaryItem[]>>;
+}

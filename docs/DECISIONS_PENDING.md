@@ -244,3 +244,16 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-3-4 | Give page copy "ไม่ถือเงินและไม่หักค่าธรรมเนียม" | Kept from MC-Give; says มูลนิธิ when the receiver is a foundation | True under C5 (platform never touches money) | `th.give.directNote` |
 | MO-3-5 | Footnotes about อนุโมทนาบัตร / tax | `[ถ้อยคำรอทนาย]` appended as on the boards | Tax wording waits for the lawyer (C7) | `th.mine.footnote`, `th.give.eDonationNote` |
 | MO-3-6 | Before taking real money | Still open in the MVP status below: slip-reader provider (P11-4) and the other pre-launch items | Work order step 3 note | PO |
+
+## Matchima.org — step 4 · หอไตร and reading room (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-4-1 ⚑ | arnon.online connector | Interface `CorpusConnector` in `apps/web/src/lib/corpus` (server-only) with `FakeCorpusConnector`; no network call; refuses in production | Contract, API and rights not agreed; work order forbids real calls and scripture import | Write a real connector behind the same interface once the PO approves; keep source + edition on every text |
+| MO-4-2 | Where the connector lives | web server (read-only content), not the api | No business rules or money involved; keeps the api small. Moving it to the api later only changes `corpus()` | `lib/corpus/index.ts` |
+| MO-4-3 ⚑ | Names in the sample data | Pitaka names and volume ranges (board UI copy) are real; every group, text, volume title and edition name is `[…]`; paragraphs say "ไม่ใช่ข้อความจากคัมภีร์" and a banner says the page is sample data | Work order: no scripture, sample text must be obviously fake | Real data replaces the fake |
+| MO-4-4 | Reader side tools (ReadDesk* boards: search in volume, dictionary, bookmarks, AI panel, listen, language toggle) | Hidden; text size (2 steps), copy whole text and the source/citation box are built | Tools without data or storage would be empty; bookmarks would store personal data with no screen to manage it | Add per tool when the feature exists |
+| MO-4-5 | "อ่านต่อ · เล่ม ๓๕" and quick search chips on the หอไตร home | Hidden | No reading history is stored; chips name real texts | — |
+| MO-4-6 | Permalinks | `https://arnon.in.th/id/<corpus>/<ref>` (constant `IDENTITY_ORIGIN`, test pins it) | Work order: do not change IDENTITY_ORIGIN or `/id/` | — |
+| MO-4-7 | Volume spines on mobile | Hidden below 768px; the "รายเล่ม ๔๕ เล่ม" list is linked instead | 45 spines do not fit 390px with 44px targets (TipiVolMapM shows a list) | `knowledge/page.tsx` |
+| MO-4-8 | Breadcrumb links | Underlined everywhere (`nav[aria-label='ตำแหน่ง'] a`) | axe link-in-text-block | `globals.css` |

@@ -29,12 +29,14 @@ baseline run; no dependency changed.
 | 1 Site frame | One header (72 / 56px, logo 30 + 21px) with 4 menus, search, ร่วมบุญ, sign-in; footer 6 columns (folds on mobile); bottom menu < 768px; ถาม AI button; state blocks (404, ref not found, empty, error, loading); `SECTIONS` registry hides designed-but-empty parts; learning home `/`; `/about` `/methodology` `/changelog` `/contact` `/privacy` `/terms`; banned-word checks (source + rendered pages); LIFF coming-soon tiles removed | api 242 · shared 34 · web 22 (+6: banned words 3, sections 3) · e2e 135 (+71: shell at 3 widths on 17 pages, screenshots + axe + 360px on 8 pages, menus, hidden quote, 404) · format/lint/typecheck/build pass |
 | 2 Accounts | `/login` (LINE on Matchima's own channel; fake picker in dev), `/signup` (3 consents, lawyer placeholders), `/welcome` (name + 3 LINE switches, records consent), `/me`, `/me/account` (profile, notifications, giving role, copy / delete **requests**, sign out); api `GET/PATCH /v1/me/account`, `POST /v1/me/consents`, `POST /v1/me/requests` (audited, one open request per kind, nothing deleted); new tables `UserSettings`, `Consent` (additive migration, local DB only); "รายงานผลร่วมบุญ" switch honoured for the close message | api 250 (+8: account 6, slip fake 2) · shared 36 (+2) · web 22 · e2e 161 (+26: account flow 6, shell/screenshots/axe on 5 account pages) · format/lint/typecheck/build pass |
 | 3 Giving | Giving pages use the one site frame plus a giving sub-menu (ภาพรวม · รายการร่วมบุญ · วัดในเครือข่าย · ความโปร่งใส · สำหรับวัดและพระสงฆ์); desktop give page (MC-Give: summary left, steps right); desktop บุญของฉัน (MC-MyGiving: 3 stat cards, กำลังตรวจสลิป tab, table; cards on mobile) under the ของฉัน tabs; one grouped maroon admin sidebar; old LIFF coming-soon tiles already gone (step 1) | api 250 · shared 36 · web 22 · e2e 171 (+10: giving sub-menu on 6 pages, learning pages without it, desktop give, desktop my giving, admin sidebar) · format/lint/typecheck/build pass |
+| 4 หอไตร | `/knowledge` home (3 pitakas, 45-volume spines, editions, tools), `/knowledge/tipitaka` tree, `/volumes`, reading room `/knowledge/tipitaka/[...path]` (TH Sarabun New, numbered paragraphs, text size, copy, source + edition + `arnon.in.th/id/…` permalink, prev/next), `/atthakatha` `/tika` `/anutika` (one template), `/dict` (waiting for rights), `/sources` + `/sources/[id]`, `/library/[corpus]/[ref]` (external note + down state); mahayana / vajrayana 404 (hidden); `CorpusConnector` + `FakeCorpusConnector` (sample data only, no network) | api 250 · shared 36 · web 27 (+5 connector fake) · e2e 219 (+48: หอไตร flow 6, shell/screenshots/axe on 10 pages, 2 hidden routes) · format/lint/typecheck/build pass |
 
 ### Fakes and switches (all refuse to run when `NODE_ENV=production`)
 
 <!-- FAKES -->
 | What | Interface | Fake | Why |
 |---|---|---|---|
+| arnon.online corpus | `CorpusConnector` (`apps/web/src/lib/corpus`) | `FakeCorpusConnector`: bracketed names, paragraphs say "not scripture", source + edition on every text, `unavailable` when `FAKE_CORPUS_DOWN=1` or the path contains `unavailable` | contract with arnon.online not agreed; no scripture import (MO-4-1) |
 | Slip reader (existing) | `SlipVerifier` | `FakeSlipVerifier` (refuses in production since step 2) | provider not chosen (P11-4) |
 
 ### Known gaps (Matchima.org)
@@ -44,6 +46,8 @@ baseline run; no dependency changed.
 - TH Sarabun New font file is not in the repo; reading rooms fall back to Sarabun (MO-0-6).
 - Notion PRD page not updated for Matchima.org (MO-0-1).
 - Contact form hidden until there is a contact address and mail service (MO-1-3).
+- หอไตร shows sample data only; the real connector and the scripture import wait for the owner's phrase "อนุมัติคำสั่งตรวจคัมภีร์" (MO-4-1).
+- Reading-room side tools from the boards (search in volume, dictionary, bookmarks, AI panel, listen) are hidden; only text size, copy and source/citation exist (MO-4-4).
 - Legal pages are structure only, `[รอทนาย]` (MO-1-8).
 - Delete requests from `/me/account` are queued only; nobody processes them yet (no admin screen until step 7) and the older `/privacy` self-service anonymise still exists (MO-2-1 ⚑).
 - Consent text and version are placeholders (`v0-draft-2026-12`) until the lawyer's text (MO-2-2).

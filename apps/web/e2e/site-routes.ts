@@ -14,10 +14,21 @@ export const SITE_ROUTES: { name: string; path: string; login?: string }[] = [
   { name: 'account-welcome', path: '/welcome', login: 'seed-donor-1' },
   { name: 'account-me', path: '/me', login: 'seed-donor-1' },
   { name: 'account-settings', path: '/me/account', login: 'seed-donor-1' },
+  // step 4 · หอไตร (sample data from the fake connector)
+  { name: 'knowledge-home', path: '/knowledge' },
+  { name: 'knowledge-tree', path: '/knowledge/tipitaka' },
+  { name: 'knowledge-volumes', path: '/knowledge/tipitaka/volumes' },
+  { name: 'knowledge-reader', path: '/knowledge/tipitaka/sutta/s1/s1-2' },
+  { name: 'knowledge-atthakatha', path: '/knowledge/atthakatha' },
+  { name: 'knowledge-dict', path: '/knowledge/dict' },
+  { name: 'knowledge-sources', path: '/knowledge/sources' },
+  { name: 'knowledge-source', path: '/knowledge/sources/main' },
+  { name: 'library-doc', path: '/library/notes/n-1' },
+  { name: 'library-down', path: '/library/unavailable/n-1' },
 ];
 
 /** Designed but hidden until real content exists: must answer 404 and be absent from menus. */
-export const HIDDEN_ROUTES: string[] = [];
+export const HIDDEN_ROUTES: string[] = ['/knowledge/mahayana', '/knowledge/vajrayana'];
 
 export const THREE_WIDTHS = [
   { label: '390', width: 390, height: 844 },

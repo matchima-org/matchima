@@ -18,6 +18,10 @@
   a {
     @apply text-kasaya-deep;
   }
+  /* Breadcrumb links sit inside text: underline so they are not told apart by colour only (WCAG 1.4.1). */
+  nav[aria-label='ตำแหน่ง'] a {
+    @apply underline;
+  }
   :focus-visible {
     outline: 3px solid var(--ink);
     outline-offset: 2px;
