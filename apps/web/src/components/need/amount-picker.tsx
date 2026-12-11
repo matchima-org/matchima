@@ -107,7 +107,7 @@ export function AmountPicker({
           <button
             type="button"
             disabled={!amount}
-            onClick={() => amount && router.push(`/needs/${needId}/give?amount=${amount}`)}
+            onClick={() => amount && router.push(`/giving/needs/${needId}/give?amount=${amount}`)}
             className="flex min-h-[52px] items-center justify-center rounded-md bg-kasaya-deep text-[17px] font-semibold text-surface disabled:bg-line disabled:text-ink-muted"
           >
             {submitLabel}

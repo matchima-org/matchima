@@ -28,9 +28,9 @@ export default async function GivePage({
   const initial = Number(amount);
   return (
     <Shell
-      back={{ href: `/needs/${id}`, title: th.give.title }}
+      back={{ href: `/giving/needs/${id}`, title: th.give.title }}
       narrow="liff"
-      next={`/needs/${id}/give`}
+      next={`/giving/needs/${id}/give`}
     >
       {need.status === 'OPEN' && !need.paused && need.type !== 'SERVICE' ? (
         <GiveFlow

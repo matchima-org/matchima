@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: n.title,
     description,
-    alternates: { canonical: `/needs/${n.id}` },
-    openGraph: { title: n.title, description, type: 'article', url: `/needs/${n.id}` },
+    alternates: { canonical: `/giving/needs/${n.id}` },
+    openGraph: { title: n.title, description, type: 'article', url: `/giving/needs/${n.id}` },
   };
 }
 
@@ -51,7 +51,7 @@ export default async function NeedPage({ params }: Props) {
   const badge = needStatusBadge(n.status, { proofOverdue: n.proofOverdue });
   const toFoundation = n.receiver.type === 'FOUNDATION';
   const creator = `${n.creator.position ? POSITION_LABEL[n.creator.position] + ' ' : ''}${n.creator.displayName}`;
-  const url = `${SITE_URL}/needs/${n.id}`;
+  const url = `${SITE_URL}/giving/needs/${n.id}`;
   const d = daysLeft(n.deadline);
 
   const badges = (
@@ -117,7 +117,7 @@ export default async function NeedPage({ params }: Props) {
   );
 
   return (
-    <Shell back={{ href: '/needs', title: th.need.detail }} next={`/needs/${n.id}`}>
+    <Shell back={{ href: '/giving/needs', title: th.need.detail }} next={`/giving/needs/${n.id}`}>
       {/* Mobile hero photo */}
       <Photo
         src={n.photos[0] ?? null}
@@ -132,7 +132,7 @@ export default async function NeedPage({ params }: Props) {
             หน้าแรก
           </Link>{' '}
           /{' '}
-          <Link href={`/needs?category=${n.category}`} className="text-ink-muted">
+          <Link href={`/giving/needs?category=${n.category}`} className="text-ink-muted">
             {NEED_CATEGORY_LABEL[n.category]}
           </Link>{' '}
           / <span aria-current="page">{n.title}</span>
@@ -235,7 +235,7 @@ export default async function NeedPage({ params }: Props) {
               </section>
             )}
             <Link
-              href={`/temples/${n.templeId}`}
+              href={`/giving/temples/${n.templeId}`}
               className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:text-ink"
             >
               <div
@@ -256,7 +256,7 @@ export default async function NeedPage({ params }: Props) {
                 {th.need.templeLink}
               </span>
             </Link>
-            <Link href={`/report?target=NEED&id=${n.id}`} className="self-start text-[14px]">
+            <Link href={`/giving/report?target=NEED&id=${n.id}`} className="self-start text-[14px]">
               {th.need.report}
             </Link>
           </div>
@@ -289,7 +289,7 @@ export default async function NeedPage({ params }: Props) {
           <ShareButtons url={url} title={n.title} compact />
           {open ? (
             <Link
-              href={`/needs/${n.id}/give`}
+              href={`/giving/needs/${n.id}/give`}
               className="flex min-h-[52px] flex-grow items-center justify-center rounded-md bg-kasaya-deep text-[16px] font-semibold text-surface no-underline hover:text-surface"
             >
               {th.need.give}

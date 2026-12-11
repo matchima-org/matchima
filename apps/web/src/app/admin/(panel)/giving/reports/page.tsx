@@ -38,7 +38,11 @@ export default async function Reports() {
               <span className="text-ink-muted">{thaiDate(r.createdAt)}</span>
             </div>
             <Link
-              href={r.targetType === 'NEED' ? `/admin?id=${r.targetId}` : `/temples/${r.targetId}`}
+              href={
+                r.targetType === 'NEED'
+                  ? `/admin/giving?id=${r.targetId}`
+                  : `/giving/temples/${r.targetId}`
+              }
             >
               {r.targetType === 'NEED' ? 'Need' : 'วัด'} {r.targetId}
             </Link>

@@ -32,11 +32,11 @@ export function FilterSheet({
             <Dialog.Title className="font-sans text-[18px] font-bold">
               {th.needs.filterTitle}
             </Dialog.Title>
-            <Link href="/needs" className="inline-flex min-h-touch items-center text-[14px]">
+            <Link href="/giving/needs" className="inline-flex min-h-touch items-center text-[14px]">
               {th.needs.clear}
             </Link>
           </div>
-          <form action="/needs" className="flex flex-col gap-2">
+          <form action="/giving/needs" className="flex flex-col gap-2">
             {children}
             <button className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-md bg-kasaya-deep text-[16px] font-semibold text-surface">
               {th.needs.apply}

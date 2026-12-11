@@ -10,7 +10,7 @@ export default function Contact() {
     <PlaceholderPage title="ติดต่อเรา">
       <p>
         ติดต่อทีมงานทาง <a href={LINE_OA_URL}>LINE Official Account</a> หรือ{' '}
-        <Link href="/report">แจ้งรายการน่าสงสัย</Link>
+        <Link href="/giving/report">แจ้งรายการน่าสงสัย</Link>
       </p>
     </PlaceholderPage>
   );

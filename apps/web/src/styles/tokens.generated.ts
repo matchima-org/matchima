@@ -13,7 +13,14 @@ export const tokens = {
     "kasaya": "#C0732A",
     "kasaya-deep": "#8F4F14",
     "bodhi": "#2F6B4F",
-    "alert": "#B3261E"
+    "alert": "#B3261E",
+    "maroon-deep": "#2E161B",
+    "maroon-card": "#4A262D",
+    "maroon-raised": "#44232A",
+    "kasaya-warm": "#A0591A",
+    "cream-soft": "#F3E3BE",
+    "sand": "#F6EBD0",
+    "surface-subtle": "#F3EEE2"
   },
   "spacing": {
     "2": "8px",
@@ -37,6 +44,11 @@ export const tokens = {
       "\"IBM Plex Sans Thai Looped\"",
       "\"Noto Sans Thai\"",
       "system-ui",
+      "sans-serif"
+    ],
+    "reading": [
+      "\"TH Sarabun New\"",
+      "\"Sarabun\"",
       "sans-serif"
     ]
   },
@@ -89,6 +101,20 @@ export const tokens = {
         "lineHeight": "20px",
         "fontWeight": "400"
       }
+    ],
+    "reader": [
+      "22px",
+      {
+        "lineHeight": "40px",
+        "fontWeight": "400"
+      }
+    ],
+    "reader-lg": [
+      "26px",
+      {
+        "lineHeight": "46px",
+        "fontWeight": "400"
+      }
     ]
   },
   "fontFamilyOf": {
@@ -98,6 +124,8 @@ export const tokens = {
     "body-lg": "sans",
     "body": "sans",
     "label": "sans",
-    "caption": "sans"
+    "caption": "sans",
+    "reader": "reading",
+    "reader-lg": "reading"
   }
 } as const;

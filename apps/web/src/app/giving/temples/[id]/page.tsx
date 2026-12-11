@@ -39,7 +39,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
   const place = `${t.district} ${t.province}`;
 
   return (
-    <Shell back={{ href: '/needs', title: t.name }} next={`/temples/${t.id}`}>
+    <Shell back={{ href: '/giving/needs', title: t.name }} next={`/giving/temples/${t.id}`}>
       <section className="bg-brand-maroon text-brand-cream">
         <div className="mx-auto flex max-w-content flex-wrap items-center gap-6 px-4 py-6 sm:max-w-tablet lg:max-w-content lg:gap-8 lg:px-6 lg:py-10">
           <Photo
@@ -74,10 +74,10 @@ export default async function TemplePage({ params, searchParams }: Props) {
           <Stat v={th.temple.years(yearsSince(t.stats.memberSince))} k={th.temple.stats.years} />
         </div>
         <div role="tablist" className="flex gap-2 border-b border-line">
-          <Tab href={`/temples/${t.id}`} active={!showDelivered}>
+          <Tab href={`/giving/temples/${t.id}`} active={!showDelivered}>
             {th.temple.openTab(t.open.length)}
           </Tab>
-          <Tab href={`/temples/${t.id}?tab=delivered`} active={showDelivered}>
+          <Tab href={`/giving/temples/${t.id}?tab=delivered`} active={showDelivered}>
             {th.temple.deliveredTab(t.delivered.length)}
           </Tab>
         </div>
@@ -98,7 +98,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
           {(showDelivered ? t.delivered : t.delivered.slice(0, 3)).map((d) => (
             <Link
               key={d.id}
-              href={`/needs/${d.id}`}
+              href={`/giving/needs/${d.id}`}
               className="flex flex-wrap items-center gap-4 border-b border-line py-4 text-ink no-underline hover:text-ink"
             >
               <div className="flex min-w-[200px] flex-grow flex-col">
@@ -111,7 +111,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
             </Link>
           ))}
         </section>
-        <Link href={`/report?target=TEMPLE&id=${t.id}`} className="self-start text-[14px]">
+        <Link href={`/giving/report?target=TEMPLE&id=${t.id}`} className="self-start text-[14px]">
           {th.need.report}
         </Link>
       </div>

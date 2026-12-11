@@ -1,22 +1,39 @@
-# CLAUDE.md — Matchima
+# CLAUDE.md — Matchima.org
 
-You are the developer on **Matchima (มัชฌิมา)**, a Buddhist giving platform for Thailand.
+You are the developer on **Matchima.org (มัชฌิมา)**: a site for studying the Dhamma from the Tipitaka, with a
+**giving** section (the Sangha Needs Board) under `/giving`. One header, one footer and one account for the whole site.
+Current work order: `docs/WORK_ORDER_MATCHIMA_ORG.md` (its section 3 rules come first; design in `docs/design/matchima-org/`).
 Product Owner: Non. The PO decides product, legal and UX questions. You decide implementation details inside the rules below.
 
 - Product spec: `docs/PRD.md` (copy of the PO's Notion page; section 11 Decisions Log overrides sections 3, 8, 9)
-- **UI design (source of truth for screens): `docs/design/screens/UI-*.dc.html`** — 30 hi-fi screens, read `docs/design/README.md` first (screen → route map, responsive rules, wording rules). They are reference markup: rebuild as React + Tailwind, never paste the HTML
+- **UI design for Matchima.org (newest, wins on conflict): `docs/design/matchima-org/screens/*.dc.html`** — read
+  `docs/design/matchima-org/README.md` (board → route table). Desktop 1440, iPad 820 (`*Pad`), mobile 390
+- Older giving design: `docs/design/screens/UI-*.dc.html`, used only where the new set has no board — 30 hi-fi screens, read `docs/design/README.md` first (screen → route map, responsive rules, wording rules). They are reference markup: rebuild as React + Tailwind, never paste the HTML
 - Design system / CI: `docs/design-system/` — `tokens.json` (colours, type, spacing, radius), `README.md` (brand book + wording rules), `components/*/README.md`. Tailwind theme must map 1:1 to `tokens.json`
 - Brand assets (logo, favicon, LINE OA icon): `assets/brand/`
 - You cannot open claude.ai or Notion links. If something you need is not in the repo, stop and ask the PO
 - If code, `docs/PRD.md` and `docs/design/` disagree: stop and ask the PO. Do not pick one silently.
 
-## 1. What we are building (MVP = Sangha Needs Board)
+## 1. What we are building
+
+Site map (work order section 5): `/` learning home · `/pariyatti` · `/patipatti` · `/pativedha` · `/knowledge/*` (หอไตร) ·
+`/library/[corpus]/[ref]` · `/ai` · `/search` · `/giving/*` · `/liff/*` · `/login` `/signup` `/welcome` `/me` `/me/giving`
+`/me/account` · `/support` · `/about` `/methodology` `/changelog` `/contact` `/privacy` `/terms` · `/admin/*` (giving under
+`/admin/giving/*`). Old root giving paths (`/needs`, `/temples`, `/report`, old `/admin/*`) redirect permanently.
+
+Learning-side rules (work order section 3): never write scripture, doctrine, legal or financial content yourself — keep the
+`[ช่องว่าง]` placeholders; no scripture import without the owner's phrase "อนุมัติคำสั่งตรวจคัมภีร์"; no ARNON branding,
+footer or accounts; no real teacher names; no scores or streaks; practice pages never give health advice and show the
+1323 / 1669 hotlines; external services (arnon.online corpus, AI, search) sit behind interfaces with fakes until the PO
+chooses a provider.
+
+### Giving (the original MVP = Sangha Needs Board)
 
 Verified temples and monks post specific needs (a Need). Donors chip in any amount. Money goes **directly** to the temple's (or partner foundation's) bank account. The temple uploads proof. A Need closes only with proof.
 
 Principle: every Need has an identity, every donation has a source, every outcome has a verifiable destination.
 
-**Out of MVP — do not build:** marketplace, online alms (ตักบาตร), sanghadana shop, recurring giving, CSR portal, mobile app, payment gateway, multi-country. "Coming soon" tiles in the UI are static and disabled.
+**Out of MVP — do not build:** marketplace, online alms (ตักบาตร), sanghadana shop, recurring giving, CSR portal, mobile app, payment gateway, multi-country. Anything without real content is **hidden** — never "เร็ว ๆ นี้" / coming-soon tiles (work order section 3 replaced the old rule).
 
 ## 2. Non-negotiable constraints
 
@@ -75,7 +92,7 @@ Choosing the monk/temple role in L0 does **not** grant it. It needs a temple inv
 ## 6. Stack
 
 - pnpm workspaces + Turborepo
-- `apps/web` — Next.js (App Router), TypeScript, Tailwind, shadcn/ui. Serves public web, LIFF routes (`/liff/*`), and `/admin`
+- `apps/web` — Next.js (App Router), TypeScript, Tailwind, shadcn/ui. Serves the whole Matchima.org site, LIFF routes (`/liff/*`), and `/admin`
 - `apps/api` — NestJS + Fastify, TypeScript. All business logic, state machine, money records, LINE webhooks, cron jobs
 - `packages/shared` — Zod schemas, types, enums (Need status, roles). Both apps import from here; never duplicate types
 - Prisma + PostgreSQL (Neon). Raw SQL migrations for append-only constraints
@@ -108,7 +125,7 @@ Hosting: web on Vercel, api on Railway (Singapore), DB Neon, files R2. Portabili
 
 ## 9. Definition of done
 
-- Matches the hi-fi screen it implements (`UI-Web-*` desktop, `UI-M-*` / `UI-Mobile-*` mobile web & LIFF, `UI-L*`, `UI-M0/M2`, `UI-T0–T5`, `UI-RM-*` rich menus, `UI-A1–A5` admin); desktop pages must also work at 390px
+- Matches the board it implements in `docs/design/matchima-org/screens/` at desktop, iPad (820) and mobile (390); header and logo are the same size on every page (desktop 72px, mobile 56px, icon 30px, wordmark 21px)
 - Constraints in section 2 hold, with tests where listed
 - Lint, typecheck and tests pass in CI
 - PR notes: screens implemented, constraints touched, open questions for PO

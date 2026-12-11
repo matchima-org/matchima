@@ -32,7 +32,7 @@ export default async function Slips({
       <h1 className="text-[28px]">{t.title}</h1>
       <Tabs
         items={(Object.keys(t.tabs) as Tab[]).map((k) => ({
-          href: `/admin/slips?tab=${k}`,
+          href: `/admin/giving/slips?tab=${k}`,
           label: t.tabs[k],
           count: counts[k],
           active: tab === k,
@@ -51,7 +51,7 @@ export default async function Slips({
           {rows.map((r) => (
             <RowLink
               key={r.id}
-              href={`/admin/slips?tab=${tab}&id=${r.id}`}
+              href={`/admin/giving/slips?tab=${tab}&id=${r.id}`}
               selected={r.id === sp.id}
             >
               <td className="px-3 py-2">{thaiDate(r.createdAt)}</td>
@@ -89,7 +89,7 @@ export default async function Slips({
             {s.status === 'NEEDS_REVIEW' && (
               <NoteActions
                 noteLabel={t.note}
-                after={`/admin/slips?tab=${tab}`}
+                after={`/admin/giving/slips?tab=${tab}`}
                 actions={[
                   ...(s.slipSatang !== null && s.receiverMatches
                     ? [

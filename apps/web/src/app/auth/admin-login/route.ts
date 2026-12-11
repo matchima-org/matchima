@@ -29,5 +29,5 @@ export async function POST(req: NextRequest) {
     );
   const t = (await r.json()) as { accessToken: string; expiresIn: number };
   await setAdminSession(t.accessToken, t.expiresIn);
-  return NextResponse.redirect(new URL('/admin', req.url), 303);
+  return NextResponse.redirect(new URL('/admin/giving', req.url), 303);
 }

@@ -21,7 +21,7 @@ export function FollowButton({
     'inline-flex min-h-[52px] items-center gap-2 rounded-md bg-brand-cream px-[22px] text-[16px] font-semibold text-brand-maroon no-underline hover:text-brand-maroon disabled:opacity-70';
   if (!signedIn)
     return (
-      <Link href={`/login?next=/temples/${templeId}`} className={cls}>
+      <Link href={`/login?next=/giving/temples/${templeId}`} className={cls}>
         <IconBell />
         {th.temple.follow}
       </Link>

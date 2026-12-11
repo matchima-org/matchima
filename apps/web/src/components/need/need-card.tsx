@@ -16,7 +16,7 @@ export function NeedCard({ need, now }: { need: NeedCardView; now?: Date }) {
   const pct = fundedPercent(need.raisedSatang, need.targetSatang);
   return (
     <Link
-      href={`/needs/${need.id}`}
+      href={`/giving/needs/${need.id}`}
       className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface text-ink no-underline hover:text-ink focus-visible:outline-offset-4"
     >
       <Photo

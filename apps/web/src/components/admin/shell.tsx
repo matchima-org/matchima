@@ -6,13 +6,13 @@ import { CSRF } from '@/lib/session';
 import { Mark } from '../ui/logo';
 
 const NAV = [
-  ['/admin', th.admin.nav.queue, 'queue'],
-  ['/admin/identities', th.admin.nav.identities, 'identities'],
-  ['/admin/slips', th.admin.nav.slips, 'slips'],
-  ['/admin/overdue', th.admin.nav.overdue, 'overdue'],
-  ['/admin/reports', th.admin.nav.reports, 'reports'],
+  ['/admin/giving', th.admin.nav.queue, 'queue'],
+  ['/admin/giving/identity', th.admin.nav.identities, 'identities'],
+  ['/admin/giving/slips', th.admin.nav.slips, 'slips'],
+  ['/admin/giving/overdue', th.admin.nav.overdue, 'overdue'],
+  ['/admin/giving/reports', th.admin.nav.reports, 'reports'],
   ['/admin/audit', th.admin.nav.audit, 'audit'],
-  ['/admin/stats', th.admin.nav.stats, 'stats'],
+  ['/admin/giving/stats', th.admin.nav.stats, 'stats'],
 ] as const;
 
 /** UI-A* frame: sidebar + content, desktop only (≥ 1024px). Smaller screens get a notice instead of the console. */

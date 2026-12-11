@@ -16,7 +16,11 @@ export default async function ReportPage({
   return (
     <Shell
       back={{
-        href: id ? (targetType === 'TEMPLE' ? `/temples/${id}` : `/needs/${id}`) : '/about',
+        href: id
+          ? targetType === 'TEMPLE'
+            ? `/giving/temples/${id}`
+            : `/giving/needs/${id}`
+          : '/giving/transparency',
         title: th.report.title,
       }}
       narrow="liff"

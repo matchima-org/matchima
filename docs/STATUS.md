@@ -1,4 +1,48 @@
-# Status — Matchima MVP build
+# Status — Matchima.org
+
+## Matchima.org build (branch `build/matchima-org`, 2026-12-11)
+
+Work order: [`WORK_ORDER_MATCHIMA_ORG.md`](WORK_ORDER_MATCHIMA_ORG.md), steps 0–8 in one run (PO instruction 2026-12-11),
+one commit per step. Nothing pushed, merged or deployed. Assumptions: [`DECISIONS_PENDING.md`](DECISIONS_PENDING.md)
+section "Matchima.org" (⚑ = needs the PO). No hard stop hit unless `docs/BLOCKED.md` exists.
+
+### Baseline before any change (commit `ac4c106`, 2026-12-11)
+
+| Suite | Count | Result |
+|---|---|---|
+| api — Jest unit + integration (real Postgres) | 242 | pass |
+| shared — Vitest | 34 | pass |
+| web — Vitest | 13 | pass |
+| web — Playwright e2e + screenshots + axe (`pnpm e2e` against `pnpm dev`) | 56 | pass |
+| format · lint · typecheck · build | — | pass |
+| `pnpm audit --audit-level high` | — | pass (1 low, 5 moderate) |
+
+Note: the Playwright browser had to be re-installed (`npx playwright install chromium`, same version 1.65.1) before the
+baseline run; no dependency changed.
+
+### Steps
+
+<!-- STEPS -->
+| Step | What is done | Tests after the step |
+|---|---|---|
+| 0 Repo | Giving moved under `/giving` (home, needs, need, give, temples, transparency, report) and `/admin/giving` (queue, identity, slips, overdue, reports, stats); old paths redirect 308 with query kept (`src/lib/legacy-redirects.ts`); `/admin` → `/admin/giving`; LINE message links and rich-menu paths point to the new paths; 7 colour tokens + reading font (TH Sarabun New → Sarabun) from the Matchima.org theme; `md`/`xl` breakpoints; CLAUDE.md, AGENTS.md, PRD §0 | api 242 · shared 34 · web 16 (+3) · e2e 64 (+8 redirect tests) · format/lint/typecheck/build pass |
+
+### Fakes and switches (all refuse to run when `NODE_ENV=production`)
+
+<!-- FAKES -->
+| What | Interface | Fake | Why |
+|---|---|---|---|
+| Slip reader (existing) | `SlipVerifier` | `FakeSlipVerifier` | provider not chosen (P11-4) |
+
+### Known gaps (Matchima.org)
+
+<!-- GAPS -->
+- TH Sarabun New font file is not in the repo; reading rooms fall back to Sarabun (MO-0-6).
+- Notion PRD page not updated for Matchima.org (MO-0-1).
+
+---
+
+# Status — Matchima MVP build (giving)
 
 Branch `build/mvp`, one commit per phase (`git log --oneline`). Nothing pushed or merged. Built autonomously from
 `docs/BUILD_MVP.md`; every assumption is in [`DECISIONS_PENDING.md`](DECISIONS_PENDING.md) (⚑ = needs the PO).

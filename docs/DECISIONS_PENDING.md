@@ -184,3 +184,19 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | R-4 | DB function `sahadhammika_forbid_mutation` | New migration `20261208000000_rename_forbid_mutation_fn` renames it; the applied migration is not edited | Editing an applied migration breaks its checksum; triggers bind by OID so AO keeps working | — |
 | R-5 | Raster brand files (`assets/brand/*.png`, `docs/screenshots/*.png`) | Brand PNGs are the mark only (no text), unchanged. Screenshots re-generated with `pnpm e2e` on 2026-12-08 (33 of 38 changed; the other 5 LIFF forms show no brand name) | Cannot edit text inside images | Designer: check the LINE OA icon if the mark changes |
 | R-6 | Local dev database | `docker-compose.yml` now creates user/DB `matchima`. An existing local volume still has the old `sahadhammika` user | Postgres init runs only on an empty volume | `docker compose down -v && docker compose up -d`, then update `apps/api/.env` from `.env.example` |
+
+## Matchima.org — step 0 · repo (2026-12-11)
+
+Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and easiest to change later.
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-0-1 ⚑ | `docs/PRD.md` is a copy of Notion; the work order asks to update it | Added a header note + section **0. Matchima.org** (scope table); sections 1–14 stay as the giving spec. Notion not touched | PRD says Notion wins; I did not edit the PO's Notion page in this run | PO: copy section 0 to Notion, or ask me to |
+| MO-0-2 ⚑ | Old `/about` was giving transparency; the route map makes `/about` the site's About page | Transparency moved to `/giving/transparency`. `/about` is the new About page (step 1), so old `/about` links (none sent by LINE so far) now open About, which links to transparency | Route map §5 owns `/about`; a redirect would hide the new page | add a link or swap if PO prefers |
+| MO-0-3 | Admin paths | `/admin` → `/admin/giving` (query kept), `/admin/identities` → `/admin/giving/identity` (board UI-A2 name), slips/overdue/reports/stats under `/admin/giving/*`; `/admin/audit` stays (route map) | Route map §5 + board names | `src/lib/legacy-redirects.ts` |
+| MO-0-4 | `/temples` (list) and `/report` are not in the route map | Kept as `/giving/temples` and `/giving/report` (old paths redirect) | Existing pages linked from giving pages; removing them loses function | PO: drop or keep |
+| MO-0-5 | Links already sent in LINE messages (`/needs/:id`) | Redirect 308 forever; new messages use `/giving/needs/:id` | Old messages stay in users' chats | `LEGACY_REDIRECTS` |
+| MO-0-6 ⚑ | TH Sarabun New (reading rooms) is not on Google Fonts | Font stack `"TH Sarabun New"` (if installed) → Sarabun (OFL, self-hosted by next/font) | No new download source without PO; Sarabun is the same design family | PO: approve adding the SIPA TH Sarabun New files to `apps/web/assets/fonts` |
+| MO-0-7 | Colours used by the boards but not in `tokens.json` | Added 7 tokens from the Matchima.org theme (`maroon-deep`, `maroon-card`, `maroon-raised`, `kasaya-warm`, `cream-soft`, `sand`, `surface-subtle`) and a `reading` family. Board-only one-offs (`#E6DFD0`, `#F6FAF8` overrides) not added | Tailwind must map 1:1 to tokens | `docs/design-system/tokens.json` + `pnpm tokens` |
+| MO-0-8 | Rich-menu paths changed in source | `packages/shared/src/richmenu.ts` updated; images and LINE menus **not** rebuilt or deployed | Work order: never touch real LINE channels | run `pnpm richmenu:build` / `richmenu:deploy` when the owner says |
+| MO-0-9 | Logo | The existing `Mark` already is identity B (ธรรมจักรประทีปบัว, `CI-Matchima-Options`), unchanged; lockup sizes change in step 1 | — | — |

@@ -106,7 +106,7 @@ export async function adminLoginUi(page: Page, email: string) {
   await page.getByLabel('รหัสผ่าน').fill(ADMIN.password);
   await page.getByLabel('รหัส 2FA (6 หลัก)').fill(totp(ADMIN.totpSecret));
   await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
-  await page.waitForURL((u) => u.pathname === '/admin');
+  await page.waitForURL((u) => u.pathname === '/admin/giving');
   uiSessions.set(
     email,
     (await page.context().cookies())

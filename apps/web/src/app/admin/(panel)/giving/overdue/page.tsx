@@ -74,7 +74,7 @@ export default async function Overdue() {
             <tr key={r.id} className="border-b border-line align-top last:border-0">
               <td className="px-3 py-2">{r.temple.name}</td>
               <td className="px-3 py-2 font-semibold">
-                <Link href={`/admin?id=${r.id}`}>{r.title}</Link>
+                <Link href={`/admin/giving?id=${r.id}`}>{r.title}</Link>
               </td>
               <td className="px-3 py-2">{r.dueAt ? thaiDate(r.dueAt) : '–'}</td>
               <td className="px-3 py-2">

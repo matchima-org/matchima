@@ -8,10 +8,10 @@ import { IconHeart, IconHome, IconList, IconShield } from '../ui/icons';
 const tabs = [
   { href: '/', label: th.tabs.home, Icon: IconHome, match: (p: string) => p === '/' },
   {
-    href: '/needs',
+    href: '/giving/needs',
     label: th.tabs.give,
     Icon: IconHeart,
-    match: (p: string) => p.startsWith('/needs') || p.startsWith('/temples'),
+    match: (p: string) => p.startsWith('/giving') && !p.startsWith('/giving/transparency'),
   },
   {
     href: '/me/giving',
@@ -20,10 +20,10 @@ const tabs = [
     match: (p: string) => p.startsWith('/me'),
   },
   {
-    href: '/about',
+    href: '/giving/transparency',
     label: th.tabs.about,
     Icon: IconShield,
-    match: (p: string) => p.startsWith('/about'),
+    match: (p: string) => p.startsWith('/giving/transparency'),
   },
 ];
 

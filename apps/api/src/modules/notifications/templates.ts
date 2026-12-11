@@ -86,7 +86,7 @@ export function render(p: NotificationPayload, l: Links): string | null {
     case 'need.funded.sangha':
       return `รายการ ${q(p.title)} ได้รับยอดร่วมบุญครบแล้วครับ ยอดเข้าบัญชีวัดโดยตรง\nกรุณาส่งใบเสร็จ${p.material ? 'และรูปการส่งมอบ' : ''}ภายใน ${p.proofDays} วัน\nส่งหลักฐาน: ${l.liff}/temple/proof/${p.needId}`;
     case 'need.funded.donor':
-      return `${q(p.title)} ได้รับยอดร่วมบุญครบแล้วครับ อนุโมทนาบุญ\nวัดจะส่งหลักฐานภายใน ${p.proofDays} วัน และเราจะแจ้งผลให้ทราบ\nดูรายการ: ${l.web}/needs/${p.needId}`;
+      return `${q(p.title)} ได้รับยอดร่วมบุญครบแล้วครับ อนุโมทนาบุญ\nวัดจะส่งหลักฐานภายใน ${p.proofDays} วัน และเราจะแจ้งผลให้ทราบ\nดูรายการ: ${l.web}/giving/needs/${p.needId}`;
     case 'need.expired.sangha':
       return p.raisedSatang > 0
         ? `รายการ ${q(p.title)} ครบกำหนดแล้วครับ ได้ยอดร่วมบุญ ${formatBaht(p.raisedSatang)} จาก ${formatBaht(p.targetSatang)} บาท\nกรุณาส่งหลักฐานการใช้ยอดภายใน ${p.proofDays} วัน\nส่งหลักฐาน: ${l.liff}/temple/proof/${p.needId}`
@@ -98,7 +98,7 @@ export function render(p: NotificationPayload, l: Links): string | null {
     case 'proof.changes_requested':
       return `หลักฐานของ ${q(p.title)} ต้องแก้ไขเพิ่มเติมครับ\nหมายเหตุจากทีมตรวจสอบ: ${p.note}\nส่งหลักฐานอีกครั้ง: ${l.liff}/temple/proof/${p.needId}`;
     case 'need.closed.donor':
-      return `รายงานผล: ${q(p.title)}\nวัดส่งหลักฐานแล้ว และทีมตรวจสอบยืนยันเรียบร้อยครับ อนุโมทนาบุญ\nดูใบเสร็จและรูป: ${l.web}/needs/${p.needId}`;
+      return `รายงานผล: ${q(p.title)}\nวัดส่งหลักฐานแล้ว และทีมตรวจสอบยืนยันเรียบร้อยครับ อนุโมทนาบุญ\nดูใบเสร็จและรูป: ${l.web}/giving/needs/${p.needId}`;
     case 'need.closed.sangha':
       return `รายการ ${q(p.title)} ปิดเรียบร้อยแล้วครับ ทีมตรวจสอบยืนยันหลักฐานแล้ว และแจ้งผู้ร่วมบุญทุกท่านแล้ว`;
     case 'identity.approved':

@@ -36,7 +36,7 @@ export default async function TemplesPage({
           <span className="text-ink-muted">{th.temple.listSub}</span>
         </div>
         <form
-          action="/temples"
+          action="/giving/temples"
           role="search"
           className="flex min-h-[50px] items-center gap-[10px] rounded-[12px] border border-border bg-surface px-[14px]"
         >
@@ -54,7 +54,7 @@ export default async function TemplesPage({
           {rows.map((r) => (
             <li key={r.id}>
               <Link
-                href={`/temples/${r.id}`}
+                href={`/giving/temples/${r.id}`}
                 className="flex h-full flex-col gap-2 rounded-lg border border-line bg-surface p-4 text-ink no-underline hover:text-ink"
               >
                 <b className="text-[17px]">{r.name}</b>

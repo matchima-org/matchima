@@ -8,12 +8,13 @@ import { tokens } from './src/styles/tokens.generated';
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
-    screens: { sm: '640px', lg: '1024px' },
+    screens: { sm: '640px', md: '768px', lg: '1024px', xl: '1280px' },
     colors: { transparent: 'transparent', current: 'currentColor', ...tokens.colors },
     borderRadius: { none: '0', ...tokens.borderRadius, full: '9999px' },
     fontFamily: {
       serif: ['var(--font-serif)', ...tokens.fontFamily.serif],
       sans: ['var(--font-sans)', ...tokens.fontFamily.sans],
+      reading: ['"TH Sarabun New"', 'var(--font-reading)', ...tokens.fontFamily.reading.slice(1)],
     },
     fontSize: tokens.fontSize as unknown as NonNullable<Config['theme']>['fontSize'],
     extend: {

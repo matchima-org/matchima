@@ -1,13 +1,13 @@
 /** Donor-web routes with stable seed ids (apps/api/prisma/seed.ts). */
 export const DONOR_ROUTES = [
   { name: 'home', path: '/' },
-  { name: 'needs', path: '/needs' },
-  { name: 'need', path: '/needs/seed-need-open-electric' },
-  { name: 'need-closed', path: '/needs/seed-need-closed-1' },
-  { name: 'give', path: '/needs/seed-need-open-electric/give' },
-  { name: 'temple', path: '/temples/seed-temple-1' },
-  { name: 'temples', path: '/temples' },
-  { name: 'about', path: '/about' },
+  { name: 'needs', path: '/giving/needs' },
+  { name: 'need', path: '/giving/needs/seed-need-open-electric' },
+  { name: 'need-closed', path: '/giving/needs/seed-need-closed-1' },
+  { name: 'give', path: '/giving/needs/seed-need-open-electric/give' },
+  { name: 'temple', path: '/giving/temples/seed-temple-1' },
+  { name: 'temples', path: '/giving/temples' },
+  { name: 'about', path: '/giving/transparency' },
   { name: 'my-giving', path: '/me/giving', login: 'seed-donor-1' },
 ] as const;
 
@@ -33,13 +33,13 @@ export const LIFF_ROUTES = [
 
 /** Verifier console (desktop only, 1440px). */
 export const ADMIN_ROUTES = [
-  { name: 'admin-A1-queue', path: '/admin?id=seed-need-endorsed-medical' },
-  { name: 'admin-A1-proofs', path: '/admin?tab=proofs&id=seed-need-fulfilled' },
-  { name: 'admin-A2-identity', path: '/admin/identities' },
-  { name: 'admin-A2-receivers', path: '/admin/identities?tab=receivers' },
-  { name: 'admin-A3-slips', path: '/admin/slips' },
-  { name: 'admin-A4-overdue', path: '/admin/overdue' },
+  { name: 'admin-A1-queue', path: '/admin/giving?id=seed-need-endorsed-medical' },
+  { name: 'admin-A1-proofs', path: '/admin/giving?tab=proofs&id=seed-need-fulfilled' },
+  { name: 'admin-A2-identity', path: '/admin/giving/identity' },
+  { name: 'admin-A2-receivers', path: '/admin/giving/identity?tab=receivers' },
+  { name: 'admin-A3-slips', path: '/admin/giving/slips' },
+  { name: 'admin-A4-overdue', path: '/admin/giving/overdue' },
   { name: 'admin-A5-audit', path: '/admin/audit' },
-  { name: 'admin-reports', path: '/admin/reports' },
-  { name: 'admin-stats', path: '/admin/stats' },
+  { name: 'admin-reports', path: '/admin/giving/reports' },
+  { name: 'admin-stats', path: '/admin/giving/stats' },
 ] as const;

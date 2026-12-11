@@ -88,7 +88,7 @@ export default async function MyGiving({
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-surface p-6 text-center">
             <span className="text-ink-muted">{th.mine.empty}</span>
-            <Link href="/needs" className="font-semibold">
+            <Link href="/giving/needs" className="font-semibold">
               {th.mine.browse}
             </Link>
           </div>
@@ -107,7 +107,7 @@ export default async function MyGiving({
                   </div>
                   <b className="text-[16px]">
                     <Link
-                      href={`/needs/${i.needId}`}
+                      href={`/giving/needs/${i.needId}`}
                       className="text-ink no-underline hover:underline"
                     >
                       {i.needTitle}
@@ -121,7 +121,7 @@ export default async function MyGiving({
                       : ''}
                   </span>
                   {i.needStatus === 'CLOSED' && (
-                    <Link href={`/needs/${i.needId}`} className="text-[14px] font-semibold">
+                    <Link href={`/giving/needs/${i.needId}`} className="text-[14px] font-semibold">
                       {th.mine.report}
                     </Link>
                   )}

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { LEGACY_REDIRECTS } from './src/lib/legacy-redirects';
 
 const dev = process.env.NODE_ENV !== 'production';
 /**
@@ -38,6 +39,9 @@ const config: NextConfig = {
       { protocol: 'https', hostname: '**.r2.dev' },
       { protocol: 'https', hostname: '**.r2.cloudflarestorage.com' },
     ],
+  },
+  async redirects() {
+    return LEGACY_REDIRECTS;
   },
   async headers() {
     return [

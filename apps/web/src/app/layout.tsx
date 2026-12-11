@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { sans, serif } from './fonts';
+import { reading, sans, serif } from './fonts';
 import './globals.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
@@ -19,7 +19,7 @@ export const viewport: Viewport = { themeColor: '#FAF7F0', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="th" className={`${sans.variable} ${serif.variable} ${reading.variable}`}>
       <body>{children}</body>
     </html>
   );

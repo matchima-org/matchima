@@ -90,15 +90,20 @@ export default async function Identities({
     adminApi<Change[]>('/admin/receiver-changes'),
   ]);
   const tabs = [
-    { href: '/admin/identities', label: t.tabs.monks, count: ids.length, active: tab === 'monks' },
     {
-      href: '/admin/identities?tab=temples',
+      href: '/admin/giving/identity',
+      label: t.tabs.monks,
+      count: ids.length,
+      active: tab === 'monks',
+    },
+    {
+      href: '/admin/giving/identity?tab=temples',
       label: t.tabs.temples,
       count: temples.length,
       active: tab === 'temples',
     },
     {
-      href: '/admin/identities?tab=receivers',
+      href: '/admin/giving/identity?tab=receivers',
       label: t.tabs.receivers,
       count: changes.length,
       active: tab === 'receivers',
@@ -115,7 +120,11 @@ export default async function Identities({
           <>
             <Table cols={[...t.cols, '']}>
               {ids.map((i) => (
-                <RowLink key={i.id} href={`/admin/identities?id=${i.id}`} selected={i.id === sp.id}>
+                <RowLink
+                  key={i.id}
+                  href={`/admin/giving/identity?id=${i.id}`}
+                  selected={i.id === sp.id}
+                >
                   <td className="px-3 py-2 font-semibold">{i.chaya ?? i.formerName}</td>
                   <td className="px-3 py-2">{i.temple.name}</td>
                   <td className="px-3 py-2">{pos[i.position]}</td>
@@ -139,7 +148,7 @@ export default async function Identities({
               {temples.map((x) => (
                 <RowLink
                   key={x.id}
-                  href={`/admin/identities?tab=temples&id=${x.id}`}
+                  href={`/admin/giving/identity?tab=temples&id=${x.id}`}
                   selected={x.id === sp.id}
                 >
                   <td className="px-3 py-2 font-semibold">{x.name}</td>
@@ -161,7 +170,7 @@ export default async function Identities({
               {changes.map((c) => (
                 <RowLink
                   key={c.id}
-                  href={`/admin/identities?tab=receivers&id=${c.id}`}
+                  href={`/admin/giving/identity?tab=receivers&id=${c.id}`}
                   selected={c.id === sp.id}
                 >
                   <td className="px-3 py-2 font-semibold">{c.temple.name}</td>
@@ -221,7 +230,7 @@ function IdentityPanel({ i, me }: { i?: Identity; me: AdminMe }) {
         checklist={IDENTITY_CHECKLIST}
         labels={{ APPROVE: t.approve, REQUEST_CHANGES: t.changes, REJECT: t.reject }}
         noteLabel={t.note}
-        after="/admin/identities"
+        after="/admin/giving/identity"
         disabled={mine ? t.youApproved : null}
       />
       <span className="text-[13px] text-ink-muted">{t.twoPerson}</span>
@@ -252,7 +261,7 @@ function TemplePanel({ x }: { x?: TempleRow }) {
       <NoteActions
         noteLabel={th.admin.identity.note}
         noteRequired="some"
-        after="/admin/identities?tab=temples"
+        after="/admin/giving/identity?tab=temples"
         actions={[
           {
             label: th.admin.identity.templeApprove,
@@ -315,7 +324,7 @@ function ChangePanel({ c, me }: { c?: Change; me: AdminMe }) {
         <NoteActions
           noteLabel={t.note}
           noteRequired="some"
-          after="/admin/identities?tab=receivers"
+          after="/admin/giving/identity?tab=receivers"
           actions={[
             {
               label: t.receiverApprove,

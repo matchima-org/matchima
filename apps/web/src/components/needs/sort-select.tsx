@@ -25,7 +25,7 @@ export function SortSelect({
         if (e.target.value === 'deadline') p.delete('sort');
         else p.set('sort', e.target.value);
         p.delete('page');
-        router.push(`/needs${p.size ? `?${p}` : ''}`);
+        router.push(`/giving/needs${p.size ? `?${p}` : ''}`);
       }}
     >
       {(Object.keys(th.needs.sort) as (keyof typeof th.needs.sort)[]).map((k) => (

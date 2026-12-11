@@ -10,16 +10,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     items: [] as NeedCardView[],
   }));
   return [
-    ...['', '/needs', '/temples', '/about'].map((p) => ({
+    ...['', '/giving', '/giving/needs', '/giving/temples', '/giving/transparency'].map((p) => ({
       url: `${SITE_URL}${p}`,
       changeFrequency: 'daily' as const,
     })),
     ...needs.items.map((n) => ({
-      url: `${SITE_URL}/needs/${n.id}`,
+      url: `${SITE_URL}/giving/needs/${n.id}`,
       changeFrequency: 'hourly' as const,
     })),
     ...[...new Set(needs.items.map((n) => n.templeId))].map((t) => ({
-      url: `${SITE_URL}/temples/${t}`,
+      url: `${SITE_URL}/giving/temples/${t}`,
     })),
   ];
 }

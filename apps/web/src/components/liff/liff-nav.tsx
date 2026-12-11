@@ -9,7 +9,7 @@ const items = [
   { href: '/', label: th.liff.nav.home, Icon: IconHome },
   { href: '/liff/merit', label: th.liff.nav.merit, Icon: IconHeart },
   { href: '/me/giving', label: th.liff.nav.mine, Icon: IconList },
-  { href: '/about', label: th.liff.nav.about, Icon: IconShield },
+  { href: '/giving/transparency', label: th.liff.nav.about, Icon: IconShield },
 ];
 
 /** Lay bottom navigation inside LIFF (UI-L1). */

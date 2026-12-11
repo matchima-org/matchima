@@ -15,7 +15,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label="ลิงก์ท้ายเว็บ" className="flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
           <Link
-            href="/about"
+            href="/giving/transparency"
             className="inline-flex min-h-touch items-center text-ground hover:text-ground"
           >
             {th.nav.about}

@@ -22,13 +22,13 @@ export async function SiteHeader({ next = '/' }: { next?: string }) {
           </span>
         </Link>
         <nav aria-label="เมนูหลัก" className="ml-auto hidden gap-6 text-[15px] lg:flex">
-          <Link href="/needs" className="text-ink no-underline hover:underline">
+          <Link href="/giving/needs" className="text-ink no-underline hover:underline">
             {th.nav.needs}
           </Link>
-          <Link href="/temples" className="text-ink no-underline hover:underline">
+          <Link href="/giving/temples" className="text-ink no-underline hover:underline">
             {th.nav.temples}
           </Link>
-          <Link href="/about" className="text-ink no-underline hover:underline">
+          <Link href="/giving/transparency" className="text-ink no-underline hover:underline">
             {th.nav.about}
           </Link>
           <a href={LINE_OA_URL} className="text-ink no-underline hover:underline">

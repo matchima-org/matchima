@@ -42,7 +42,7 @@ export default async function NeedsPage({
   const withPage = (page: number) => `/needs${filtersToSearch({ ...f, page })}`;
 
   return (
-    <Shell next={`/needs${filtersToSearch(f)}`}>
+    <Shell next={`/giving/needs${filtersToSearch(f)}`}>
       <div className="mx-auto flex max-w-content flex-col gap-[14px] px-4 pb-[72px] pt-4 sm:max-w-tablet lg:max-w-content lg:gap-6 lg:px-6 lg:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-[2px] lg:gap-[6px]">
@@ -63,7 +63,7 @@ export default async function NeedsPage({
         </div>
 
         <form
-          action="/needs"
+          action="/giving/needs"
           role="search"
           className="flex min-h-[50px] items-center gap-[10px] rounded-[12px] border border-border bg-surface px-[14px] lg:min-h-[52px] lg:px-4"
         >
@@ -95,7 +95,7 @@ export default async function NeedsPage({
         </div>
         <div className="flex flex-wrap gap-2 lg:hidden">
           <Chip
-            href={`/needs${filtersToSearch({ ...f, category: [], page: 1 })}`}
+            href={`/giving/needs${filtersToSearch({ ...f, category: [], page: 1 })}`}
             active={!f.category.length}
           >
             {th.needs.all}
@@ -103,7 +103,7 @@ export default async function NeedsPage({
           {(['MEDICAL', 'UTILITIES', 'SUPPLIES'] as const).map((c) => (
             <Chip
               key={c}
-              href={`/needs${filtersToSearch({ ...f, category: [c], page: 1 })}`}
+              href={`/giving/needs${filtersToSearch({ ...f, category: [c], page: 1 })}`}
               active={f.category.length === 1 && f.category[0] === c}
             >
               {NEED_CATEGORY_SHORT[c]}
@@ -113,7 +113,7 @@ export default async function NeedsPage({
 
         <div className="flex flex-wrap items-start gap-8">
           <aside className="hidden max-w-[280px] flex-[1_1_240px] lg:block">
-            <form action="/needs" className="flex flex-col gap-5">
+            <form action="/giving/needs" className="flex flex-col gap-5">
               <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5">
                 <FilterFields f={f} provinces={provinces} idPrefix="d" />
               </div>

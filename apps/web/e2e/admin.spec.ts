@@ -48,9 +48,9 @@ test('verifier approves an endorsed Need → the public page shows it', async ({
   await expect(approve).toBeDisabled();
   for (const box of await panel.getByRole('checkbox').all()) await box.check();
   await approve.click();
-  await page.waitForURL((u) => u.pathname === '/admin' && !u.search.includes('id='));
+  await page.waitForURL((u) => u.pathname === '/admin/giving' && !u.search.includes('id='));
 
-  await page.goto(`/needs/${n.id}`);
+  await page.goto(`/giving/needs/${n.id}`);
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   await expect(page.getByText('เปิดรับ').first()).toBeVisible();
 
@@ -91,14 +91,14 @@ test('receiving-account change needs a second, different verifier (2P)', async (
 
   // Verifier A approves: still pending, A cannot approve again.
   await adminLoginUi(page, 'verifier-a@example.test');
-  await page.goto('/admin/identities?tab=receivers');
+  await page.goto('/admin/giving/identity?tab=receivers');
   await page
     .getByRole('row', { name: new RegExp(digits.slice(-4)) })
     .first()
     .getByRole('link', { name: 'เปิดดู' })
     .click();
   await page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' }).click();
-  await page.waitForURL('**/admin/identities?tab=receivers');
+  await page.waitForURL('**/admin/giving/identity?tab=receivers');
   const row = page
     .getByRole('row')
     .filter({ hasText: digits.slice(-4) })
@@ -115,7 +115,7 @@ test('receiving-account change needs a second, different verifier (2P)', async (
   // Verifier B approves → done.
   await page.context().clearCookies();
   await adminLoginUi(page, 'verifier-b@example.test');
-  await page.goto('/admin/identities?tab=receivers');
+  await page.goto('/admin/giving/identity?tab=receivers');
   await page
     .getByRole('row')
     .filter({ hasText: digits.slice(-4) })
@@ -123,6 +123,6 @@ test('receiving-account change needs a second, different verifier (2P)', async (
     .getByRole('link', { name: 'เปิดดู' })
     .click();
   await page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' }).click();
-  await page.waitForURL('**/admin/identities?tab=receivers');
+  await page.waitForURL('**/admin/giving/identity?tab=receivers');
   await expect(page.getByRole('row').filter({ hasText: digits.slice(-4) })).toHaveCount(0);
 });
