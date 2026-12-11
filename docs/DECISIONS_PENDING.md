@@ -217,3 +217,19 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-1-10 | "ถาม AI" floating button | On every page except `/ai`, `/giving/*`, `/me/giving` | Boards show it on learning pages only | `site/ask-fab.tsx` |
 | MO-1-11 | Old giving bottom tab bar (หน้าแรก · ทำบุญ · บุญของฉัน · ความโปร่งใส) | Replaced by the site bottom menu; giving keeps its own sub-menu (step 3) | One frame for the whole site (MC-Decisions) | — |
 | MO-1-12 | Hero copy "อ่านตัวบทได้ทุกข้อ" while nothing is imported | Kept as designed (it is the board's copy, the site is not deployed) | Changing designed copy is the PO's call | PO: soften before launch if texts are still missing |
+
+## Matchima.org — step 2 · accounts (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-2-1 ⚑ | Work order: "delete *requests*; real deletion only when the owner orders it". The existing `/privacy` page (MVP P10) lets a user anonymise their own account at once | `/me/account` sends a **request** only (`PdpaRequest` PENDING + AuditLog; account untouched). The old `/privacy` self-service anonymise is **left as is** (not removed, its test kept) | Removing a working PDPA right, or deleting data, is the PO's call; no data was changed so this is not a stop | PO: keep both, or remove self-service and process requests in `/admin/members` (step 7) |
+| MO-2-2 ⚑ | Consent wording and version | Three checkboxes with `[ถ้อยคำรอทนาย]` / `[เกณฑ์อายุรอทนาย]`; version `v0-draft-2026-12` stored per kind in `Consent` | Lawyer writes the text; a version lets us ask again when the text changes | `CONSENT_VERSION` in `packages/shared/src/schemas/account.ts` |
+| MO-2-3 | When consent is stored | On `/welcome`, after LINE sign-in (the signup page passes `?consent=<version>`); nothing stored before sign-in | No account exists before sign-in; we store no anonymous data | `welcome-form.tsx` |
+| MO-2-4 | Age check (no data about minors) | Checkbox only, no birth date asked | Asking a birth date would store data we are told not to keep | lawyer's age rule |
+| MO-2-5 | `/welcome` board says "ขั้นที่ 1 จาก 2"; step 2 is not designed | One step only (name + LINE switches), no step counter | No board for step 2 | add a board |
+| MO-2-6 | `/me` rows without features (lessons in progress, bookmarks, AI history, practice log) | Hidden | Work order: hide what is not real | add rows as features land |
+| MO-2-7 | "รายงานผลร่วมบุญ" switch | Honoured for the "รายงานผล" LINE message when a Need closes; "funded" thank-you still sent | The switch names reports; the thank-you is a receipt of the donor's own action | `reportRecipients` in `notification-events.ts` |
+| MO-2-8 | Lesson / news switches | Stored only; nothing sends these messages yet | Lessons and news do not exist yet | — |
+| MO-2-9 | Language row | Shows "ไทย", no switch | en/zh hidden (MO-1-7) | `SECTIONS['lang.en']` |
+| MO-2-10 | LINE Login channel | Code reads its own env (`NEXT_PUBLIC_LIFF_ID`, LINE channel vars); no channel created or changed; dev/e2e use the fake picker | Work order: Matchima's own channel; no real LINE changes in this run | PO creates the channel and sets env |
+| MO-2-11 | Existing `FakeSlipVerifier` did not check NODE_ENV | It now throws in production (on use, not at start-up, so the rest of the site still starts) | Run rule: every fake refuses in production | `assertNotProduction` |

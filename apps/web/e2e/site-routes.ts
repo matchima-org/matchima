@@ -8,6 +8,12 @@ export const SITE_ROUTES: { name: string; path: string; login?: string }[] = [
   { name: 'site-privacy', path: '/privacy' },
   { name: 'site-terms', path: '/terms' },
   { name: 'site-404', path: '/this-page-does-not-exist' },
+  // step 2 · account
+  { name: 'account-login', path: '/login' },
+  { name: 'account-signup', path: '/signup' },
+  { name: 'account-welcome', path: '/welcome', login: 'seed-donor-1' },
+  { name: 'account-me', path: '/me', login: 'seed-donor-1' },
+  { name: 'account-settings', path: '/me/account', login: 'seed-donor-1' },
 ];
 
 /** Designed but hidden until real content exists: must answer 404 and be absent from menus. */

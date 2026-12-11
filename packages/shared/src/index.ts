@@ -9,6 +9,8 @@ export * from './schemas/needs';
 export * from './schemas/donations';
 export * from './schemas/temples';
 export * from './schemas/admin';
+export * from './schemas/account';
 export * from './views';
 export * from './richmenu';
 export * from './kpi';
+export * from './fakes';

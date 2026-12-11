@@ -1,34 +1,47 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { Shell } from '@/components/site/shell';
-import { th } from '@/i18n/th';
-import { FAKE_AUTH, LINE_OA_URL } from '@/lib/env';
+import { Mark } from '@/components/ui/logo';
+import { account } from '@/i18n/th-account';
+import { lineLoginHref } from '@/lib/login-url';
 import { safeNext } from '@/lib/safe-next';
 
-export const metadata: Metadata = { title: th.login.title, robots: { index: false } };
+const t = account.login;
+export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
-/** Real sign-in is LINE Login inside LIFF (Phase 6). In fake mode this forwards to the dev user picker. */
+/** /login (boards OnlineLoginDesktop · OnlineLoginDesktopPad · OnlineLogin · OnlineStateBrowser). */
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
   const next = safeNext((await searchParams).next);
-  if (FAKE_AUTH) redirect(`/dev/login?next=${encodeURIComponent(next)}`);
+  const guest = /^\/(me|welcome)(\/|$|\?)/.test(next) ? '/' : next;
   return (
-    <Shell narrow="liff">
-      <div className="flex flex-col gap-4 p-6 text-center">
-        <h1 className="text-[24px]">{th.login.title}</h1>
-        <p className="text-ink-muted">{th.login.lineNote}</p>
+    <Shell next={next}>
+      <div className="mx-auto flex w-full max-w-[480px] flex-col items-center gap-5 px-5 py-12 text-center md:py-20">
+        <Mark size={64} />
+        <h1 className="text-[28px] leading-[1.35]">{t.title}</h1>
+        <p className="text-ink-muted">{t.sub}</p>
         <a
-          href={`/liff/login?next=${encodeURIComponent(next)}`}
-          className="flex min-h-[52px] items-center justify-center rounded-md bg-kasaya-deep font-semibold text-surface no-underline hover:text-surface"
+          href={lineLoginHref(next)}
+          className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-kasaya-deep font-semibold text-surface no-underline hover:text-surface"
         >
-          {th.login.line}
+          {t.line}
         </a>
-        <a href={LINE_OA_URL} className="text-[14px]">
-          LINE Official Account
-        </a>
+        <Link
+          href={guest}
+          className="flex min-h-touch w-full items-center justify-center rounded-full border border-border bg-surface font-semibold text-ink no-underline hover:text-ink"
+        >
+          {t.guest}
+        </Link>
+        <p className="text-[14px] text-ink-muted">{t.note}</p>
+        <p className="text-[14px]">
+          {t.noAccount}{' '}
+          <Link href="/signup" className="font-semibold underline">
+            {t.signup}
+          </Link>
+        </p>
       </div>
     </Shell>
   );

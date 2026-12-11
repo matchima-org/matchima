@@ -171,8 +171,8 @@ export class NotificationEvents implements OnModuleInit {
       }
       case 'CLOSE': {
         await this.toSangha(tx, need, key, { template: 'need.closed.sangha', ...base });
-        // "รายงานผล" to every donor of this Need.
-        const donors = await this.donors(tx, need.id);
+        // "รายงานผล" to every donor of this Need who keeps giving reports on (step 2 setting).
+        const donors = await reportRecipients(tx, await this.donors(tx, need.id));
         return this.outbox.enqueue(
           tx,
           donors.map((userId) => ({
@@ -214,4 +214,18 @@ export class NotificationEvents implements OnModuleInit {
         : { template: 'proof.overdue', needId, title: need.title };
     await this.toSangha(tx, need, `proof-reminder:${needId}:d${day}`, payload);
   }
+}
+
+/** Donors who did not switch off "รายงานผลร่วมบุญ" (MC-Account, work order step 2). No settings row = on. */
+export async function reportRecipients(
+  tx: Pick<Tx, 'userSettings'>,
+  donors: string[],
+): Promise<string[]> {
+  if (!donors.length) return donors;
+  const off = await tx.userSettings.findMany({
+    where: { userId: { in: donors }, notifyGivingReports: false },
+    select: { userId: true },
+  });
+  const skip = new Set(off.map((o) => o.userId));
+  return donors.filter((d) => !skip.has(d));
 }

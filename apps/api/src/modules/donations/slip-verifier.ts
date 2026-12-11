@@ -1,3 +1,4 @@
+import { assertNotProduction } from '@matchima/shared';
 import type { SlipReading } from '../../domain/slip-checks';
 
 /**
@@ -15,6 +16,7 @@ export const SLIP_VERIFIER = Symbol('SLIP_VERIFIER');
  * Fake for local/demo/tests. Reads values from the file name, e.g.
  *   slip_amt-300.00_ref-ABC123_acc-7890.jpg   → 300 baht, ref ABC123, receiver account …7890
  * Missing `amt` → unreadable (goes to the manual review queue). Missing `acc` → assumes the expected receiver (hint).
+ * Refuses to read when NODE_ENV=production (a fake must never confirm real money).
  */
 export class FakeSlipVerifier implements SlipVerifier {
   readonly name = 'fake';
@@ -23,6 +25,7 @@ export class FakeSlipVerifier implements SlipVerifier {
     filename: string,
     hint?: { expectedAccount: string },
   ): Promise<SlipReading> {
+    assertNotProduction('FakeSlipVerifier');
     const amt = /amt-(\d+(?:\.\d{1,2})?)/i.exec(filename)?.[1];
     const ref = /ref-([A-Za-z0-9]{4,40})/i.exec(filename)?.[1] ?? null;
     const acc = /acc-(\d{4,15})/i.exec(filename)?.[1] ?? null;

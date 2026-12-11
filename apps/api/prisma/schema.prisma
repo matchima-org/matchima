@@ -224,6 +224,8 @@ model User {
   reports       Report[]                @relation("Reporter")
   follows       TempleFollow[]
   pdpaRequests  PdpaRequest[]
+  settings      UserSettings?
+  consents      Consent[]
   inviteCodes   InviteCode[]
   receiverReqs  ReceiverChangeRequest[] @relation("RcrRequester")
   approvalsOne  ReceiverChangeRequest[] @relation("RcrFirst")
@@ -709,4 +711,38 @@ model PdpaRequest {
   createdAt   DateTime      @default(now())
 
   user User @relation(fields: [userId], references: [id])
+}
+
+/// Matchima.org account settings (work order step 2, boards MC-Onboard / MC-Account). One row per user, created on
+/// first save. Notification choices are the person's own; giving reports default on (existing behaviour).
+model UserSettings {
+  userId              String    @id
+  notifyLessons       Boolean   @default(false)
+  notifyGivingReports Boolean   @default(true)
+  notifyNews          Boolean   @default(false)
+  locale              String    @default("th")
+  onboardedAt         DateTime?
+  updatedAt           DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum ConsentKind {
+  TERMS
+  PRIVACY
+  AGE
+}
+
+/// Consent given at sign-up (MC-Signup). Insert-only: a new version is a new row. `version` names the text the
+/// person saw; the texts themselves wait for the lawyer.
+model Consent {
+  id         String      @id @default(cuid())
+  userId     String
+  kind       ConsentKind
+  version    String
+  acceptedAt DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
