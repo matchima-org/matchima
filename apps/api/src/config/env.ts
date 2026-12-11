@@ -62,7 +62,9 @@ const EnvSchema = z
     // Empty = default (on outside production, off in production); see bootstrap.ts
     API_DOCS_ENABLED: z.enum(['true', 'false', '1', '0', '']).optional(),
     /** Rich menu ids printed by `pnpm richmenu:deploy`; per-user linking after a sangha role is granted (outbox). */
-    RICHMENU_LAY_ID: z.string().optional(),
+    /** Informational: the visitor menu is LINE's default, nobody is linked to it. */
+    RICHMENU_VISITOR_ID: z.string().optional(),
+    RICHMENU_MEMBER_ID: z.string().optional(),
     RICHMENU_SANGHA_ID: z.string().optional(),
   })
   .superRefine((e, ctx) => {

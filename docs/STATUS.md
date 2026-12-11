@@ -33,6 +33,7 @@ baseline run; no dependency changed.
 | 5 Learning | `/pariyatti` → `[track]` → `[level]` → `[lesson]` (4 stages, cite box); `/patipatti`, `/start`, `/safety`, `/[way]/[method]`, `/course/[id]` (timer, nothing stored); `/pativedha` (no attainment checks). Every subject, lesson, method, step, schedule row and safety item is a `[…]` blank (`src/lib/learning.ts`); 1323 / 1669 call links on every practice page | api 250 · shared 36 · web 29 (+2 registry blanks) · e2e 268 (+49: hotlines on 6 practice pages, track→lesson, no scores/streaks, timer stores nothing, shell/screenshots/axe on 10 pages) · format/lint/typecheck/build pass |
 | 6 Ask AI + search | `/ai` (question box, examples, quota line; answer with volume · paragraph · edition + link to the reader; "ไม่พบหลักฐาน"; health refusal with 1323 / 1669; attainment refusal; visitor 3 / member 20 per day) and `/search` (results with edition, empty state → ask AI). Rules in `lib/ask/policy.ts` apply to any provider; `AskProvider` / `SearchProvider` with fakes (no network, no keys) | api 250 · shared 36 · web 37 (+8: policy screens health / attainment / missing citations, fake search) · e2e 287 (+19: sample answer with volume · paragraph · edition → reader, no evidence, health + hotlines, attainment, quota 3 then sign-in, ?q= prefill, search hits + empty; shell/screenshots/axe on 3 pages) · format/lint/typecheck/build pass |
 | 7 Admin (learning + members) | One sidebar: เรียนธรรม (`/admin/texts` editions + rights level from the corpus connector, scripture import locked; `/admin/courses` read-only view of the course registry, all blank templates; `/admin/ai` rules + empty review list because no question is stored) · ร่วมบุญ (unchanged) · ระบบ (`/admin/members` data requests, `/admin/members/[id]` one member, Audit Log). Api `GET /v1/admin/members/requests` and `/v1/admin/members/:id` write `member.requests.view` / `member.view` to the AuditLog in the same transaction as the read. No export or delete action in the console | api 253 (+3: request list + member view audited, LINE session refused without an audit row) · shared 36 · web 37 · e2e 292 (+5: one sidebar with เรียนธรรม · ร่วมบุญ · ระบบ, import locked, blank course templates, member views raise the audit count, no delete/export button; 5 admin screens added to screenshot + axe) · format/lint/typecheck/build pass |
+| 8 LINE + /support | Three rich menus in `packages/shared/src/richmenu.ts` (visitor = LINE default, member, sangha) rendered to `apps/api/assets/richmenu/{visitor,member,sangha}.png`; the api links the member menu through the outbox when sign-up finishes (consent), never over a temple role; sangha linking unchanged. Nothing deployed to LINE (fake notifier). `/support` (MC-Support, -M, -Done): amount → foundation account (blank) → slip, sign-in needed; behind `SUPPORT_ENABLED` (off → 404, nothing links to it); `SupportReceiver` fake stores nothing and refuses in production | api 255 (+2: member menu linked once at sign-up, sangha keeps its menu) · shared 40 (+4: three menus, every tile opens an existing page, visitor menu needs no sign-in) · web 47 (+10: flag off by default, foundation account blank, fake validates + refuses in production, server action 404 / sign-in / amount / file, form states) · e2e 293 (+1: /support 404 and unlinked while off) · format/lint/typecheck/build pass · `/support` screenshots taken once with the flag on locally |
 
 ### Fakes and switches (all refuse to run when `NODE_ENV=production`)
 
@@ -42,12 +43,14 @@ baseline run; no dependency changed.
 | arnon.online corpus | `CorpusConnector` (`apps/web/src/lib/corpus`) | `FakeCorpusConnector`: bracketed names, paragraphs say "not scripture", source + edition on every text, `unavailable` when `FAKE_CORPUS_DOWN=1` or the path contains `unavailable` | contract with arnon.online not agreed; no scripture import (MO-4-1) |
 | Ask AI | `AskProvider` (`apps/web/src/lib/ask`) | `FakeAskProvider`: answers only questions containing "ตัวอย่าง" from the fake corpus, otherwise "no evidence" | provider not chosen (MO-6-1) |
 | Search | `SearchProvider` (`apps/web/src/lib/search`) | `FakeSearchProvider`: matches the fake corpus titles / sample paragraphs | index not chosen (MO-6-1) |
+| /support slip | `SupportReceiver` (`apps/web/src/lib/support.ts`) | `FakeSupportReceiver`: checks amount + file type/size, stores nothing | foundation account + who checks the slips (MO-8-3) |
+| LINE rich menus | outbox `richmenu.member` / `richmenu.sangha` → `Notifier.linkRichMenu` | `FakeNotifier` (in memory); `pnpm richmenu:deploy` only logs the plan without NOTIFIER=line + token | owner deploys (MO-8-1) |
 | Slip reader (existing) | `SlipVerifier` | `FakeSlipVerifier` (refuses in production since step 2) | provider not chosen (P11-4) |
 
 ### Known gaps (Matchima.org)
 
 <!-- GAPS -->
-- **Every fake refuses to run when `NODE_ENV=production`** (`assertNotProduction` in `packages/shared/src/fakes.ts`). A production deploy therefore cannot read slips, load texts, answer AI questions or search until real providers are chosen.
+- **Every fake refuses to run when `NODE_ENV=production`** (`assertNotProduction` in `packages/shared/src/fakes.ts`). The LINE fake notifier, fake auth and memory storage are rejected by the api env check in production. A production deploy therefore cannot read slips, load texts, answer AI questions, search, accept /support slips or send LINE messages until real providers are chosen.
 - TH Sarabun New font file is not in the repo; reading rooms fall back to Sarabun (MO-0-6).
 - Notion PRD page not updated for Matchima.org (MO-0-1).
 - Contact form hidden until there is a contact address and mail service (MO-1-3).
@@ -58,6 +61,8 @@ baseline run; no dependency changed.
 - AI history, reporting an answer and the admin AI review queue have no data: questions are not stored (MO-6-4).
 - `/admin/members` only shows requests; preparing the export file and deleting an account are not built (owner orders real deletion, MO-2-1 / MO-7-2). Legal due dates are blank until the lawyer answers.
 - `/admin/courses` and `/admin/texts` are read-only: course text lives in `apps/web/src/lib/learning.ts` until a CMS is chosen (MO-7-1).
+- `/support` is off and its slip goes nowhere: the fake receiver keeps nothing, so turning `SUPPORT_ENABLED=true` in production fails on purpose until a real receiver (foundation review queue) is built (MO-8-3).
+- Rich menus are built but not on LINE; the member menu tiles "อ่านต่อ" / "เรียนต่อ" open the sections because bookmarks and progress are not stored (MO-8-2).
 - Legal pages are structure only, `[รอทนาย]` (MO-1-8).
 - Delete requests from `/me/account` are queued only; nobody processes them yet (no admin screen until step 7) and the older `/privacy` self-service anonymise still exists (MO-2-1 ⚑).
 - Consent text and version are placeholders (`v0-draft-2026-12`) until the lawyer's text (MO-2-2).
@@ -104,6 +109,13 @@ Note: the dev machine ran at load average 40–60 from other apps; some Playwrig
 generous). CI has not run yet on GitHub (nothing pushed).
 
 ## Screenshots
+
+Matchima.org build: every page in `apps/web/e2e/site-routes.ts` is captured at 1440, 820 and 390 by
+`e2e/site-shell.spec.ts`, and the admin pages at 1440 by `e2e/admin-screens.spec.ts`, into `docs/screenshots/`.
+`support-*` and `support-done-*` (1440 / 820 / 390) were taken once with `SUPPORT_ENABLED=true` on the local dev
+server (the flag is off everywhere else).
+
+### Earlier giving MVP
 
 `docs/screenshots/` (generated by `pnpm screenshots`, 38 files):
 

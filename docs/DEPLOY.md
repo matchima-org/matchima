@@ -52,7 +52,8 @@ under the same provider so user IDs match.
    NOTIFIER=line LINE_CHANNEL_ACCESS_TOKEN=… RICHMENU_BASE_URL=https://liff.line.me/<LIFF_ID> pnpm richmenu:deploy
    ```
    It uploads the lay menu (made default for everyone) and the sangha menu, and prints both ids →
-   `RICHMENU_LAY_ID`, `RICHMENU_SANGHA_ID`. The api links the sangha menu per user when a temple role is granted.
+   `RICHMENU_VISITOR_ID`, `RICHMENU_MEMBER_ID`, `RICHMENU_SANGHA_ID`. Visitor is the LINE default; the api links the member menu
+   per user when sign-up finishes and the sangha menu when a temple role is granted.
    Rebuild the images first with `pnpm richmenu:build` only if the design changed.
 6. Webhook: not used in the MVP (messages are push only). Leave "Use webhook" off.
 
@@ -113,7 +114,8 @@ under the same provider so user IDs match.
 | `LINE_CHANNEL_ACCESS_TOKEN` | yes | Messaging API token | **secret** |
 | `LIFF_URL` | yes | `https://liff.line.me/<LIFF_ID>/liff` | links in messages |
 | `RICHMENU_BASE_URL` | for `richmenu:deploy` | `https://liff.line.me/<LIFF_ID>` | |
-| `RICHMENU_LAY_ID` | no | printed by `richmenu:deploy` | informational |
+| `RICHMENU_VISITOR_ID` | no | printed by `richmenu:deploy` | informational (LINE default) |
+| `RICHMENU_MEMBER_ID` | yes | printed by `richmenu:deploy` | linked per user when sign-up finishes |
 | `RICHMENU_SANGHA_ID` | yes | printed by `richmenu:deploy` | linked per user at role grant |
 | `SLIP_VERIFIER` | yes | `fake` until a provider is chosen | **blocks launch of donations** |
 | `STORAGE_DRIVER` | yes | `s3` | |

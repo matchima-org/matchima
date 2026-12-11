@@ -289,3 +289,15 @@ Work order `docs/WORK_ORDER_MATCHIMA_ORG.md`. Same rule: safest for users and ea
 | MO-7-3 | What a Verifier sees about a member | Name, LINE linked yes/no, joined date, status, active roles, notification choices, consent kinds + versions, data requests. Not shown: LINE user id, email, donations, slips | Least data needed to handle a request | Add fields one at a time with a reason |
 | MO-7-4 | Audit of member views | `member.requests.view` (list, with count) and `member.view` (entity = user id), same transaction as the read; a failed audit write fails the read | Work order step 7: every view of member data is recorded | — |
 | MO-7-5 | `/admin/ai` review queue (MC-Admin-AI) | Shows the rules and an empty state; the counters ("คำถามวันนี้", "% ไม่พบหลักฐาน") are hidden | Questions are not stored (MO-6-4), so there is nothing to count or review | Build with question storage after the privacy review |
+
+## Matchima.org — step 8 · LINE and /support (2026-12-11)
+
+| # | Question | Chosen | Why | How to change |
+|---|---|---|---|---|
+| MO-8-1 ⚑ | Putting the menus on LINE | Not done. Images + definitions are in the repo; `pnpm richmenu:deploy` (owner, real token) uploads them and prints `RICHMENU_VISITOR_ID` / `RICHMENU_MEMBER_ID` / `RICHMENU_SANGHA_ID`. `RICHMENU_LAY_ID` is replaced by `RICHMENU_VISITOR_ID` | Work order: no real channel changes, no Rich Menu upload | Owner runs the deploy, then sets the env vars on the api (docs/DEPLOY.md) |
+| MO-8-2 | Member menu "อ่านต่อ · จากที่คั่นล่าสุด", "เรียนต่อ · บทเรียนที่ค้างไว้"; visitor "เก็บที่คั่น" | Tiles open หอไตร and ปริยัติ; visitor tile is "เข้าสู่ระบบ · สมัครด้วยบัญชี LINE" | Bookmarks and lesson progress are not stored; a tile must not promise something missing | Restore the board wording when bookmarks / progress exist |
+| MO-8-3 ⚑ | /support slip: who receives and checks it | `SupportReceiver` interface; fake validates and keeps nothing; refuses in production. Done screen says "รอตรวจยอด" with `[ระยะเวลา]` blank | Foundation account, review owner and data retention are not decided; we hold no money (C5) | PO gives the foundation account (must be the foundation's, C2), who checks slips, and how long slips are kept; then build the receiver in the api with audit |
+| MO-8-4 | Who may send a support slip | Signed-in members only; visitors see "เข้าสู่ระบบเพื่อแนบสลิป" | A slip is personal financial data; we need an owner to report back on LINE | Allow visitors if the foundation wants anonymous gifts |
+| MO-8-5 | Suggested amounts ("[จำนวน 1] [จำนวน 2] [จำนวน 3]") | Hidden; one amount field | Amounts are a foundation decision | Add buttons when the foundation chooses amounts |
+| MO-8-6 | Tax / anumodana receipt line | `[ถ้อยคำรอทนาย]` | Tax wording needs the lawyer and the foundation's e-Donation status (C7) | Lawyer text |
+| MO-8-7 | Member menu linking moment | When sign-up consent is first recorded; skipped for anyone with an active MONK / STEWARD / ABBOT role so the sangha menu is never replaced | Consent marks a finished sign-up; sangha must keep their tools | Change in `AccountService.consent` |

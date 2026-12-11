@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   CONSENT_KINDS,
+  SANGHA_ROLES,
   type AccountUpdateInput,
   type AccountView,
   type ConsentInput,
@@ -10,6 +11,7 @@ import { AuditService } from '../../common/audit.service';
 import { PrismaService } from '../../common/prisma.service';
 import type { Actor } from '../../domain/actor';
 import { DomainError } from '../../domain/errors';
+import { OutboxService } from '../notifications/outbox.service';
 
 const userId = (a: Actor) => {
   if (a.kind !== 'USER') throw new DomainError('FORBIDDEN', 'ไม่มีสิทธิ์');
@@ -26,6 +28,7 @@ export class AccountService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly outbox: OutboxService,
   ) {}
 
   async view(actor: Actor): Promise<AccountView> {
@@ -119,6 +122,15 @@ export class AccountService {
         entityId: id,
         meta: { version: input.version, kinds: add },
       });
+      // Sign-up finished: switch LINE to the member menu (step 8), unless a temple role already gave the sangha
+      // menu. Fake notifier unless NOTIFIER=line; the key makes it once per person.
+      const sangha = await tx.roleAssignment.count({
+        where: { userId: id, revokedAt: null, role: { in: [...SANGHA_ROLES] } },
+      });
+      if (!sangha)
+        await this.outbox.enqueue(tx, [
+          { userId: id, key: `richmenu-member:${id}`, payload: { template: 'richmenu.member' } },
+        ]);
     });
     return this.view(actor);
   }

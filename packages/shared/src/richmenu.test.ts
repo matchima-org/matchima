@@ -15,4 +15,17 @@ describe('rich menus', () => {
   it('monk-facing menu never says ขอเงิน', () => {
     expect(JSON.stringify(RICH_MENUS)).not.toContain('ขอเงิน');
   });
+  it('three menus: visitor (default), member, sangha', () => {
+    expect(RICH_MENUS.map((m) => m.key)).toEqual(['visitor', 'member', 'sangha']);
+  });
+  it('every tile opens a page that exists on the site (no hidden or coming-soon targets)', () => {
+    const SITE =
+      /^\/(pariyatti|patipatti|knowledge|ai|giving|login|me(\/giving)?|liff(\/[a-z/]+)?)$/;
+    for (const m of RICH_MENUS) for (const t of m.tiles) expect(t.path).toMatch(SITE);
+  });
+  it('the visitor menu never needs sign-in; only the member menu opens /me', () => {
+    const paths = (k: string) => RICH_MENUS.find((m) => m.key === k)!.tiles.map((t) => t.path);
+    expect(paths('visitor').some((p) => p.startsWith('/me'))).toBe(false);
+    expect(paths('member')).toEqual(expect.arrayContaining(['/me', '/me/giving']));
+  });
 });

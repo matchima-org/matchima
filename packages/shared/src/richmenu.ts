@@ -1,14 +1,34 @@
 /**
- * LINE rich menus (UI-RM-Lay, UI-RM-Sangha): 2500×1686, 3 columns × 2 rows.
+ * LINE rich menus (boards MC-RM-Visitor, MC-RM-Member, UI-RM-Sangha): 2500×1686, 3 columns × 2 rows.
  * One definition drives both the image (`pnpm richmenu:build`) and the tap areas (`pnpm richmenu:deploy`).
- * `path` is relative to the LIFF app (…/liff) or the public site when it starts with "/" and `site` is true.
+ * `path` is appended to RICHMENU_BASE_URL (the public site).
+ *
+ * - visitor: LINE default for everyone (no sign-in needed)
+ * - member: linked per user once they finish sign-up (consent recorded), unless they hold a temple role
+ * - sangha: linked per user when a temple role is granted (identity approved); always wins over member
+ *
+ * Nothing here talks to LINE. Deploying is a manual owner step (`pnpm richmenu:deploy`, real token needed).
  */
 export const RICHMENU_SIZE = { width: 2500, height: 1686 } as const;
 
 export interface RichMenuTile {
   title: string;
   sub: string;
-  icon: 'heart' | 'clock' | 'search' | 'list' | 'shield' | 'settings' | 'plus' | 'check' | 'temple';
+  icon:
+    | 'heart'
+    | 'clock'
+    | 'search'
+    | 'list'
+    | 'shield'
+    | 'settings'
+    | 'plus'
+    | 'check'
+    | 'temple'
+    | 'book'
+    | 'lotus'
+    | 'scroll'
+    | 'chat'
+    | 'user';
   path: string;
   col: number;
   row: number;
@@ -16,8 +36,10 @@ export interface RichMenuTile {
   primary?: boolean;
 }
 
+export type RichMenuKey = 'visitor' | 'member' | 'sangha';
+
 export interface RichMenuDef {
-  key: 'lay' | 'sangha';
+  key: RichMenuKey;
   name: string;
   chatBarText: string;
   tiles: RichMenuTile[];
@@ -25,37 +47,40 @@ export interface RichMenuDef {
 
 export const RICH_MENUS: RichMenuDef[] = [
   {
-    key: 'lay',
-    name: 'matchima-lay',
-    chatBarText: 'เมนูญาติโยม',
+    key: 'visitor',
+    name: 'matchima-visitor',
+    chatBarText: 'เมนู',
     tiles: [
-      { title: 'ทำบุญ', sub: 'เลือกหมวด', icon: 'heart', path: '/liff/merit', col: 0, row: 0 },
+      { title: 'ปริยัติ', sub: 'เรียนธรรม', icon: 'book', path: '/pariyatti', col: 0, row: 0 },
+      { title: 'ปฏิบัติ', sub: 'เริ่มฝึก', icon: 'lotus', path: '/patipatti', col: 1, row: 0 },
+      { title: 'หอไตร', sub: 'อ่านพระไตรปิฎก', icon: 'scroll', path: '/knowledge', col: 2, row: 0 },
+      { title: 'ถาม AI', sub: 'ตอบพร้อมเล่มและข้อ', icon: 'chat', path: '/ai', col: 0, row: 1 },
+      { title: 'ร่วมบุญ', sub: 'รายการที่วัดแจ้ง', icon: 'heart', path: '/giving', col: 1, row: 1 },
       {
-        title: 'เร่งด่วน',
-        sub: 'ใกล้ครบกำหนด',
-        icon: 'clock',
-        path: '/giving/needs?closingSoon=true',
-        col: 1,
-        row: 0,
-      },
-      {
-        title: 'ค้นหาวัด',
-        sub: 'จังหวัด · ชื่อวัด',
-        icon: 'search',
-        path: '/giving/temples',
+        // Board: "สมัคร / เข้าสู่ระบบ · เก็บที่คั่น". Shorter title fits one line; bookmarks are not built (MO-8-2).
+        title: 'เข้าสู่ระบบ',
+        sub: 'สมัครด้วยบัญชี LINE',
+        icon: 'user',
+        path: '/login',
         col: 2,
-        row: 0,
-      },
-      { title: 'บุญของฉัน', sub: 'ประวัติ · รายงาน', icon: 'list', path: '/me/giving', col: 0, row: 1 },
-      {
-        title: 'ความโปร่งใส',
-        sub: 'ตรวจสอบอย่างไร',
-        icon: 'shield',
-        path: '/giving/transparency',
-        col: 1,
         row: 1,
+        primary: true,
       },
-      { title: 'ตั้งค่า', sub: 'เปลี่ยนบทบาท', icon: 'settings', path: '/liff/role', col: 2, row: 1 },
+    ],
+  },
+  {
+    key: 'member',
+    name: 'matchima-member',
+    chatBarText: 'เมนู',
+    tiles: [
+      // Board: "อ่านต่อ · จากที่คั่นล่าสุด" and "เรียนต่อ · บทเรียนที่ค้างไว้". Bookmarks and progress are not
+      // stored yet (MO-8-2), so these open the sections themselves.
+      { title: 'หอไตร', sub: 'อ่านพระไตรปิฎก', icon: 'scroll', path: '/knowledge', col: 0, row: 0 },
+      { title: 'ปริยัติ', sub: 'เรียนธรรม', icon: 'book', path: '/pariyatti', col: 1, row: 0 },
+      { title: 'ถาม AI', sub: 'ตอบพร้อมเล่มและข้อ', icon: 'chat', path: '/ai', col: 2, row: 0 },
+      { title: 'ร่วมบุญ', sub: 'รายการที่วัดแจ้ง', icon: 'heart', path: '/giving', col: 0, row: 1 },
+      { title: 'บุญของฉัน', sub: 'ประวัติและหลักฐาน', icon: 'list', path: '/me/giving', col: 1, row: 1 },
+      { title: 'ของฉัน', sub: 'บัญชี · การแจ้งเตือน', icon: 'user', path: '/me', col: 2, row: 1 },
     ],
   },
   {
@@ -101,7 +126,6 @@ export const RICH_MENUS: RichMenuDef[] = [
     ],
   },
 ];
-
 /** Tap areas in LINE's coordinate space (whole pixels, tiles cover the image exactly). */
 export function richMenuAreas(def: RichMenuDef, baseUrl: string) {
   const cw = RICHMENU_SIZE.width / 3;

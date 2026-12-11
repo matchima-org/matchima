@@ -47,7 +47,8 @@ export type NotificationPayload =
   | { template: 'need.closed.donor'; needId: string; title: string }
   | { template: 'need.closed.sangha'; needId: string; title: string }
   | { template: 'identity.approved'; templeName: string }
-  | { template: 'richmenu.sangha' };
+  | { template: 'richmenu.sangha' }
+  | { template: 'richmenu.member' };
 
 export type TemplateName = NotificationPayload['template'];
 
@@ -104,6 +105,7 @@ export function render(p: NotificationPayload, l: Links): string | null {
     case 'identity.approved':
       return `ยืนยันตัวตนกับ ${p.templeName} เรียบร้อยแล้วครับ\nเมนูใน LINE จะเปลี่ยนเป็นเมนูของวัด\nเปิดดู: ${l.liff}`;
     case 'richmenu.sangha':
+    case 'richmenu.member':
       return null;
   }
 }

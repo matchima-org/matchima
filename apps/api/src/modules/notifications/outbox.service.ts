@@ -119,13 +119,18 @@ export class OutboxService {
   private async send(id: string, lineUserId: string | null, payload: NotificationPayload) {
     // The user may have been anonymised (PDPA) after the row was queued.
     if (!lineUserId) throw new PermanentNotifyError('no LINE user');
-    if (payload.template === 'richmenu.sangha') {
-      if (!this.env.RICHMENU_SANGHA_ID) {
-        if (this.env.NOTIFIER === 'line')
-          throw new PermanentNotifyError('RICHMENU_SANGHA_ID not set');
-        return this.notifier.linkRichMenu(lineUserId, 'fake-sangha-menu');
+    if (payload.template === 'richmenu.sangha' || payload.template === 'richmenu.member') {
+      const sangha = payload.template === 'richmenu.sangha';
+      const id = sangha ? this.env.RICHMENU_SANGHA_ID : this.env.RICHMENU_MEMBER_ID;
+      if (!id) {
+        const name = sangha ? 'RICHMENU_SANGHA_ID' : 'RICHMENU_MEMBER_ID';
+        if (this.env.NOTIFIER === 'line') throw new PermanentNotifyError(`${name} not set`);
+        return this.notifier.linkRichMenu(
+          lineUserId,
+          sangha ? 'fake-sangha-menu' : 'fake-member-menu',
+        );
       }
-      return this.notifier.linkRichMenu(lineUserId, this.env.RICHMENU_SANGHA_ID);
+      return this.notifier.linkRichMenu(lineUserId, id);
     }
     const text = render(payload, this.links);
     if (text) await this.notifier.push(lineUserId, text, retryUuid(id));

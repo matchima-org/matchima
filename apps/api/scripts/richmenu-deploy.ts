@@ -1,8 +1,8 @@
 /**
- * Uploads the two rich menus (assets/richmenu/{lay,sangha}.png, built by `pnpm richmenu:build`) via the LINE Messaging API,
- * makes the lay menu the default, and prints the sangha menu id for RICHMENU_SANGHA_ID.
- * Per-user linking (sangha menu after the role is granted, lay menu otherwise) is done by the api at role change
- * (notifications outbox, Phase 8) using that id.
+ * Uploads the three rich menus (assets/richmenu/{visitor,member,sangha}.png, built by `pnpm richmenu:build`) via the
+ * LINE Messaging API, makes the visitor menu the default, and prints the ids for RICHMENU_MEMBER_ID / RICHMENU_SANGHA_ID.
+ * Per-user linking is done by the api through the notification outbox: member menu when sign-up finishes (consent),
+ * sangha menu when a temple role is granted. Owner-only step: never run from CI or by an agent.
  *
  * Runs for real only when NOTIFIER=line and LINE_CHANNEL_ACCESS_TOKEN is set. Otherwise (fake mode) it only logs the plan.
  * Tap targets: RICHMENU_BASE_URL (e.g. https://liff.line.me/<LIFF_ID>, LIFF endpoint = site root), else WEB_ORIGIN.
@@ -23,7 +23,7 @@ async function main() {
   for (const def of RICH_MENUS) {
     const body = {
       size: RICHMENU_SIZE,
-      selected: def.key === 'lay',
+      selected: def.key === 'visitor',
       name: def.name,
       chatBarText: def.chatBarText,
       areas: richMenuAreas(def, base),
@@ -59,13 +59,13 @@ async function main() {
     );
     return;
   }
-  const def = await fetch(`${API}/user/all/richmenu/${ids.lay}`, {
+  const def = await fetch(`${API}/user/all/richmenu/${ids.visitor}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}` },
   });
   if (!def.ok) throw new Error(`set default: ${def.status} ${await def.text()}`);
   console.log(
-    `richmenu:deploy done. Set these env vars on the api:\nRICHMENU_LAY_ID=${ids.lay}\nRICHMENU_SANGHA_ID=${ids.sangha}`,
+    `richmenu:deploy done. Set these env vars on the api:\nRICHMENU_VISITOR_ID=${ids.visitor}\nRICHMENU_MEMBER_ID=${ids.member}\nRICHMENU_SANGHA_ID=${ids.sangha}`,
   );
 }
 

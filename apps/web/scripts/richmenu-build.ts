@@ -1,6 +1,6 @@
 /**
- * Renders the two LINE rich menus (UI-RM-Lay, UI-RM-Sangha) to 2500×1686 PNG with headless Chromium.
- * Output: apps/api/assets/richmenu/{lay,sangha}.png (committed; `pnpm richmenu:deploy` uploads them).
+ * Renders the three LINE rich menus (MC-RM-Visitor, MC-RM-Member, UI-RM-Sangha) to 2500×1686 PNG with headless Chromium.
+ * Output: apps/api/assets/richmenu/{visitor,member,sangha}.png (committed; `pnpm richmenu:deploy` uploads them).
  * Layout + tap areas come from packages/shared/src/richmenu.ts so image and areas never drift apart.
  */
 import { chromium } from '@playwright/test';
@@ -39,6 +39,12 @@ const ICON: Record<RichMenuTile['icon'], string> = {
   plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   check: '<path d="M4 12.5 9 17 20 6"/>',
   temple: '<path d="M3 21h18M5 21V11l7-6 7 6v10M10 21v-5h4v5M12 2v3"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
+  lotus:
+    '<path d="M12 20c-4 0-8-2-9-6 3 0 6 1 9 6 3-5 6-6 9-6-1 4-5 6-9 6z"/><path d="M12 20c-2-3-2-9 0-14 2 5 2 11 0 14z"/>',
+  scroll: '<path d="M6 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h8"/><path d="M9 7h5M9 10h5"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
 };
 
 function html(def: RichMenuDef) {
