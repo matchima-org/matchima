@@ -1,7 +1,70 @@
 # Deploy — Matchima MVP
 
-Target: **web on Vercel**, **api on Railway (Singapore)**, **PostgreSQL on Neon**, **files on Cloudflare R2**, **LINE**
-for login, LIFF and messages. Everything is configured through environment variables; nothing in the code is
+> **Current target (PO, 2026-12-13, DECISIONS MO-9-1): Terra, the box that serves burapha.org**, deployed by the
+> burapha umbrella's core v2. See **§T** right below. Sections 1–6 (Neon, R2, LINE, Railway, Vercel) are the earlier
+> plan, kept for reference; the LINE section still applies when LINE is set up. The Vercel, Railway and Neon projects
+> created on 2026-12-12 are kept, unused.
+
+## T. Terra (burapha core v2)
+
+What lives where:
+
+| Piece | Where |
+|---|---|
+| Source | this repo (`matchima-org/matchima`), deployed from the tip of `main` only |
+| Images | `apps/web/Dockerfile` and `apps/api/Dockerfile`, target `prod`, built from the repo root (`.dockerignore` at the root) |
+| Production compose, env key names, nginx vhost | umbrella `burapha-corporation/burapha`: `infra/projects/matchima/` (owner merges) |
+| Env values | on the box only: `/srv/matchima/…/web.env`, `api.env` (0600) — never in a repo |
+| Ports (127.0.0.1) | web 2260 → container 3000 · api 2261 → container 4000 |
+| Public | `https://matchima.org` → Cloudflare → nginx → web. The api is **not** published through nginx in preview; web calls it inside the compose network (`API_URL=http://api:4000`) |
+| Health | web `GET /health` (also `/healthz`) · api `GET /health`, `/health/live`, `/health/ready` (DB) — all 200 in every `SITE_MODE` |
+| Database | PostgreSQL on Luna, database `matchima` + its own role |
+| Migrations | **not** run on start. core v2 `migrate=1` (backup first) runs `npx prisma migrate deploy` in the api image |
+| Logs | stdout of both containers |
+
+Commands (from the umbrella, owner present, live window 00:00–07:00 for anything that changes the box):
+
+```sh
+cd infra && bundle exec cap production core:deploy project=matchima [services=web,api] [migrate=1]
+cd infra && bundle exec cap production core:status project=matchima
+cd infra && bundle exec cap production core:rollback project=matchima
+```
+
+### SITE_MODE=preview (DECISIONS MO-9-2)
+
+For opening matchima.org before LINE, storage and the slip reader exist:
+
+- **web**: a banner on every page; `noindex, nofollow` (meta + `X-Robots-Tag`), `robots.txt` disallows `/`;
+  `/login` `/signup` `/welcome` `/me/*` `/admin/*` `/liff/*` `/dev/*` `/auth/*` `/support` `/giving/report` and every
+  `/giving/needs/*/give` show a "not open in this preview" page (HTTP 200, rewritten, URL kept); the header and bottom
+  menu have no sign-in; writes through `/bff/*` and `/bff-admin/*` get 403 `PREVIEW_READ_ONLY`; `/support` stays off
+  even with `SUPPORT_ENABLED=true`. Reading pages (หอไตร, learning, ถาม AI, search, giving lists) use the sample-content
+  fakes, which are allowed in production **only** in preview.
+- **api**: every request that is not GET/HEAD/OPTIONS gets 403 `PREVIEW_READ_ONLY` before routing. Env check:
+  `AUTH_PROVIDER=disabled`, `STORAGE_DRIVER=none` and the fake notifier are allowed only in preview;
+  `JOBS_ENABLED` must be `false`; fake auth and memory storage stay refused in production in every mode; the fake slip
+  reader still refuses in production (and preview never reaches it: uploads are writes).
+- The web image is built **with** the mode it runs with (`--build-arg SITE_MODE=preview`): static pages read it at
+  build time.
+
+Env key **names** for preview (values only on the box):
+
+| web | api |
+|---|---|
+| `SITE_MODE=preview` (also a build arg) | `NODE_ENV=production` |
+| `API_URL` (`http://api:4000`) | `SITE_MODE=preview` |
+| `NEXT_PUBLIC_SITE_URL` (build arg, `https://matchima.org`) | `PORT` (4000) |
+| `PORT` (3000, set in the image) | `DATABASE_URL` (Luna, role `matchima`) |
+| | `WEB_ORIGIN` (`https://matchima.org`) |
+| | `JWT_SECRET`, `ADMIN_JWT_SECRET` (random, ≥ 32 chars, **secret**) |
+| | `AUTH_PROVIDER=disabled` |
+| | `NOTIFIER=fake` |
+| | `STORAGE_DRIVER=none` |
+| | `JOBS_ENABLED=false` |
+
+Going from preview to live: set the real providers (LINE §3, storage MO-9-3, slip reader P11-4), switch both
+`SITE_MODE` to `live`, rebuild the web image, and follow the go-live checklist (§6).
+ Everything is configured through environment variables; nothing in the code is
 provider-specific except the S3 API (R2 speaks it), so the api can run anywhere a Docker image runs.
 
 > Nothing here has been run against real accounts yet (no credentials were available during the build).
@@ -17,7 +80,7 @@ provider-specific except the S3 API (R2 speaks it), so the api can run anywhere 
 
 1. Create a project in region **AWS Asia Pacific (Singapore)**, Postgres 16.
 2. Create database `matchima`. Copy the **pooled** connection string with `?sslmode=require` → `DATABASE_URL`.
-3. Do not create the tables yourself: the api applies migrations on every start (`prisma migrate deploy`, never destructive).
+3. Do not create the tables yourself: run `npx prisma migrate deploy` in the api image as a separate step (never destructive). Since 2026-12-13 the image no longer migrates on start (core v2 runs migrations with a backup first).
 4. Never run `pnpm db:reset` or `prisma migrate reset` against Neon: it drops all data, including append-only records.
 
 ## 2. Cloudflare R2 (files)
@@ -62,7 +125,7 @@ under the same provider so user IDs match.
 1. New project → *Deploy from GitHub repo* → this repository. Region **Southeast Asia (Singapore)**.
 2. Settings → Build: **Dockerfile** at `apps/api/Dockerfile`, build context = repository root.
 3. Settings → Deploy: health check path **`/health/ready`** (checks the database), restart on failure.
-   Start command is in the Dockerfile (`prisma migrate deploy && node dist/main.js`).
+   Start command is in the Dockerfile (`node dist/main.js`, target `prod`); run `npx prisma migrate deploy` as a pre-deploy command.
 4. Add the variables from [the api table](#api-appsapi) below. `PORT` is set by Railway.
 5. Custom domain `api.<domain>` → copy the public URL → `API_URL` (web).
 6. Run one instance in the MVP: rate limits and the job scheduler are in-process (see SECURITY.md open items).
@@ -99,7 +162,8 @@ under the same provider so user IDs match.
 
 | Variable | Required | Production value | Notes |
 |---|---|---|---|
-| `NODE_ENV` | yes | `production` | Production refuses fake auth, fake notifier, memory storage |
+| `NODE_ENV` | yes | `production` | Production refuses fake auth, fake notifier (unless preview), memory storage |
+| `SITE_MODE` | no | `live` (`preview` for the read-only preview, §T) | `preview` refuses every write with 403 |
 | `PORT` | no | set by Railway | default 4000 |
 | `DATABASE_URL` | yes | Neon pooled URL with `sslmode=require` | |
 | `WEB_ORIGIN` | yes | `https://<domain>` | CORS allow-list (comma-separated) and links in LINE messages |
@@ -108,7 +172,7 @@ under the same provider so user IDs match.
 | `ACCESS_TOKEN_TTL_SECONDS` | no | `900` | |
 | `REFRESH_TOKEN_TTL_DAYS` | no | `30` | |
 | `ADMIN_SESSION_TTL_SECONDS` | no | `28800` | 8 hours, no refresh |
-| `AUTH_PROVIDER` | yes | `line` | |
+| `AUTH_PROVIDER` | yes | `line` | `disabled` only in preview |
 | `LINE_LOGIN_CHANNEL_ID` | yes | from LINE Login channel | verifies LIFF ID tokens |
 | `NOTIFIER` | yes | `line` | |
 | `LINE_CHANNEL_ACCESS_TOKEN` | yes | Messaging API token | **secret** |
@@ -118,7 +182,7 @@ under the same provider so user IDs match.
 | `RICHMENU_MEMBER_ID` | yes | printed by `richmenu:deploy` | linked per user when sign-up finishes |
 | `RICHMENU_SANGHA_ID` | yes | printed by `richmenu:deploy` | linked per user at role grant |
 | `SLIP_VERIFIER` | yes | `fake` until a provider is chosen | **blocks launch of donations** |
-| `STORAGE_DRIVER` | yes | `s3` | |
+| `STORAGE_DRIVER` | yes | `s3` | `none` only in preview |
 | `S3_ENDPOINT` | yes | `https://<account>.r2.cloudflarestorage.com` | |
 | `S3_REGION` | no | `auto` | |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | yes | R2 token | **secret** |
@@ -132,7 +196,7 @@ under the same provider so user IDs match.
 | `POLICY_PROOF_DUE_DAYS` / `POLICY_PROOF_ESCALATION_DAYS` | no | `30` / `60` | |
 | `POLICY_PROOF_REMINDER_DAYS` | no | `23,27,30` | |
 | `POLICY_REPORT_AUTO_PAUSE` | no | `false` | |
-| `JOBS_ENABLED` | no | `true` on exactly one instance | hourly proof job + minute outbox delivery |
+| `JOBS_ENABLED` | no | `true` on exactly one instance | hourly proof job + minute outbox delivery; must be `false` in preview |
 | `API_DOCS_ENABLED` | no | empty (off) | Swagger UI |
 | `LOG_LEVEL` | no | `info` | |
 | `RATE_LIMIT_DISABLED` | no | never set | tests only |
@@ -144,7 +208,8 @@ Only for the `admin:create` script: `ADMIN_PASSWORD` (set in the shell for one c
 
 | Variable | Required | Production value | Notes |
 |---|---|---|---|
-| `API_URL` | yes | `https://api.<domain>` | server-side only |
+| `SITE_MODE` | no | `live` (`preview`, §T) | also a Docker build arg |
+| `API_URL` | yes | `https://api.<domain>` (Terra: `http://api:4000`) | server-side only |
 | `NEXT_PUBLIC_SITE_URL` | yes | `https://<domain>` | canonical URLs, OG images, sitemap |
 | `NEXT_PUBLIC_AUTH_MODE` | yes | `line` | `fake` is ignored in production builds |
 | `NEXT_PUBLIC_LIFF_ID` | yes | LIFF ID | |

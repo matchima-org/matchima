@@ -6,6 +6,25 @@ import type { Env } from './config/env';
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/**
+ * SITE_MODE=preview (DECISIONS MO-9-2): every request that is not a read is refused before routing, guards or body
+ * parsing — sign-in, donations, slips, proofs, admin actions, LINE webhooks, everything. Health checks are GETs.
+ */
+export function installPreviewReadOnly(app: NestFastifyApplication) {
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRequest', async (req, reply) => {
+      if (READ_METHODS.has(req.method)) return;
+      await reply.status(403).send({
+        code: 'PREVIEW_READ_ONLY',
+        message: 'ฉบับทดลองแสดงผล ยังไม่เปิดให้บันทึกข้อมูล',
+      });
+    });
+}
+
 /** Shared by main.ts and the e2e tests so both run the same HTTP stack. */
 export async function configureApp(app: NestFastifyApplication, env: Env) {
   await app.register(helmet as never, {
@@ -23,7 +42,8 @@ export async function configureApp(app: NestFastifyApplication, env: Env) {
     limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 10, fieldSize: 4096 },
   });
   app.enableCors({ origin: env.WEB_ORIGIN.split(','), credentials: false });
-  app.setGlobalPrefix('v1', { exclude: ['health/(.*)', 'docs', 'docs/(.*)'] });
+  if (env.SITE_MODE === 'preview') installPreviewReadOnly(app);
+  app.setGlobalPrefix('v1', { exclude: ['health', 'health/(.*)', 'docs', 'docs/(.*)'] });
   app.enableShutdownHooks();
   const docs = env.API_DOCS_ENABLED
     ? env.API_DOCS_ENABLED === 'true' || env.API_DOCS_ENABLED === '1'

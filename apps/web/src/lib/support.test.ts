@@ -12,6 +12,10 @@ describe('/support', () => {
     expect(supportEnabled({ SUPPORT_ENABLED: '1' })).toBe(false);
     expect(supportEnabled({ SUPPORT_ENABLED: 'false' })).toBe(false);
     expect(supportEnabled({ SUPPORT_ENABLED: 'true' })).toBe(true);
+    expect(supportEnabled({ SUPPORT_ENABLED: 'true', SITE_MODE: 'live' })).toBe(true);
+  });
+  it('is always off in preview mode', () => {
+    expect(supportEnabled({ SUPPORT_ENABLED: 'true', SITE_MODE: 'preview' })).toBe(false);
   });
 
   it('foundation account fields stay blank', () => {

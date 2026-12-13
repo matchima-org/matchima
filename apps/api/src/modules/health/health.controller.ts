@@ -10,6 +10,12 @@ import { PrismaService } from '../../common/prisma.service';
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Platform Standard v1 (Terra): GET /health = 200 while the process is up, in every SITE_MODE. */
+  @Get()
+  health() {
+    return { status: 'ok' };
+  }
+
   @Get('live')
   live() {
     return { status: 'ok' };

@@ -45,20 +45,30 @@ export function TopNav() {
   );
 }
 
-/** Mobile bottom menu (< 768px): the four menus + sign in / mine (OnlineHomeV3M `.bn`). */
-export function BottomNav({ signedIn }: { signedIn: boolean }) {
+/**
+ * Mobile bottom menu (< 768px): the four menus + sign in / mine (OnlineHomeV3M `.bn`).
+ * `showAccount={false}` (SITE_MODE=preview) drops the sign-in / mine item.
+ */
+export function BottomNav({
+  signedIn,
+  showAccount = true,
+}: {
+  signedIn: boolean;
+  showAccount?: boolean;
+}) {
   const path = usePathname() ?? '/';
-  const items = [
-    ...MAIN_NAV,
-    signedIn
-      ? { href: '/me', label: site.nav.me, Icon: IconUser }
-      : { href: '/login', label: site.nav.login, Icon: IconLogin },
-  ];
+  const account = signedIn
+    ? { href: '/me', label: site.nav.me, Icon: IconUser }
+    : { href: '/login', label: site.nav.login, Icon: IconLogin };
+  const items = showAccount ? [...MAIN_NAV, account] : [...MAIN_NAV];
   return (
     <nav
       aria-label={site.nav.label}
       data-testid="bottom-nav"
-      className="sticky bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface px-[2px] pb-[max(4px,env(safe-area-inset-bottom))] pt-1 shadow-[0_-4px_16px_rgba(20,32,27,.06)] md:hidden"
+      className={cn(
+        'sticky bottom-0 z-20 grid border-t border-line bg-surface px-[2px] pb-[max(4px,env(safe-area-inset-bottom))] pt-1 shadow-[0_-4px_16px_rgba(20,32,27,.06)] md:hidden',
+        showAccount ? 'grid-cols-5' : 'grid-cols-4',
+      )}
     >
       {items.map(({ href, label, Icon }) => {
         const active = isActive(path, href);

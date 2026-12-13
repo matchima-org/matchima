@@ -13,3 +13,4 @@ test-results/
 playwright-report/
 apps/web/blob-report/
 apps/api/tmp/
+.next-preview/

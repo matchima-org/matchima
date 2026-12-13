@@ -37,6 +37,25 @@ export class MemoryStorageDriver implements StorageDriver {
   }
 }
 
+/**
+ * STORAGE_DRIVER=none (SITE_MODE=preview only, env check): no bucket exists yet. Nothing can be stored (preview
+ * refuses every write anyway) and nothing can be read: a document link resolves to nothing.
+ */
+export class NoStorageDriver implements StorageDriver {
+  async put(): Promise<void> {
+    throw new Error('STORAGE_DRIVER=none: storage is not available in preview mode');
+  }
+  publicUrl() {
+    return '';
+  }
+  async signedUrl(): Promise<string> {
+    throw new Error('STORAGE_DRIVER=none: storage is not available in preview mode');
+  }
+  async get() {
+    return null;
+  }
+}
+
 export class S3StorageDriver implements StorageDriver {
   private readonly client: S3Client;
   constructor(private readonly env: Env) {

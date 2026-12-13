@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn';
 import { currentUser } from '@/lib/me';
+import { isPreview } from '@/lib/site-mode';
 import { site } from '@/i18n/th-site';
 import { AskFab } from './ask-fab';
 import { BackBar } from './back-bar';
@@ -55,7 +56,7 @@ export async function Shell({
       </main>
       <SiteFooter />
       {fab && <AskFab />}
-      <BottomNav signedIn={!!me} />
+      <BottomNav signedIn={!!me} showAccount={!isPreview()} />
     </div>
   );
 }

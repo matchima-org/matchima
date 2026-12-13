@@ -95,14 +95,19 @@ Choosing the monk/temple role in L0 does **not** grant it. It needs a temple inv
 - `apps/web` — Next.js (App Router), TypeScript, Tailwind, shadcn/ui. Serves the whole Matchima.org site, LIFF routes (`/liff/*`), and `/admin`
 - `apps/api` — NestJS + Fastify, TypeScript. All business logic, state machine, money records, LINE webhooks, cron jobs
 - `packages/shared` — Zod schemas, types, enums (Need status, roles). Both apps import from here; never duplicate types
-- Prisma + PostgreSQL (Neon). Raw SQL migrations for append-only constraints
+- Prisma + PostgreSQL (on Luna, next to Terra). Raw SQL migrations for append-only constraints
 - Auth: LINE Login (LIFF) → api issues its own JWT. Admin: email + 2FA
-- Storage: Cloudflare R2 via S3 API. Two buckets: `public` (proof, photos) and `private` (identity docs, medical docs; signed URLs, short expiry)
+- Storage: S3-compatible API (R2 was the plan; provider open, MO-9-3). Two buckets: `public` (proof, photos) and `private` (identity docs, medical docs; signed URLs, short expiry)
 - LINE Messaging API: notifications + per-user rich menu linking (donor menu vs sangha menu)
 - Slip verification: behind an interface `SlipVerifier` so the provider can be swapped. Provider not chosen yet — ask PO
 
-Hosting: web on Vercel, api on Railway (Singapore), DB Neon, files R2. Portability rules:
-- api has a `Dockerfile`; all config via env vars
+Hosting (PO, 2026-12-13, DECISIONS MO-9-1): **Terra**, the same box as burapha.org, deployed by the burapha umbrella's
+core v2 (`infra/projects/matchima/` in burapha-corporation/burapha: compose, env key names, nginx vhost; the owner
+merges those files). nginx behind Cloudflare → web container; the api is reached only inside the compose network.
+PostgreSQL on Luna; S3-compatible storage not chosen yet (MO-9-3). The Vercel, Railway and Neon projects created on
+2026-12-12 are kept, unused. `SITE_MODE=preview` (MO-9-2) opens the site read-only before the real providers exist.
+Portability rules:
+- api and web each have a `Dockerfile` with targets `dev` and `prod` (Platform Standard v1); all config via env vars
 - Do not use Vercel KV / Postgres / Blob or any provider-only SDK in business code
 
 ## 7. Coding rules

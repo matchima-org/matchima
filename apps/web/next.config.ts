@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 import { LEGACY_REDIRECTS } from './src/lib/legacy-redirects';
 
@@ -29,6 +30,12 @@ const securityHeaders = [
 ];
 
 const config: NextConfig = {
+  // Docker image only (apps/web/Dockerfile sets NEXT_OUTPUT=standalone); `next build` / `next start` stay as before.
+  ...(process.env.NEXT_OUTPUT === 'standalone'
+    ? { output: 'standalone' as const, outputFileTracingRoot: path.join(__dirname, '../..') }
+    : {}),
+  // e2e:preview runs a second dev server (SITE_MODE=preview) next to the normal one, so it needs its own build dir
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,

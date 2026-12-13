@@ -8,7 +8,7 @@ export interface LineIdentity {
 
 /** LINE Login / LIFF ID-token verification, swappable (CLAUDE.md §6). */
 export interface AuthProvider {
-  readonly mode: 'fake' | 'line';
+  readonly mode: 'fake' | 'line' | 'disabled';
   verifyIdToken(idToken: string): Promise<LineIdentity>;
 }
 export const AUTH_PROVIDER = Symbol('AUTH_PROVIDER');
@@ -42,5 +42,13 @@ export class FakeAuthProvider implements AuthProvider {
     const m = /^fake:([A-Za-z0-9_-]{3,64}):(.{1,80})$/.exec(idToken);
     if (!m) throw new DomainError('UNAUTHENTICATED', 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ');
     return { lineUserId: m[1]!, displayName: m[2]! };
+  }
+}
+
+/** SITE_MODE=preview only (env check): nobody can sign in, so every token is refused. Makes no network call. */
+export class DisabledAuthProvider implements AuthProvider {
+  readonly mode = 'disabled' as const;
+  async verifyIdToken(): Promise<LineIdentity> {
+    throw new DomainError('FORBIDDEN', 'ฉบับทดลองแสดงผล ยังไม่เปิดเข้าสู่ระบบ');
   }
 }

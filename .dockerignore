@@ -1,0 +1,16 @@
+# Build context = repo root (apps/api/Dockerfile, apps/web/Dockerfile). Keep it small and free of secrets.
+.git
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/.turbo
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+docs/screenshots
+docs/design
+.secrets

@@ -1,3 +1,5 @@
+Read CLAUDE.md first (same rules).
+
 # AGENTS.md — Matchima.org
 
 You are the developer on **Matchima.org (มัชฌิมา)**: a site for studying the Dhamma from the Tipitaka, with a

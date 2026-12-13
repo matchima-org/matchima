@@ -1,4 +1,4 @@
-import { assertNotProduction } from '@matchima/shared';
+import { assertContentFakeAllowed } from '@matchima/shared';
 import {
   permalink,
   type Commentary,
@@ -16,7 +16,7 @@ import {
 /**
  * Stand-in for the arnon.online corpus. Every name and paragraph is a bracketed placeholder or says plainly that
  * it is sample text: nothing here is scripture (work order: no scripture import). Never calls the network.
- * Refuses to run in production. "Cannot reach the corpus" is simulated with `down: true`, the env var
+ * Refuses to run in production unless SITE_MODE=preview (sample content only). "Cannot reach the corpus" is simulated with `down: true`, the env var
  * FAKE_CORPUS_DOWN=1, or any path / corpus / ref containing "unavailable".
  */
 export const SAMPLE_NOTE = 'ข้อความตัวอย่างสำหรับทดสอบการจัดหน้า ไม่ใช่ข้อความจากคัมภีร์';
@@ -63,7 +63,7 @@ export class FakeCorpusConnector implements CorpusConnector {
   constructor(private readonly opts: { down?: boolean; now?: () => Date } = {}) {}
 
   private guard(...keys: string[]): Fetched<never> | null {
-    assertNotProduction('FakeCorpusConnector');
+    assertContentFakeAllowed('FakeCorpusConnector');
     const down =
       this.opts.down ||
       (typeof process !== 'undefined' && process.env.FAKE_CORPUS_DOWN === '1') ||

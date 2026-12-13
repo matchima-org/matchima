@@ -49,6 +49,43 @@ describe('env', () => {
       }),
     ).toThrow(/real secret/);
   });
+  describe('SITE_MODE=preview (MO-9-2)', () => {
+    const prodPreview = {
+      ...base,
+      NODE_ENV: 'production',
+      SITE_MODE: 'preview',
+      AUTH_PROVIDER: 'disabled',
+      NOTIFIER: 'fake',
+      STORAGE_DRIVER: 'none',
+      JOBS_ENABLED: 'false',
+    };
+    it('defaults to live and treats empty as live', () => {
+      expect(loadEnv(base).SITE_MODE).toBe('live');
+      expect(loadEnv({ ...base, SITE_MODE: '' }).SITE_MODE).toBe('live');
+    });
+    it('rejects an unknown mode', () => {
+      expect(() => loadEnv({ ...base, SITE_MODE: 'Preview' })).toThrow(/SITE_MODE/);
+    });
+    it('starts in production with no LINE, no storage and no jobs', () => {
+      const env = loadEnv(prodPreview);
+      expect(env).toMatchObject({ SITE_MODE: 'preview', AUTH_PROVIDER: 'disabled' });
+    });
+    it('still refuses fake auth and memory storage in production preview', () => {
+      expect(() => loadEnv({ ...prodPreview, AUTH_PROVIDER: 'fake' })).toThrow(/fake auth/);
+      expect(() => loadEnv({ ...prodPreview, STORAGE_DRIVER: 'memory' })).toThrow(/memory storage/);
+    });
+    it('refuses jobs in preview (they write)', () => {
+      expect(() => loadEnv({ ...prodPreview, JOBS_ENABLED: 'true' })).toThrow(/JOBS_ENABLED/);
+      expect(() => loadEnv({ ...prodPreview, JOBS_ENABLED: '' })).toThrow(/JOBS_ENABLED/);
+    });
+    it('keeps disabled auth, none storage and the fake notifier out of live mode', () => {
+      expect(() => loadEnv({ ...base, AUTH_PROVIDER: 'disabled' })).toThrow(/preview/);
+      expect(() => loadEnv({ ...base, STORAGE_DRIVER: 'none' })).toThrow(/preview/);
+      expect(() =>
+        loadEnv({ ...prodPreview, SITE_MODE: 'live', AUTH_PROVIDER: 'line', STORAGE_DRIVER: 's3' }),
+      ).toThrow(/fake notifier/);
+    });
+  });
   it('requires escalation after due date', () => {
     expect(() =>
       loadEnv({ ...base, POLICY_PROOF_DUE_DAYS: '60', POLICY_PROOF_ESCALATION_DAYS: '30' }),

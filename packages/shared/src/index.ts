@@ -13,4 +13,5 @@ export * from './schemas/account';
 export * from './views';
 export * from './richmenu';
 export * from './kpi';
+export * from './site-mode';
 export * from './fakes';

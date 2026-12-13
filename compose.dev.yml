@@ -1,4 +1,6 @@
 # Local development only. Never use these credentials anywhere else.
+# docker compose -f compose.dev.yml up -d   (Platform Standard v1 name; was docker-compose.yml until 2026-12-13)
+name: matchima
 services:
   postgres:
     image: postgres:16

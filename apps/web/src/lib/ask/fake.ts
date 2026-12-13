@@ -1,10 +1,10 @@
-import { assertNotProduction } from '@matchima/shared';
+import { assertContentFakeAllowed } from '@matchima/shared';
 import { FakeCorpusConnector } from '../corpus/fake';
 import type { AskProvider, ProviderResult } from './types';
 
 /**
  * Stand-in AI. Answers only questions containing "ตัวอย่าง", from the fake corpus, with a citation; everything
- * else gets "no evidence". The answer says plainly that it is sample text. No network, no keys. Refuses in production.
+ * else gets "no evidence". The answer says plainly that it is sample text. No network, no keys. Refuses in production unless SITE_MODE=preview (sample content only).
  */
 export const FAKE_ANSWER = '[คำตอบตัวอย่างจากตัวเชื่อมจำลอง ไม่ใช่คำอธิบายหลักธรรม]';
 
@@ -13,7 +13,7 @@ export class FakeAskProvider implements AskProvider {
   constructor(private readonly corpus = new FakeCorpusConnector()) {}
 
   async answer(question: string): Promise<ProviderResult> {
-    assertNotProduction('FakeAskProvider');
+    assertContentFakeAllowed('FakeAskProvider');
     if (!question.includes('ตัวอย่าง')) return { kind: 'no_evidence' };
     const r = await this.corpus.read('sutta/s1/s1-1');
     if (!r.ok) return { kind: 'no_evidence' };

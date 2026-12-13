@@ -1,0 +1,17 @@
+# apps/web — the build context is the repository root (see the Dockerfile), so Docker reads the ROOT .dockerignore.
+# This copy keeps the same rules for anyone building with apps/web as the context. Keep the two in sync.
+.git
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/.turbo
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+docs/screenshots
+docs/design
+.secrets

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { site } from '@/i18n/th-site';
 import { currentUser } from '@/lib/me';
+import { isPreview } from '@/lib/site-mode';
 import { Mark } from '../ui/logo';
 import { IconSearch } from '../ui/icons';
 import { TopNav } from './nav-links';
@@ -12,6 +13,8 @@ import { TopNav } from './nav-links';
  */
 export async function SiteHeader({ next = '/' }: { next?: string }) {
   const me = await currentUser();
+  // SITE_MODE=preview: nobody can sign in, so the sign-in button is not shown
+  const preview = isPreview();
   const login = `/login?next=${encodeURIComponent(next)}`;
   return (
     <header
@@ -43,7 +46,7 @@ export async function SiteHeader({ next = '/' }: { next?: string }) {
         >
           {site.nav.giving}
         </Link>
-        {me ? (
+        {preview ? null : me ? (
           <Link
             href="/me"
             className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"

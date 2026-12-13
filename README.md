@@ -59,7 +59,7 @@ git clone https://github.com/matchima-org/matchima.git && cd matchima
 pnpm install
 
 # Postgres 16 (+ test database) and S3-compatible storage (SeaweedFS on :9100)
-docker compose up -d
+docker compose -f compose.dev.yml up -d
 
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
@@ -104,7 +104,7 @@ Fake slips: the local slip reader takes values from the file name, e.g. `slip_am
 ## Environment variables
 
 Every variable, with production values, is in [`docs/DEPLOY.md`](docs/DEPLOY.md#environment-variables). Local
-defaults are in `apps/api/.env.example` and `apps/web/.env.example` and work with `docker-compose.yml` as they are.
+defaults are in `apps/api/.env.example` and `apps/web/.env.example` and work with `compose.dev.yml` as they are.
 The most important switches:
 
 | Variable                                              | Local                            | Production                             |

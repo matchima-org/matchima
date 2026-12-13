@@ -1,12 +1,12 @@
-import { assertNotProduction } from '@matchima/shared';
+import { assertNotProduction, parseSiteMode } from '@matchima/shared';
 
 /**
  * /support (boards MC-Support, MC-Support-Done; work order step 8): donate to the foundation that runs the site
  * by bank transfer, then attach the slip. Off unless SUPPORT_ENABLED=true (the owner turns it on once the
- * foundation gives its account). Money never passes through us (C5): the donor transfers from their own bank.
+ * foundation gives its account). Always off in SITE_MODE=preview, whatever SUPPORT_ENABLED says. Money never passes through us (C5): the donor transfers from their own bank.
  */
 export const supportEnabled = (env: Record<string, string | undefined> = process.env) =>
-  env.SUPPORT_ENABLED === 'true';
+  env.SUPPORT_ENABLED === 'true' && parseSiteMode(env.SITE_MODE) !== 'preview';
 
 export { FOUNDATION_ACCOUNT } from './support-account';
 

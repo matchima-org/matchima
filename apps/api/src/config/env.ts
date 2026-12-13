@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DEFAULT_POLICY, EXPIRED_POLICIES, type PolicyConfig } from '@matchima/shared';
+import { DEFAULT_POLICY, EXPIRED_POLICIES, SITE_MODES, type PolicyConfig } from '@matchima/shared';
 
 const bool = (d: boolean) =>
   z
@@ -12,6 +12,11 @@ const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().default(4000),
+    /**
+     * live (default) | preview (DECISIONS MO-9-2): preview = every write is refused (403 PREVIEW_READ_ONLY), nobody
+     * can sign in, jobs are off. Lets matchima.org be shown before LINE, storage and the slip reader exist.
+     */
+    SITE_MODE: z.preprocess((v) => (v === '' ? undefined : v), z.enum(SITE_MODES).default('live')),
     DATABASE_URL: z.string().min(1),
     WEB_ORIGIN: z.string().default('http://localhost:3000'),
     JWT_SECRET: z.string().min(32),
@@ -22,13 +27,15 @@ const EnvSchema = z
       .number()
       .int()
       .default(8 * 3600),
-    AUTH_PROVIDER: z.enum(['fake', 'line']).default('fake'),
+    /** `disabled` (preview only): every sign-in is refused. */
+    AUTH_PROVIDER: z.enum(['fake', 'line', 'disabled']).default('fake'),
     LINE_LOGIN_CHANNEL_ID: z.string().optional(),
     NOTIFIER: z.enum(['fake', 'line']).default('fake'),
     LINE_CHANNEL_ACCESS_TOKEN: z.string().optional(),
     LIFF_URL: z.string().default('http://localhost:3000/liff'),
     SLIP_VERIFIER: z.enum(['fake']).default('fake'),
-    STORAGE_DRIVER: z.enum(['s3', 'memory']).default('s3'),
+    /** `none` (preview only): nothing can be stored or read; preview never writes. */
+    STORAGE_DRIVER: z.enum(['s3', 'memory', 'none']).default('s3'),
     S3_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default('auto'),
     S3_ACCESS_KEY_ID: z.string().optional(),
@@ -68,6 +75,25 @@ const EnvSchema = z
     RICHMENU_SANGHA_ID: z.string().optional(),
   })
   .superRefine((e, ctx) => {
+    const preview = e.SITE_MODE === 'preview';
+    if (e.AUTH_PROVIDER === 'disabled' && !preview)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AUTH_PROVIDER'],
+        message: 'AUTH_PROVIDER=disabled is only for SITE_MODE=preview',
+      });
+    if (e.STORAGE_DRIVER === 'none' && !preview)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STORAGE_DRIVER'],
+        message: 'STORAGE_DRIVER=none is only for SITE_MODE=preview',
+      });
+    if (preview && e.JOBS_ENABLED)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JOBS_ENABLED'],
+        message: 'jobs write to the database; set JOBS_ENABLED=false in SITE_MODE=preview',
+      });
     if (e.NODE_ENV === 'production') {
       if (e.AUTH_PROVIDER === 'fake')
         ctx.addIssue({
@@ -81,7 +107,8 @@ const EnvSchema = z
           path: ['LINE_CHANNEL_ACCESS_TOKEN'],
           message: 'required when NOTIFIER=line',
         });
-      if (e.NOTIFIER === 'fake')
+      // preview sends nothing (no writes, no jobs), so the in-memory fake notifier is allowed there only
+      if (e.NOTIFIER === 'fake' && !preview)
         ctx.addIssue({
           code: 'custom',
           path: ['NOTIFIER'],
