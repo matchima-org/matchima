@@ -41,7 +41,7 @@ export default async function Reader({ params }: { params: Promise<{ path: strin
     );
   const doc = r.value;
   const pitaka = path[0] as Pitaka;
-  const tree = await corpus().tree(pitaka);
+  const tree = await corpus().tree(pitaka, path[1]);
   return (
     <Shell next={here}>
       <div className="mx-auto flex w-full max-w-[1440px] lg:min-h-[70vh]">

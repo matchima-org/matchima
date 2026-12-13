@@ -25,8 +25,8 @@ export default async function Source({ params }: { params: Promise<{ id: string 
   const e = r.value;
   const rows: [string, string][] = [
     [t.sources.cols[1]!, e.language],
-    [t.sources.cols[2]!, e.publisher],
-    [t.sources.cols[3]!, e.year],
+    [t.sources.cols[2]!, e.publisher || '–'],
+    [t.sources.cols[3]!, e.year || '–'],
     [t.sources.cols[4]!, e.license],
     [t.sources.cols[5]!, `${thaiNum(e.rightsLevel)} · ${t.sources.levels[e.rightsLevel]}`],
     [t.reader.corpus, t.reader.corpusName],

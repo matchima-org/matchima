@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { knowledge } from '@/i18n/th-knowledge';
+import { isSampleCorpus } from '@/lib/corpus';
 
 /** MC-Read-External-Down: the corpus cannot be reached right now. Retry reloads the same URL. */
 export function CorpusUnavailable({ retry, body }: { retry: string; body?: string }) {
@@ -32,6 +33,7 @@ export function CorpusUnavailable({ retry, body }: { retry: string; body?: strin
 
 /** Banner on every page fed by the fake connector, so sample data is never mistaken for scripture. */
 export function SampleBanner() {
+  if (!isSampleCorpus()) return null;
   return (
     <p
       data-testid="sample-banner"

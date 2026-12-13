@@ -82,8 +82,9 @@ export interface CorpusConnector {
   editions(): Promise<Fetched<Edition[]>>;
   edition(id: string): Promise<Fetched<Edition>>;
   volumes(): Promise<Fetched<Volume[]>>;
-  tree(pitaka: Pitaka): Promise<Fetched<TreeNode[]>>;
-  /** A text inside หอไตร's Tipitaka, by reader path (e.g. `sutta/sample-1/sample-1-1`). */
+  /** Contents of one pitaka. `open`: a group id segment to expand when the connector lists groups only. */
+  tree(pitaka: Pitaka, open?: string): Promise<Fetched<TreeNode[]>>;
+  /** A text inside หอไตร's Tipitaka, by reader path (fake: `sutta/s1/s1-1`; arnon: `sutta/luang-b9/luang-b9-1`, or a volume `sutta/luang-b9`). */
   read(path: string): Promise<Fetched<Doc>>;
   /** Any other document in the arnon.online store (/library/[corpus]/[ref]). */
   document(corpus: string, ref: string): Promise<Fetched<Doc>>;

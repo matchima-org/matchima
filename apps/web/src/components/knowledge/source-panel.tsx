@@ -8,7 +8,7 @@ export function SourcePanel({ doc }: { doc: Doc }) {
   const e = doc.source.edition;
   const rows: [string, string][] = [
     [t.textName, doc.title],
-    [t.editionBy, `${e.name} · ${e.publisher} · ${e.year}`],
+    [t.editionBy, [e.name, e.publisher, e.year].filter(Boolean).join(' · ')],
     [t.corpus, t.corpusName],
     [t.rights, t.rightsLevel(e.license, e.rightsLevel)],
   ];

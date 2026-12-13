@@ -35,11 +35,18 @@ export function ReaderText({ paragraphs }: { paragraphs: Paragraph[] }) {
         data-testid="reader-text"
         className={cn('flex flex-col gap-5 font-reading', SIZES[size])}
       >
-        {paragraphs.map((p) => (
-          <div key={p.n} id={`p${p.n}`} className="flex flex-col gap-2">
-            <span className="self-start rounded-full bg-sand px-3 py-1 font-sans text-[13px] font-semibold text-kasaya-deep">
-              {t.para(p.n)}
-            </span>
+        {paragraphs.map((p, i) => (
+          <div
+            key={p.n || `u${i}`}
+            id={p.n ? `p${p.n}` : undefined}
+            className="flex flex-col gap-2"
+          >
+            {/* A paragraph without a number (a volume or chapter heading in the source) has no badge. */}
+            {p.n && (
+              <span className="self-start rounded-full bg-sand px-3 py-1 font-sans text-[13px] font-semibold text-kasaya-deep">
+                {t.para(p.n)}
+              </span>
+            )}
             <p className="pl-0 md:pl-12">{p.text}</p>
           </div>
         ))}

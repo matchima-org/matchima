@@ -40,19 +40,29 @@ export async function CommentaryPage({ kind }: { kind: Commentary }) {
           ))}
         </nav>
         <SampleBanner />
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
-          {r.value.map((c) => (
-            <li key={c.id} className="flex flex-col gap-1 p-4">
-              <b className="text-[17px]">{c.title}</b>
-              <span className="text-[14px] text-ink-muted">
-                {t.explains}: {c.explains}
-              </span>
-              <span className="text-[13px] text-ink-muted">
-                {t.reader.edition}: {c.source.edition.name} · {t.reader.corpusName}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {r.value.length === 0 && (
+          <p
+            data-testid="commentary-empty"
+            className="rounded-lg border border-line bg-surface p-5 text-ink-muted"
+          >
+            {t.commentaryEmpty}
+          </p>
+        )}
+        {r.value.length > 0 && (
+          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+            {r.value.map((c) => (
+              <li key={c.id} className="flex flex-col gap-1 p-4">
+                <b className="text-[17px]">{c.title}</b>
+                <span className="text-[14px] text-ink-muted">
+                  {t.explains}: {c.explains}
+                </span>
+                <span className="text-[13px] text-ink-muted">
+                  {t.reader.edition}: {c.source.edition.name} · {t.reader.corpusName}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </Shell>
   );

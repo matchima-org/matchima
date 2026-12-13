@@ -50,8 +50,8 @@ export default async function Sources() {
                     </span>
                   </td>
                   <td className="px-4 py-3">{e.language}</td>
-                  <td className="px-4 py-3">{e.publisher}</td>
-                  <td className="px-4 py-3">{e.year}</td>
+                  <td className="px-4 py-3">{e.publisher || '–'}</td>
+                  <td className="px-4 py-3">{e.year || '–'}</td>
                   <td className="px-4 py-3">{e.license}</td>
                   <td className="px-4 py-3">
                     {thaiNum(e.rightsLevel)} · {t.sources.levels[e.rightsLevel]}
