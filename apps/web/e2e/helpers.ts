@@ -101,12 +101,22 @@ export async function adminLoginUi(page: Page, email: string) {
     await page.goto('/admin');
     return;
   }
-  await page.goto('/admin/login');
-  await page.getByLabel('อีเมล').fill(email);
-  await page.getByLabel('รหัสผ่าน').fill(ADMIN.password);
-  await page.getByLabel('รหัส 2FA (6 หลัก)').fill(totp(ADMIN.totpSecret));
-  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
-  await page.waitForURL((u) => u.pathname === '/admin/giving');
+  // A TOTP code lives 30 s and the api accepts only the current one. On a cold dev server the first submit compiles
+  // the login action, which can outlast the code (the 401 flake of 13 Dec 2026). So: start each attempt with at least
+  // 20 s left in the window, and give a code that expired in flight one more try with a fresh code. A wrong password
+  // or secret still fails twice.
+  for (let attempt = 1; ; attempt++) {
+    const left = 30_000 - (Date.now() % 30_000);
+    if (left < 20_000) await page.waitForTimeout(left + 200);
+    await page.goto('/admin/login');
+    await page.getByLabel('อีเมล').fill(email);
+    await page.getByLabel('รหัสผ่าน').fill(ADMIN.password);
+    await page.getByLabel('รหัส 2FA (6 หลัก)').fill(totp(ADMIN.totpSecret));
+    await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
+    await page.waitForURL((u) => u.pathname === '/admin/giving' || u.searchParams.has('error'));
+    if (new URL(page.url()).pathname === '/admin/giving') break;
+    if (attempt >= 2) throw new Error(`admin login failed twice for ${email}`);
+  }
   uiSessions.set(
     email,
     (await page.context().cookies())
