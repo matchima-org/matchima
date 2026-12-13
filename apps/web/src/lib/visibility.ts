@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 /**
- * Work order §3: "ห้ามเขียน 'เร็ว ๆ นี้' บน prod ส่วนที่ยังไม่มีเนื้อหาจริงให้ซ่อน".
+ * Work order §3: "ห้ามเขียน 'เร็ว ๆ นี้' บน prod ส่วนที่ยังไม่มีเนื้อหาจริงให้ซ่อน". (banned-words: allow, quotes the rule)
  * Every section that is designed but has no real content yet is listed here and starts hidden.
  * A hidden section is removed from menus and its route answers 404, so nothing half-built is visible.
  * Turning one on is a one-line change, made only when the owner confirms the content is ready.
