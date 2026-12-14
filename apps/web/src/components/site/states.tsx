@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { site } from '@/i18n/th-site';
+import { IconXCircle } from '@/components/ui/icons';
 
 /**
  * Page states shared by every learning page (board OnlineStatesDesktop + OnlineState* mobile):
@@ -32,18 +33,31 @@ export function StateBlock({
 export const pillLink =
   'inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-5 font-semibold text-ink no-underline hover:text-ink';
 
+/** 404 (boards OnlineNotFound · OnlineStatesDesktop): centred, icon, search first, home second. */
 export function NotFoundState() {
   const s = site.states.notFound;
   return (
-    <StateBlock
-      title={s.title}
-      body={s.body}
-      action={
-        <Link href="/" className={pillLink}>
+    <section
+      role="status"
+      className="mx-auto my-12 flex w-full max-w-[560px] flex-col items-center gap-3 text-center lg:my-20"
+    >
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-subtle text-kasaya-deep">
+        <IconXCircle size={34} />
+      </span>
+      <h1 className="font-sans text-[22px] font-semibold md:text-[26px]">{s.title}</h1>
+      <p className="text-ink-muted">{s.body}</p>
+      <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <Link
+          href="/search"
+          className="inline-flex min-h-touch items-center justify-center rounded-full bg-kasaya-deep px-6 font-semibold text-surface no-underline hover:text-surface"
+        >
+          {s.search}
+        </Link>
+        <Link href="/" className={pillLink + ' justify-center'}>
           {s.cta}
         </Link>
-      }
-    />
+      </div>
+    </section>
   );
 }
 

@@ -39,7 +39,7 @@ export default async function CoursePage({ params }: P) {
           <CiteBox />
         </Section>
         <Section id="timer" title={t.timer}>
-          <MeditationTimer options={[10, 20, 30]} initial={20} />
+          <MeditationTimer options={[10, 20, 30]} initial={20} thai />
           <p className="text-[14px] text-ink-muted">{t.noEval}</p>
         </Section>
       </div>

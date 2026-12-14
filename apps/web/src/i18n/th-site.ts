@@ -139,7 +139,7 @@ export const site = {
     givingCta: 'ดูรายการร่วมบุญ',
   },
   timer: {
-    minutes: (m: number) => `${m} นาที`,
+    minutes: (m: string) => `${m} นาที`,
     start: 'เริ่ม',
     pause: 'พัก',
     resume: 'ทำต่อ',
@@ -149,7 +149,12 @@ export const site = {
     choose: 'เลือกเวลา',
   },
   states: {
-    notFound: { title: 'ไม่พบหน้า (404)', body: 'ลิงก์อาจผิดหรือหน้าถูกย้าย', cta: 'กลับหน้าแรก' },
+    notFound: {
+      title: 'ไม่พบหน้า (404)',
+      body: 'ลิงก์อาจผิดหรือหน้าถูกย้าย',
+      cta: 'กลับหน้าแรก',
+      search: 'ค้นหา',
+    },
     refNotFound: {
       title: 'ไม่พบเลขอ้างอิง',
       body: 'เลขนี้ไม่มีในคลัง ตรวจรูปแบบเลขอีกครั้ง',

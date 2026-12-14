@@ -33,7 +33,7 @@ export default function Home() {
         <Rings className="absolute -right-40 -top-24 h-[520px] w-[520px] opacity-90 md:-right-24 md:-top-20 lg:right-[-60px] lg:top-[-40px]" />
         <div className="wrap relative flex flex-col gap-5 py-14 md:py-20 lg:py-28">
           <span className="text-[13px] font-semibold text-brand-cream">● {h.eyebrow}</span>
-          <h1 className="font-serif text-[40px] leading-[1.25] text-surface md:text-[48px]">
+          <h1 className="font-serif text-[34px] leading-[1.12] text-surface md:text-[44px] lg:text-[56px]">
             {h.title[0]}
             <br />
             {h.title[1]}

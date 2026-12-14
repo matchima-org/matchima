@@ -2,13 +2,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { site } from '@/i18n/th-site';
 import { cn } from '@/lib/cn';
+import { thaiNum } from '@/lib/thai-num';
 
 const t = site.timer;
 
-/** Seconds left as m:ss with Thai-friendly Arabic digits (the boards use Arabic digits for the clock). */
-export function formatClock(seconds: number): string {
+/**
+ * Seconds left as mm:ss. Arabic digits on the home card (OnlineHomeV3), Thai digits on the ปฏิบัติ
+ * pages (PatipattiHome, PatipattiCourse show ๒๐:๐๐).
+ */
+export function formatClock(seconds: number, thai = false): string {
   const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const out = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return thai ? thaiNum(out) : out;
 }
 
 /**
@@ -20,12 +25,15 @@ export function MeditationTimer({
   initial = 15,
   compact = false,
   onDark = false,
+  thai = false,
 }: {
   options?: number[];
   initial?: number;
   compact?: boolean;
   /** Inside the maroon hero card from 1024px up (PatipattiHome). */
   onDark?: boolean;
+  /** Thai digits for the clock and the minute chips. */
+  thai?: boolean;
 }) {
   const [minutes, setMinutes] = useState(initial);
   const [left, setLeft] = useState(initial * 60);
@@ -79,7 +87,7 @@ export function MeditationTimer({
                   ),
             )}
           >
-            {t.minutes(m)}
+            {t.minutes(thai ? thaiNum(String(m)) : String(m))}
           </button>
         ))}
       </div>
@@ -90,7 +98,7 @@ export function MeditationTimer({
             aria-live="off"
             className="min-w-[96px] font-sans text-[32px] font-semibold tabular-nums"
           >
-            {formatClock(left)}
+            {formatClock(left, thai)}
           </span>
           <button
             type="button"
