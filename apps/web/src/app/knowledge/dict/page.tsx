@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 
@@ -9,11 +10,13 @@ export const metadata: Metadata = { title: t.dict.title };
 export default function Dict() {
   return (
     <Shell next="/knowledge/dict">
-      <div className="mx-auto flex max-w-[760px] flex-col gap-5 px-5 py-12 md:px-10">
-        <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> › {t.dict.title}
-        </nav>
-        <h1 className="text-[32px] leading-[1.35]">{t.dict.title}</h1>
+      <Hero
+        crumbs={[[t.title, '/knowledge'], [t.dict.crumb]]}
+        eyebrow={t.dict.eyebrow}
+        title={t.dict.title}
+        lead={t.dict.lead}
+      />
+      <div className="wrap flex flex-col gap-5 py-10">
         <section
           role="status"
           className="flex flex-col gap-3 rounded-lg border border-dashed border-kasaya-deep bg-surface p-6"

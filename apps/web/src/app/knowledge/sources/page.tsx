@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus } from '@/lib/corpus';
@@ -20,12 +21,12 @@ export default async function Sources() {
     );
   return (
     <Shell next="/knowledge/sources">
+      <Hero
+        crumbs={[[t.title, '/knowledge'], [t.sources.title]]}
+        title={t.sources.title}
+        lead={t.sources.lead}
+      />
       <div className="wrap flex flex-col gap-6 py-10">
-        <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> › {t.sources.title}
-        </nav>
-        <h1 className="text-[32px] leading-[1.35]">{t.sources.title}</h1>
-        <p className="text-ink-muted">{t.sources.lead}</p>
         <SampleBanner />
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full border-collapse text-left text-[15px]">

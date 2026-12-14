@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Pitaka } from '@/lib/corpus';
@@ -21,12 +22,12 @@ export default async function Volumes() {
     );
   return (
     <Shell next="/knowledge/tipitaka/volumes">
+      <Hero
+        crumbs={[[t.title, '/knowledge'], [t.tipitaka, '/knowledge/tipitaka'], [t.volumesTitle]]}
+        title={t.volumesTitle}
+        lead={t.volumesMapLead}
+      />
       <div className="wrap flex flex-col gap-6 py-10">
-        <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> ›{' '}
-          <Link href="/knowledge/tipitaka">{t.tipitaka}</Link> › {t.volumesTitle}
-        </nav>
-        <h1 className="text-[32px] leading-[1.35]">{t.volumesTitle}</h1>
         <SampleBanner />
         {PITAKAS.map((p) => (
           <section key={p} aria-labelledby={`v-${p}`} className="flex flex-col gap-3">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Commentary } from '@/lib/corpus';
@@ -17,13 +18,13 @@ export async function CommentaryPage({ kind }: { kind: Commentary }) {
   const [name, lead] = t.commentary[kind];
   return (
     <Shell next={here}>
-      <div className="wrap flex flex-col gap-6 py-10">
-        <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> › {name}
-        </nav>
-        <h1 className="text-[32px] leading-[1.35]">{name}</h1>
-        <p className="text-ink-muted">{lead}</p>
-        <nav aria-label="ชั้นคำอธิบาย" className="flex flex-wrap gap-2">
+      <Hero
+        crumbs={[[t.title, '/knowledge'], [name]]}
+        eyebrow={t.commentaryEyebrow}
+        title={name}
+        lead={lead}
+      >
+        <nav aria-label="ชั้นคำอธิบาย" className="mt-2 flex flex-wrap gap-2">
           {(Object.keys(t.commentary) as Commentary[]).map((k) => (
             <Link
               key={k}
@@ -31,14 +32,16 @@ export async function CommentaryPage({ kind }: { kind: Commentary }) {
               aria-current={k === kind ? 'page' : undefined}
               className={
                 k === kind
-                  ? 'flex min-h-touch items-center rounded-full bg-brand-maroon px-4 font-semibold text-cream-soft no-underline hover:text-cream-soft'
-                  : 'flex min-h-touch items-center rounded-full border border-border bg-surface px-4 font-semibold text-ink no-underline hover:text-ink'
+                  ? 'flex min-h-touch items-center rounded-full bg-brand-cream px-4 font-bold text-maroon-raised no-underline hover:text-maroon-raised'
+                  : 'flex min-h-touch items-center rounded-full border border-surface/40 bg-surface/10 px-4 font-semibold text-surface no-underline hover:text-surface'
               }
             >
               {t.commentary[k][0]}
             </Link>
           ))}
         </nav>
+      </Hero>
+      <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
         {r.value.length === 0 && (
           <p

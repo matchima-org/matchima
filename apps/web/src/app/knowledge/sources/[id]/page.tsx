@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus } from '@/lib/corpus';
@@ -33,13 +33,13 @@ export default async function Source({ params }: { params: Promise<{ id: string 
   ];
   return (
     <Shell next={here}>
-      <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-5 py-10 md:px-10">
-        <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> ›{' '}
-          <Link href="/knowledge/sources">{t.sources.title}</Link> › {e.name}
-        </nav>
-        <span className="text-[14px] font-semibold text-kasaya-deep">{t.sources.detail}</span>
-        <h1 className="text-[32px] leading-[1.35]">{e.name}</h1>
+      <Hero
+        crumbs={[[t.title, '/knowledge'], [t.sources.title, '/knowledge/sources'], [e.name]]}
+        eyebrow={t.sources.detail}
+        title={e.name}
+        lead={[e.publisher, e.year].filter(Boolean).join(' · ') || undefined}
+      />
+      <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
         <dl className="grid grid-cols-1 gap-x-8 gap-y-3 rounded-lg border border-line bg-surface p-5 sm:grid-cols-[max-content_1fr]">
           {rows.map(([k, v]) => (
