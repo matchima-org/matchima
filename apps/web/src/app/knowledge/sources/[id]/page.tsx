@@ -38,7 +38,25 @@ export default async function Source({ params }: { params: Promise<{ id: string 
         eyebrow={t.sources.detail}
         title={e.name}
         lead={[e.publisher, e.year].filter(Boolean).join(' · ') || undefined}
-      />
+      >
+        <dl className="mt-2 grid max-w-[640px] grid-cols-3 gap-3">
+          {(
+            [
+              [t.sources.stat.volumes, e.volumes ? thaiNum(e.volumes) : '–'],
+              [t.sources.stat.language, e.language],
+              [t.sources.stat.level, thaiNum(e.rightsLevel)],
+            ] as const
+          ).map(([k, v]) => (
+            <div
+              key={k}
+              className="flex flex-col gap-1 rounded-[14px] bg-surface px-4 py-3 text-ink"
+            >
+              <dt className="text-[13px] text-ink-muted">{k}</dt>
+              <dd className="text-[17px] font-bold leading-tight md:text-[20px]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </Hero>
       <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
         <dl className="grid grid-cols-1 gap-x-8 gap-y-3 rounded-lg border border-line bg-surface p-5 sm:grid-cols-[max-content_1fr]">
