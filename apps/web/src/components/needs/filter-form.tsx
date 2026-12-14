@@ -8,17 +8,21 @@ export function FilterFields({
   f,
   provinces,
   idPrefix,
+  cards = false,
 }: {
   f: NeedFilters;
   provinces: string[];
   idPrefix: string;
+  /** Desktop aside: type in one card, place / tax / closing soon in a second (UI-Web-Needs). */
+  cards?: boolean;
 }) {
   const none = f.category.length === 0;
+  const card = cards ? 'rounded-lg border border-line bg-surface p-5' : '';
   return (
     <>
       {f.q && <input type="hidden" name="q" value={f.q} />}
       {f.sort !== 'deadline' && <input type="hidden" name="sort" value={f.sort} />}
-      <fieldset className="flex flex-col gap-1">
+      <fieldset className={`flex flex-col gap-1 ${card}`}>
         <legend className="mb-1 text-[13px] text-ink-muted lg:text-[16px] lg:font-semibold lg:text-ink">
           {th.needs.type}
         </legend>
@@ -32,7 +36,7 @@ export function FilterFields({
           />
         ))}
       </fieldset>
-      <div className="flex flex-col gap-2">
+      <div className={`flex flex-col gap-2 ${card}`}>
         <label
           htmlFor={`${idPrefix}-province`}
           className="text-[13px] text-ink-muted lg:text-[16px] lg:font-semibold lg:text-ink"

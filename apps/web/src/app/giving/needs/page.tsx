@@ -2,6 +2,7 @@ import { NEED_CATEGORY_SHORT, type NeedCardView, type Page } from '@matchima/sha
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { AutoForm } from '@/components/needs/auto-form';
 import { FilterFields } from '@/components/needs/filter-form';
 import { FilterSheet } from '@/components/needs/filter-sheet';
 import { SortSelect } from '@/components/needs/sort-select';
@@ -114,14 +115,17 @@ export default async function NeedsPage({
 
         <div className="flex flex-wrap items-start gap-8">
           <aside className="hidden max-w-[280px] flex-[1_1_240px] lg:block">
-            <form action="/giving/needs" className="flex flex-col gap-5">
-              <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5">
-                <FilterFields f={f} provinces={provinces} idPrefix="d" />
-              </div>
-              <button className="min-h-control rounded-md bg-kasaya-deep font-semibold text-surface">
-                {th.needs.apply}
-              </button>
-            </form>
+            <AutoForm
+              action="/giving/needs"
+              className="flex flex-col gap-4"
+              button={
+                <button className="min-h-control rounded-md bg-kasaya-deep font-semibold text-surface">
+                  {th.needs.apply}
+                </button>
+              }
+            >
+              <FilterFields f={f} provinces={provinces} idPrefix="d" cards />
+            </AutoForm>
           </aside>
           <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
             {list.items.length ? (
