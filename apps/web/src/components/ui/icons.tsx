@@ -158,3 +158,25 @@ export const IconCheck = ({ className, size }: P) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
+export const IconPill = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <rect x="3.5" y="9" width="17" height="6" rx="3" transform="rotate(-45 12 12)" />
+    <path d="M9.5 9.5l5 5" />
+  </svg>
+);
+export const IconBolt = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" />
+  </svg>
+);
+export const IconBox = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z" />
+    <path d="M3.5 7.5L12 12l8.5-4.5M12 12v9" />
+  </svg>
+);
+export const IconTemple = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M12 2.5v3M5 10l7-4.5 7 4.5M3.5 10h17M6 10v9M18 10v9M10 19v-5h4v5M3 19.5h18" />
+  </svg>
+);

@@ -4,12 +4,20 @@ import Link from 'next/link';
 import { LiffFrame } from '@/components/liff/frame';
 import { LiffNav } from '@/components/liff/liff-nav';
 import { NeedCard } from '@/components/need/need-card';
+import { IconBolt, IconBox, IconPill, IconTemple } from '@/components/ui/icons';
 import { th } from '@/i18n/th';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
 export const metadata: Metadata = { title: th.liff.merit.title };
 export const dynamic = 'force-dynamic';
+
+const CAT_ICON: Record<NeedCategory, React.ReactNode> = {
+  MEDICAL: <IconPill />,
+  UTILITIES: <IconBolt />,
+  SUPPLIES: <IconBox />,
+  OTHER: <IconTemple />,
+};
 
 /** UI-L1-Merit: pick a category → open Needs by urgency. The old disabled future-feature tiles are removed (work order §3: hide). */
 export default async function MeritPage({
@@ -36,10 +44,16 @@ export default async function MeritPage({
             href={`/liff/merit?category=${c}`}
             aria-current={c === cat ? 'true' : undefined}
             className={cn(
-              'flex min-h-[104px] flex-col gap-1 rounded-lg border bg-surface p-[14px] text-ink no-underline hover:text-ink',
+              'flex min-h-[176px] flex-col gap-1 rounded-lg border bg-surface p-[14px] text-ink no-underline hover:text-ink',
               c === cat ? 'border-2 border-kasaya-deep' : 'border-line',
             )}
           >
+            <span
+              aria-hidden="true"
+              className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-sand text-kasaya-deep"
+            >
+              {CAT_ICON[c]}
+            </span>
             <b className="text-[16px]">{t.cats[c][0]}</b>
             <span className="text-[13px] text-ink-muted">{t.cats[c][1]}</span>
             <span className="mt-auto text-[13px] font-semibold text-kasaya-deep">
