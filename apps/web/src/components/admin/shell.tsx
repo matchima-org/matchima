@@ -143,6 +143,20 @@ export function RowLink({
   );
 }
 
+/** Status pill in admin tables (board: เผยแพร่ / ซ่อน). */
+export function Pill({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex min-h-[28px] items-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold',
+        on ? 'bg-bodhi/15 text-bodhi' : 'bg-surface-subtle text-ink-muted',
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section

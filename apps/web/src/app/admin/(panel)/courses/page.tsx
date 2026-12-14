@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AdminShell, Table } from '@/components/admin/shell';
+import { AdminShell, Pill, Table } from '@/components/admin/shell';
 import { adminLearn } from '@/i18n/th-admin-learn';
 import { requireAdmin } from '@/lib/admin';
 import { TRACKS } from '@/lib/learning';
@@ -25,7 +25,9 @@ export default async function Courses() {
                 {t.lessons(l.subjects.reduce((n, s) => n + s.lessons.length, 0))}
               </td>
               <td className="px-3 py-2">{t.noCites}</td>
-              <td className="px-3 py-2">{t.template}</td>
+              <td className="px-3 py-2">
+                <Pill on={false}>{t.template}</Pill>
+              </td>
             </tr>
           )),
         )}

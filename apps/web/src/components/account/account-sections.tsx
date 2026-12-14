@@ -153,7 +153,7 @@ export function DataCard({ a }: { a: AccountView }) {
             type="button"
             disabled={busy}
             onClick={() => void run(() => bff('/me/requests', { json: { kind: k } }))}
-            className={ghost}
+            className={`min-h-touch px-1 text-[15px] font-semibold underline disabled:opacity-60 ${k === 'DELETE' ? 'text-alert' : 'text-kasaya-deep'}`}
           >
             {cta}
           </button>

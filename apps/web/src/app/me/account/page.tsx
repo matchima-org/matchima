@@ -25,43 +25,45 @@ export default async function Account() {
   const sangha = a.roles.some((r) => r !== 'DONOR' && r !== 'VERIFIER');
   return (
     <Shell next="/me/account">
-      <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5 px-5 py-10 md:px-6 lg:py-14">
+      <div className="wrap flex flex-col gap-5 py-10 lg:py-14">
         <MeTabs />
         <h1 className="text-[28px] leading-[1.35]">{t.title}</h1>
-        <ProfileCard a={a} />
-        <NotifyCard a={a} />
-        <section
-          aria-labelledby="roles"
-          className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 md:p-5"
-        >
-          <h2 id="roles" className="font-sans text-[18px] font-semibold">
-            {t.rolesTitle}
-          </h2>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <div>
-              <b>{t.lay[0]}</b>
-              <p className="text-[14px] text-ink-muted">{t.lay[1]}</p>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <ProfileCard a={a} />
+          <NotifyCard a={a} />
+          <section
+            aria-labelledby="roles"
+            className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 md:p-5"
+          >
+            <h2 id="roles" className="font-sans text-[18px] font-semibold">
+              {t.rolesTitle}
+            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+              <div>
+                <b>{t.lay[0]}</b>
+                <p className="text-[14px] text-ink-muted">{t.lay[1]}</p>
+              </div>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <b>{t.sangha[0]}</b>
-              <p className="text-[14px] text-ink-muted">{t.sangha[1]}</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <b>{t.sangha[0]}</b>
+                <p className="text-[14px] text-ink-muted">{t.sangha[1]}</p>
+              </div>
+              {sangha ? (
+                <span className="text-[14px] font-semibold text-bodhi">{t.sanghaActive}</span>
+              ) : (
+                <Link
+                  href="/liff/role"
+                  className="inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-4 text-[14px] font-semibold text-ink no-underline hover:text-ink"
+                >
+                  {t.askRole}
+                </Link>
+              )}
             </div>
-            {sangha ? (
-              <span className="text-[14px] font-semibold text-bodhi">{t.sanghaActive}</span>
-            ) : (
-              <Link
-                href="/liff/role"
-                className="inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-4 text-[14px] font-semibold text-ink no-underline hover:text-ink"
-              >
-                {t.askRole}
-              </Link>
-            )}
+          </section>
+          <div id="data">
+            <DataCard a={a} />
           </div>
-        </section>
-        <div id="data">
-          <DataCard a={a} />
         </div>
         <div>
           <LogoutButton />

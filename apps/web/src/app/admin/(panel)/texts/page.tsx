@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AdminShell, Table } from '@/components/admin/shell';
+import { AdminShell, Pill, Table } from '@/components/admin/shell';
 import { adminLearn } from '@/i18n/th-admin-learn';
 import { requireAdmin } from '@/lib/admin';
 import { corpus } from '@/lib/corpus';
@@ -16,7 +16,7 @@ export default async function Texts() {
     <AdminShell active="texts" me={me}>
       <h1 className="text-[28px]">{t.title}</h1>
       <p className="text-ink-muted">{t.lead}</p>
-      <p role="status" className="rounded-md border border-alert/50 bg-surface p-4 font-semibold">
+      <p role="status" className="rounded-[12px] bg-alert/10 px-4 py-3 font-semibold text-alert">
         {t.locked}
       </p>
       {r.ok ? (
@@ -32,7 +32,9 @@ export default async function Texts() {
               <td className="px-3 py-2">arnon.online</td>
               <td className="px-3 py-2">{t.level(e.rightsLevel)}</td>
               <td className="px-3 py-2">{e.license}</td>
-              <td className="px-3 py-2">{e.rightsLevel === 3 ? t.open : t.closed}</td>
+              <td className="px-3 py-2">
+                <Pill on={e.rightsLevel === 3}>{e.rightsLevel === 3 ? t.open : t.closed}</Pill>
+              </td>
             </tr>
           ))}
         </Table>
