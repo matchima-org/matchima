@@ -92,7 +92,7 @@ export default async function MyGiving({
               )}
             >
               <span className="text-[13px] text-ink-muted">{label}</span>
-              <span className="text-[20px] font-semibold md:text-[24px]">{value}</span>
+              <span className="text-[20px] font-semibold md:text-[28px]">{value}</span>
             </div>
           ))}
         </div>

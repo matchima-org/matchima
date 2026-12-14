@@ -128,12 +128,12 @@ export default async function NeedPage({ params }: Props) {
         src={n.photos[0] ?? null}
         alt={n.title}
         label={`${th.card.photo}${n.photos.length > 1 ? ` · 1/${n.photos.length}` : ''}`}
-        className="h-[220px] lg:hidden"
+        className="h-[244px] lg:hidden"
         sizes="100vw"
       />
       <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-5 pb-[120px] pt-[18px] lg:pb-[72px] lg:pt-7">
         <nav aria-label="breadcrumb" className="hidden text-[14px] text-ink-muted lg:block">
-          <Link href="/" className="text-ink-muted">
+          <Link href="/giving" className="text-ink-muted">
             หน้าแรก
           </Link>{' '}
           /{' '}

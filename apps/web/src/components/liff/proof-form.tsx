@@ -5,7 +5,7 @@ import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { Field, Input } from '../ui/field';
 import { FilePick } from './file-pick';
-import { Notice, primaryCls } from './frame';
+import { Notice, primaryCls, StickyBar } from './frame';
 
 const t = th.liff.proof;
 
@@ -106,10 +106,12 @@ export function ProofForm({
         />
       </Field>
       <Notice>{t.final}</Notice>
-      {error && <Notice tone="alert">{error}</Notice>}
-      <button type="submit" disabled={!ready || busy} className={primaryCls}>
-        {t.send}
-      </button>
+      <StickyBar>
+        {error && <Notice tone="alert">{error}</Notice>}
+        <button type="submit" disabled={!ready || busy} className={primaryCls}>
+          {t.send}
+        </button>
+      </StickyBar>
     </form>
   );
 }

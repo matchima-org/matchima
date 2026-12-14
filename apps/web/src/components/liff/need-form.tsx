@@ -11,7 +11,7 @@ import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { Field, Input, Select } from '../ui/field';
 import { FilePick } from './file-pick';
-import { Notice, primaryCls } from './frame';
+import { Notice, primaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
 
 const t = th.liff.newNeed;
@@ -167,10 +167,12 @@ export function NeedForm({
         <b>{t.account}</b>
         {account}
       </div>
-      {error && <Notice tone="alert">{error}</Notice>}
-      <button type="submit" disabled={!ready || busy} className={primaryCls}>
-        {t.send}
-      </button>
+      <StickyBar>
+        {error && <Notice tone="alert">{error}</Notice>}
+        <button type="submit" disabled={!ready || busy} className={primaryCls}>
+          {t.send}
+        </button>
+      </StickyBar>
     </form>
   );
 }

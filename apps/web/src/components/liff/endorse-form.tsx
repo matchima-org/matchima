@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { Checkbox, Field } from '../ui/field';
-import { Notice, primaryCls, secondaryCls } from './frame';
+import { Notice, primaryCls, secondaryCls, StickyBar } from './frame';
 
 const t = th.liff.endorse;
 /** Version of the endorsement statement shown; the final wording is pending the monk advisor (DECISIONS_PENDING P6-4). */
@@ -42,45 +42,47 @@ export function EndorseForm({ needId }: { needId: string }) {
         onChange={(e) => setConfirm(e.target.checked)}
       />
       <span className="text-[13px] text-ink-muted">{t.statementNote}</span>
-      {error && <Notice tone="alert">{error}</Notice>}
-      <button
-        type="button"
-        disabled={!confirm || busy}
-        onClick={() => decide('ENDORSE')}
-        className={primaryCls}
-      >
-        {t.endorse}
-      </button>
-      {mode ? (
-        <div className="flex flex-col gap-2">
-          <Field label={t.note}>
-            <textarea
-              rows={3}
-              value={note}
-              maxLength={500}
-              onChange={(e) => setNote(e.target.value)}
-              className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
-            />
-          </Field>
-          <button
-            type="button"
-            disabled={!note.trim() || busy}
-            onClick={() => decide(mode)}
-            className={secondaryCls}
-          >
-            {mode === 'RETURN' ? t.ret : t.decline}
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setMode('RETURN')} className={secondaryCls}>
-            {t.ret}
-          </button>
-          <button type="button" onClick={() => setMode('DECLINE')} className={secondaryCls}>
-            {t.decline}
-          </button>
-        </div>
-      )}
+      <StickyBar>
+        {error && <Notice tone="alert">{error}</Notice>}
+        <button
+          type="button"
+          disabled={!confirm || busy}
+          onClick={() => decide('ENDORSE')}
+          className={primaryCls}
+        >
+          {t.endorse}
+        </button>
+        {mode ? (
+          <div className="flex flex-col gap-2">
+            <Field label={t.note}>
+              <textarea
+                rows={3}
+                value={note}
+                maxLength={500}
+                onChange={(e) => setNote(e.target.value)}
+                className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
+              />
+            </Field>
+            <button
+              type="button"
+              disabled={!note.trim() || busy}
+              onClick={() => decide(mode)}
+              className={secondaryCls}
+            >
+              {mode === 'RETURN' ? t.ret : t.decline}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setMode('RETURN')} className={secondaryCls}>
+              {t.ret}
+            </button>
+            <button type="button" onClick={() => setMode('DECLINE')} className={secondaryCls}>
+              {t.decline}
+            </button>
+          </div>
+        )}
+      </StickyBar>
     </div>
   );
 }

@@ -3,7 +3,7 @@
  * Vinaya rule: monk-facing wording never asks for money ("ขอเงิน"): use "แจ้งความต้องการ", "ปัจจัยเข้าบัญชีวัด".
  */
 export const liff = {
-  welcome: 'ยินดีต้อนรับสู่ Matchima',
+  welcome: 'ยินดีต้อนรับสู่ Matchima.org',
   tagline: 'มัชฌิมา · การเกื้อกูลกันด้วยศรัทธา',
   roleTitle: 'ท่านใช้งานในฐานะ',
   lay: ['ญาติโยม', 'ร่วมบุญตามที่วัดขาดแคลน และติดตามผล'],

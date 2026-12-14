@@ -7,6 +7,7 @@ import { Step } from '@/components/site/step';
 import { IconFlag } from '@/components/ui/icons';
 import { th } from '@/i18n/th';
 import { api } from '@/lib/api';
+import { baht } from '@/lib/format';
 
 export const metadata: Metadata = {
   title: th.about.eyebrow,
@@ -33,15 +34,18 @@ export default async function AboutPage() {
         </div>
       </section>
       <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-10 pb-[72px] pt-8 lg:gap-14 lg:pt-14">
-        <section aria-label={th.about.numbers} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Num v={`${s.verifiedTemples}`} k="วัดผ่านการตรวจสอบ" />
-          <Num v={`${s.closedWithProof}`} k="ส่งมอบพร้อมหลักฐานแล้ว" />
-          <Num
-            v={s.onTimeProofPercent === null ? '–' : `${s.onTimeProofPercent}%`}
-            k="ส่งหลักฐานตรงเวลา"
-          />
-          <Num v={`${s.platformHeldSatang} บาท`} k="เงินที่ผ่านบัญชีแพลตฟอร์ม" />
-        </section>
+        {/* hidden until a temple is verified: no zeros shown as results */}
+        {s.verifiedTemples > 0 && (
+          <section aria-label={th.about.numbers} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Num v={`${s.verifiedTemples}`} k="วัดผ่านการตรวจสอบ" />
+            <Num v={`${s.closedWithProof}`} k="ส่งมอบพร้อมหลักฐานแล้ว" />
+            <Num
+              v={s.onTimeProofPercent === null ? '–' : `${s.onTimeProofPercent}%`}
+              k="ส่งหลักฐานตรงเวลา"
+            />
+            <Num v={`${baht(s.platformHeldSatang)} บาท`} k="เงินที่ผ่านบัญชีแพลตฟอร์ม" />
+          </section>
+        )}
         <section className="flex flex-col gap-5">
           <h2 className="text-[24px] lg:text-[30px]">{th.about.how}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">

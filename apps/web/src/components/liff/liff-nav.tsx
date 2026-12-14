@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { IconHeart, IconHome, IconList, IconShield } from '../ui/icons';
 
 const items = [
-  { href: '/', label: th.liff.nav.home, Icon: IconHome },
+  { href: '/giving', label: th.liff.nav.home, Icon: IconHome },
   { href: '/liff/merit', label: th.liff.nav.merit, Icon: IconHeart },
   { href: '/me/giving', label: th.liff.nav.mine, Icon: IconList },
   { href: '/giving/transparency', label: th.liff.nav.about, Icon: IconShield },

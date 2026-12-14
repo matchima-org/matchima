@@ -16,6 +16,7 @@ import { IconSearch } from '@/components/ui/icons';
 import { Mark } from '@/components/ui/logo';
 import { th } from '@/i18n/th';
 import { api } from '@/lib/api';
+import { baht } from '@/lib/format';
 import { LINE_OA_URL } from '@/lib/env';
 import { filtersToSearch, parseFilters } from '@/lib/needs-query';
 
@@ -100,21 +101,23 @@ export default async function Home({
         </form>
       </div>
 
-      {/* Platform numbers */}
-      <section
-        aria-label="ตัวเลขของแพลตฟอร์ม"
-        className="hidden border-b border-line bg-surface lg:block"
-      >
-        <div className="wrap max-md:px-4 grid grid-cols-4 gap-6 py-7">
-          <Stat value={`${stats.verifiedTemples} วัด`} label={th.home.stats.temples} />
-          <Stat value={`${stats.closedWithProof} รายการ`} label={th.home.stats.closed} />
-          <Stat
-            value={stats.onTimeProofPercent === null ? '–' : `${stats.onTimeProofPercent}%`}
-            label={th.home.stats.onTime}
-          />
-          <Stat value={`${stats.platformHeldSatang} บาท`} label={th.home.stats.held} />
-        </div>
-      </section>
+      {/* Platform numbers: hidden until a temple is verified, so the page never shows zeros as results */}
+      {stats.verifiedTemples > 0 && (
+        <section
+          aria-label="ตัวเลขของแพลตฟอร์ม"
+          className="hidden border-b border-line bg-surface lg:block"
+        >
+          <div className="wrap max-md:px-4 grid grid-cols-4 gap-6 py-7">
+            <Stat value={`${stats.verifiedTemples} วัด`} label={th.home.stats.temples} />
+            <Stat value={`${stats.closedWithProof} รายการ`} label={th.home.stats.closed} />
+            <Stat
+              value={stats.onTimeProofPercent === null ? '–' : `${stats.onTimeProofPercent}%`}
+              label={th.home.stats.onTime}
+            />
+            <Stat value={`${baht(stats.platformHeldSatang)} บาท`} label={th.home.stats.held} />
+          </div>
+        </section>
+      )}
 
       {/* Closing soon */}
       <section className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-4 pb-6 lg:gap-7 lg:pt-[72px]">

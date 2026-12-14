@@ -6,7 +6,7 @@ import {
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Card, LiffFrame, Notice, primaryCls, secondaryCls } from '@/components/liff/frame';
+import { Card, LiffFrame, Notice, primaryCls } from '@/components/liff/frame';
 import { LiffLogin } from '@/components/liff/liff-login';
 import { Badge } from '@/components/ui/badge';
 import { Chip } from '@/components/ui/chip';
@@ -62,8 +62,8 @@ export default async function TempleHome({
       </div>
       {blocked && <Notice tone="alert">{t.blocked}</Notice>}
       {isSteward && todo.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-lg border-2 border-kasaya-deep bg-surface p-[14px]">
-          <b>{t.todo(todo.length)}</b>
+        <div className="flex flex-col gap-2 rounded-lg border-2 border-alert bg-surface p-[14px]">
+          <b className="text-alert">{t.todo(todo.length)}</b>
           {todo.map((n) => (
             <span key={n.id} className="text-[14px]">
               {t.todoLine(n.title, n.daysLeft)}
@@ -80,7 +80,7 @@ export default async function TempleHome({
         </Link>
       )}
       {!isAbbot && !blocked && profile.status === 'VERIFIED' && (
-        <Link href="/liff/temple/new" className={secondaryCls}>
+        <Link href="/liff/temple/new" className={primaryCls}>
           + {t.newNeed}
         </Link>
       )}

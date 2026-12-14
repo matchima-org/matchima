@@ -125,14 +125,16 @@ export default async function NeedsPage({
           </aside>
           <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
             {list.items.length ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] lg:gap-5">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 lg:gap-5">
                 {list.items.map((n) => (
                   <NeedCard key={n.id} need={n} />
                 ))}
               </div>
             ) : (
               <p className="rounded-lg border border-line bg-surface p-6 text-center text-ink-muted">
-                {th.needs.empty}
+                {f.q || f.category.length || f.province || f.taxDeductible || f.closingSoon
+                  ? th.needs.empty
+                  : th.needs.none}
               </p>
             )}
             {pages > 1 && <Pager f={f} pages={pages} withPage={withPage} />}
@@ -156,7 +158,7 @@ function Pager({
     (p) => Math.abs(p - f.page) <= 2 || p === 1 || p === pages,
   );
   const cell =
-    'flex min-h-touch min-w-touch items-center justify-center rounded-md px-3 no-underline';
+    'flex min-h-touch min-w-touch items-center justify-center rounded-[10px] px-3 no-underline';
   return (
     <>
       <nav aria-label={th.needs.pages} className="hidden justify-center gap-2 lg:flex">

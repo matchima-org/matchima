@@ -6,7 +6,7 @@ import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
 import { Checkbox, Field, Input } from '../ui/field';
 import { FilePick } from './file-pick';
-import { Notice, primaryCls, secondaryCls } from './frame';
+import { Notice, primaryCls, secondaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
 
 type Pos = 'MONK' | 'ABBOT' | 'NOVICE' | 'STEWARD';
@@ -243,10 +243,12 @@ export function VerifyForm({
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
           />
-          {error && <Notice tone="alert">{error}</Notice>}
-          <button type="submit" disabled={!ready || busy} className={primaryCls}>
-            {t.send}
-          </button>
+          <StickyBar>
+            {error && <Notice tone="alert">{error}</Notice>}
+            <button type="submit" disabled={!ready || busy} className={primaryCls}>
+              {t.send}
+            </button>
+          </StickyBar>
         </>
       )}
     </form>

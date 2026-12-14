@@ -6,7 +6,7 @@ import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { Field, Input } from '../ui/field';
 import { FilePick } from './file-pick';
-import { Notice, primaryCls } from './frame';
+import { Notice, primaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
 
 const t = th.liff.request;
@@ -140,10 +140,12 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
       </Field>
       <FilePick purpose="NEED_PHOTO" title={t.photo} multiple onChange={setPhotos} />
       {kind === 5 && <Notice>{t.medicalNote}</Notice>}
-      {error && <Notice tone="alert">{error}</Notice>}
-      <button type="submit" disabled={!ready || busy} className={primaryCls}>
-        {t.send}
-      </button>
+      <StickyBar>
+        {error && <Notice tone="alert">{error}</Notice>}
+        <button type="submit" disabled={!ready || busy} className={primaryCls}>
+          {t.send}
+        </button>
+      </StickyBar>
     </form>
   );
 }

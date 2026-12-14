@@ -59,7 +59,7 @@ export function AmountPicker({
               pick(c.v);
             }}
             className={cn(
-              'min-h-control rounded-md font-semibold',
+              'min-h-control rounded-full font-semibold',
               amount === c.v && !custom
                 ? 'border-2 border-kasaya-deep bg-ground text-kasaya-deep'
                 : 'border border-border bg-surface text-ink',

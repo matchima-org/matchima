@@ -89,3 +89,15 @@ export const primaryCls =
   'flex min-h-[52px] w-full items-center justify-center rounded-md bg-kasaya-deep px-4 text-[17px] font-semibold text-surface no-underline hover:text-surface disabled:bg-line disabled:text-ink-muted';
 export const secondaryCls =
   'flex min-h-control items-center justify-center rounded-md border border-border bg-surface px-4 text-[15px] font-semibold text-ink no-underline hover:text-ink disabled:opacity-60';
+
+/**
+ * Submit bar pinned to the bottom of the screen inside a form (UI-M0-Verify, UI-Mobile-MonkRequest,
+ * UI-T0-Onboard, UI-T2-NewNeed, UI-T3-Endorse, UI-T4-Proof). Stays inside the <form>, so the button still submits it.
+ */
+export function StickyBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 border-t border-line bg-surface px-4 pb-5 pt-3">
+      {children}
+    </div>
+  );
+}
