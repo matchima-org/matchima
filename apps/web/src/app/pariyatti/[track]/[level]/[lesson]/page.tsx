@@ -36,18 +36,34 @@ export default async function LessonPage({ params }: P) {
       title={lesson.title}
       lead={`${level.name} · ${t.readAll}`}
     >
-      <ol aria-label="ขั้นของบทเรียน" className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <ol aria-label="ขั้นของบทเรียน" className="flex items-start">
         {L.LESSON_STAGES.map((s, n) => (
-          <li key={s} className="rounded-md border border-line bg-surface px-3 py-2 text-[14px]">
-            <b>{L.thaiNumber(n + 1)}</b> {s}
+          <li key={s} className="relative flex flex-1 flex-col items-center gap-1 text-center">
+            {n > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-1/2 top-[18px] h-px w-full bg-line"
+              />
+            )}
+            <a
+              href={`#stage-${n + 1}`}
+              className="relative z-[1] flex h-9 w-9 items-center justify-center rounded-full border border-kasaya-deep bg-surface font-semibold text-kasaya-deep no-underline"
+            >
+              {L.thaiNumber(n + 1)}
+            </a>
+            <span className="px-1 text-[13px] leading-tight text-ink-muted md:text-[14px]">
+              {s}
+            </span>
           </li>
         ))}
       </ol>
       {L.LESSON_STAGES.map((s, n) => (
-        <Section key={s} id={`stage-${n + 1}`} title={t.stage(L.thaiNumber(n + 1), s)}>
-          <p className="font-reading text-reader">{learn.blank}</p>
-          {n === 0 && <CiteBox />}
-        </Section>
+        <div key={s} className="rounded-lg border border-line bg-surface p-5 md:p-6">
+          <Section id={`stage-${n + 1}`} title={t.stage(L.thaiNumber(n + 1), s)}>
+            <p className="font-reading text-reader">{learn.blank}</p>
+            {n === 0 && <CiteBox />}
+          </Section>
+        </div>
       ))}
       <nav aria-label="บทก่อนและถัดไป" className="flex flex-wrap justify-between gap-3">
         {prev ? (
@@ -58,8 +74,12 @@ export default async function LessonPage({ params }: P) {
           <span />
         )}
         {next && (
-          <Link href={`${base}/${subject.id}-${next.id}`} className="min-h-touch py-2">
-            {t.next} ›
+          <Link
+            href={`${base}/${subject.id}-${next.id}`}
+            className="flex min-w-[240px] flex-col rounded-lg border border-line bg-surface px-5 py-3 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+          >
+            <span className="text-[13px] text-ink-muted">{t.next} ›</span>
+            <b>{next.title}</b>
           </Link>
         )}
       </nav>
