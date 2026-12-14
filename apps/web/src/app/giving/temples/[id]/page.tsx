@@ -46,15 +46,15 @@ export default async function TemplePage({ params, searchParams }: Props) {
       next={`/giving/temples/${t.id}`}
     >
       <section className="bg-brand-maroon text-brand-cream">
-        <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-wrap items-center gap-6 py-6 lg:gap-8 lg:py-10">
+        <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-wrap items-center gap-4 py-6 lg:gap-8 lg:py-10">
           <Photo
             src={t.photoUrl}
             alt={t.name}
             label={th.temple.photo}
-            className="h-[120px] w-full rounded-lg border-none bg-brand-maroon text-brand-cream outline outline-1 outline-brand-cream/40 lg:h-[160px] lg:w-[220px]"
-            sizes="(min-width: 1024px) 220px, 100vw"
+            className="h-[88px] w-[88px] flex-none rounded-lg border-none bg-brand-maroon text-brand-cream outline outline-1 outline-brand-cream/40 lg:h-[184px] lg:w-[244px]"
+            sizes="(min-width: 1024px) 244px, 88px"
           />
-          <div className="flex flex-[1_1_420px] flex-col gap-[10px]">
+          <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-[10px] lg:flex-[1_1_420px]">
             {t.verifiedAt && (
               <span>
                 <Badge tone="verified">{th.temple.verified(thaiDate(t.verifiedAt))}</Badge>
