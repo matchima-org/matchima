@@ -14,6 +14,7 @@ export function LegalPage({
   const l = site.legal;
   return (
     <InfoPage
+      size="md"
       title={title}
       sub={l.updated}
       tocLabel={l.toc}

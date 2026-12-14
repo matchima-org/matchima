@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: c.title };
 /** /changelog (boards ChangelogDesktop · OnlineChangelog). Real entries start when the site opens. */
 export default function Changelog() {
   return (
-    <InfoPage title={c.title} sub={c.sub}>
+    <InfoPage plain title={c.title} sub={c.sub}>
       <ol className="flex flex-col gap-3">
         {[0, 1].map((i) => (
           <li key={i} className="rounded-[12px] border border-line bg-surface p-4">
