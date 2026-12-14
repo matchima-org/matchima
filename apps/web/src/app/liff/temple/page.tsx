@@ -54,11 +54,19 @@ export default async function TempleHome({
 
   return (
     <LiffFrame>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[22px]">{profile.name}</h1>
-        <span className="text-[14px] text-ink-muted">
-          {t.roleLine(positions[m.position], profile.status === 'VERIFIED')}
+      <div className="-mx-4 -mt-4 flex items-center gap-3 bg-maroon-deep px-4 py-5 text-brand-cream">
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-brand-cream text-[20px] font-bold text-maroon-raised"
+        >
+          {profile.name.replace(/^(วัด|สำนักสงฆ์|ที่พักสงฆ์)/, '').charAt(0) || profile.name.charAt(0)}
         </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-[22px] text-brand-cream">{profile.name}</h1>
+          <span className="text-[14px] text-brand-cream/85">
+            {t.roleLine(positions[m.position], profile.status === 'VERIFIED')}
+          </span>
+        </div>
       </div>
       {blocked && <Notice tone="alert">{t.blocked}</Notice>}
       {isSteward && todo.length > 0 && (

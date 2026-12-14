@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
-import { Notice, primaryCls, secondaryCls } from './frame';
+import { Notice, primaryCls } from './frame';
 import { Seg } from './seg';
 
 const t = th.liff.members;
@@ -102,7 +102,7 @@ export function MembersPanel({
             onChange={setInvitePos}
           />
           {code ? (
-            <>
+            <div className="flex flex-col gap-3 rounded-lg bg-maroon-deep p-4 text-brand-cream">
               <output
                 className="text-center text-[32px] font-semibold tracking-[0.3em]"
                 aria-label="รหัสเชิญ"
@@ -110,12 +110,12 @@ export function MembersPanel({
                 {code}
               </output>
               <a
-                className={secondaryCls}
+                className="flex min-h-touch items-center justify-center rounded-full bg-brand-cream font-semibold text-maroon-raised no-underline hover:text-maroon-raised"
                 href={`https://line.me/R/share?text=${encodeURIComponent(t.shareText(templeName, code))}`}
               >
                 {t.shareInvite}
               </a>
-            </>
+            </div>
           ) : (
             <button
               type="button"

@@ -31,18 +31,16 @@ export default async function ProofPage({ params }: { params: Promise<{ id: stri
   if (!n) notFound();
   return (
     <LiffFrame title={t.title(n.title)} back="/liff/temple">
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg border border-line bg-surface p-3">
+      <div className="grid grid-cols-3 divide-x divide-brand-cream/20 rounded-lg bg-maroon-deep py-3 text-center text-brand-cream">
+        <div className="px-2">
           <div className="text-[18px] font-semibold">{baht(n.raisedSatang)}</div>
-          <div className="text-[12px] text-ink-muted">{t.received}</div>
+          <div className="text-[12px] text-brand-cream/80">{t.received}</div>
         </div>
-        <div className="rounded-lg border border-line bg-surface p-3">
+        <div className="px-2">
           <div className="text-[18px] font-semibold">{n.donorCount}</div>
-          <div className="text-[12px] text-ink-muted">{t.donors}</div>
+          <div className="text-[12px] text-brand-cream/80">{t.donors}</div>
         </div>
-        <div
-          className={`rounded-lg border bg-surface p-3 ${n.proofOverdue ? 'border-alert text-alert' : 'border-line'}`}
-        >
+        <div className={`px-2 ${n.proofOverdue ? 'font-bold text-[#FFB4A8]' : ''}`}>
           <div className="text-[18px] font-semibold">{n.daysLeft ?? '–'}</div>
           <div className="text-[12px]">{t.due(n.daysLeft)}</div>
         </div>

@@ -82,16 +82,17 @@ export default async function MyGiving({
       <div className="wrap max-md:px-4 flex flex-col gap-5 py-6 lg:py-10">
         <h1 className="text-[26px] leading-[1.35] lg:text-[32px]">{th.mine.me}</h1>
         <MeTabs />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <div className="grid grid-cols-2 gap-3 max-md:rounded-lg max-md:bg-maroon-deep max-md:p-4 max-md:text-brand-cream md:grid-cols-3 md:gap-4">
           {stats.map(([label, value], n) => (
             <div
               key={label}
               className={cn(
-                'flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 md:p-5',
-                n === 2 && 'col-span-2 md:col-span-1',
+                'flex flex-col gap-1 md:rounded-lg md:border md:border-line md:bg-surface md:p-5',
+                n === 2 &&
+                  'col-span-2 max-md:border-t max-md:border-brand-cream/20 max-md:pt-3 md:col-span-1',
               )}
             >
-              <span className="text-[13px] text-ink-muted">{label}</span>
+              <span className="text-[13px] text-brand-cream/80 md:text-ink-muted">{label}</span>
               <span className="text-[20px] font-semibold md:text-[28px]">{value}</span>
             </div>
           ))}
