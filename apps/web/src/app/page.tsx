@@ -30,7 +30,7 @@ export default function Home() {
           aria-hidden
           className="absolute inset-0 bg-[linear-gradient(115deg,var(--maroon-deep)_45%,var(--kasaya-warm)_140%)]"
         />
-        <Rings className="absolute -right-40 -top-24 h-[520px] w-[520px] opacity-90 md:-right-24 md:-top-20 lg:right-[-60px] lg:top-[-40px]" />
+        <Rings className="absolute -right-56 top-1/2 h-[460px] w-[460px] -translate-y-1/2 opacity-35 md:-right-24 md:opacity-90 lg:-right-10 lg:opacity-100" />
         <div className="wrap relative flex flex-col gap-5 py-14 md:py-20 lg:py-28">
           <span className="text-[13px] font-semibold text-brand-cream">● {h.eyebrow}</span>
           <h1 className="font-serif text-[34px] leading-[1.12] text-surface md:text-[44px] lg:text-[56px]">
@@ -79,9 +79,12 @@ export default function Home() {
                 <Link
                   key={p.key}
                   href={p.href}
-                  className="group relative flex min-h-[260px] flex-col justify-end gap-2 overflow-hidden rounded-[20px] bg-maroon-card p-6 text-surface no-underline hover:text-surface"
+                  className="group relative flex min-h-[300px] flex-col md:min-h-[260px] justify-end gap-2 overflow-hidden rounded-[20px] bg-maroon-card p-6 text-surface no-underline hover:text-surface"
                 >
-                  <Rings size={220} className="absolute -right-10 -top-16 opacity-80" />
+                  <Rings
+                    size={340}
+                    className="absolute -right-20 -top-24 opacity-80 md:-right-10 md:-top-16 md:h-[220px] md:w-[220px]"
+                  />
                   <span className="relative flex h-10 w-10 items-center justify-center rounded-[10px] bg-surface/15 text-brand-cream">
                     <Icon size={22} />
                   </span>
@@ -126,7 +129,7 @@ export default function Home() {
             </ul>
             <p className="text-[12px] text-cream-soft">{h.askNote}</p>
           </div>
-          <div className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-6 md:p-8">
+          <div className="flex flex-col gap-4 rounded-[20px] bg-surface p-6 shadow-[0_8px_28px_rgba(46,22,27,0.08)] md:p-8">
             <span className="inline-flex items-center gap-1 self-start rounded-full bg-sand px-2 py-[2px] text-[12px] font-semibold text-kasaya-deep">
               <IconClock size={14} /> {h.timerTag}
             </span>
@@ -141,7 +144,7 @@ export default function Home() {
 
         {/* Sources + giving bands */}
         <section className="flex flex-col gap-3">
-          <div className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4 rounded-[20px] bg-surface px-6 py-6 shadow-[0_8px_28px_rgba(46,22,27,0.08)] md:flex-row md:items-center md:justify-between md:px-8">
             <div>
               <h2 className="font-serif text-[20px]">{h.sourcesTitle}</h2>
               <p className="mt-1 text-[14px] text-ink-muted">{h.sourcesBody}</p>
@@ -153,7 +156,7 @@ export default function Home() {
               {h.sourcesCta}
             </Link>
           </div>
-          <div className="flex flex-col gap-3 rounded-[20px] bg-sand p-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-3 rounded-[20px] bg-sand px-6 py-6 md:flex-row md:items-center md:justify-between md:px-8">
             <div>
               <h2 className="font-sans text-[17px] font-semibold">{h.givingTitle}</h2>
               <p className="text-[13px] text-ink-muted">{h.givingBody}</p>
