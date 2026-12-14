@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { ReaderApp } from '@/components/knowledge/reader-app';
 import { SourcePanel } from '@/components/knowledge/source-panel';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
 import { Shell } from '@/components/site/shell';
+import { LoadingState } from '@/components/site/states';
 import { knowledge } from '@/i18n/th-knowledge';
-import { corpus, type Pitaka } from '@/lib/corpus';
+import { site } from '@/i18n/th-site';
+import { corpus, type Doc, type Pitaka } from '@/lib/corpus';
 import { isPreview } from '@/lib/site-mode';
 
 export const dynamic = 'force-dynamic';
@@ -38,23 +41,38 @@ export default async function Reader({ params }: { params: Promise<{ path: strin
         <CorpusUnavailable retry={here} />
       </Shell>
     );
-  const doc = r.value;
+  // The path is checked above, before anything streams, so an unknown path still answers 404. Only then does the
+  // reading room stream in behind the OnlineStateLoading skeleton while the contents tree is fetched.
+  return (
+    <Shell next={here} fab={false}>
+      <Suspense
+        fallback={
+          <div className="wrap">
+            <LoadingState label={site.states.loadingText} />
+          </div>
+        }
+      >
+        <Room doc={r.value} path={path} />
+      </Suspense>
+    </Shell>
+  );
+}
+
+async function Room({ doc, path }: { doc: Doc; path: string[] }) {
   const pitaka = path[0] as Pitaka;
   const tree = await corpus().tree(pitaka, path[1]);
   const pitakaName = knowledge.pitaka[pitaka]?.name;
   return (
-    <Shell next={here} fab={false}>
-      <ReaderApp
-        doc={doc}
-        tree={tree.ok ? tree.value : undefined}
-        pitakaName={pitakaName}
-        current={path.join('/')}
-        crumbs={[knowledge.tipitaka, ...(pitakaName ? [pitakaName] : []), ...doc.crumbs, doc.title]}
-        backHref="/knowledge/tipitaka"
-        cite={<SourcePanel doc={doc} />}
-        banner={<SampleBanner />}
-        canSignIn={!isPreview()}
-      />
-    </Shell>
+    <ReaderApp
+      doc={doc}
+      tree={tree.ok ? tree.value : undefined}
+      pitakaName={pitakaName}
+      current={path.join('/')}
+      crumbs={[knowledge.tipitaka, ...(pitakaName ? [pitakaName] : []), ...doc.crumbs, doc.title]}
+      backHref="/knowledge/tipitaka"
+      cite={<SourcePanel doc={doc} />}
+      banner={<SampleBanner />}
+      canSignIn={!isPreview()}
+    />
   );
 }

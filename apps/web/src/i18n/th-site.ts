@@ -164,6 +164,7 @@ export const site = {
     empty: { title: 'ยังไม่มีรายการ', body: 'ยังไม่ได้เก็บที่คั่น', cta: 'เริ่มอ่าน' },
     error: { title: 'เกิดข้อผิดพลาด', body: 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง', cta: 'ลองใหม่' },
     loading: 'กำลังโหลด',
+    loadingText: 'กำลังโหลดตัวบท',
   },
   about: {
     title: 'เกี่ยวกับ Matchima.org',
