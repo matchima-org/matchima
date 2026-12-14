@@ -14,8 +14,8 @@ export const dynamic = 'force-dynamic';
 const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
 const SPINE: Record<Pitaka, string> = {
   vinaya: 'bg-brand-cream',
-  sutta: 'bg-kasaya-warm',
-  abhidhamma: 'bg-kasaya-deep',
+  sutta: 'bg-kasaya',
+  abhidhamma: 'bg-maroon-raised',
 };
 const card =
   'flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
@@ -61,15 +61,18 @@ export default async function Knowledge() {
           </form>
         </div>
       </section>
-      <div className="wrap flex flex-col gap-12 py-10 lg:py-14">
+      <div className="wrap flex flex-col gap-14 py-10 lg:gap-[88px] lg:py-14">
         <SampleBanner />
         <section aria-labelledby="pitaka" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 id="pitaka" className="text-[26px]">
+              <h2
+                id="pitaka"
+                className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]"
+              >
                 {t.pitakaTitle}
               </h2>
-              <p className="text-ink-muted">{t.pitakaLead}</p>
+              <p className="mt-2 text-ink-muted">{t.pitakaLead}</p>
             </div>
             <Link href="/knowledge/tipitaka" className="font-semibold underline">
               {t.asTree} ›
@@ -97,10 +100,13 @@ export default async function Knowledge() {
           <section aria-labelledby="vols" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h2 id="vols" className="text-[26px]">
+                <h2
+                  id="vols"
+                  className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]"
+                >
                   {t.volumesTitle}
                 </h2>
-                <p className="text-ink-muted">{t.volumesLead}</p>
+                <p className="mt-2 text-ink-muted">{t.volumesLead}</p>
               </div>
               <Link href="/knowledge/tipitaka/volumes" className="font-semibold underline">
                 {t.tools.volumes![0]} ›
@@ -108,7 +114,7 @@ export default async function Knowledge() {
             </div>
             <ol
               data-testid="spines"
-              className="hidden h-[170px] items-end gap-[3px] border-b-4 border-kasaya-deep md:flex"
+              className="flex h-[96px] items-end gap-px border-b-4 border-kasaya-deep md:h-[170px] md:gap-[3px]"
             >
               {vols.value.map((v) => (
                 <li key={v.n} className="h-full flex-1">
@@ -116,26 +122,45 @@ export default async function Knowledge() {
                     href={`/knowledge/tipitaka/volumes#v${v.n}`}
                     aria-label={`${t.vol(thaiNum(v.n))} ${v.title}`}
                     className={cn(
-                      'flex h-full items-end justify-center rounded-t-[3px] pb-1 text-[11px] font-semibold text-ink no-underline',
+                      'flex h-full items-end justify-center rounded-t-[2px] pb-1 text-[11px] font-semibold text-ink no-underline md:rounded-t-[3px]',
                       SPINE[v.pitaka],
                       v.n % 2 ? 'h-[96%]' : 'h-full',
-                      v.pitaka !== 'vinaya' && 'text-surface hover:text-surface',
+                      v.pitaka === 'abhidhamma' && 'text-surface hover:text-surface',
                     )}
                   >
-                    {v.n === 1 || v.n % 5 === 0 ? thaiNum(v.n) : ''}
+                    <span className="hidden md:inline">
+                      {v.n === 1 || v.n === 9 || v.n === 34 || v.n % 5 === 0 ? thaiNum(v.n) : ''}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ol>
+            <div
+              aria-hidden="true"
+              className="flex gap-1 text-[12px] text-ink-muted md:gap-[3px] md:text-[13px]"
+            >
+              {PITAKAS.map((p) => {
+                const [a, b] = PITAKA_VOLUMES[p];
+                return (
+                  <span
+                    key={p}
+                    style={{ flexGrow: b - a + 1 }}
+                    className="basis-0 truncate border-t border-ink-muted/40 pt-1 text-center"
+                  >
+                    {t.explorer.short[p]} {thaiNum(a)}–{thaiNum(b)}
+                  </span>
+                );
+              })}
+            </div>
           </section>
         )}
         <section aria-labelledby="eds" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 id="eds" className="text-[26px]">
+              <h2 id="eds" className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]">
                 {t.editionsTitle}
               </h2>
-              <p className="text-ink-muted">{t.editionsLead}</p>
+              <p className="mt-2 text-ink-muted">{t.editionsLead}</p>
             </div>
             <Link href="/knowledge/sources" className="font-semibold underline">
               {t.allSources} ›
@@ -170,7 +195,7 @@ export default async function Knowledge() {
           </div>
         </section>
         <section aria-labelledby="tools" className="flex flex-col gap-4">
-          <h2 id="tools" className="text-[26px]">
+          <h2 id="tools" className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]">
             {t.toolsTitle}
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
