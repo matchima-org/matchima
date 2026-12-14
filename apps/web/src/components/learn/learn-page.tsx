@@ -29,7 +29,7 @@ export function LearnPage({
 }) {
   return (
     <Shell next={here}>
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 px-5 py-10 md:px-10 lg:py-14">
+      <div className="wrap flex flex-col gap-8 py-10 lg:py-14">
         <header className="flex flex-col gap-3">
           <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
             {crumbs.map(([label, href], i) => (

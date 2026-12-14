@@ -17,7 +17,7 @@ export async function CommentaryPage({ kind }: { kind: Commentary }) {
   const [name, lead] = t.commentary[kind];
   return (
     <Shell next={here}>
-      <div className="mx-auto flex max-w-[1000px] flex-col gap-6 px-5 py-10 md:px-10">
+      <div className="wrap flex flex-col gap-6 py-10">
         <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
           <Link href="/knowledge">{t.title}</Link> › {name}
         </nav>

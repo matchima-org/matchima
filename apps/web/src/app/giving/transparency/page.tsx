@@ -32,7 +32,7 @@ export default async function AboutPage() {
           </h1>
         </div>
       </section>
-      <div className="mx-auto flex max-w-content flex-col gap-10 px-4 pb-[72px] pt-8 sm:max-w-tablet lg:max-w-content lg:gap-14 lg:px-6 lg:pt-14">
+      <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-10 pb-[72px] pt-8 lg:gap-14 lg:pt-14">
         <section aria-label={th.about.numbers} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Num v={`${s.verifiedTemples}`} k="วัดผ่านการตรวจสอบ" />
           <Num v={`${s.closedWithProof}`} k="ส่งมอบพร้อมหลักฐานแล้ว" />

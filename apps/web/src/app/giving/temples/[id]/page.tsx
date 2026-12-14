@@ -46,7 +46,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
       next={`/giving/temples/${t.id}`}
     >
       <section className="bg-brand-maroon text-brand-cream">
-        <div className="mx-auto flex max-w-content flex-wrap items-center gap-6 px-4 py-6 sm:max-w-tablet lg:max-w-content lg:gap-8 lg:px-6 lg:py-10">
+        <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-wrap items-center gap-6 py-6 lg:gap-8 lg:py-10">
           <Photo
             src={t.photoUrl}
             alt={t.name}
@@ -68,7 +68,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
           <FollowButton templeId={t.id} signedIn={!!me} following={follows.includes(t.id)} />
         </div>
       </section>
-      <div className="mx-auto flex max-w-content flex-col gap-7 px-4 pb-[72px] pt-6 sm:max-w-tablet lg:max-w-content lg:px-6 lg:pt-8">
+      <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-7 pb-[72px] pt-6 lg:pt-8">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <Stat v={String(t.stats.closedCount)} k={th.temple.stats.closed} />
           <Stat

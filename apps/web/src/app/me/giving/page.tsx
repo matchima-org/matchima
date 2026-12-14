@@ -79,7 +79,7 @@ export default async function MyGiving({
 
   return (
     <Shell next="/me/giving">
-      <div className="mx-auto flex w-full max-w-[1152px] flex-col gap-5 px-4 py-6 md:px-6 lg:py-10">
+      <div className="wrap max-md:px-4 flex flex-col gap-5 py-6 lg:py-10">
         <h1 className="text-[26px] leading-[1.35] lg:text-[32px]">{th.mine.me}</h1>
         <MeTabs />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">

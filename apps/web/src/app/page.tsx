@@ -31,7 +31,7 @@ export default function Home() {
           className="absolute inset-0 bg-[linear-gradient(115deg,var(--maroon-deep)_45%,var(--kasaya-warm)_140%)]"
         />
         <Rings className="absolute -right-40 -top-24 h-[520px] w-[520px] opacity-90 md:-right-24 md:-top-20 lg:right-[-60px] lg:top-[-40px]" />
-        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 px-5 py-14 md:px-6 md:py-20 lg:py-28">
+        <div className="wrap relative flex flex-col gap-5 py-14 md:py-20 lg:py-28">
           <span className="text-[13px] font-semibold text-brand-cream">● {h.eyebrow}</span>
           <h1 className="font-serif text-[40px] leading-[1.25] text-surface md:text-[48px]">
             {h.title[0]}
@@ -63,7 +63,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 py-12 md:px-6 lg:gap-16 lg:py-16">
+      <div className="wrap flex flex-col gap-12 py-12 lg:gap-16 lg:py-16">
         {/* Three stages + หอไตร */}
         <section aria-labelledby="paths" className="flex flex-col gap-6">
           <div>

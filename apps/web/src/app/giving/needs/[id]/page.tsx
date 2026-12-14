@@ -131,7 +131,7 @@ export default async function NeedPage({ params }: Props) {
         className="h-[220px] lg:hidden"
         sizes="100vw"
       />
-      <div className="mx-auto flex max-w-content flex-col gap-5 px-4 pb-[120px] pt-[18px] sm:max-w-tablet lg:max-w-content lg:px-6 lg:pb-[72px] lg:pt-7">
+      <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-5 pb-[120px] pt-[18px] lg:pb-[72px] lg:pt-7">
         <nav aria-label="breadcrumb" className="hidden text-[14px] text-ink-muted lg:block">
           <Link href="/" className="text-ink-muted">
             หน้าแรก

@@ -26,7 +26,7 @@ export default async function Knowledge() {
   return (
     <Shell next="/knowledge">
       <section className="bg-brand-maroon text-cream-soft">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-5 py-10 md:px-10 lg:grid-cols-2 lg:py-14">
+        <div className="wrap grid gap-8 py-10 lg:grid-cols-2 lg:py-14">
           <div className="flex flex-col gap-4">
             <span className="text-[14px] font-semibold">{t.eyebrow}</span>
             <h1 className="text-[36px] leading-[1.3] text-ground md:text-[44px]">{t.title}</h1>
@@ -61,7 +61,7 @@ export default async function Knowledge() {
           </form>
         </div>
       </section>
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 py-10 md:px-10 lg:py-14">
+      <div className="wrap flex flex-col gap-12 py-10 lg:py-14">
         <SampleBanner />
         <section aria-labelledby="pitaka" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">

@@ -19,7 +19,7 @@ const config: Config = {
     fontSize: tokens.fontSize as unknown as NonNullable<Config['theme']>['fontSize'],
     extend: {
       spacing: tokens.spacing,
-      maxWidth: { content: '1200px', tablet: '720px', liff: '480px' },
+      maxWidth: { page: '1280px', content: '1200px', tablet: '720px', liff: '480px' },
       minHeight: { touch: '44px', control: tokens.spacing['12'] },
       minWidth: { touch: '44px' },
     },

@@ -20,7 +20,7 @@ export default async function Ai({ searchParams }: { searchParams: Promise<{ q?:
   const { left, limit } = await quota(member);
   return (
     <Shell next="/ai" fab={false}>
-      <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-5 py-10 md:px-10 lg:grid-cols-[260px_1fr]">
+      <div className="wrap grid gap-8 py-10 lg:grid-cols-[260px_1fr]">
         <aside className="flex flex-col gap-3 text-[14px] lg:border-r lg:border-line lg:pr-6">
           <Link
             href="/ai"

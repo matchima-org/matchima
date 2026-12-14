@@ -9,7 +9,7 @@ import { PLACEHOLDER, site } from '@/i18n/th-site';
 export function SiteFooter() {
   return (
     <footer data-testid="site-footer" className="mt-auto bg-brand-maroon text-cream-soft">
-      <div className="mx-auto max-w-[1280px] px-5 pb-7 pt-9 lg:px-10 lg:pb-8 lg:pt-14">
+      <div className="mx-auto max-w-[1280px] px-5 pb-[92px] pt-9 md:pb-7 lg:px-10 lg:pb-8 lg:pt-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-[1.25fr_repeat(6,minmax(0,1fr))] lg:gap-10">
           <div className="mb-4 sm:col-span-2 sm:mb-0 lg:col-span-1">
             <Link

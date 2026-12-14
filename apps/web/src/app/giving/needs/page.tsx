@@ -44,7 +44,7 @@ export default async function NeedsPage({
 
   return (
     <Shell sub={<GivingNav />} next={`/giving/needs${filtersToSearch(f)}`}>
-      <div className="mx-auto flex max-w-content flex-col gap-[14px] px-4 pb-[72px] pt-4 sm:max-w-tablet lg:max-w-content lg:gap-6 lg:px-6 lg:pt-10">
+      <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-[14px] pb-[72px] pt-4 lg:gap-6 lg:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-[2px] lg:gap-[6px]">
             <h1 className="text-[24px] lg:text-[36px]">{th.needs.title}</h1>

@@ -19,7 +19,7 @@ export function InfoPage({
 }) {
   return (
     <Shell>
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-5 py-10 md:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14 lg:py-16">
+      <div className="wrap grid grid-cols-1 gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14 lg:py-16">
         <article className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-col gap-2 border-b border-line pb-5">
             <h1 className="text-[32px] leading-[1.3] md:text-[36px]">{title}</h1>

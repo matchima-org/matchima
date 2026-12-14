@@ -32,3 +32,12 @@
     font-size: 16px;
   }
 }
+
+@layer components {
+  /* One page container for every route (boards: `.w` = max 1280, side padding clamp(20px,3vw,40px);
+     content edge at x=120 on a 1440 screen, same as the header and footer). */
+  .wrap {
+    @apply mx-auto w-full max-w-page;
+    padding-inline: clamp(20px, 3vw, 40px);
+  }
+}

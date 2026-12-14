@@ -20,7 +20,7 @@ export default async function Sources() {
     );
   return (
     <Shell next="/knowledge/sources">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-5 py-10 md:px-10">
+      <div className="wrap flex flex-col gap-6 py-10">
         <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
           <Link href="/knowledge">{t.title}</Link> › {t.sources.title}
         </nav>

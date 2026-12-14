@@ -12,7 +12,7 @@ export default function About() {
   return (
     <Shell>
       <section className="bg-maroon-deep text-surface">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-5 py-10 md:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20 lg:py-14">
+        <div className="wrap grid grid-cols-1 gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20 lg:py-14">
           <div className="flex flex-col gap-5">
             <h1 className="text-[34px] leading-[1.3] text-surface md:text-[40px]">{a.title}</h1>
             <p className="text-[18px] text-cream-soft">{a.sub}</p>

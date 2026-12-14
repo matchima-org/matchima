@@ -47,7 +47,7 @@ export default async function Home({
     <Shell sub={<GivingNav />}>
       {/* Hero — desktop */}
       <section className="hidden bg-brand-maroon text-brand-cream lg:block">
-        <div className="mx-auto flex max-w-content flex-wrap items-center gap-12 px-6 pb-24 pt-[88px]">
+        <div className="wrap max-md:px-4 flex flex-wrap items-center gap-12 pb-24 pt-[88px]">
           <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
             <span className="text-[14px] tracking-[0.08em] opacity-85">{th.home.eyebrow}</span>
             <h1 className="text-[52px] leading-[1.25] text-ground">
@@ -105,7 +105,7 @@ export default async function Home({
         aria-label="ตัวเลขของแพลตฟอร์ม"
         className="hidden border-b border-line bg-surface lg:block"
       >
-        <div className="mx-auto grid max-w-content grid-cols-4 gap-6 px-6 py-7">
+        <div className="wrap max-md:px-4 grid grid-cols-4 gap-6 py-7">
           <Stat value={`${stats.verifiedTemples} วัด`} label={th.home.stats.temples} />
           <Stat value={`${stats.closedWithProof} รายการ`} label={th.home.stats.closed} />
           <Stat
@@ -117,7 +117,7 @@ export default async function Home({
       </section>
 
       {/* Closing soon */}
-      <section className="mx-auto flex max-w-content flex-col gap-4 px-4 pb-6 sm:max-w-tablet lg:max-w-content lg:gap-7 lg:px-6 lg:pt-[72px]">
+      <section className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-4 pb-6 lg:gap-7 lg:pt-[72px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-[6px]">
             <h2 className="text-[20px] lg:text-[32px]">{th.home.closingTitle}</h2>
@@ -167,7 +167,7 @@ export default async function Home({
       </section>
 
       {/* Desktop-only explainer sections (UI-Web-Home) */}
-      <section className="mx-auto hidden max-w-content flex-col gap-8 px-6 py-[72px] lg:flex">
+      <section className="wrap max-md:px-4 hidden flex-col gap-8 py-[72px] lg:flex">
         <div className="flex max-w-[640px] flex-col gap-[6px]">
           <h2 className="text-[32px]">{th.home.stepsTitle}</h2>
           <span className="text-ink-muted">{th.home.stepsSub}</span>
@@ -179,7 +179,7 @@ export default async function Home({
         </div>
       </section>
       <section className="hidden border-y border-line bg-surface lg:block">
-        <div className="mx-auto flex max-w-content flex-wrap items-center gap-12 px-6 py-[72px]">
+        <div className="wrap max-md:px-4 flex flex-wrap items-center gap-12 py-[72px]">
           <div className="flex flex-[1_1_420px] flex-col gap-4">
             <h2 className="text-[32px]">{th.home.moneyTitle}</h2>
             <p className="text-[17px]">{th.home.moneyBody}</p>
@@ -207,7 +207,7 @@ export default async function Home({
           </div>
         </div>
       </section>
-      <section className="mx-auto hidden max-w-content px-6 py-[72px] lg:block">
+      <section className="wrap max-md:px-4 hidden py-[72px] lg:block">
         <div className="flex flex-wrap items-center justify-between gap-8 rounded-[20px] bg-brand-maroon p-12 text-brand-cream">
           <div className="flex max-w-[620px] flex-col gap-[10px]">
             <h2 className="text-[30px] text-ground">{th.home.templeTitle}</h2>

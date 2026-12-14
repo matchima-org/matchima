@@ -31,9 +31,9 @@ export function TopNav() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex items-center whitespace-nowrap px-2 text-[15px] font-semibold no-underline lg:px-[14px]',
+              'flex items-center whitespace-nowrap px-2 text-[15px] font-bold no-underline lg:px-[14px]',
               active
-                ? 'text-ink shadow-[inset_0_-2px_0_var(--kasaya-deep)]'
+                ? 'text-ink shadow-[inset_0_-3px_0_var(--kasaya-deep)]'
                 : 'text-ink-muted hover:text-ink',
             )}
           >
