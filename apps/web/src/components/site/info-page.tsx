@@ -16,11 +16,14 @@ export function InfoPage({
   tocLabel = 'สารบัญ',
   plain = false,
   size = 'lg',
+  heroExtra,
   children,
 }: {
   title: string;
   sub?: string;
   plain?: boolean;
+  /** Extra row inside the hero (legal pages: privacy / terms tabs). */
+  heroExtra?: React.ReactNode;
   size?: 'md' | 'lg';
   toc?: { id: string; label: string }[];
   tocLabel?: string;
@@ -28,7 +31,11 @@ export function InfoPage({
 }) {
   return (
     <Shell>
-      {!plain && <Hero title={title} lead={sub} size={size} />}
+      {!plain && (
+        <Hero title={title} lead={sub} size={size}>
+          {heroExtra}
+        </Hero>
+      )}
       <div
         className={cn(
           'wrap grid grid-cols-1 gap-8 py-10 lg:gap-14 lg:py-16',

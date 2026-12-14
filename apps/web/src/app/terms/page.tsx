@@ -6,5 +6,7 @@ export const metadata: Metadata = { title: site.legal.termsTitle };
 
 /** /terms — same layout as /privacy (board OnlineLegalDesktop); text waits for the lawyer. */
 export default function Terms() {
-  return <LegalPage title={site.legal.termsTitle} sections={site.legal.termsSections} />;
+  return (
+    <LegalPage current="terms" title={site.legal.termsTitle} sections={site.legal.termsSections} />
+  );
 }

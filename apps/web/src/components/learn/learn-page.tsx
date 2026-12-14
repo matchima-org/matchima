@@ -122,20 +122,30 @@ export function Section({
   id,
   title,
   lead,
+  more,
   children,
 }: {
   id: string;
   title: string;
   lead?: string;
+  /** Link at the right of the heading (boards: "อ่านฉบับเต็ม ›"). */
+  more?: { href: string; label: string };
   children: React.ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div>
-        <h2 id={id} className="text-[20px] md:text-[24px]">
-          {title}
-        </h2>
-        {lead && <p className="text-ink-muted">{lead}</p>}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-col gap-2">
+          <h2 id={id} className="text-[20px] md:text-[24px]">
+            {title}
+          </h2>
+          {lead && <p className="text-ink-muted">{lead}</p>}
+        </div>
+        {more && (
+          <Link href={more.href} className="text-[14px] font-semibold">
+            {more.label} ›
+          </Link>
+        )}
       </div>
       {children}
     </section>
@@ -155,11 +165,18 @@ export function CiteBox() {
   );
 }
 
-export function BlankSteps({ n }: { n: number }) {
+export function BlankSteps({ n, row = false }: { n: number; row?: boolean }) {
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className={row ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-5' : 'flex flex-col gap-3'}>
       {Array.from({ length: n }, (_, i) => (
-        <li key={i} className="flex gap-4 rounded-lg border border-line bg-surface p-4">
+        <li
+          key={i}
+          className={
+            row
+              ? 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-4'
+              : 'flex gap-4 rounded-lg border border-line bg-surface p-4'
+          }
+        >
           <span
             aria-hidden="true"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand font-semibold text-kasaya-deep"

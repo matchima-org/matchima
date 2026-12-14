@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { InfoPage } from './info-page';
 import { site } from '@/i18n/th-site';
 
@@ -5,8 +6,10 @@ import { site } from '@/i18n/th-site';
 export function LegalPage({
   title,
   sections,
+  current,
   children,
 }: {
+  current: 'privacy' | 'terms';
   title: string;
   sections: readonly (readonly [string, string])[];
   children?: React.ReactNode;
@@ -15,6 +18,29 @@ export function LegalPage({
   return (
     <InfoPage
       size="md"
+      heroExtra={
+        <nav aria-label={l.tabs} className="mt-2 flex flex-wrap gap-2">
+          {(
+            [
+              ['privacy', l.privacyTitle, '/privacy'],
+              ['terms', l.termsTitle, '/terms'],
+            ] as const
+          ).map(([k, label, href]) => (
+            <Link
+              key={k}
+              href={href}
+              aria-current={k === current ? 'page' : undefined}
+              className={
+                k === current
+                  ? 'flex min-h-touch items-center rounded-full bg-brand-cream px-4 font-bold text-maroon-raised no-underline hover:text-maroon-raised'
+                  : 'flex min-h-touch items-center rounded-full border border-surface/40 bg-surface/10 px-4 font-semibold text-surface no-underline hover:text-surface'
+              }
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      }
       title={title}
       sub={l.updated}
       tocLabel={l.toc}

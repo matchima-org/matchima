@@ -114,16 +114,21 @@ export function EmptyState({
   );
 }
 
-export function LoadingState() {
+/** Loading (OnlineStateLoading): label and a text-shaped skeleton in the page column. */
+export function LoadingState({ label = site.states.loading }: { label?: string }) {
   return (
     <section
       aria-busy="true"
       aria-live="polite"
-      className="mx-auto my-10 flex w-full max-w-[1200px] flex-col gap-4 rounded-lg border border-line bg-surface p-5"
+      className="mx-auto my-10 flex w-full max-w-[860px] flex-col gap-4"
     >
-      <b className="text-[15px]">{site.states.loading}</b>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="h-[18px] animate-pulse rounded-full bg-surface-subtle" />
+      <b className="text-[15px] text-ink-muted">{label}</b>
+      <span className="h-8 w-2/3 animate-pulse rounded-md bg-surface-subtle" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span
+          key={i}
+          className={`h-[18px] animate-pulse rounded-full bg-surface-subtle ${i % 3 === 2 ? 'w-4/5' : 'w-full'}`}
+        />
       ))}
     </section>
   );

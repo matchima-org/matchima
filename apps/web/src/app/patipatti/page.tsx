@@ -38,8 +38,12 @@ export default function Patipatti() {
       }
       asideLabel={t.timerTitle}
     >
-      <Section id="first" title={t.firstTitle}>
-        <BlankSteps n={5} />
+      <Section
+        id="first"
+        title={t.firstTitle}
+        more={{ href: '/patipatti/start', label: t.readFull }}
+      >
+        <BlankSteps n={5} row />
       </Section>
       <Section id="ways" title={t.waysTitle} lead={t.waysLead}>
         <div className="grid gap-4 md:grid-cols-2">
