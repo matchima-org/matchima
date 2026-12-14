@@ -174,8 +174,10 @@ export function GiveFlow({
             </section>
           ) : (
             <>
-              <div className="flex flex-col gap-[10px]">
-                <b className="text-[17px]">{th.give.amount}</b>
+              <div className="flex flex-col gap-[10px] rounded-[20px] border border-line bg-surface p-5 lg:p-6">
+                <h2 className="font-serif text-[20px] font-bold lg:text-[22px]">
+                  ๑. {th.give.amount}
+                </h2>
                 <AmountPicker
                   needId={need.id}
                   remaining={remaining}
@@ -208,9 +210,18 @@ export function GiveFlow({
                 <>
                   <section
                     ref={qrSection}
-                    className="flex flex-col items-center gap-[14px] rounded-[20px] bg-brand-maroon px-5 py-6 text-center text-brand-cream"
+                    aria-labelledby="give-transfer"
+                    className="flex flex-col items-center gap-[14px] rounded-[20px] bg-brand-maroon px-5 py-6 text-center text-brand-cream lg:grid lg:grid-cols-[200px_1fr] lg:items-center lg:gap-x-6 lg:p-6 lg:text-left"
                   >
-                    <span className="text-[13px] opacity-90">{th.give.direct(toFoundation)}</span>
+                    <h2
+                      id="give-transfer"
+                      className="font-serif text-[20px] font-bold text-ground lg:col-span-2 lg:text-[22px]"
+                    >
+                      ๒. {th.give.transferTitle(toFoundation)}
+                    </h2>
+                    <span className="text-[13px] opacity-90 lg:col-span-2">
+                      {th.give.direct(toFoundation)}
+                    </span>
                     {qr ? (
                       // eslint-disable-next-line @next/next/no-img-element -- data: URL generated in the browser
                       <img
@@ -218,44 +229,63 @@ export function GiveFlow({
                         alt={th.give.qrAlt(intent.receiver.accountName)}
                         width={220}
                         height={220}
-                        className="rounded-[12px] bg-surface p-2"
+                        className="rounded-[12px] bg-surface p-2 lg:h-[200px] lg:w-[200px]"
                       />
                     ) : (
-                      <div className="flex h-[220px] w-[220px] items-center justify-center rounded-[12px] bg-surface p-4 text-[13px] text-ink-muted">
+                      <div className="flex h-[220px] w-[220px] items-center justify-center rounded-[12px] bg-surface p-4 text-[13px] text-ink-muted lg:h-[200px] lg:w-[200px]">
                         {th.give.noQr}
                       </div>
                     )}
-                    <div className="flex flex-col">
-                      <b className="text-[18px] text-ground">{intent.receiver.accountName}</b>
-                      <span className="text-[14px]">
-                        {intent.receiver.bankName} · {baht(intent.amountSatang)} บาท
-                      </span>
-                      <span className="text-[14px]">
-                        {th.give.account} {intent.receiver.accountNumber}
-                      </span>
+                    <div className="flex flex-col gap-3 lg:items-start">
+                      <div className="flex flex-col">
+                        <b className="text-[18px] text-ground">{intent.receiver.accountName}</b>
+                        <span className="text-[14px]">
+                          {intent.receiver.bankName} · {baht(intent.amountSatang)} บาท
+                        </span>
+                        <span className="text-[14px]">
+                          {th.give.account} {intent.receiver.accountNumber}
+                        </span>
+                      </div>
+                      {qr && (
+                        <a
+                          href={qr}
+                          download={`matchima-qr-${need.id}.png`}
+                          className="inline-flex min-h-touch items-center rounded-md border border-brand-cream px-[18px] text-[14px] font-semibold text-brand-cream no-underline hover:text-brand-cream"
+                        >
+                          {th.give.saveQr}
+                        </a>
+                      )}
                     </div>
-                    {qr && (
-                      <a
-                        href={qr}
-                        download={`matchima-qr-${need.id}.png`}
-                        className="inline-flex min-h-touch items-center rounded-md border border-brand-cream px-[18px] text-[14px] font-semibold text-brand-cream no-underline hover:text-brand-cream"
-                      >
-                        {th.give.saveQr}
-                      </a>
-                    )}
                   </section>
                   {intent.taxDeductible && (
                     <div className="rounded-[12px] border border-line bg-surface px-[14px] py-3 text-[14px]">
                       <b className="text-kasaya-deep">{TAX_BADGE}</b> · {th.give.taxNote}
                     </div>
                   )}
-                  <div className="flex flex-col gap-[10px]">
-                    <b className="text-[17px]">{th.give.slip}</b>
+                  <div className="flex flex-col gap-[10px] rounded-[20px] border border-line bg-surface p-5 lg:p-6">
+                    <h2 className="font-serif text-[20px] font-bold lg:text-[22px]">
+                      ๓. {th.give.slip}
+                    </h2>
                     {signedIn ? (
-                      <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-lg border-2 border-dashed border-border bg-surface p-4 text-center text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
+                      <label
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const f = e.dataTransfer.files?.[0];
+                          if (f && /^image\/(jpeg|png|webp)$/.test(f.type)) setFile(f);
+                        }}
+                        className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-lg border-2 border-dashed border-border bg-surface p-4 text-center text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink"
+                      >
                         <IconUpload />
                         <span className="font-semibold">
-                          {file ? th.give.picked(file.name) : th.give.pick}
+                          {file ? (
+                            th.give.picked(file.name)
+                          ) : (
+                            <>
+                              <span className="lg:hidden">{th.give.pick}</span>
+                              <span className="hidden lg:inline">{th.give.drop}</span>
+                            </>
+                          )}
                         </span>
                         <span className="text-[13px] text-ink-muted">{th.give.pickHint}</span>
                         <input
