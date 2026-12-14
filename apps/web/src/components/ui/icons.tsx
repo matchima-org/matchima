@@ -133,3 +133,23 @@ export const IconXCircle = ({ className, size }: P) => (
     <path d="M9 9l6 6M15 9l-6 6" />
   </svg>
 );
+export const IconClose = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+);
+export const IconBookmark = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M6 4h12v16l-6-4-6 4z" />
+  </svg>
+);
+export const IconQuote = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M9 7H6a1 1 0 00-1 1v4h4v-1M19 7h-3a1 1 0 00-1 1v4h4v-1M9 12c0 3-1 4-3 5M19 12c0 3-1 4-3 5" />
+  </svg>
+);
+export const IconType = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16.5h4" />
+  </svg>
+);
