@@ -51,6 +51,14 @@ export async function CommentaryPage({ kind }: { kind: Commentary }) {
             {t.commentaryEmpty}
           </p>
         )}
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="font-sans text-[20px] font-semibold md:text-[24px]">
+            {t.commentaryList(name)}
+          </h2>
+          <Link href="/knowledge/sources" className="text-[14px] font-semibold">
+            {t.editionsLink} ›
+          </Link>
+        </div>
         {r.value.length > 0 && (
           <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
             {r.value.map((c) => (

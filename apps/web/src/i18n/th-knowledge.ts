@@ -72,7 +72,8 @@ export const knowledge = {
     permalink: 'อ้างอิงถาวร',
     copy: 'คัดลอก',
     copied: 'คัดลอกแล้ว',
-    external: 'ที่มาภายนอก เอกสารนี้ดึงจากคลังข้อมูลของ arnon.online ไม่ใช่คัมภีร์ในหอไตร',
+    externalLabel: 'ที่มาภายนอก',
+    external: 'เอกสารนี้ดึงจากคลังข้อมูลของ arnon.online ไม่ใช่คัมภีร์ในหอไตร',
     sizeLabel: 'ขนาดตัวอักษร',
     paraRange: (a: string, b: string) => `ข้อ ${a}–${b}`,
     back: 'กลับ',
@@ -153,6 +154,8 @@ export const knowledge = {
     readFirst: 'เปิดอ่านเรื่องแรก',
     ask: 'ถาม AI ในขอบเขตนี้',
   },
+  commentaryList: (name: string) => `${name}รายเล่ม`,
+  editionsLink: 'ดูฉบับและสิทธิ์',
   commentaryEyebrow: 'หอไตร · คัมภีร์อธิบาย',
   volumesMapLead: 'แตะเล่มเพื่อดูสารบัญในเล่ม และตำแหน่งในต้นไม้คัมภีร์',
   dict: {

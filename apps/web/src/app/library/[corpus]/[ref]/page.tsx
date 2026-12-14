@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ReaderText } from '@/components/knowledge/reader-text';
 import { SourcePanel } from '@/components/knowledge/source-panel';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
 import { Shell } from '@/components/site/shell';
@@ -31,25 +29,31 @@ export default async function Library({
   const doc = r.value;
   return (
     <Shell next={here}>
-      <article className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-5 py-8 md:px-10">
-        <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> › {doc.crumbs.join(' › ')} › {doc.title}
-        </nav>
-        <h1 className="text-[28px] leading-[1.35] md:text-[32px]">{doc.title}</h1>
-        <p
-          data-testid="external-note"
-          className="rounded-md border border-line bg-surface-subtle p-3 text-[14px]"
-        >
-          {t.reader.external}
-        </p>
-        <SampleBanner />
-        <ReaderText paragraphs={doc.paragraphs} />
-        <p className="text-[13px] text-ink-muted">
-          {doc.title} · {doc.source.edition.name} · {t.reader.corpusName} ·{' '}
-          {doc.source.edition.license}
-        </p>
-        <SourcePanel doc={doc} />
-      </article>
+      <div className="wrap grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:py-12">
+        <article className="flex min-w-0 flex-col gap-6">
+          <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
+            {[...doc.crumbs, doc.title].join(' › ')}
+          </nav>
+          <h1 className="text-[28px] leading-[1.35] md:text-[32px]">{doc.title}</h1>
+          <p
+            data-testid="external-note"
+            className="rounded-md border-l-4 border-kasaya bg-sand px-4 py-3 text-[14px]"
+          >
+            <b>{t.reader.externalLabel}</b> {t.reader.external}
+          </p>
+          <SampleBanner />
+          <div className="flex flex-col gap-4 text-[17px] leading-[1.8]">
+            {doc.paragraphs.map((p, i) => (
+              <p key={p.n || i} id={p.n ? `p${p.n}` : undefined}>
+                {p.text}
+              </p>
+            ))}
+          </div>
+        </article>
+        <aside className="lg:sticky lg:top-6 lg:self-start [&>section]:rounded-[24px]">
+          <SourcePanel doc={doc} />
+        </aside>
+      </div>
     </Shell>
   );
 }

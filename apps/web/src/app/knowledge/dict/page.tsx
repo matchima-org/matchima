@@ -19,7 +19,7 @@ export default function Dict() {
       <div className="wrap flex flex-col gap-5 py-10">
         <section
           role="status"
-          className="flex flex-col gap-3 rounded-lg border border-dashed border-kasaya-deep bg-surface p-6"
+          className="flex flex-col gap-3 rounded-md border-l-4 border-kasaya-deep bg-sand px-5 py-4"
         >
           <b className="text-[18px] text-kasaya-deep">{t.dict.state}</b>
           <p>{t.dict.body}</p>
