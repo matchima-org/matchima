@@ -32,7 +32,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
     [t.reader.corpus, t.reader.corpusName],
   ];
   return (
-    <Shell next={here}>
+    <Shell next={here} back={{ href: '/knowledge/sources', title: e.name }}>
       <Hero
         crumbs={[[t.title, '/knowledge'], [t.sources.title, '/knowledge/sources'], [e.name]]}
         eyebrow={t.sources.detail}

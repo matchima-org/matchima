@@ -42,6 +42,10 @@ export function LearnPage({
   asideLabel?: string;
   children: React.ReactNode;
 }) {
+  // Owner decision (2026-12-15, Q1): the same logo header on every page; deep pages add a back + title row under it
+  // on small screens, back to the nearest linked crumb.
+  const up = crumbs.length > 1 ? [...crumbs].reverse().find(([, href]) => href)?.[1] : undefined;
+  const back = up ? { href: up, title } : undefined;
   const note = blank && (
     <p
       data-testid="blank-note"
@@ -52,7 +56,7 @@ export function LearnPage({
   );
   if (!plain)
     return (
-      <Shell next={here}>
+      <Shell next={here} back={back}>
         <Hero
           crumbs={crumbs}
           eyebrow={eyebrow}
@@ -70,7 +74,7 @@ export function LearnPage({
       </Shell>
     );
   return (
-    <Shell next={here}>
+    <Shell next={here} back={back}>
       <div className="wrap flex flex-col gap-8 py-10 lg:py-14">
         <header className="flex flex-col gap-3">
           <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">

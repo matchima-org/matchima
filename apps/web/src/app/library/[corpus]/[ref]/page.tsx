@@ -28,7 +28,7 @@ export default async function Library({
     );
   const doc = r.value;
   return (
-    <Shell next={here}>
+    <Shell next={here} back={{ href: '/knowledge', title: doc.title }}>
       <div className="wrap grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:py-12">
         <article className="flex min-w-0 flex-col gap-6">
           <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
