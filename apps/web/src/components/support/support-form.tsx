@@ -5,7 +5,7 @@ import { sendSupportSlip, type SupportState } from '@/app/support/actions';
 import { supportCopy as t } from '@/i18n/th-support';
 import { baht } from '@/lib/format';
 import { FOUNDATION_ACCOUNT } from '@/lib/support-account';
-import { IconUpload } from '../ui/icons';
+import { IconCheck, IconUpload } from '../ui/icons';
 
 const box = 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-5';
 
@@ -17,15 +17,15 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
       <section
         role="status"
         data-testid="support-done"
-        className={`${box} items-center text-center`}
+        className={`${box} mx-auto w-full max-w-[560px] items-center p-8 text-center lg:col-span-2`}
       >
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-bodhi text-[28px] text-surface"
+          className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-bodhi text-surface"
         >
-          ✓
+          <IconCheck size={36} />
         </span>
-        <h2 className="text-[24px]">{t.done.title}</h2>
+        <h2 className="text-[28px]">{t.done.title}</h2>
         <p>{t.done.body}</p>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-left">
           <dt className="text-ink-muted">{t.done.to}</dt>

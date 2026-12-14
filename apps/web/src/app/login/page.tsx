@@ -19,7 +19,7 @@ export default async function LoginPage({
   const guest = /^\/(me|welcome)(\/|$|\?)/.test(next) ? '/' : next;
   return (
     <Shell next={next}>
-      <div className="mx-auto flex w-full max-w-[480px] flex-col items-center gap-5 px-5 py-12 text-center md:py-20">
+      <div className="mx-auto my-0 flex w-full max-w-[560px] flex-col gap-5 px-5 py-12 md:my-16 md:rounded-[24px] md:border md:border-line md:bg-surface md:p-9 items-center text-center md:items-start md:text-left">
         <Mark size={64} />
         <h1 className="text-[28px] leading-[1.35]">{t.title}</h1>
         <p className="text-ink-muted">{t.sub}</p>

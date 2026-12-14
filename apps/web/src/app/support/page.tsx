@@ -16,16 +16,18 @@ export default async function Support() {
   const me = await currentUser();
   return (
     <Shell next="/support">
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-5 py-10 md:px-10">
-        <h1 className="text-[32px] leading-[1.35]">{t.title}</h1>
-        <p className="text-[17px] leading-[1.7]">{t.lead}</p>
-        <p className="rounded-md bg-sand p-4 text-[15px]">
-          {t.notGiving}{' '}
-          <Link href="/giving/needs" className="font-semibold underline">
-            {t.givingLink}
-          </Link>{' '}
-          {t.notGiving2}
-        </p>
+      <div className="wrap grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:gap-14 lg:py-16">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+          <h1 className="text-[32px] leading-[1.35] lg:text-[36px]">{t.title}</h1>
+          <p className="text-[17px] leading-[1.7]">{t.lead}</p>
+          <p className="rounded-md bg-sand p-4 text-[15px]">
+            {t.notGiving}{' '}
+            <Link href="/giving/needs" className="font-semibold underline">
+              {t.givingLink}
+            </Link>{' '}
+            {t.notGiving2}
+          </p>
+        </div>
         <SupportForm signedIn={!!me} />
       </div>
     </Shell>

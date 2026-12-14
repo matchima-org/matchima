@@ -153,3 +153,8 @@ export const IconType = ({ className, size }: P) => (
     <path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16.5h4" />
   </svg>
 );
+export const IconCheck = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
