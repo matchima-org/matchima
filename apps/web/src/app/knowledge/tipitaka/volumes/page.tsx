@@ -5,6 +5,8 @@ import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Pitaka } from '@/lib/corpus';
+import { PITAKA_VOLUMES } from '@/lib/corpus/fake';
+import { VolumeGrid } from '@/components/knowledge/volume-grid';
 import { thaiNum } from '@/lib/thai-num';
 
 export const metadata: Metadata = { title: t.volumesTitle };
@@ -26,31 +28,44 @@ export default async function Volumes() {
         crumbs={[[t.title, '/knowledge'], [t.tipitaka, '/knowledge/tipitaka'], [t.volumesTitle]]}
         title={t.volumesTitle}
         lead={t.volumesMapLead}
-      />
+      >
+        <nav
+          aria-label={t.treeTitle}
+          className="mt-2 flex self-start rounded-full border border-surface/40 bg-surface/10 p-1 text-[14px] font-semibold"
+        >
+          <Link
+            href="/knowledge/tipitaka"
+            className="flex min-h-[40px] items-center rounded-full px-5 text-surface no-underline hover:text-surface"
+          >
+            {t.explorer.tabTree}
+          </Link>
+          <span
+            aria-current="page"
+            className="flex min-h-[40px] items-center rounded-full bg-brand-cream px-5 text-maroon-raised"
+          >
+            {t.explorer.tabVolumes}
+          </span>
+        </nav>
+      </Hero>
       <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
-        {PITAKAS.map((p) => (
-          <section key={p} aria-labelledby={`v-${p}`} className="flex flex-col gap-3">
-            <h2 id={`v-${p}`} className="text-[22px]">
-              {t.pitaka[p].name}
-            </h2>
-            <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {r.value
-                .filter((v) => v.pitaka === p)
-                .map((v) => (
-                  <li key={v.n} id={`v${v.n}`}>
-                    <Link
-                      href={`/knowledge/tipitaka#${p}`}
-                      className="flex min-h-[72px] flex-col justify-center rounded-md border border-line bg-surface px-4 py-2 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
-                    >
-                      <b>{t.vol(thaiNum(v.n))}</b>
-                      <span className="text-[14px] text-ink-muted">{v.title}</span>
-                    </Link>
-                  </li>
-                ))}
-            </ol>
-          </section>
-        ))}
+        {PITAKAS.map((p) => {
+          const [a, b] = PITAKA_VOLUMES[p];
+          return (
+            <section key={p} aria-labelledby={`v-${p}`} className="flex flex-col gap-3">
+              <h2
+                id={`v-${p}`}
+                className="flex items-baseline gap-2 font-sans text-[20px] font-semibold"
+              >
+                {t.pitaka[p].name}
+                <span className="text-[14px] font-normal text-ink-muted">
+                  {t.vols(thaiNum(a), thaiNum(b))}
+                </span>
+              </h2>
+              <VolumeGrid pitaka={p} volumes={r.value.filter((v) => v.pitaka === p)} />
+            </section>
+          );
+        })}
       </div>
     </Shell>
   );

@@ -125,6 +125,11 @@ export const knowledge = {
     anutika: ['อนุฎีกา', 'คำอธิบายชั้นถัดจากฎีกา'],
   } satisfies Record<Commentary, [string, string]>,
   explains: 'อธิบาย',
+  volDialog: {
+    inTree: 'อยู่ในต้นไม้',
+    openTree: 'เปิดในต้นไม้คัมภีร์',
+    search: 'ค้นชื่อเล่มนี้',
+  },
   explorer: {
     tabTree: 'ต้นไม้',
     tabVolumes: 'แผนที่เล่ม',
