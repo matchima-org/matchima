@@ -62,8 +62,14 @@ export default async function MembersPage() {
           {members
             .filter((x) => x.status === 'APPROVED')
             .map((x) => (
-              <li key={x.id} className="flex items-center justify-between gap-2 px-[14px] py-3">
-                <b>{x.displayName}</b>
+              <li key={x.id} className="flex items-center gap-3 px-[14px] py-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-sand font-bold text-kasaya-deep"
+                >
+                  {x.displayName.charAt(0)}
+                </span>
+                <b className="min-w-0 flex-1 truncate">{x.displayName}</b>
                 <span className="text-[14px] text-ink-muted">
                   {pos[x.position]}
                   {x.identityStatus && x.identityStatus !== 'APPROVED'

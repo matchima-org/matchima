@@ -14,11 +14,11 @@ export default async function RolePage() {
   const me = await liffUser();
   const t = th.liff;
   return (
-    <LiffFrame className="gap-6 pt-8">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <Mark size={56} />
-        <b className="text-[18px]">{t.welcome}</b>
-        <span className="text-[14px] text-ink-muted">{t.tagline}</span>
+    <LiffFrame className="gap-6 pt-0">
+      <div className="-mx-4 flex min-h-[250px] flex-col items-center justify-center gap-3 bg-maroon-deep px-6 text-center">
+        <Mark size={92} />
+        <b className="font-serif text-[24px] text-brand-cream">{t.welcome}</b>
+        <span className="text-[14px] text-brand-cream/85">{t.tagline}</span>
       </div>
       <h1 className="text-[24px]">{t.roleTitle}</h1>
       {me ? <RolePicker /> : <LiffLogin />}

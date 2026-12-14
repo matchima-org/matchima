@@ -63,12 +63,12 @@ export function FilePick({
       <label
         htmlFor={id}
         className={cn(
-          'flex min-h-[64px] cursor-pointer items-center gap-3 rounded-md border-2 border-dashed bg-surface px-[14px] py-3 text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink',
+          'flex min-h-[96px] cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed bg-surface px-[14px] py-3 text-center text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink',
           files.length ? 'border-bodhi' : 'border-border',
         )}
       >
         <IconUpload className="shrink-0 text-ink-muted" />
-        <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 max-w-full flex-col items-center">
           <b>
             {title}
             {required && <span className="text-alert"> *</span>}

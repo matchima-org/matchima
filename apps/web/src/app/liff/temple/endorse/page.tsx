@@ -72,25 +72,27 @@ export default async function EndorsePage({
     <LiffFrame title={t.title} back="/liff/temple/endorse">
       <span className="text-[14px] text-ink-muted">{t.asks(n.createdBy.displayName)}</span>
       <h2 className="text-[24px]">{n.title}</h2>
-      <dl className="grid grid-cols-2 gap-3 rounded-lg border border-line bg-surface p-[14px]">
-        <div>
-          <dt className="text-[13px] text-ink-muted">{t.amount}</dt>
-          <dd className="font-semibold">
-            {n.type === 'SERVICE' ? 'บริการ (ไม่รับปัจจัย)' : `${baht(n.targetSatang)} บาท`}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[13px] text-ink-muted">{t.deadline}</dt>
-          <dd className="font-semibold">{thaiDate(n.deadline)}</dd>
-        </div>
-        {profile.receiver && n.type !== 'SERVICE' && (
-          <div className="col-span-2">
-            <dt className="text-[13px] text-ink-muted">{th.liff.newNeed.account}</dt>
-            <dd className="text-[14px]">{t.account(profile.receiver.accountName)}</dd>
+      <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-[14px]">
+        <dl className="grid grid-cols-2 gap-3">
+          <div>
+            <dt className="text-[13px] text-ink-muted">{t.amount}</dt>
+            <dd className="font-semibold">
+              {n.type === 'SERVICE' ? 'บริการ (ไม่รับปัจจัย)' : `${baht(n.targetSatang)} บาท`}
+            </dd>
           </div>
-        )}
-      </dl>
-      <p className="whitespace-pre-line rounded-lg bg-surface p-[14px] text-[15px]">{n.reason}</p>
+          <div>
+            <dt className="text-[13px] text-ink-muted">{t.deadline}</dt>
+            <dd className="font-semibold">{thaiDate(n.deadline)}</dd>
+          </div>
+          {profile.receiver && n.type !== 'SERVICE' && (
+            <div className="col-span-2">
+              <dt className="text-[13px] text-ink-muted">{th.liff.newNeed.account}</dt>
+              <dd className="text-[14px]">{t.account(profile.receiver.accountName)}</dd>
+            </div>
+          )}
+        </dl>
+        <p className="whitespace-pre-line border-t border-line pt-3 text-[15px]">{n.reason}</p>
+      </div>
       <EndorseForm needId={n.id} />
     </LiffFrame>
   );

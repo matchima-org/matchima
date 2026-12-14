@@ -50,7 +50,7 @@ export function MembersPanel({
           {pending.map((m) => (
             <div
               key={m.id}
-              className="flex items-center gap-2 rounded-lg border border-line bg-surface p-3"
+              className="flex flex-wrap items-center gap-2 rounded-lg border-2 border-kasaya-deep bg-surface p-3"
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <b>{m.displayName}</b>
