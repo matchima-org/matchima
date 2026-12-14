@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
 const SPINE: Record<Pitaka, string> = {
   vinaya: 'bg-brand-cream',
-  sutta: 'bg-kasaya',
+  sutta: 'bg-kasaya-warm',
   abhidhamma: 'bg-maroon-raised',
 };
 const card =
@@ -125,7 +125,7 @@ export default async function Knowledge() {
                       'flex h-full items-end justify-center rounded-t-[2px] pb-1 text-[11px] font-semibold text-ink no-underline md:rounded-t-[3px]',
                       SPINE[v.pitaka],
                       v.n % 2 ? 'h-[96%]' : 'h-full',
-                      v.pitaka === 'abhidhamma' && 'text-surface hover:text-surface',
+                      v.pitaka !== 'vinaya' && 'text-surface hover:text-surface',
                     )}
                   >
                     <span className="hidden md:inline">

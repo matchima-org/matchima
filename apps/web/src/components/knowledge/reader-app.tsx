@@ -159,7 +159,7 @@ export function ReaderApp({
         key={x.id}
         type="button"
         aria-pressed={tool === x.id}
-        aria-controls="reader-panel"
+        aria-controls={tool ? 'reader-panel' : undefined}
         onClick={() => toggle(x.id as Tool)}
         className={cn(cls, tool === x.id && 'bg-sand text-kasaya-deep')}
       >
@@ -292,7 +292,7 @@ export function ReaderApp({
             <button
               type="button"
               disabled={prefs.size === 0}
-              aria-label={`${t.sizeLabel} เล็กลง`}
+              aria-label={`ก− ${t.sizeLabel} เล็กลง`}
               onClick={() => change({ size: Math.max(0, prefs.size - 1) })}
               className="flex h-11 w-10 items-center justify-center rounded-full text-[15px] font-semibold disabled:opacity-40"
             >
@@ -301,7 +301,7 @@ export function ReaderApp({
             <button
               type="button"
               disabled={prefs.size === SIZES.length - 1}
-              aria-label={`${t.sizeLabel} ใหญ่ขึ้น`}
+              aria-label={`ก+ ${t.sizeLabel} ใหญ่ขึ้น`}
               onClick={() => change({ size: Math.min(SIZES.length - 1, prefs.size + 1) })}
               className="flex h-11 w-10 items-center justify-center rounded-full text-[18px] font-semibold disabled:opacity-40"
             >

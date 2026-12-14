@@ -119,7 +119,7 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
     <div className="grid gap-6 lg:grid-cols-[420px_minmax(0,1fr)] lg:gap-8">
       <section
         aria-label={t.treeTitle}
-        className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 lg:p-5"
+        className="flex min-w-0 flex-col gap-4 rounded-lg border border-line bg-surface p-4 lg:p-5"
       >
         <input
           type="search"
@@ -194,7 +194,7 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
       <section
         aria-label={t.explorer.detail}
         aria-live="polite"
-        className="flex flex-col gap-4 self-start rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-6 lg:p-8"
+        className="flex min-w-0 flex-col gap-4 self-start rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-6 lg:p-8"
       >
         {!p && <p className="text-ink-muted">{t.explorer.pick}</p>}
         {p && (
