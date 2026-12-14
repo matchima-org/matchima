@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LogoutButton } from '@/components/account/logout-button';
 import { MeTabs } from '@/components/account/me-tabs';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { IconChevronRight } from '@/components/ui/icons';
 import { account } from '@/i18n/th-account';
@@ -34,20 +35,9 @@ export default async function Me() {
   ];
   return (
     <Shell next="/me">
-      <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-5 py-10 md:px-6 lg:py-14">
+      <Hero eyebrow={t.title} title={a.displayName} lead={t.lineNote} />
+      <div className="wrap flex flex-col gap-6 py-8 lg:py-12">
         <MeTabs />
-        <header className="flex items-center gap-4">
-          <span
-            aria-hidden
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-sand font-serif text-[22px] text-kasaya-deep"
-          >
-            {a.displayName.slice(0, 1)}
-          </span>
-          <div>
-            <h1 className="text-[26px] leading-[1.35]">{a.displayName}</h1>
-            <p className="text-[14px] text-ink-muted">{t.lineNote}</p>
-          </div>
-        </header>
         <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
           {rows.map(([[title, sub], href]) => (
             <li key={href}>

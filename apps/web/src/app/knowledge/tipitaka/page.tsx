@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { TreeList } from '@/components/knowledge/tree-list';
+import { TreeExplorer } from '@/components/knowledge/tree-explorer';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
@@ -23,36 +23,46 @@ export default async function Tipitaka() {
     );
   return (
     <Shell next="/knowledge/tipitaka">
-      <div className="wrap flex flex-col gap-6 py-10">
+      <div className="wrap flex flex-col gap-6 py-8 lg:py-10">
         <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-          <Link href="/knowledge">{t.title}</Link> › {t.tipitaka}
+          <Link href="/knowledge" className="text-ink-muted">
+            {t.title}
+          </Link>{' '}
+          › <b className="text-ink">{t.tipitaka}</b>
         </nav>
-        <h1 className="text-[32px] leading-[1.35]">{t.treeTitle}</h1>
-        <p className="text-ink-muted">{t.treeLead}</p>
-        <SampleBanner />
-        <Link href="/knowledge/tipitaka/volumes" className="self-start font-semibold underline">
-          {t.tools.volumes![0]} ›
-        </Link>
-        {PITAKAS.map((p, i) => {
-          const r = trees[i]!;
-          const [a, b] = PITAKA_VOLUMES[p];
-          return (
-            <section
-              key={p}
-              id={p}
-              aria-labelledby={`h-${p}`}
-              className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-[28px] leading-[1.35] md:text-[32px]">{t.treeTitle}</h1>
+          <nav
+            aria-label={t.treeTitle}
+            className="flex rounded-full border border-border bg-surface p-1 text-[14px] font-semibold"
+          >
+            <span
+              aria-current="page"
+              className="flex min-h-[40px] items-center rounded-full bg-kasaya-deep px-5 text-surface"
             >
-              <div className="flex flex-wrap items-baseline gap-3">
-                <h2 id={`h-${p}`} className="text-[22px]">
-                  {t.pitaka[p].name}
-                </h2>
-                <span className="text-[14px] text-ink-muted">{t.vols(thaiNum(a), thaiNum(b))}</span>
-              </div>
-              {r.ok && <TreeList nodes={r.value} />}
-            </section>
-          );
-        })}
+              {t.explorer.tabTree}
+            </span>
+            <Link
+              href="/knowledge/tipitaka/volumes"
+              className="flex min-h-[40px] items-center rounded-full px-5 text-ink no-underline hover:text-ink"
+            >
+              {t.explorer.tabVolumes}
+            </Link>
+          </nav>
+        </div>
+        <SampleBanner />
+        <TreeExplorer
+          roots={PITAKAS.map((p, i) => {
+            const [a, b] = PITAKA_VOLUMES[p];
+            const r = trees[i]!;
+            return {
+              pitaka: p,
+              name: t.pitaka[p].name,
+              range: t.vols(thaiNum(a), thaiNum(b)),
+              nodes: r.ok ? r.value : [],
+            };
+          })}
+        />
       </div>
     </Shell>
   );
