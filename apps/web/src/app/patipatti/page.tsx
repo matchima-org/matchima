@@ -1,11 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  BlankSteps,
-  card,
-  LearnPage,
-  Section,
-} from '@/components/learn/learn-page';
+import { BlankSteps, card, LearnPage, Section } from '@/components/learn/learn-page';
 import { heroGhost, heroPrimary } from '@/components/site/hero';
 import { Hotlines } from '@/components/learn/hotlines';
 import { MeditationTimer } from '@/components/learn/meditation-timer';
