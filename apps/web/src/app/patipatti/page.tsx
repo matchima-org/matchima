@@ -4,10 +4,9 @@ import {
   BlankSteps,
   card,
   LearnPage,
-  pillGhost,
-  pillPrimary,
   Section,
 } from '@/components/learn/learn-page';
+import { heroGhost, heroPrimary } from '@/components/site/hero';
 import { Hotlines } from '@/components/learn/hotlines';
 import { MeditationTimer } from '@/components/learn/meditation-timer';
 import { learn } from '@/i18n/th-learn';
@@ -19,23 +18,34 @@ export const metadata: Metadata = { title: t.title };
 /** /patipatti (PatipattiHome · Pad · M). Timer works now; steps and methods are blank. Practice log hidden (no streaks, nothing stored). */
 export default function Patipatti() {
   return (
-    <LearnPage here="/patipatti" crumbs={[[t.title]]} title={t.title} lead={t.lead}>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/patipatti/start" className={pillPrimary}>
-          {t.start}
-        </Link>
-        <Link href="/patipatti/safety" className={pillGhost}>
-          {t.safety}
-        </Link>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <Section id="first" title={t.firstTitle}>
-          <BlankSteps n={5} />
-        </Section>
-        <Section id="timer" title={t.timer}>
-          <MeditationTimer options={[10, 20, 30]} initial={20} />
-        </Section>
-      </div>
+    <LearnPage
+      here="/patipatti"
+      crumbs={[[t.title]]}
+      eyebrow={t.eyebrow}
+      title={t.heading}
+      lead={t.heroLead}
+      actions={
+        <>
+          <Link href="/patipatti/start" className={heroPrimary}>
+            {t.start}
+          </Link>
+          <Link href="/patipatti/safety" className={heroGhost}>
+            {t.safety}
+          </Link>
+        </>
+      }
+      chips={[{ label: t.readAll }, { label: t.logNeedsLogin, dashed: true }]}
+      aside={
+        <>
+          <b className="text-[15px]">{t.timerTitle}</b>
+          <MeditationTimer options={[10, 20, 30]} initial={20} onDark />
+        </>
+      }
+      asideLabel={t.timerTitle}
+    >
+      <Section id="first" title={t.firstTitle}>
+        <BlankSteps n={5} />
+      </Section>
       <Section id="ways" title={t.waysTitle} lead={t.waysLead}>
         <div className="grid gap-4 md:grid-cols-2">
           {L.WAYS.map((w) => (

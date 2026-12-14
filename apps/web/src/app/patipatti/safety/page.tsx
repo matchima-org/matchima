@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: s.title };
 export default function Safety() {
   return (
     <LearnPage
+      plain
       here="/patipatti/safety"
       crumbs={[[learn.patipatti.title, '/patipatti'], [s.title]]}
       eyebrow={s.eyebrow}

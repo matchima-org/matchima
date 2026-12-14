@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { learn } from '@/i18n/th-learn';
 
@@ -9,7 +10,11 @@ export const pillGhost =
 export const card =
   'flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
 
-/** Frame for ปริยัติ / ปฏิบัติ / ปฏิเวธ pages: breadcrumb, eyebrow, title, lead, then sections. */
+/**
+ * Frame for ปริยัติ / ปฏิบัติ / ปฏิเวธ pages. Section pages open with the maroon hero (PariyattiHome,
+ * PariyattiTrack, PariyattiLevel, PatipattiHome, PatipattiStart, PatipattiWay, PativedhaHome);
+ * `plain` keeps the light heading the lesson, safety and course boards use.
+ */
 export function LearnPage({
   here,
   crumbs,
@@ -17,6 +22,11 @@ export function LearnPage({
   title,
   lead,
   blank = true,
+  plain = false,
+  actions,
+  chips,
+  aside,
+  asideLabel,
   children,
 }: {
   here: string;
@@ -25,8 +35,40 @@ export function LearnPage({
   title: string;
   lead?: string;
   blank?: boolean;
+  plain?: boolean;
+  actions?: React.ReactNode;
+  chips?: { label: string; dashed?: boolean }[];
+  aside?: React.ReactNode;
+  asideLabel?: string;
   children: React.ReactNode;
 }) {
+  const note = blank && (
+    <p
+      data-testid="blank-note"
+      className="rounded-md border border-dashed border-kasaya-deep/50 bg-sand px-4 py-3 text-[14px]"
+    >
+      {learn.blankNote}
+    </p>
+  );
+  if (!plain)
+    return (
+      <Shell next={here}>
+        <Hero
+          crumbs={crumbs}
+          eyebrow={eyebrow}
+          title={title}
+          lead={lead}
+          actions={actions}
+          chips={chips}
+          aside={aside}
+          asideLabel={asideLabel}
+        />
+        <div className="wrap flex flex-col gap-12 py-10 lg:gap-[88px] lg:py-14">
+          {note}
+          {children}
+        </div>
+      </Shell>
+    );
   return (
     <Shell next={here}>
       <div className="wrap flex flex-col gap-8 py-10 lg:py-14">
@@ -40,20 +82,39 @@ export function LearnPage({
             ))}
           </nav>
           {eyebrow && <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>}
-          <h1 className="text-[32px] leading-[1.3] md:text-[40px]">{title}</h1>
+          <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
           {lead && <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>}
-          {blank && (
-            <p
-              data-testid="blank-note"
-              className="rounded-md border border-dashed border-kasaya-deep/50 bg-sand px-4 py-3 text-[14px]"
-            >
-              {learn.blankNote}
-            </p>
-          )}
+          {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+          {note}
         </header>
         {children}
       </div>
     </Shell>
+  );
+}
+
+/** Numbered how-to list inside a hero card (PariyattiHome "เรียนหนึ่งบททำอย่างไร"). */
+export function HeroSteps({ title, steps }: { title: string; steps: [string, string][] }) {
+  return (
+    <>
+      <b className="text-[15px]">{title}</b>
+      <ol className="flex flex-col gap-3">
+        {steps.map(([head, body], i) => (
+          <li key={head} className="flex gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface text-[14px] font-bold text-kasaya-deep lg:bg-surface/20 lg:text-surface"
+            >
+              {'๑๒๓๔๕๖๗๘๙'[i]}
+            </span>
+            <span className="flex flex-col">
+              <b className="text-[15px]">{head}</b>
+              <span className="text-[14px] opacity-80">{body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
@@ -71,7 +132,7 @@ export function Section({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <div>
-        <h2 id={id} className="text-[24px]">
+        <h2 id={id} className="text-[20px] md:text-[24px]">
           {title}
         </h2>
         {lead && <p className="text-ink-muted">{lead}</p>}

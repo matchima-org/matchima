@@ -18,6 +18,7 @@ export default async function CoursePage({ params }: P) {
   if (!c) notFound();
   return (
     <LearnPage
+      plain
       here={`/patipatti/course/${c.id}`}
       crumbs={[[t.title, '/patipatti'], [t.course], [c.title]]}
       eyebrow={t.course}

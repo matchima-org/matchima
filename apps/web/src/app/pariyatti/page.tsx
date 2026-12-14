@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { card, LearnPage, pillGhost, pillPrimary, Section } from '@/components/learn/learn-page';
+import { card, HeroSteps, LearnPage, Section } from '@/components/learn/learn-page';
+import { heroGhost, heroPrimary } from '@/components/site/hero';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
 
@@ -10,15 +11,26 @@ export const metadata: Metadata = { title: t.title };
 /** /pariyatti (PariyattiHome · Pad · M). Tracks are structure; their content is blank. */
 export default function Pariyatti() {
   return (
-    <LearnPage here="/pariyatti" crumbs={[[t.title]]} title={t.title} lead={t.lead}>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/pariyatti/naktham/tri" className={pillPrimary}>
-          {L.TRACKS[0]!.levels[0]!.name}
-        </Link>
-        <a href="#tracks" className={pillGhost}>
-          {t.tracksTitle}
-        </a>
-      </div>
+    <LearnPage
+      here="/pariyatti"
+      crumbs={[[t.title]]}
+      eyebrow={t.eyebrow}
+      title={t.heading}
+      lead={t.heroLead}
+      actions={
+        <>
+          <Link href="/pariyatti/naktham/tri" className={heroPrimary}>
+            {t.startAt}
+          </Link>
+          <a href="#tracks" className={heroGhost}>
+            {t.seeTracks}
+          </a>
+        </>
+      }
+      chips={[{ label: t.readAll }, { label: t.progressNeedsLogin, dashed: true }]}
+      aside={<HeroSteps title={t.howTitle} steps={t.how} />}
+      asideLabel={t.howTitle}
+    >
       <Section id="tracks" title={t.tracksTitle} lead={t.tracksLead}>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {L.TRACKS.map((tr) => (

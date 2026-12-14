@@ -24,6 +24,7 @@ export default async function LessonPage({ params }: P) {
   const next = subject.lessons[i + 1];
   return (
     <LearnPage
+      plain
       here={`${base}/${p.lesson}`}
       crumbs={[
         [t.title, '/pariyatti'],

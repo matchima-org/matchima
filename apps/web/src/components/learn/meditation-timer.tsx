@@ -19,10 +19,13 @@ export function MeditationTimer({
   options = [5, 15, 30],
   initial = 15,
   compact = false,
+  onDark = false,
 }: {
   options?: number[];
   initial?: number;
   compact?: boolean;
+  /** Inside the maroon hero card from 1024px up (PatipattiHome). */
+  onDark?: boolean;
 }) {
   const [minutes, setMinutes] = useState(initial);
   const [left, setLeft] = useState(initial * 60);
@@ -70,7 +73,10 @@ export function MeditationTimer({
               'min-h-touch rounded-full border px-4 text-[15px] font-semibold',
               m === minutes
                 ? 'border-kasaya-deep bg-kasaya-deep text-surface'
-                : 'border-border bg-surface text-ink',
+                : cn(
+                    'border-border bg-surface text-ink',
+                    onDark && 'lg:border-surface/40 lg:bg-surface/10 lg:text-surface',
+                  ),
             )}
           >
             {t.minutes(m)}
