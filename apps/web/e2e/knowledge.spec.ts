@@ -85,3 +85,27 @@ test('commentaries share one template; dictionary waits for rights; sources list
   await expect(page).toHaveURL(/\/knowledge\/sources\/main$/);
   expect((await page.goto('/knowledge/sources/nope'))?.status()).toBe(404);
 });
+
+test('reader: selecting text shows copy and dictionary, not highlight or note (no storage yet)', async ({
+  page,
+}) => {
+  await page.goto('/knowledge/tipitaka/sutta/s1/s1-1');
+  await page.getByTestId('reader-text').waitFor();
+  const bar = page.getByRole('toolbar', { name: 'เครื่องมือข้อความที่เลือก' });
+  await expect(bar).toHaveCount(0);
+  await expect(async () => {
+    await page.evaluate(() => {
+      const p = document.querySelector('[data-testid="reader-text"] p')!;
+      const sel = getSelection()!;
+      sel.removeAllRanges();
+      const r = document.createRange();
+      r.setStart(p.firstChild!, 0);
+      r.setEnd(p.firstChild!, 8);
+      sel.addRange(r);
+    });
+    await expect(bar).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(bar.getByRole('button')).toHaveText(['พจนานุกรม', 'คัดลอก']);
+  await bar.getByRole('button', { name: 'พจนานุกรม' }).click();
+  await expect(page.getByRole('dialog', { name: 'พจนานุกรม' })).toBeVisible();
+});

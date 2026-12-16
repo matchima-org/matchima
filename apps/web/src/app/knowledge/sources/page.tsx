@@ -19,6 +19,7 @@ export default async function Sources() {
         <CorpusUnavailable retry="/knowledge/sources" />
       </Shell>
     );
+  const first = r.value.find((e) => e.primary) ?? r.value[0];
   return (
     <Shell next="/knowledge/sources">
       <Hero
@@ -62,6 +63,14 @@ export default async function Sources() {
             </tbody>
           </table>
         </div>
+        {first && (
+          <Link
+            href={`/knowledge/sources/${first.id}`}
+            className="flex min-h-[52px] items-center justify-center gap-1 rounded-[14px] border border-border bg-surface px-6 font-semibold text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+          >
+            {t.sources.one} ›
+          </Link>
+        )}
       </div>
     </Shell>
   );

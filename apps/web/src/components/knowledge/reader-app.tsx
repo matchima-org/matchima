@@ -391,6 +391,10 @@ export function ReaderApp({
               </div>
             ))}
           </div>
+          <SelectionBar
+            source={`${doc.title} · ${doc.source.edition.name}`}
+            onDict={() => setTool('dict')}
+          />
           <EndCard doc={doc} />
           {tool !== 'cite' && <div className="text-ink">{cite}</div>}
         </article>
@@ -440,6 +444,69 @@ export function ReaderApp({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Dark bar over selected text (OnlineReadSelect). Copy and dictionary only: highlights and notes need member storage
+ * that does not exist yet, so they are left out instead of shown as dead buttons.
+ */
+function SelectionBar({ source, onDict }: { source: string; onDict: () => void }) {
+  const [at, setAt] = useState<{ x: number; y: number; text: string } | null>(null);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const sel = document.getSelection();
+      const text = sel?.toString().trim() ?? '';
+      const box = document.querySelector('[data-testid="reader-text"]');
+      if (
+        !sel?.rangeCount ||
+        !text ||
+        !box?.contains(sel.anchorNode) ||
+        !box.contains(sel.focusNode)
+      )
+        return setAt(null);
+      const r = sel.getRangeAt(0).getBoundingClientRect();
+      // Below the selection, so it does not cover the phone's own copy menu; kept inside the screen.
+      setAt({
+        x: Math.min(Math.max(r.left + r.width / 2, 110), window.innerWidth - 110),
+        y: Math.min(r.bottom + 10, window.innerHeight - 130),
+        text,
+      });
+      setDone(false);
+    };
+    document.addEventListener('selectionchange', read);
+    window.addEventListener('scroll', read, { passive: true });
+    return () => {
+      document.removeEventListener('selectionchange', read);
+      window.removeEventListener('scroll', read);
+    };
+  }, []);
+  if (!at) return null;
+  const b = 'min-h-11 whitespace-nowrap rounded-md px-3';
+  return (
+    <div
+      role="toolbar"
+      aria-label={t.selection}
+      // Keep the selection when a button is pressed.
+      onPointerDown={(e) => e.preventDefault()}
+      onMouseDown={(e) => e.preventDefault()}
+      className="fixed z-30 flex -translate-x-1/2 items-center rounded-[12px] bg-ink p-1 font-sans text-[14px] font-bold text-ground shadow-lg"
+      style={{ left: at.x, top: at.y }}
+    >
+      <button type="button" className={b} onClick={onDict}>
+        {t.tools.dict}
+      </button>
+      <button
+        type="button"
+        className={b}
+        onClick={() =>
+          void navigator.clipboard?.writeText(`${at.text}\n— ${source}`).then(() => setDone(true))
+        }
+      >
+        <span aria-live="polite">{done ? t.copied : t.copy}</span>
+      </button>
     </div>
   );
 }

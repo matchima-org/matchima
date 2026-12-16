@@ -15,7 +15,8 @@ const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
 
 /** /knowledge/tipitaka/volumes (TipiVolMap · TipiVolMapM): 45 volumes grouped by pitaka. */
 export default async function Volumes() {
-  const r = await corpus().volumes();
+  const [r, eds] = await Promise.all([corpus().volumes(), corpus().editions()]);
+  const main = eds.ok ? eds.value.find((e) => e.primary) : undefined;
   if (!r.ok)
     return (
       <Shell next="/knowledge/tipitaka/volumes">
@@ -66,6 +67,14 @@ export default async function Volumes() {
             </section>
           );
         })}
+        {main && (
+          <p className="text-[14px] text-ink-muted">
+            {t.reader.edition}: {main.name} · {main.license} ·{' '}
+            <Link href={`/knowledge/sources/${main.id}`} className="font-semibold underline">
+              {t.sources.see}
+            </Link>
+          </p>
+        )}
       </div>
     </Shell>
   );
