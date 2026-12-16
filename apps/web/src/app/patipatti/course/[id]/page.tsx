@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CiteBox, LearnPage, Section } from '@/components/learn/learn-page';
+import { CiteBox, LearnPage, pillPrimary, Section } from '@/components/learn/learn-page';
 import { Hotlines } from '@/components/learn/hotlines';
 import { MeditationTimer } from '@/components/learn/meditation-timer';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
+import { isVisible } from '@/lib/visibility';
 
 const t = learn.patipatti;
 type P = { params: Promise<{ id: string }> };
@@ -36,13 +38,45 @@ export default async function CoursePage({ params }: P) {
               </li>
             ))}
           </ol>
+        </Section>
+        <div className="flex flex-col gap-4 self-start rounded-[20px] border border-line bg-surface p-5 lg:row-span-2 lg:p-6">
+          <h2 id="timer" className="font-sans text-[17px] font-bold">
+            {t.timer}
+          </h2>
+          <MeditationTimer options={[10, 20, 30]} initial={20} thai />
+          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 border-t border-line pt-4 text-[15px]">
+            {(
+              [
+                [t.duration, `${L.thaiNumber(c.days)} วัน`],
+                [t.perDay, t.minutes],
+                [t.cost, t.costBlank],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-ink-muted">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {isVisible('practice.log') && (
+            <Link
+              href={`/login?next=${encodeURIComponent(`/patipatti/course/${c.id}`)}`}
+              className={`${pillPrimary} justify-center`}
+            >
+              {t.startCourse}
+            </Link>
+          )}
+        </div>
+        <Section id="course-source" title={t.courseSource}>
           <CiteBox />
         </Section>
-        <Section id="timer" title={t.timer}>
-          <MeditationTimer options={[10, 20, 30]} initial={20} thai />
-          <p className="text-[14px] text-ink-muted">{t.noEval}</p>
-        </Section>
       </div>
+      <p className="rounded-[10px] bg-surface-subtle px-4 py-3 text-[15px]">
+        {t.noEval} ·{' '}
+        <Link href="/patipatti/safety" className="font-semibold underline">
+          {learn.safety.title}
+        </Link>
+      </p>
       <Hotlines />
     </LearnPage>
   );
