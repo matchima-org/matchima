@@ -32,7 +32,9 @@ export default function Patipatti() {
       chips={[{ label: t.readAll }, { label: t.logNeedsLogin, dashed: true }]}
       aside={
         <>
-          <b className="text-[15px]">{t.timerTitle}</b>
+          <b id="timer" className="scroll-mt-24 text-[15px]">
+            {t.timerTitle}
+          </b>
           <MeditationTimer options={[10, 20, 30]} initial={20} onDark thai />
         </>
       }
@@ -71,6 +73,11 @@ export default function Patipatti() {
       </Section>
       <Section id="tools" title={t.toolsTitle}>
         <div className="grid gap-4 md:grid-cols-2">
+          <a href="#timer" className={card}>
+            <span className="text-[13px] text-ink-muted">{t.ready}</span>
+            <b className="text-[18px]">{t.timerTitle}</b>
+            <span className="text-[14px] text-ink-muted">{t.timerSub}</span>
+          </a>
           {L.COURSES.map((c) => (
             <Link key={c.id} href={`/patipatti/course/${c.id}`} className={card}>
               <span className="text-[13px] text-ink-muted">{t.course}</span>
@@ -81,6 +88,13 @@ export default function Patipatti() {
             </Link>
           ))}
         </div>
+      </Section>
+      <Section id="fruit" title={t.fruitTitle}>
+        <Link href="/pativedha" className={card}>
+          <span className="text-[13px] text-ink-muted">{t.fruitTag}</span>
+          <b className="font-serif text-[21px]">{t.fruitHead}</b>
+          <span className="text-[14px] text-ink-muted">{t.fruitSub}</span>
+        </Link>
       </Section>
       <Hotlines />
     </LearnPage>
