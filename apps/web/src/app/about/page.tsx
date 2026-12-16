@@ -51,6 +51,13 @@ export default function About() {
           </ul>
         </div>
       </section>
+      <section aria-labelledby="review" className="wrap flex flex-col gap-4 py-10 lg:py-14">
+        <h2 id="review" className="text-[22px] md:text-[28px]">
+          {a.reviewTitle}
+        </h2>
+        {/* Wording and level definitions wait for the owner (rule D-43 on the board); nothing is written here */}
+        <p className="max-w-[720px] text-[17px] text-ink-muted">{a.reviewBlank}</p>
+      </section>
     </Shell>
   );
 }

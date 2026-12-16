@@ -191,6 +191,8 @@ export const site = {
       ['ความเป็นส่วนตัว', '/privacy'],
     ] as [string, string][],
     giving: 'ความโปร่งใสของร่วมบุญ',
+    reviewTitle: 'การตรวจเนื้อหา',
+    reviewBlank: '[ช่องว่าง]',
   },
   methodology: {
     title: 'วิธีทำงานของเรา',
