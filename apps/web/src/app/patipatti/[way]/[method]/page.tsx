@@ -6,10 +6,11 @@ import {
   CiteBox,
   LearnPage,
   pillGhost,
+  PillLinks,
   pillPrimary,
   Section,
 } from '@/components/learn/learn-page';
-import { Hotlines } from '@/components/learn/hotlines';
+import { Hotlines, SafeBar } from '@/components/learn/hotlines';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
 
@@ -32,21 +33,53 @@ export default async function WayPage({ params }: P) {
       eyebrow={`${t.title} · แนวทาง · ${f.way.name}`}
       title={f.method.name}
       lead={learn.blank}
+      chips={[{ label: f.way.name }]}
     >
-      <Section id="how" title={t.howTo}>
-        <BlankSteps n={5} />
-      </Section>
-      <Section id="src" title={t.source}>
-        <CiteBox />
-      </Section>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/patipatti#timer" className={pillPrimary}>
-          {t.toTimer}
-        </Link>
-        <Link href="/patipatti/safety" className={pillGhost}>
-          {t.safety}
-        </Link>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+        <Section id="how" title={t.howTo}>
+          <BlankSteps n={5} />
+        </Section>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/patipatti#timer" className={pillPrimary}>
+            {t.toTimer}
+          </Link>
+          {L.COURSES.map((c) => (
+            <Link key={c.id} href={`/patipatti/course/${c.id}`} className={pillGhost}>
+              {c.title}
+            </Link>
+          ))}
+        </div>
+        <Section id="src" title={t.source}>
+          <CiteBox />
+        </Section>
+        <Section id="caution" title={t.cautionTitle}>
+          <ul className="flex flex-col gap-2">
+            {[1, 2, 3].map((n) => (
+              <li
+                key={n}
+                className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-5 py-4"
+              >
+                <b>{t.cautionItem(L.thaiNumber(n))}</b>
+                <span className="text-[15px] text-ink-muted">{t.caution}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
       </div>
+      <Section id="other" title={t.otherWays}>
+        <PillLinks
+          items={L.WAYS.flatMap((w) =>
+            w.methods
+              .filter((m) => w.id !== f.way.id || m.id !== f.method.id)
+              .map((m) => ({
+                key: `${w.id}-${m.id}`,
+                href: `/patipatti/${w.id}/${m.id}`,
+                label: w.id === f.way.id ? m.name : `${m.name} (${t.wayShort[w.id]})`,
+              })),
+          )}
+        />
+      </Section>
+      <SafeBar />
       <Hotlines />
     </LearnPage>
   );
