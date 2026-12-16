@@ -62,6 +62,8 @@ export interface Doc {
   paragraphs: Paragraph[];
   source: SourceInfo;
   permalink: string;
+  /** Every edition that holds this text, when there is more than one; the reader then shows its edition and language switch. */
+  editions?: Pick<Edition, 'id' | 'name' | 'language'>[];
   prev?: { path: string; title: string };
   next?: { path: string; title: string };
 }
@@ -85,7 +87,7 @@ export interface CorpusConnector {
   /** Contents of one pitaka. `open`: a group id segment to expand when the connector lists groups only. */
   tree(pitaka: Pitaka, open?: string): Promise<Fetched<TreeNode[]>>;
   /** A text inside หอไตร's Tipitaka, by reader path (fake: `sutta/s1/s1-1`; arnon: `sutta/luang-b9/luang-b9-1`, or a volume `sutta/luang-b9`). */
-  read(path: string): Promise<Fetched<Doc>>;
+  read(path: string, edition?: string): Promise<Fetched<Doc>>;
   /** Any other document in the arnon.online store (/library/[corpus]/[ref]). */
   document(corpus: string, ref: string): Promise<Fetched<Doc>>;
   commentaries(kind: Commentary): Promise<Fetched<CommentaryItem[]>>;

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { Doc, TreeNode } from '@/lib/corpus';
 import { knowledge } from '@/i18n/th-knowledge';
@@ -285,9 +286,13 @@ export function ReaderApp({
             ))}
             <b className="text-ink">{crumbs[crumbs.length - 1]}</b>
           </nav>
-          <span className="hidden flex-none text-[14px] text-ink-muted md:inline">
-            {t.edition}: <b className="text-ink">{doc.source.edition.name}</b>
-          </span>
+          {doc.editions && doc.editions.length > 1 ? (
+            <EditionSwitch doc={doc} />
+          ) : (
+            <span className="hidden flex-none text-[14px] text-ink-muted md:inline">
+              {t.edition}: <b className="text-ink">{doc.source.edition.name}</b>
+            </span>
+          )}
           <div role="group" aria-label={t.sizeLabel} className="flex flex-none items-center">
             <button
               type="button"
@@ -511,6 +516,64 @@ function SelectionBar({ source, onDict }: { source: string; onDict: () => void }
   );
 }
 
+/** Keeps a non-default edition when moving to the previous or next text. */
+const edQuery = (doc: Doc) =>
+  doc.editions && doc.source.edition.id !== doc.editions[0]?.id
+    ? `?ed=${encodeURIComponent(doc.source.edition.id)}`
+    : '';
+
+/**
+ * Edition picker and ไทย / บาลี switch (TipiTreeReader tool bar). Built from the editions the corpus says hold this
+ * text, so every option opens something; with one edition the bar shows its name only.
+ */
+function EditionSwitch({ doc }: { doc: Doc }) {
+  const router = useRouter();
+  const editions = doc.editions ?? [];
+  const now = doc.source.edition;
+  const go = (id: string) => router.push(`?ed=${encodeURIComponent(id)}`, { scroll: false });
+  const languages = [...new Set(editions.map((e) => e.language))];
+  return (
+    <div className="flex flex-none items-center gap-3 text-[14px]">
+      <label className="hidden items-center gap-2 text-ink-muted xl:flex">
+        {t.edition}:
+        <select
+          value={now.id}
+          onChange={(e) => go(e.target.value)}
+          className="min-h-11 rounded-md border border-border bg-surface px-3 font-semibold text-ink"
+        >
+          {editions.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {languages.length > 1 && (
+        <div
+          role="group"
+          aria-label={t.languageLabel}
+          className="flex rounded-full border border-border bg-surface-subtle p-[2px]"
+        >
+          {languages.map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={l === now.language}
+              onClick={() => go(editions.find((e) => e.language === l)!.id)}
+              className={cn(
+                'min-h-11 rounded-full px-3 font-semibold',
+                l === now.language ? 'bg-surface text-kasaya-deep shadow-sm' : 'text-ink-muted',
+              )}
+            >
+              {t.languageShort(l)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ReaderHeader({ doc }: { doc: Doc }) {
   const first = doc.paragraphs.find((p) => p.n)?.n;
   const last = [...doc.paragraphs].reverse().find((p) => p.n)?.n;
@@ -601,7 +664,7 @@ function EndCard({ doc }: { doc: Doc }) {
       <p className="font-sans text-[15px] text-ink-muted">— {t.endOf(doc.title)} —</p>
       {doc.next && (
         <Link
-          href={`/knowledge/tipitaka/${doc.next.path}`}
+          href={`/knowledge/tipitaka/${doc.next.path}${edQuery(doc)}`}
           className="flex w-full max-w-[520px] items-center justify-between gap-3 rounded-lg border border-kasaya-deep/40 bg-sand p-5 text-left text-ink no-underline hover:text-ink"
         >
           <span className="flex flex-col">
@@ -616,7 +679,10 @@ function EndCard({ doc }: { doc: Doc }) {
         className="flex w-full max-w-[520px] flex-wrap justify-between gap-3 font-sans text-[15px]"
       >
         {doc.prev ? (
-          <Link href={`/knowledge/tipitaka/${doc.prev.path}`} className="min-h-touch py-2">
+          <Link
+            href={`/knowledge/tipitaka/${doc.prev.path}${edQuery(doc)}`}
+            className="min-h-touch py-2"
+          >
             ‹ {t.prev}: {doc.prev.title}
           </Link>
         ) : (

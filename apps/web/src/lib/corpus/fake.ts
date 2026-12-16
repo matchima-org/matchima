@@ -121,7 +121,13 @@ export class FakeCorpusConnector implements CorpusConnector {
     };
   }
 
-  private sampleDoc(corpus: string, ref: string, title: string, crumbs: string[]): Doc {
+  private sampleDoc(
+    corpus: string,
+    ref: string,
+    title: string,
+    crumbs: string[],
+    edition?: string,
+  ): Doc {
     return {
       corpus,
       ref,
@@ -131,12 +137,12 @@ export class FakeCorpusConnector implements CorpusConnector {
         n: thaiDigits(i + 1),
         text: `[${SAMPLE_NOTE}] ย่อหน้าที่ ${thaiDigits(i + 1)} ใช้ดูขนาดตัวอักษร ระยะบรรทัด เลขข้อ และการตัดคำภาษาไทยในห้องอ่าน เนื้อหาจริงจะมาจากคลังเมื่อได้รับอนุมัติให้นำเข้าแล้วเท่านั้น`,
       })),
-      source: this.source(),
+      source: this.source(edition),
       permalink: permalink(corpus, ref),
     };
   }
 
-  async read(path: string): Promise<Fetched<Doc>> {
+  async read(path: string, edition?: string): Promise<Fetched<Doc>> {
     const g = this.guard(path);
     if (g) return g;
     const m = /^(vinaya|sutta|abhidhamma)\/s(\d+)\/s\2-(\d+)$/.exec(path);
@@ -147,14 +153,19 @@ export class FakeCorpusConnector implements CorpusConnector {
       path: `${pitaka}/s${gi}/s${gi}-${l}`,
       title: `[เรื่องตัวอย่าง ${thaiDigits(gi)}.${thaiDigits(l)}]`,
     });
-    const doc = this.sampleDoc('tipitaka', `${pitaka}.s${gi}.${li}`, at(li).title, [
-      `[หมวดตัวอย่าง ${thaiDigits(gi)}]`,
-    ]);
+    const doc = this.sampleDoc(
+      'tipitaka',
+      `${pitaka}.s${gi}.${li}`,
+      at(li).title,
+      [`[หมวดตัวอย่าง ${thaiDigits(gi)}]`],
+      edition,
+    );
     return {
       ok: true,
       value: {
         ...doc,
         volume: PITAKA_VOLUMES[pitaka][0],
+        editions: EDITIONS.map(({ id, name, language }) => ({ id, name, language })),
         prev: li > 1 ? at(li - 1) : undefined,
         next: li < LEAVES ? at(li + 1) : undefined,
       },

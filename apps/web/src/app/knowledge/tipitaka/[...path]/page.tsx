@@ -13,8 +13,8 @@ import { isPreview } from '@/lib/site-mode';
 
 export const dynamic = 'force-dynamic';
 
-async function load(path: string[]) {
-  return corpus().read(path.map(decodeURIComponent).join('/'));
+async function load(path: string[], ed?: string) {
+  return corpus().read(path.map(decodeURIComponent).join('/'), ed);
 }
 
 export async function generateMetadata({
@@ -30,10 +30,17 @@ export async function generateMetadata({
  * Reading room (TipiTreeReader · TipiReaderM · OnlineRead* · ReadDesk* · ReadMob*): an app under the site header with
  * tool bar, contents, text and a tool rail. Source and edition are shown under every text and in the อ้างอิง panel.
  */
-export default async function Reader({ params }: { params: Promise<{ path: string[] }> }) {
+export default async function Reader({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ path: string[] }>;
+  searchParams: Promise<{ ed?: string }>;
+}) {
+  const { ed } = await searchParams;
   const { path } = await params;
   const here = `/knowledge/tipitaka/${path.join('/')}`;
-  const r = await load(path);
+  const r = await load(path, ed);
   if (!r.ok && r.reason === 'not_found') notFound();
   if (!r.ok)
     return (
