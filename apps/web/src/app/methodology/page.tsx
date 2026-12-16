@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: m.title };
 export default function Methodology() {
   return (
     <InfoPage
+      dark
       title={m.title}
       sub={m.sub}
       tocLabel={m.toc}
@@ -19,22 +20,26 @@ export default function Methodology() {
     >
       {m.items.map((i) => (
         <section key={i.id} id={i.id} className="flex flex-col gap-1">
-          <h2 className="font-sans text-[20px] font-semibold">{i.title}</h2>
-          <p className="text-ink-muted">{i.body}</p>
+          <h2 className="font-serif text-[22px] font-bold text-surface md:text-[24px]">
+            {i.title}
+          </h2>
+          <p className="text-[17px] leading-[1.8]">{i.body}</p>
         </section>
       ))}
       <section id="review" className="flex flex-col gap-3">
-        <h2 className="font-sans text-[20px] font-semibold">{m.reviewTitle}</h2>
-        <p className="text-ink-muted">{m.reviewSub}</p>
-        <div className="rounded-[12px] border-l-4 border-kasaya bg-surface-subtle p-4">
+        <h2 className="font-serif text-[22px] font-bold text-surface md:text-[24px]">
+          {m.reviewTitle}
+        </h2>
+        <p className="text-[17px] leading-[1.8]">{m.reviewSub}</p>
+        <div className="rounded-[12px] border-l-4 border-kasaya bg-maroon-card p-4">
           <b>{m.principleTitle}</b>
           <p className="mt-1">{m.principle}</p>
         </div>
         <ul className="flex flex-col gap-3">
           {m.levels.map(([t, b]) => (
-            <li key={t} className="rounded-[12px] border border-line bg-surface p-4">
-              <b>{t}</b>
-              <p className="text-[14px] text-ink-muted">{b}</p>
+            <li key={t} className="rounded-[12px] bg-maroon-card p-4">
+              <b className="text-surface">{t}</b>
+              <p className="text-[14px]">{b}</p>
             </li>
           ))}
         </ul>

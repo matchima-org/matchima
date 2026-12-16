@@ -75,7 +75,7 @@ export default async function Home({
       {/* Hero + search — mobile */}
       <div className="flex flex-col gap-4 p-4 sm:mx-auto sm:max-w-tablet lg:hidden">
         <div className="flex items-center gap-3 rounded-[20px] bg-brand-maroon px-5 py-[22px] text-brand-cream">
-          <div className="flex flex-grow flex-col gap-2">
+          <div className="flex min-w-0 flex-grow flex-col gap-2">
             <h1 className="font-serif text-[22px] font-semibold leading-snug text-ground">
               {th.home.titleMobile[0]}
               <br />
@@ -83,7 +83,7 @@ export default async function Home({
             </h1>
             <span className="text-[13px]">{th.home.leadMobile}</span>
           </div>
-          <Mark size={64} />
+          <Mark size={88} className="shrink-0" />
         </div>
         <form
           action="/giving/needs"
@@ -181,7 +181,7 @@ export default async function Home({
           ))}
         </div>
       </section>
-      <section className="hidden border-y border-line bg-surface lg:block">
+      <section className="hidden bg-sand lg:block">
         <div className="wrap max-md:px-4 flex flex-wrap items-center gap-12 py-[72px]">
           <div className="flex flex-[1_1_420px] flex-col gap-4">
             <h2 className="text-[32px]">{th.home.moneyTitle}</h2>
@@ -199,7 +199,7 @@ export default async function Home({
                   </span>
                 )}
                 <span
-                  className={`rounded-[12px] bg-ground px-[18px] py-4 ${i === 1 ? 'border-2 border-kasaya-deep' : 'border border-line'}`}
+                  className={`rounded-[12px] bg-surface px-[18px] py-4 ${i === 1 ? 'border-2 border-kasaya-deep' : 'border border-line'}`}
                 >
                   <b>{t}</b>
                   <br />

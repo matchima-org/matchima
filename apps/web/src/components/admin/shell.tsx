@@ -17,7 +17,7 @@ export async function AdminShell({
   children,
 }: {
   active: AdminKey;
-  me: { displayName: string };
+  me: { displayName: string; roles?: { role: string }[] };
   children: React.ReactNode;
 }) {
   const csrf = (await cookies()).get(CSRF)?.value ?? '';
@@ -59,7 +59,12 @@ export async function AdminShell({
             </div>
           ))}
           <div className="mt-auto flex flex-col gap-2 border-t border-white/20 pt-3 text-[14px]">
-            <span>{me.displayName}</span>
+            <span className="flex flex-col">
+              <b className="font-semibold">{me.displayName}</b>
+              {me.roles?.some((r) => r.role === 'VERIFIER') && (
+                <span className="text-[13px] text-cream-soft/80">{th.admin.team}</span>
+              )}
+            </span>
             <form action="/auth/admin-logout" method="post">
               <input type="hidden" name="csrf" value={csrf} />
               <button className="min-h-touch text-cream-soft underline">{th.admin.logout}</button>

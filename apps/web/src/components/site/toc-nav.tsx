@@ -33,7 +33,7 @@ export function TocNav({
   }, [items]);
   return (
     <nav aria-label={label} className="hidden lg:block">
-      <div className="sticky top-6 flex flex-col gap-1 rounded-lg border border-line bg-surface p-4">
+      <div className="sticky top-6 flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 text-ink">
         <b className="px-2 pb-1 text-[15px]">{label}</b>
         {items.map((t) => (
           <a
