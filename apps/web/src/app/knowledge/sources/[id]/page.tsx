@@ -56,6 +56,17 @@ export default async function Source({ params }: { params: Promise<{ id: string 
             </div>
           ))}
         </dl>
+        {(
+          [
+            [t.sources.rightsTitle, e.license],
+            [t.sources.changesTitle, t.sources.changes],
+          ] as const
+        ).map(([h, body]) => (
+          <section key={h} className="mt-4 flex flex-col gap-2">
+            <h2 className="text-[20px] text-surface md:text-[24px]">{h}</h2>
+            <p className="max-w-[720px] text-[17px] leading-[1.8] text-surface/80">{body}</p>
+          </section>
+        ))}
       </Hero>
       <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
