@@ -16,6 +16,8 @@ export const SLIP_MAX_BYTES = 5 * 1024 * 1024;
 export interface SupportSlip {
   amountSatang: number;
   file: { type: string; size: number };
+  /** Donor asked for an anumodana receipt (MC-Support checkbox); terms wait for the lawyer (MO-8-6). */
+  wantsReceipt?: boolean;
 }
 export type SupportResult =
   { ok: true; status: 'received'; amountSatang: number } | { ok: false; error: 'amount' | 'file' };

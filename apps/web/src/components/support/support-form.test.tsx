@@ -25,6 +25,16 @@ describe('SupportForm (MC-Support)', () => {
     expect(screen.getByRole('button', { name: 'ส่งสลิป' })).toBeTruthy();
   });
 
+  it('board parts: QR slot is a blank, receipt box has the lawyer blank, no amount chips without amounts', () => {
+    render(<SupportForm signedIn />);
+    expect(screen.getByTestId('support-qr').textContent).toBe('[QR ของมูลนิธิ]');
+    expect(
+      screen.getByRole('checkbox', { name: /ต้องการใบอนุโมทนาบัตร \[ถ้อยคำรอทนาย\]/ }),
+    ).toBeTruthy();
+    // SUPPORT_AMOUNTS is empty until the foundation chooses (MO-8-5): no chip may do nothing
+    expect(screen.queryByRole('button', { name: 'ระบุเอง' })).toBeNull();
+  });
+
   it('visitors are asked to sign in before attaching a slip', () => {
     render(<SupportForm signedIn={false} />);
     expect(screen.getByRole('link', { name: 'เข้าสู่ระบบเพื่อแนบสลิป' }).getAttribute('href')).toBe(

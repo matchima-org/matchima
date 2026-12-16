@@ -15,5 +15,6 @@ export async function sendSupportSlip(_prev: SupportState, form: FormData): Prom
   return supportReceiver().receive({
     amountSatang: Number.isFinite(baht) ? Math.round(baht * 100) : NaN,
     file: { type: file.type, size: file.size },
+    wantsReceipt: form.get('receipt') === 'on',
   });
 }
