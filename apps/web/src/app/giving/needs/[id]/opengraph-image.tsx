@@ -6,7 +6,7 @@ import { apiOrNull } from '@/lib/api';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'รายการร่วมบุญบน Matchima';
+export const alt = 'รายการร่วมบุญบน Matchima.org';
 
 // Colours are the design tokens (OG images cannot read CSS variables).
 const C = {

@@ -8,7 +8,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Matchima · มัชฌิมา', template: '%s · Matchima' },
+  title: { default: 'Matchima.org · มัชฌิมา', template: '%s · Matchima.org' },
   description: 'แพลตฟอร์มร่วมบุญที่ตรวจสอบได้ ร่วมบุญตรงกับสิ่งที่วัดขาดแคลนจริง เงินเข้าบัญชีวัดโดยตรง',
   // SITE_MODE=preview: keep search engines out (the middleware also sends X-Robots-Tag)
   ...(isPreview() ? { robots: { index: false, follow: false } } : {}),

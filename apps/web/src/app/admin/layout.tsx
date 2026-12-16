@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: { default: 'ทีมตรวจสอบ', template: '%s · ทีมตรวจสอบ' },
+  title: { default: 'ทีมตรวจสอบ · Matchima.org', template: '%s · ทีมตรวจสอบ · Matchima.org' },
   robots: { index: false, follow: false },
 };
 
