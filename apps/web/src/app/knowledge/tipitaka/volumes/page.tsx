@@ -9,7 +9,7 @@ import { PITAKA_VOLUMES } from '@/lib/corpus/fake';
 import { VolumeGrid } from '@/components/knowledge/volume-grid';
 import { thaiNum } from '@/lib/thai-num';
 
-export const metadata: Metadata = { title: t.volumesTitle };
+export const metadata: Metadata = { title: t.volumesMapTitle };
 export const dynamic = 'force-dynamic';
 const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
 
@@ -26,9 +26,9 @@ export default async function Volumes() {
   return (
     <Shell next="/knowledge/tipitaka/volumes">
       <Hero
-        crumbs={[[t.title, '/knowledge'], [t.tipitaka, '/knowledge/tipitaka'], [t.volumesTitle]]}
-        title={t.volumesTitle}
-        lead={t.volumesMapLead}
+        crumbs={[[t.title, '/knowledge'], [t.tipitaka, '/knowledge/tipitaka'], [t.volumesCrumb]]}
+        title={t.volumesMapTitle}
+        lead={main ? `${main.name} · ${t.volumesMapLead}` : t.volumesMapLead}
       >
         <nav
           aria-label={t.treeTitle}
@@ -50,6 +50,17 @@ export default async function Volumes() {
       </Hero>
       <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
+        <nav aria-label={t.explorer.pitakaChips} className="flex flex-wrap gap-2">
+          {PITAKAS.map((p) => (
+            <a
+              key={p}
+              href={`#v-${p}`}
+              className="flex min-h-touch items-center rounded-full border border-border bg-surface px-4 text-[14px] font-semibold text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+            >
+              {t.explorer.short[p]} {PITAKA_VOLUMES[p].map(thaiNum).join('–')}
+            </a>
+          ))}
+        </nav>
         {PITAKAS.map((p) => {
           const [a, b] = PITAKA_VOLUMES[p];
           return (
