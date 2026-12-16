@@ -6,10 +6,13 @@ import { askCopy as t } from '@/i18n/th-ask';
 import { cn } from '@/lib/cn';
 import { thaiNum } from '@/lib/thai-num';
 import { Hotlines } from '../learn/hotlines';
-import { IconArrowRight, IconSparkle } from '../ui/icons';
+import { IconArrowRight, IconChevronRight, IconSparkle } from '../ui/icons';
 
 const pill =
   'inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-4 text-[14px] font-semibold text-ink no-underline hover:text-ink';
+
+const nextStep =
+  'flex items-center justify-between gap-3 rounded-[16px] border border-line bg-surface px-5 py-4 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
 
 type Turn = { q: string; result: NonNullable<AskState['result']> };
 
@@ -229,23 +232,37 @@ function ResultView({
     );
   if (r.kind === 'no_evidence')
     return (
-      <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
-        <H className="text-[22px]">{t.noEvidence.title}</H>
-        <p>{t.noEvidence.body}</p>
-        <b>{t.noEvidence.tryTitle}</b>
-        <ul className="list-disc pl-5">
-          {t.noEvidence.tips.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
+      <section className="flex w-full max-w-[760px] flex-col gap-5">
+        <header className="flex flex-col gap-2">
+          <H className={cn('text-[22px]', latest && 'lg:text-[36px]')}>{t.noEvidence.title}</H>
+          <p className="hidden text-[18px] text-ink-muted lg:block">{t.noEvidence.asked(q)}</p>
+        </header>
+        <p className="rounded-[14px] border border-l-4 border-line border-l-kasaya-warm bg-surface px-4 py-[14px] text-[15px]">
+          {t.noEvidence.body}
+        </p>
+        <b className="text-[19px]">{t.noEvidence.tryTitle}</b>
+        <ul className="flex flex-col gap-[10px]">
+          {latest && (
+            <li>
+              <a href="#ask-q" className={nextStep}>
+                <NextStep label={t.noEvidence.narrow[0]!} sub={t.noEvidence.narrow[1]} />
+              </a>
+            </li>
+          )}
+          <li>
+            <Link href={`/search?q=${encodeURIComponent(q)}`} className={nextStep}>
+              <NextStep label={t.noEvidence.search[0]!} sub={t.noEvidence.search[1]} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/methodology" className={nextStep}>
+              <NextStep label={t.noEvidence.how} />
+            </Link>
+          </li>
         </ul>
-        <div className="flex flex-wrap gap-2">
-          <Link href={`/search?q=${encodeURIComponent(q)}`} className={pill}>
-            {t.noEvidence.search}
-          </Link>
-          <Link href="/methodology" className={pill}>
-            {t.noEvidence.how}
-          </Link>
-        </div>
+        <p className="rounded-[14px] bg-surface-subtle px-[14px] py-3 text-[14px] text-ink-muted">
+          {t.noEvidence.closing}
+        </p>
       </section>
     );
   if (r.kind === 'health')
@@ -295,6 +312,18 @@ function ResultView({
         </Link>
       </div>
     </section>
+  );
+}
+
+function NextStep({ label, sub }: { label: string; sub?: string }) {
+  return (
+    <>
+      <span className="flex min-w-0 flex-col">
+        <b>{label}</b>
+        {sub && <span className="text-[14px] text-ink-muted">{sub}</span>}
+      </span>
+      <IconChevronRight size={18} className="flex-none" />
+    </>
   );
 }
 
