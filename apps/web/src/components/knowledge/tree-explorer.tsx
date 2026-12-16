@@ -7,7 +7,8 @@ import { cn } from '@/lib/cn';
 import { thaiNum } from '@/lib/thai-num';
 
 type Root = { pitaka: Pitaka; name: string; range: string; nodes: TreeNode[] };
-type Picked = { node: TreeNode; trail: string[] };
+type Picked = { node: TreeNode; trail: string[]; root: Root };
+const asNode = (r: Root): TreeNode => ({ id: r.pitaka, label: r.name, children: r.nodes });
 
 const firstLeaf = (n: TreeNode): string | undefined =>
   n.path ?? n.children?.map(firstLeaf).find(Boolean);
@@ -33,7 +34,9 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
   const [only, setOnly] = useState<Pitaka | 'all'>('all');
   const [depth, setDepth] = useState(2);
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [picked, setPicked] = useState<Picked | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(() =>
+    roots[0] ? { node: asNode(roots[0]), trail: [], root: roots[0] } : null,
+  );
   const query = q.trim();
   const shown = useMemo(
     () =>
@@ -53,7 +56,12 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
       on ? 'border-kasaya-deep bg-kasaya-deep text-surface' : 'border-border bg-surface text-ink',
     );
 
-  const renderNodes = (nodes: TreeNode[], level: number, trail: string[]): React.ReactNode => (
+  const renderNodes = (
+    nodes: TreeNode[],
+    level: number,
+    trail: string[],
+    root: Root,
+  ): React.ReactNode => (
     <ul className={cn('flex flex-col', level > 0 && 'ml-4 border-l border-line pl-2')}>
       {nodes.map((n) => {
         const kids = n.children?.length ? n.children : null;
@@ -93,7 +101,7 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => {
-                    setPicked({ node: n, trail });
+                    setPicked({ node: n, trail, root });
                     if (kids && !expanded) toggle(n.id, level);
                   }}
                   className="flex min-h-touch flex-1 items-baseline gap-2 text-left text-[15px] font-semibold"
@@ -105,7 +113,7 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
                 </button>
               )}
             </div>
-            {expanded && renderNodes(kids, level + 1, [...trail, n.label])}
+            {expanded && renderNodes(kids, level + 1, [...trail, n.label], root)}
           </li>
         );
       })}
@@ -183,11 +191,25 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
         {shown.length === 0 && <p className="text-[14px] text-ink-muted">{t.explorer.none}</p>}
         {shown.map((r) => (
           <div key={r.pitaka} id={r.pitaka} className="flex flex-col gap-1">
-            <h2 className="flex items-baseline gap-2 px-1 font-sans text-[17px] font-semibold">
-              {r.name}
-              <span className="text-[13px] font-normal text-ink-muted">{r.range}</span>
+            <h2 className="font-sans text-[17px] font-semibold">
+              <button
+                type="button"
+                aria-pressed={picked?.node.id === r.pitaka}
+                onClick={() => {
+                  // The whole pitaka, not the filtered list
+                  const full = roots.find((x) => x.pitaka === r.pitaka) ?? r;
+                  setPicked({ node: asNode(full), trail: [], root: full });
+                }}
+                className={cn(
+                  'flex min-h-touch w-full items-center gap-2 rounded-md px-2 text-left',
+                  picked?.node.id === r.pitaka && 'bg-sand',
+                )}
+              >
+                {r.name}
+                <span className="text-[13px] font-normal text-ink-muted">{r.range}</span>
+              </button>
             </h2>
-            {renderNodes(r.nodes, 0, [r.name])}
+            {renderNodes(r.nodes, 0, [r.name], r)}
           </div>
         ))}
       </section>
@@ -200,17 +222,29 @@ export function TreeExplorer({ roots }: { roots: Root[] }) {
         {p && (
           <>
             <span className="self-start rounded-full bg-sand px-3 py-1 text-[13px] font-semibold text-kasaya-deep">
-              {p.node.path ? t.explorer.kindText : t.explorer.kindGroup}
+              {p.node.id === p.root.pitaka
+                ? t.explorer.kindPitaka
+                : p.node.path
+                  ? t.explorer.kindText
+                  : t.explorer.kindGroup}
             </span>
             <h2 className="text-[26px] leading-[1.35] lg:text-[30px]">{p.node.label}</h2>
-            <p className="text-[14px] text-ink-muted">{p.trail.join(' › ')}</p>
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {p.trail.length > 0 && (
+              <p className="text-[14px] text-ink-muted">{p.trail.join(' › ')}</p>
+            )}
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {p.node.count && (
                 <div className="rounded-md border border-line bg-ground p-4">
                   <dt className="text-[13px] text-ink-muted">{t.explorer.size}</dt>
                   <dd className="text-[18px] font-semibold">{p.node.count}</dd>
                 </div>
               )}
+              <div className="rounded-md border border-line bg-ground p-4">
+                <dt className="text-[13px] text-ink-muted">{t.explorer.position}</dt>
+                <dd className="text-[18px] font-semibold">
+                  {p.node.id === p.root.pitaka ? p.root.range : `${p.root.name} · ${p.root.range}`}
+                </dd>
+              </div>
               {!p.node.path && (
                 <div className="rounded-md border border-line bg-ground p-4">
                   <dt className="text-[13px] text-ink-muted">{t.explorer.inside}</dt>
