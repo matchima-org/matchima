@@ -232,7 +232,13 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
               )}
             </div>
             <aside aria-label={t.askAside} className="hidden lg:block">
-              <div className="sticky top-6">{askCard}</div>
+              <div className="sticky top-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+                <h2 className="flex items-center gap-2 font-sans text-[17px] font-semibold">
+                  <IconSparkle className="text-kasaya-deep" /> {t.askAside}
+                </h2>
+                <p className="text-[14px] text-ink-muted">{t.askAsideLead}</p>
+                {askCard}
+              </div>
             </aside>
           </div>
         )}
