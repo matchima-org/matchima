@@ -1,10 +1,9 @@
-import type { Metadata } from 'next';
-import { CommentaryPage } from '@/components/knowledge/commentary-page';
-import { knowledge } from '@/i18n/th-knowledge';
+import { redirect } from 'next/navigation';
+import { commentaryHref } from '@/components/knowledge/commentary-page';
 
-export const metadata: Metadata = { title: knowledge.commentary.anutika[0] };
 export const dynamic = 'force-dynamic';
 
+/** Its own section of the one commentary page (HoTraiAttha). */
 export default function Page() {
-  return <CommentaryPage kind="anutika" />;
+  redirect(commentaryHref('anutika'));
 }
