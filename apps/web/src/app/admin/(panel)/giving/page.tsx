@@ -1,7 +1,7 @@
 import { NEED_CATEGORY_LABEL, NEED_CHECKLIST, type NeedCategory } from '@matchima/shared';
 import type { Metadata } from 'next';
 import { ChecklistDecision, DocButton, NoteActions } from '@/components/admin/actions';
-import { AdminShell, Panel, RowLink, Table, Tabs } from '@/components/admin/shell';
+import { AdminShell, Panel, RowLink, StatTiles, Table } from '@/components/admin/shell';
 import { th } from '@/i18n/th';
 import { adminApi, requireAdmin } from '@/lib/admin';
 import { baht, thaiDate } from '@/lib/format';
@@ -74,24 +74,46 @@ const PURPOSE: Record<string, string> = {
 export default async function Queue({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; id?: string }>;
+  searchParams: Promise<{ tab?: string; id?: string; q?: string }>;
 }) {
   const me = await requireAdmin();
   const sp = await searchParams;
   const tab = sp.tab === 'proofs' ? 'proofs' : 'needs';
   const t = th.admin.queue;
-  const [counts, rows] = await Promise.all([
+  const q = (sp.q ?? '').trim().slice(0, 100);
+  const [counts, all] = await Promise.all([
     adminApi<Counts>('/admin/queues'),
     adminApi<Row[]>(tab === 'proofs' ? '/admin/proofs' : '/admin/needs'),
   ]);
+  // The queue endpoints return every waiting row, so the search narrows the list here.
+  const rows = q
+    ? all.filter((r) =>
+        [r.title, r.temple.name, r.id].some((x) => x.toLowerCase().includes(q.toLowerCase())),
+      )
+    : all;
+  const keep = `${tab === 'proofs' ? 'tab=proofs&' : ''}${q ? `q=${encodeURIComponent(q)}&` : ''}`;
   const review = sp.id
     ? await adminApi<Review>(`/admin/needs/${encodeURIComponent(sp.id)}`).catch(() => null)
     : null;
 
   return (
     <AdminShell active="queue" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <Tabs
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px]">{t.title}</h1>
+        <form role="search" className="flex items-center gap-2 text-[14px]">
+          {tab === 'proofs' && <input type="hidden" name="tab" value="proofs" />}
+          <label htmlFor="queue-q">{t.search}</label>
+          <input
+            id="queue-q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder={t.searchPh}
+            className="min-h-touch w-[260px] rounded-md border border-border bg-surface px-3"
+          />
+        </form>
+      </div>
+      <StatTiles
         items={[
           {
             href: '/admin/giving',
@@ -125,16 +147,12 @@ export default async function Queue({
           {rows.length === 0 && (
             <tr>
               <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">
-                {t.empty}
+                {q ? t.noMatch : t.empty}
               </td>
             </tr>
           )}
           {rows.map((r) => (
-            <RowLink
-              key={r.id}
-              href={`/admin/giving?${tab === 'proofs' ? 'tab=proofs&' : ''}id=${r.id}`}
-              selected={r.id === sp.id}
-            >
+            <RowLink key={r.id} href={`/admin/giving?${keep}id=${r.id}`} selected={r.id === sp.id}>
               <td className="px-3 py-2 font-semibold">{r.title}</td>
               <td className="px-3 py-2">{r.temple.name}</td>
               <td className="px-3 py-2">{NEED_CATEGORY_LABEL[r.category]}</td>

@@ -92,19 +92,48 @@ export function Tabs({
           href={t.href}
           aria-current={t.active ? 'page' : undefined}
           className={cn(
-            'flex min-h-touch items-center gap-2 rounded-md border px-4 text-[15px] no-underline',
+            'flex min-h-touch items-center gap-1 rounded-full border px-4 text-[14px] no-underline',
             t.active
-              ? 'border-2 border-kasaya-deep bg-surface font-semibold text-kasaya-deep'
+              ? 'border-kasaya-deep bg-kasaya-deep font-semibold text-surface hover:text-surface'
               : 'border-border bg-surface text-ink hover:text-ink',
           )}
         >
           {t.label}
-          {t.count !== undefined && (
-            <span className="rounded-full bg-ground px-2 text-[13px]">{t.count}</span>
-          )}
+          {t.count !== undefined && <span>({t.count})</span>}
         </Link>
       ))}
     </div>
+  );
+}
+
+/** Queue counters (UI-A1): five tiles, the open queue filled with the action colour. */
+export function StatTiles({
+  items,
+}: {
+  items: { href: string; label: string; count: number; active: boolean }[];
+}) {
+  return (
+    <nav
+      aria-label={th.admin.queue.title}
+      className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3"
+    >
+      {items.map((t) => (
+        <Link
+          key={t.href}
+          href={t.href}
+          aria-current={t.active ? 'page' : undefined}
+          className={cn(
+            'flex flex-col rounded-[10px] border p-[14px] no-underline',
+            t.active
+              ? 'border-kasaya-deep bg-kasaya-deep text-surface hover:text-surface'
+              : 'border-line bg-surface text-ink hover:border-kasaya-deep hover:text-ink',
+          )}
+        >
+          <span className={cn('text-[13px]', !t.active && 'text-ink-muted')}>{t.label}</span>
+          <span className="text-[24px] font-bold">{t.count}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 

@@ -113,8 +113,10 @@ export default async function Identities({
 
   return (
     <AdminShell active="identities" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <Tabs items={tabs} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px]">{t.title}</h1>
+        <Tabs items={tabs} />
+      </div>
       <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-5">
         {tab === 'monks' && (
           <>

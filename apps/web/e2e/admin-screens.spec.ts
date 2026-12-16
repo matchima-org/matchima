@@ -48,3 +48,14 @@ test('opening a health document is written to the audit log (C6)', async ({ page
     401,
   );
 });
+
+test('queue: five counters, and the search narrows the open queue (UI-A1)', async ({ page }) => {
+  await adminLoginUi(page, 'verifier-a@example.test');
+  await page.goto('/admin/giving');
+  const tiles = page.getByRole('navigation', { name: 'คิวตรวจสอบ' });
+  await expect(tiles.getByRole('link')).toHaveCount(5);
+  await expect(tiles.locator('[aria-current="page"]')).toContainText('Need รอตรวจ');
+  await page.getByRole('searchbox', { name: 'ค้นหา' }).fill('ไม่มีรายการชื่อนี้');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('ไม่พบรายการที่ตรงกับคำค้นในคิวนี้')).toBeVisible();
+});

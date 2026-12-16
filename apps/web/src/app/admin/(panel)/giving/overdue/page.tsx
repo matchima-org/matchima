@@ -43,9 +43,11 @@ export default async function Overdue() {
       <p className="text-ink-muted">{t.rule(DEFAULT_POLICY.proofDueDays)}</p>
       <div className="grid grid-cols-3 gap-4">
         <div className={`${box} border-line`}>
-          <b>{t.soon[0]}</b>
+          <b>{t.soon(DEFAULT_POLICY.proofReminderDays)[0]}</b>
           <span className="text-[28px] font-semibold">{soon.length}</span>
-          <span className="text-[13px] text-ink-muted">{t.soon[1]}</span>
+          <span className="text-[13px] text-ink-muted">
+            {t.soon(DEFAULT_POLICY.proofReminderDays)[1]}
+          </span>
         </div>
         <div className={`${box} border-alert`}>
           <b>{t.blocked[0]}</b>

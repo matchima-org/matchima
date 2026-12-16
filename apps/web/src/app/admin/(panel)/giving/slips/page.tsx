@@ -29,16 +29,18 @@ export default async function Slips({
   const issues = (r: SlipReviewItem) => r.issues.map((i) => t.issues[i] ?? i).join(', ') || '–';
   return (
     <AdminShell active="slips" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <Tabs
-        items={(Object.keys(t.tabs) as Tab[]).map((k) => ({
-          href: `/admin/giving/slips?tab=${k}`,
-          label: t.tabs[k],
-          count: counts[k],
-          active: tab === k,
-        }))}
-      />
-      <p className="text-[14px] text-ink-muted">{t.lead}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px]">{t.title}</h1>
+        <Tabs
+          items={(Object.keys(t.tabs) as Tab[]).map((k) => ({
+            href: `/admin/giving/slips?tab=${k}`,
+            label: t.tabs[k],
+            count: counts[k],
+            active: tab === k,
+          }))}
+        />
+      </div>
+      <p className="rounded-[10px] border border-line bg-surface px-4 py-3 text-[13px]">{t.lead}</p>
       <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5">
         <Table cols={[...t.cols, '']}>
           {rows.length === 0 && (
@@ -65,20 +67,22 @@ export default async function Slips({
         {s ? (
           <Panel title={`${issues(s)} · ${s.needTitle}`}>
             <DocButton slipId={s.id} label={t.image} isPrivate />
-            <dl className="grid grid-cols-3 gap-2 text-[14px]">
-              <div>
+            <dl className="grid grid-cols-2 gap-[6px] text-[14px]">
+              <div className="contents">
                 <dt className="text-ink-muted">{t.receiver}</dt>
                 <dd>
                   {s.receiverOnSlip ?? '—'} {s.receiverMatches ? '✓' : '✗'}
                 </dd>
               </div>
-              <div>
+              <div className="contents">
                 <dt className="text-ink-muted">{t.claimed}</dt>
                 <dd>{baht(s.claimedSatang)} บาท</dd>
               </div>
-              <div>
+              <div className="contents">
                 <dt className="text-ink-muted">{t.onSlip}</dt>
-                <dd>{s.slipSatang === null ? '—' : `${baht(s.slipSatang)} บาท`}</dd>
+                <dd className="font-semibold">
+                  {s.slipSatang === null ? '—' : `${baht(s.slipSatang)} บาท`}
+                </dd>
               </div>
             </dl>
             {s.status === 'NEEDS_REVIEW' && !s.receiverMatches && (
