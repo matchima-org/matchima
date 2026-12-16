@@ -49,6 +49,12 @@ export function AskBox({
         >
           ✎ {t.newQ}
         </Link>
+        <Link
+          href="/knowledge"
+          className="hidden min-h-touch items-center gap-2 self-stretch rounded-full px-4 font-semibold text-ink no-underline hover:bg-surface-subtle hover:text-ink lg:inline-flex"
+        >
+          {t.library}
+        </Link>
         <div className="flex flex-col gap-2 lg:mt-auto">
           <p data-testid="ask-quota" className="font-semibold text-ink">
             {t.left(thaiNum(s.left), thaiNum(s.limit), s.member)}
@@ -76,18 +82,15 @@ export function AskBox({
       </aside>
 
       <div className="order-1 flex min-w-0 flex-col gap-6 px-5 py-8 lg:order-none lg:px-10">
-        <h1 className="sr-only">{t.title}</h1>
+        {turns.length > 0 && <h1 className="sr-only">{t.title}</h1>}
         {turns.length === 0 && (
           <div className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-3 pt-4 text-center lg:pt-16">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sand text-kasaya-deep">
               <IconSparkle size={28} />
             </span>
-            <p
-              aria-hidden="true"
-              className="font-serif text-[26px] font-bold leading-[1.35] md:text-[32px]"
-            >
+            <h1 className="font-serif text-[26px] font-bold leading-[1.35] md:text-[32px]">
               {t.prompt}
-            </p>
+            </h1>
             <p className="text-balance text-ink-muted">{t.emptySub}</p>
             <ul
               aria-label={t.examples}
