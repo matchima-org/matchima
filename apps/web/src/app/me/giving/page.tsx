@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { MeTabs } from '@/components/account/me-tabs';
+import { ProofThumbs } from '@/components/need/proof-thumbs';
 import { Shell } from '@/components/site/shell';
 import { Badge } from '@/components/ui/badge';
 import { Chip } from '@/components/ui/chip';
@@ -184,6 +185,7 @@ export default async function MyGiving({
                         ? ` · ${th.mine.waitingNote(DEFAULT_POLICY.proofDueDays)}`
                         : ''}
                     </span>
+                    <ProofThumbs thumbs={i.thumbs} />
                     {i.needStatus === 'CLOSED' && (
                       <Link
                         href={`/giving/needs/${i.needId}`}

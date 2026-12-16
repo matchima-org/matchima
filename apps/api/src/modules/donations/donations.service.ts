@@ -19,6 +19,7 @@ import { DomainError } from '../../domain/errors';
 import { assertCanGive, netRaised } from '../../domain/funding';
 import { assertVerifier } from '../../domain/permissions';
 import { proofState } from '../../domain/proof-deadline';
+import { proofThumbs } from '../../domain/proof-thumbs';
 import { promptPayPayload } from '../../domain/promptpay';
 import { evaluateSlip } from '../../domain/slip-checks';
 import { DocumentsService } from '../documents/documents.service';
@@ -264,6 +265,9 @@ export class DonationsService {
           include: {
             temple: { select: { name: true } },
             donations: { select: { donorId: true, amountSatang: true } },
+            proofs: {
+              include: { document: { select: { key: true, bucket: true, mimeType: true } } },
+            },
           },
         },
         donation: { select: { amountSatang: true } },
@@ -306,6 +310,10 @@ export class DonationsService {
           now,
           this.policy,
         ).overdue,
+        thumbs:
+          s.need.status === 'CLOSED'
+            ? proofThumbs(s.need.proofs, (key) => this.docs.publicUrl({ bucket: 'PUBLIC', key })!)
+            : [],
       })),
     };
   }

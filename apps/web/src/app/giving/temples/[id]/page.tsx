@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { NeedCard } from '@/components/need/need-card';
+import { ProofThumbs } from '@/components/need/proof-thumbs';
 import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { FollowButton } from '@/components/temple/follow-button';
@@ -106,6 +107,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
               href={`/giving/needs/${d.id}`}
               className="flex flex-wrap items-center gap-4 border-b border-line py-4 text-ink no-underline hover:text-ink"
             >
+              <ProofThumbs thumbs={d.thumbs} />
               <div className="flex min-w-[200px] flex-grow flex-col">
                 <b>{d.title}</b>
                 <span className="text-[14px] text-ink-muted">

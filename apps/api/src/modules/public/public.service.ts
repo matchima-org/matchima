@@ -18,6 +18,7 @@ import { DomainError } from '../../domain/errors';
 import { netRaised } from '../../domain/funding';
 import { PUBLIC_STATUSES } from '../../domain/need-state-machine';
 import { proofDays, proofState } from '../../domain/proof-deadline';
+import { proofThumbs } from '../../domain/proof-thumbs';
 import { STORAGE, type StorageDriver } from '../documents/storage.service';
 import { bankName, cardInclude, toCard } from '../needs/need-views';
 
@@ -267,7 +268,12 @@ export class PublicService {
       where: { templeId: id, status: 'CLOSED' },
       orderBy: { closedAt: 'desc' },
       take: 20,
-      include: { donations: { select: { donorId: true, amountSatang: true } } },
+      include: {
+        donations: { select: { donorId: true, amountSatang: true } },
+        proofs: {
+          include: { document: { select: { key: true, bucket: true, mimeType: true } } },
+        },
+      },
     });
     const photo = t.photoDocumentId
       ? await this.prisma.document.findUnique({ where: { id: t.photoDocumentId } })
@@ -292,6 +298,7 @@ export class PublicService {
         closedAt: n.closedAt!.toISOString(),
         donorCount: new Set(n.donations.map((d) => d.donorId)).size,
         proofDays: proofDays(n.fundedAt, n.fulfilledAt),
+        thumbs: proofThumbs(n.proofs, this.url),
       })),
     };
   }

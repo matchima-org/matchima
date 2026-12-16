@@ -92,6 +92,7 @@ export const th = {
     pages: 'หน้า',
   },
   need: {
+    proofKind: { RECEIPT: 'ใบเสร็จ', DELIVERY_PHOTO: 'รูปส่งมอบ' },
     detail: 'รายละเอียดรายการ',
     why: 'ความจำเป็น',
     verify: 'ตรวจสอบได้',

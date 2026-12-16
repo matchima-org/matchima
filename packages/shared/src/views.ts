@@ -67,6 +67,12 @@ export interface TempleStats {
   memberSince: string | null;
 }
 
+/** A small public proof picture: the receipt or the delivery photo of a closed Need. */
+export interface ProofThumb {
+  kind: 'RECEIPT' | 'DELIVERY_PHOTO';
+  url: string;
+}
+
 export interface TemplePublicView {
   id: string;
   name: string;
@@ -85,6 +91,7 @@ export interface TemplePublicView {
     closedAt: string;
     donorCount: number;
     proofDays: number | null;
+    thumbs: ProofThumb[];
   }[];
 }
 
@@ -106,6 +113,8 @@ export interface MyGivingItem {
   needStatus: NeedStatus;
   at: string;
   proofOverdue: boolean;
+  /** Filled only when the Need is CLOSED (a Verifier has checked the proof). */
+  thumbs: ProofThumb[];
 }
 export interface MyGivingView {
   yearTotalSatang: number;
