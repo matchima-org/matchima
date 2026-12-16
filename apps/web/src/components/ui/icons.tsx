@@ -180,3 +180,22 @@ export const IconTemple = ({ className, size }: P) => (
     <path d="M12 2.5v3M5 10l7-4.5 7 4.5M3.5 10h17M6 10v9M18 10v9M10 19v-5h4v5M3 19.5h18" />
   </svg>
 );
+/* Request kinds (UI-Mobile-MonkRequest). */
+export const IconRobe = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M8 4l4 3 4-3 4 4-2.5 3V20h-11v-9L4 8z" />
+    <path d="M8 4l8.5 11" />
+  </svg>
+);
+export const IconRain = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.4 1.5A3.3 3.3 0 0 1 17 14z" />
+    <path d="M8 17l-1 3M12.5 17l-1 3M17 17l-1 3" />
+  </svg>
+);
+export const IconCamera = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z" />
+    <circle cx="12" cy="13" r="3.2" />
+  </svg>
+);

@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
+import { cn } from '@/lib/cn';
 import { Field, Input } from '../ui/field';
+import { IconBook, IconBox, IconHeart, IconPill, IconRain, IconRobe } from '../ui/icons';
 import { FilePick } from './file-pick';
 import { Notice, primaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
@@ -20,6 +22,9 @@ const KINDS: [NeedCategory, NeedType][] = [
   ['MEDICAL', 'FINANCIAL'],
   ['OTHER', 'FINANCIAL'],
 ];
+/** Card icons for the first six kinds; the seventh ("อื่น ๆ") is the dashed button under the grid. */
+const ICONS = [IconPill, IconBox, IconRobe, IconRain, IconBook, IconHeart];
+const OTHER = 6;
 const DEFAULT_DAYS = 30;
 
 function isoDay(d: Date) {
@@ -79,34 +84,55 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
     }
   }
 
+  const pick = (i: number) => {
+    setKind(i);
+    if (!title || t.kinds.includes(title as (typeof t.kinds)[number]))
+      setTitle(i === OTHER ? '' : t.kinds[i]!);
+  };
+
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), send())}>
       <Notice>{t.lead}</Notice>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-[6px] text-[14px] font-semibold">{t.what}</legend>
-        <div className="flex flex-wrap gap-2">
-          {t.kinds.map((k, i) => (
+        <legend className="mb-[10px] text-[18px] font-semibold">{t.what}</legend>
+        <div className="grid grid-cols-3 gap-[10px]">
+          {ICONS.map((Icon, i) => (
             <button
-              key={k}
+              key={t.kinds[i]}
               type="button"
               aria-pressed={kind === i}
-              onClick={() => {
-                setKind(i);
-                if (!title || t.kinds.includes(title as (typeof t.kinds)[number]))
-                  setTitle(i === 6 ? '' : k);
-              }}
-              className={`min-h-touch rounded-full border px-4 text-[15px] ${kind === i ? 'border-2 border-kasaya-deep font-semibold text-kasaya-deep' : 'border-border text-ink'} bg-surface`}
+              onClick={() => pick(i)}
+              className={cn(
+                'flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-[6px] rounded-[14px] border-2 bg-surface px-1 text-[15px]',
+                kind === i
+                  ? 'border-kasaya-deep font-semibold text-kasaya-deep'
+                  : 'border-line text-ink',
+              )}
             >
-              {k}
+              <Icon size={26} />
+              {t.kinds[i]}
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          aria-pressed={kind === OTHER}
+          onClick={() => pick(OTHER)}
+          className={cn(
+            'min-h-control rounded-[12px] border border-dashed text-[15px]',
+            kind === OTHER
+              ? 'border-kasaya-deep bg-surface font-semibold text-kasaya-deep'
+              : 'border-border text-ink',
+          )}
+        >
+          {t.kinds[OTHER]}
+        </button>
       </fieldset>
       <Field label={t.subject}>
         <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} required />
       </Field>
-      <Field label={t.amount}>
-        <div className="flex items-center gap-2">
+      <div className="grid grid-cols-2 items-start gap-[10px]">
+        <Field label={t.amount}>
           <Input
             inputMode="numeric"
             value={amount}
@@ -114,20 +140,19 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
             onChange={(e) => setAmount(e.target.value.replace(/[^\d,]/g, ''))}
             required
           />
-          <span className="text-ink-muted">{t.baht}</span>
-        </div>
-      </Field>
-      <Seg
-        label={t.urgency}
-        options={
-          [
-            ['no', t.normal],
-            ['yes', t.urgent],
-          ] as const
-        }
-        value={urgent}
-        onChange={setUrgent}
-      />
+        </Field>
+        <Seg
+          label={t.urgency}
+          options={
+            [
+              ['no', t.normal],
+              ['yes', t.urgent],
+            ] as const
+          }
+          value={urgent}
+          onChange={setUrgent}
+        />
+      </div>
       <Field label={t.detail}>
         <textarea
           rows={3}
@@ -139,7 +164,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
         />
       </Field>
       <FilePick purpose="NEED_PHOTO" title={t.photo} multiple onChange={setPhotos} />
-      {kind === 5 && <Notice>{t.medicalNote}</Notice>}
+      <p className="text-[14px] text-ink-muted">{t.medicalNote}</p>
       <StickyBar>
         {error && <Notice tone="alert">{error}</Notice>}
         <button type="submit" disabled={!ready || busy} className={primaryCls}>

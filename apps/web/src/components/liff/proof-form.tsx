@@ -65,6 +65,7 @@ export function ProofForm({
         hint={t.receipt[1]}
         accept="image/jpeg,image/png,image/webp,application/pdf"
         multiple
+        row
         onChange={setReceipts}
         required
       />
@@ -73,6 +74,7 @@ export function ProofForm({
         title={t.photo[0]}
         hint={material ? `${t.photoRequired} · ${t.photo[1]}` : t.photo[1]}
         multiple
+        row
         onChange={setPhotos}
         required={material}
       />
