@@ -32,7 +32,10 @@ export function NotifyToggles({
                 checked={value[k]}
                 disabled={disabled}
                 onChange={(e) => onChange({ ...value, [k]: e.target.checked })}
-                className="h-6 w-6 flex-none accent-kasaya-deep"
+                className={
+                  // Switch look (MC-Onboard-M, MC-Account): a track with a knob; still a native checkbox
+                  "relative h-7 w-12 flex-none cursor-pointer appearance-none rounded-full bg-border transition-colors before:absolute before:left-[3px] before:top-[3px] before:h-[22px] before:w-[22px] before:rounded-full before:bg-surface before:shadow before:transition-transform before:content-[''] checked:bg-bodhi checked:before:translate-x-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kasaya-deep disabled:cursor-not-allowed disabled:opacity-50"
+                }
               />
             </label>
           </li>
