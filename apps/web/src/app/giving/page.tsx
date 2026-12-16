@@ -51,11 +51,14 @@ export default async function Home({
         <div className="wrap max-md:px-4 flex flex-wrap items-center gap-12 pb-24 pt-[88px]">
           <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
             <span className="text-[14px] tracking-[0.08em] opacity-85">{th.home.eyebrow}</span>
-            <h1 className="text-[52px] leading-[1.25] text-ground">
+            <p
+              aria-hidden="true"
+              className="font-serif text-[52px] font-semibold leading-[1.25] text-ground"
+            >
               {th.home.title[0]}
               <br />
               {th.home.title[1]}
-            </h1>
+            </p>
             <p className="max-w-[560px] text-[19px]">{th.home.lead}</p>
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="cream" size="lg">
@@ -72,15 +75,20 @@ export default async function Home({
         </div>
       </section>
 
+      {/* One h1 at every width (board wording, UI-Web-Home); the two hero blocks below draw it large or small */}
+      <h1 className="sr-only">{th.home.title.join('')}</h1>
       {/* Hero + search — mobile */}
       <div className="flex flex-col gap-4 p-4 sm:mx-auto sm:max-w-tablet lg:hidden">
         <div className="flex items-center gap-3 rounded-[20px] bg-brand-maroon px-5 py-[22px] text-brand-cream">
           <div className="flex min-w-0 flex-grow flex-col gap-2">
-            <h1 className="font-serif text-[22px] font-semibold leading-snug text-ground">
-              {th.home.titleMobile[0]}
+            <p
+              aria-hidden="true"
+              className="font-serif text-[22px] font-semibold leading-snug text-ground"
+            >
+              {th.home.title[0]}
               <br />
-              {th.home.titleMobile[1]}
-            </h1>
+              {th.home.title[1]}
+            </p>
             <span className="text-[13px]">{th.home.leadMobile}</span>
           </div>
           <Mark size={88} className="shrink-0" />
