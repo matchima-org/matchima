@@ -60,16 +60,16 @@ export const TRACKS: Track[] = [
     levels: levels([['pt1-2', 'ป.ธ.๑–๒']]),
   },
   {
-    id: 'pali',
-    name: 'บาลี',
-    forWhom: '[กลุ่มผู้เรียน]',
-    levels: levels([['basic', 'บาลีพื้นฐาน']]),
-  },
-  {
     id: 'abhidhamma',
     name: 'อภิธรรม',
     forWhom: '[กลุ่มผู้เรียน]',
     levels: levels([['chula', 'อภิธรรม ชั้นจูฬ']]),
+  },
+  {
+    id: 'pali',
+    name: 'บาลี',
+    forWhom: '[กลุ่มผู้เรียน]',
+    levels: levels([['basic', 'บาลีพื้นฐาน']]),
   },
 ];
 

@@ -15,6 +15,10 @@ export const SECTIONS = {
   'lang.zh': false,
   /** Home "ข้อความจากพระไตรปิฎก": needs a rights-checked edition; no scripture is imported yet. */
   'home.scriptureQuote': false,
+  /** Lesson progress, exercises and วาทะปริยัติ (Pariyatti* sign-in bands, lesson stage 3): nothing stores them yet. */
+  'learn.member': false,
+  /** บันทึกการภาวนา (PatipattiHome card, PatipattiCourse button): nothing stores it yet. */
+  'practice.log': false,
 } as const;
 
 export type SectionKey = keyof typeof SECTIONS;
