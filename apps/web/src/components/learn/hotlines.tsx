@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { learn } from '@/i18n/th-learn';
 import { IconPhone } from '../ui/icons';
 
@@ -31,5 +32,21 @@ export function Hotlines({ compact }: { compact?: boolean }) {
       </ul>
       <p className="text-[13px] text-ink-muted">{t.note}</p>
     </section>
+  );
+}
+
+/** "ฝึกอย่างปลอดภัย" bar (PatipattiHome, PatipattiWay). The advice text is blank until a qualified reviewer writes it. */
+export function SafeBar() {
+  const t = learn.patipatti;
+  return (
+    <div className="flex flex-col gap-1 rounded-[14px] border-l-4 border-kasaya-deep bg-surface px-5 py-4 text-[15px]">
+      <b>{t.safeTitle}</b>
+      <p>
+        {t.caution}{' '}
+        <Link href="/patipatti/safety" className="font-semibold underline">
+          {t.safeCta}
+        </Link>
+      </p>
+    </div>
   );
 }

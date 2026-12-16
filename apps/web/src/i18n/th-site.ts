@@ -147,6 +147,8 @@ export const site = {
     done: 'ครบเวลาแล้ว',
     remaining: 'เวลาที่เหลือ',
     choose: 'เลือกเวลา',
+    custom: 'กำหนดเอง',
+    customLabel: 'กี่นาที (๑–๑๘๐)',
   },
   states: {
     notFound: {

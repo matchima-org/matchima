@@ -38,6 +38,7 @@ export function MeditationTimer({
   const [minutes, setMinutes] = useState(initial);
   const [left, setLeft] = useState(initial * 60);
   const [running, setRunning] = useState(false);
+  const [custom, setCustom] = useState(false);
   const endAt = useRef<number | null>(null);
 
   useEffect(() => {
@@ -67,69 +68,125 @@ export function MeditationTimer({
   const started = left < minutes * 60;
   const done = left <= 0;
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={t.choose} className="flex flex-wrap gap-2">
-        {options.map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={m === minutes}
-            onClick={() => choose(m)}
-            className={cn(
-              'min-h-touch rounded-full border px-4 text-[15px] font-semibold',
-              m === minutes
-                ? 'border-kasaya-deep bg-kasaya-deep text-surface'
-                : cn(
-                    'border-border bg-surface text-ink',
-                    onDark && 'lg:border-surface/40 lg:bg-surface/10 lg:text-surface',
-                  ),
-            )}
-          >
-            {t.minutes(thai ? thaiNum(String(m)) : String(m))}
-          </button>
-        ))}
-      </div>
-      {(!compact || started) && (
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            aria-label={t.remaining}
-            aria-live="off"
-            className="min-w-[96px] font-sans text-[32px] font-semibold tabular-nums"
-          >
-            {formatClock(left, thai)}
-          </span>
-          <button
-            type="button"
-            onClick={toggle}
-            className="min-h-touch rounded-full bg-kasaya-deep px-5 font-semibold text-surface"
-          >
-            {running ? t.pause : started && !done ? t.resume : t.start}
-          </button>
-          {started && (
-            <button
-              type="button"
-              onClick={() => choose(minutes)}
-              className="min-h-touch rounded-full border border-border bg-surface px-5 font-semibold text-ink"
-            >
-              {t.reset}
-            </button>
-          )}
-          <span role="status" className="text-[14px] text-ink-muted">
-            {done ? t.done : ''}
-          </span>
-        </div>
-      )}
-      {compact && !started && (
+  const chip = (on: boolean) =>
+    cn(
+      'min-h-touch rounded-full border px-4 text-[15px] font-semibold',
+      on
+        ? 'border-kasaya-deep bg-kasaya-deep text-surface'
+        : cn(
+            'border-border bg-surface text-ink',
+            onDark && 'lg:border-surface/40 lg:bg-surface/10 lg:text-surface',
+          ),
+    );
+  const chips = (
+    <div role="radiogroup" aria-label={t.choose} className="flex flex-wrap gap-2">
+      {options.map((m) => (
+        <button
+          key={m}
+          type="button"
+          role="radio"
+          aria-checked={!custom && m === minutes}
+          onClick={() => {
+            setCustom(false);
+            choose(m);
+          }}
+          className={chip(!custom && m === minutes)}
+        >
+          {t.minutes(thai ? thaiNum(String(m)) : String(m))}
+        </button>
+      ))}
+      {!compact && (
         <button
           type="button"
-          onClick={toggle}
-          className="min-h-touch self-start rounded-full bg-kasaya-deep px-5 font-semibold text-surface"
+          role="radio"
+          aria-checked={custom}
+          onClick={() => setCustom(true)}
+          className={chip(custom)}
         >
-          {t.start}
+          {t.custom}
         </button>
       )}
+    </div>
+  );
+  const startButton = (
+    <button
+      type="button"
+      onClick={toggle}
+      className={cn(
+        'min-h-touch self-start rounded-full bg-kasaya-deep px-5 font-semibold text-surface',
+        onDark && 'lg:bg-brand-cream lg:text-maroon-raised',
+      )}
+    >
+      {running ? t.pause : started && !done ? t.resume : t.start}
+    </button>
+  );
+  const reset = started && (
+    <button
+      type="button"
+      onClick={() => choose(minutes)}
+      className="min-h-touch rounded-full border border-border bg-surface px-5 font-semibold text-ink"
+    >
+      {t.reset}
+    </button>
+  );
+  const clock = (
+    <span
+      aria-label={t.remaining}
+      aria-live="off"
+      className={cn(
+        'font-sans font-semibold tabular-nums',
+        compact ? 'min-w-[96px] text-[32px]' : 'text-[44px] leading-tight',
+      )}
+    >
+      {formatClock(left, thai)}
+    </span>
+  );
+  const status = (
+    <span role="status" className={cn('text-[14px]', onDark ? 'opacity-80' : 'text-ink-muted')}>
+      {done ? t.done : ''}
+    </span>
+  );
+  if (compact)
+    return (
+      <div className="flex flex-col gap-4">
+        {chips}
+        {started ? (
+          <div className="flex flex-wrap items-center gap-3">
+            {clock}
+            {startButton}
+            {reset}
+            {status}
+          </div>
+        ) : (
+          startButton
+        )}
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-4">
+      {clock}
+      {chips}
+      {custom && (
+        <label className="flex items-center gap-3 text-[15px] font-semibold">
+          {t.customLabel}
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={180}
+            value={minutes}
+            onChange={(e) =>
+              choose(Math.min(180, Math.max(1, Math.round(Number(e.target.value)) || 1)))
+            }
+            className="min-h-touch w-24 rounded-md border border-border bg-surface px-3 text-[17px] text-ink"
+          />
+        </label>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        {startButton}
+        {reset}
+        {status}
+      </div>
     </div>
   );
 }
