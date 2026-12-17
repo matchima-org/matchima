@@ -54,7 +54,8 @@ export function LearnPage({
   // on small screens, back to the nearest linked crumb.
   const up = crumbs.length > 1 ? [...crumbs].reverse().find(([, href]) => href)?.[1] : undefined;
   const label = typeof title === 'string' ? title : (crumbs[crumbs.length - 1]?.[0] ?? '');
-  const back = up ? { href: up, title: label } : undefined;
+  // A page with its own "‹ up" link (PariyattiLesson) skips the shell back row: the board has only one back link.
+  const back = up && !upLink ? { href: up, title: label } : undefined;
   const note = blank && (
     <p
       data-testid="blank-note"

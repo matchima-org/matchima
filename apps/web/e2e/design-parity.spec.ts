@@ -201,3 +201,13 @@ test('lesson shows one stage at a time; the stepper opens the others', async ({ 
   await expect(page.getByRole('heading', { level: 2, name: '[ชื่อบทที่ ๑]' })).toBeHidden();
   await expect(page.getByRole('link', { name: 'เปิดในห้องอ่านพระไตรปิฎก' })).toBeVisible();
 });
+
+test('lesson on a phone has one back link, as on PariyattiLessonM', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/pariyatti/naktham/tri/s1-1');
+  await expect(page.getByRole('link', { name: /^‹ นักธรรมตรี/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'ย้อนกลับ', exact: true })).toHaveCount(0);
+  // Other deep learning pages keep the shell back row.
+  await page.goto('/pariyatti/naktham/tri');
+  await expect(page.getByRole('link', { name: 'ย้อนกลับ', exact: true })).toBeVisible();
+});
