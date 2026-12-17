@@ -53,7 +53,7 @@ export function LessonStages({
           ))}
         </div>
         <p className="text-[14px] font-semibold lg:hidden">
-          {of(TH[at], TH[stages.length - 1], stages[at])}
+          {of(TH[at] ?? '', TH[stages.length - 1] ?? '', stages[at] ?? '')}
         </p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

@@ -35,7 +35,7 @@ export function LearnPage({
   here: string;
   crumbs: [string, string?][];
   eyebrow?: string;
-  title: string;
+  title: React.ReactNode;
   lead?: string;
   /** Dashed "blank page" note. Only the lesson board has one (at the bottom); hero pages do not. */
   blank?: boolean;
