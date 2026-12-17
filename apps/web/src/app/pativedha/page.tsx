@@ -17,12 +17,12 @@ export default function Pativedha() {
       title={t.title}
       lead={t.lead}
     >
-      <section className="flex flex-col gap-2 rounded-lg border border-kasaya-deep bg-sand p-5">
-        <b className="text-[18px]">{t.noCertTitle}</b>
-        <p>{t.noCert}</p>
+      <section className="flex flex-col gap-1 rounded-[14px] border-l-4 border-kasaya-deep bg-surface px-5 py-4">
+        <b className="text-[17px]">{t.noCertTitle}</b>
+        <p className="text-[15px]">{t.noCert}</p>
       </section>
       <Section id="texts" title={t.textsTitle} lead={t.textsLead}>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {t.topics.map((x) => (
             <li
               key={x}
