@@ -52,7 +52,7 @@ const PAGES: { name: string; path: string; h1: string | RegExp; h2: (string | Re
     name: 'parity-course',
     path: '/patipatti/course/sample',
     h1: '[ชื่อคอร์ส]',
-    h2: ['ตารางฝึก', 'ตัวจับเวลา', 'ที่มาในพระไตรปิฎก'],
+    h2: ['ตัวจับเวลา', 'ตารางฝึก', 'ที่มาในพระไตรปิฎก'],
   },
   { name: 'parity-tree', path: '/knowledge/tipitaka', h1: 'พระไตรปิฎก', h2: ['พระวินัยปิฎก'] },
   {

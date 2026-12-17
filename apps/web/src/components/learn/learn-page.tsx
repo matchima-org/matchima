@@ -85,29 +85,74 @@ export function LearnPage({
   return (
     <Shell next={here} back={back}>
       <div className="wrap flex flex-col gap-8 py-10 lg:py-14">
-        <header className="flex flex-col gap-3">
-          {upLink ? (
-            <Link href={upLink.href} className="self-start text-[14px] font-semibold no-underline">
-              ‹ {upLink.label}
-            </Link>
-          ) : (
-            <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-              {crumbs.map(([c, href], i) => (
-                <span key={c}>
-                  {i > 0 && ' › '}
-                  {href ? <Link href={href}>{c}</Link> : c}
-                </span>
-              ))}
-            </nav>
-          )}
-          {eyebrow && <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>}
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
-            {meta && <span className="text-[14px] text-ink-muted">{meta}</span>}
+        {aside ? (
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+            <header className="flex flex-col gap-3">
+              {upLink ? (
+                <Link
+                  href={upLink.href}
+                  className="self-start text-[14px] font-semibold no-underline"
+                >
+                  ‹ {upLink.label}
+                </Link>
+              ) : (
+                <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
+                  {crumbs.map(([c, href], i) => (
+                    <span key={c}>
+                      {i > 0 && ' › '}
+                      {href ? <Link href={href}>{c}</Link> : c}
+                    </span>
+                  ))}
+                </nav>
+              )}
+              {eyebrow && (
+                <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
+                {meta && <span className="text-[14px] text-ink-muted">{meta}</span>}
+              </div>
+              {lead && (
+                <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>
+              )}
+              {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+            </header>
+            <aside aria-label={asideLabel}>{aside}</aside>
           </div>
-          {lead && <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>}
-          {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
-        </header>
+        ) : (
+          <>
+            <header className="flex flex-col gap-3">
+              {upLink ? (
+                <Link
+                  href={upLink.href}
+                  className="self-start text-[14px] font-semibold no-underline"
+                >
+                  ‹ {upLink.label}
+                </Link>
+              ) : (
+                <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
+                  {crumbs.map(([c, href], i) => (
+                    <span key={c}>
+                      {i > 0 && ' › '}
+                      {href ? <Link href={href}>{c}</Link> : c}
+                    </span>
+                  ))}
+                </nav>
+              )}
+              {eyebrow && (
+                <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
+                {meta && <span className="text-[14px] text-ink-muted">{meta}</span>}
+              </div>
+              {lead && (
+                <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>
+              )}
+              {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+            </header>
+          </>
+        )}
         {children}
         {note}
       </div>
