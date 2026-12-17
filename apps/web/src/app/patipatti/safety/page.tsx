@@ -25,7 +25,10 @@ export default function Safety() {
         <Section id="stop" title={s.stopTitle}>
           <ul className="flex flex-col gap-3">
             {s.stopItems.map((x, i) => (
-              <li key={i} className="rounded-lg border border-line bg-surface px-5 py-5 font-semibold">
+              <li
+                key={i}
+                className="rounded-lg border border-line bg-surface px-5 py-5 font-semibold"
+              >
                 {x}
               </li>
             ))}
