@@ -108,7 +108,7 @@ export default function Home() {
             (SECTIONS['home.scriptureQuote'] = false, work order §3). */}
 
         {/* Ask AI + timer */}
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-4 rounded-[20px] bg-maroon-card p-6 text-surface md:p-8">
             <span className="inline-flex items-center gap-1 self-start rounded-full bg-surface/15 px-2 py-[2px] text-[12px] font-semibold text-brand-cream">
               <IconSparkle size={14} /> {h.askTag}
