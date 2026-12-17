@@ -48,7 +48,24 @@ export default async function AboutPage() {
         )}
         <section className="flex flex-col gap-5">
           <h2 className="text-[24px] lg:text-[30px]">{th.about.how}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          {/* UI-M-About: a plain numbered list on phones; cards from 640px (UI-Web-About) */}
+          <ol className="flex flex-col gap-4 sm:hidden">
+            {th.about.steps.map(([t, d], i) => (
+              <li key={t} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-8 w-8 flex-none items-center justify-center rounded-full font-bold text-surface ${i === 3 ? 'bg-bodhi' : 'bg-maroon-deep'}`}
+                >
+                  {i + 1}
+                </span>
+                <span className="flex flex-col gap-1">
+                  <b className="text-[17px]">{t}</b>
+                  <span className="text-[15px] text-ink-muted">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {th.about.steps.map(([t, d], i) => (
               <Step key={t} n={i + 1} title={t} body={d} last={i === 3} size="lg" />
             ))}
