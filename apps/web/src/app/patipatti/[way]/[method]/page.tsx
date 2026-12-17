@@ -37,7 +37,7 @@ export default async function WayPage({ params }: P) {
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <Section id="how" title={t.howTo}>
-          <BlankSteps n={5} />
+          <BlankSteps n={5} bare />
         </Section>
         <div className="flex flex-wrap gap-3">
           <Link href="/patipatti#timer" className={pillPrimary}>
