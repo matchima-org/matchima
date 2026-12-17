@@ -7,6 +7,7 @@ import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Pitaka } from '@/lib/corpus';
 import { PITAKA_VOLUMES } from '@/lib/corpus/fake';
 import { VolumeGrid } from '@/components/knowledge/volume-grid';
+import { VolumeSpines } from '@/components/knowledge/volume-spines';
 import { thaiNum } from '@/lib/thai-num';
 
 export const metadata: Metadata = { title: t.volumesMapTitle };
@@ -50,6 +51,9 @@ export default async function Volumes() {
       </Hero>
       <div className="wrap flex flex-col gap-6 py-10">
         <SampleBanner />
+        <div className="hidden rounded-lg border border-line bg-surface p-5 md:block">
+          <VolumeSpines volumes={r.value} href={(n) => `#v${n}`} />
+        </div>
         <nav aria-label={t.explorer.pitakaChips} className="flex flex-wrap gap-2">
           {PITAKAS.map((p) => (
             <a

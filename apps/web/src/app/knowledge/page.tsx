@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SampleBanner } from '@/components/knowledge/unavailable';
+import { VolumeSpines } from '@/components/knowledge/volume-spines';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Pitaka } from '@/lib/corpus';
@@ -12,11 +13,6 @@ export const metadata: Metadata = { title: t.title };
 export const dynamic = 'force-dynamic';
 
 const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
-const SPINE: Record<Pitaka, string> = {
-  vinaya: 'bg-brand-cream',
-  sutta: 'bg-kasaya-warm',
-  abhidhamma: 'bg-maroon-raised',
-};
 const card =
   'flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
 
@@ -112,46 +108,7 @@ export default async function Knowledge() {
                 {t.tools.volumes![0]} ›
               </Link>
             </div>
-            <ol
-              data-testid="spines"
-              className="flex h-[96px] items-end gap-px border-b-4 border-kasaya-deep md:h-[170px] md:gap-[3px]"
-            >
-              {vols.value.map((v) => (
-                <li key={v.n} className="h-full flex-1">
-                  <Link
-                    href={`/knowledge/tipitaka/volumes#v${v.n}`}
-                    aria-label={`${t.vol(thaiNum(v.n))} ${v.title}`}
-                    className={cn(
-                      'flex h-full items-end justify-center rounded-t-[2px] pb-1 text-[11px] font-semibold text-ink no-underline md:rounded-t-[3px]',
-                      SPINE[v.pitaka],
-                      v.n % 2 ? 'h-[96%]' : 'h-full',
-                      v.pitaka !== 'vinaya' && 'text-surface hover:text-surface',
-                    )}
-                  >
-                    <span className="hidden md:inline">
-                      {v.n === 1 || v.n === 9 || v.n === 34 || v.n % 5 === 0 ? thaiNum(v.n) : ''}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-            <div
-              aria-hidden="true"
-              className="flex gap-1 text-[12px] text-ink-muted md:gap-[3px] md:text-[13px]"
-            >
-              {PITAKAS.map((p) => {
-                const [a, b] = PITAKA_VOLUMES[p];
-                return (
-                  <span
-                    key={p}
-                    style={{ flexGrow: b - a + 1 }}
-                    className="basis-0 truncate border-t border-ink-muted/40 pt-1 text-center"
-                  >
-                    {t.explorer.short[p]} {thaiNum(a)}–{thaiNum(b)}
-                  </span>
-                );
-              })}
-            </div>
+            <VolumeSpines volumes={vols.value} href={(n) => `/knowledge/tipitaka/volumes#v${n}`} />
           </section>
         )}
         <section aria-labelledby="eds" className="flex flex-col gap-4">
