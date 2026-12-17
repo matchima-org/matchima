@@ -187,7 +187,16 @@ export function CiteBox({ link = learn.openReader }: { link?: string }) {
   );
 }
 
-export function BlankSteps({ n, row = false }: { n: number; row?: boolean }) {
+export function BlankSteps({
+  n,
+  row = false,
+  bare = false,
+}: {
+  n: number;
+  row?: boolean;
+  /** Plain numbered list without card borders (PatipattiStart, PatipattiWay). */
+  bare?: boolean;
+}) {
   return (
     <ol className={row ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-5' : 'flex flex-col gap-3'}>
       {Array.from({ length: n }, (_, i) => (
@@ -196,7 +205,9 @@ export function BlankSteps({ n, row = false }: { n: number; row?: boolean }) {
           className={
             row
               ? 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-4'
-              : 'flex gap-4 rounded-lg border border-line bg-surface p-4'
+              : bare
+                ? 'flex gap-4 py-1'
+                : 'flex gap-4 rounded-lg border border-line bg-surface p-4'
           }
         >
           <span

@@ -24,19 +24,23 @@ export default function Start() {
       title={t.start}
       lead={learn.blank}
     >
-      <Section id="steps" title={t.steps}>
-        <BlankSteps n={5} />
-      </Section>
-      <Section id="src" title={t.source}>
-        <CiteBox />
-      </Section>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/patipatti#timer" className={pillPrimary}>
-          {t.toTimer}
-        </Link>
-        <Link href="/patipatti/safety" className={pillGhost}>
-          {t.safety}
-        </Link>
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+        <div className="flex flex-col gap-8">
+          <Section id="steps" title={t.steps}>
+            <BlankSteps n={5} bare />
+          </Section>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/patipatti#timer" className={pillPrimary}>
+              {t.toTimer}
+            </Link>
+            <Link href="/patipatti/safety" className={pillGhost}>
+              {t.safety}
+            </Link>
+          </div>
+        </div>
+        <Section id="src" title={t.source}>
+          <CiteBox />
+        </Section>
       </div>
       <Hotlines />
     </LearnPage>
