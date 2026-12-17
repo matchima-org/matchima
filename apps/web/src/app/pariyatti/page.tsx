@@ -73,7 +73,9 @@ export default function Pariyatti() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {L.TRACKS.map((tr) => (
             <Link key={tr.id} href={`/pariyatti/${tr.id}`} className={card}>
-              <span className={tag}>{tr.levels.map((l) => l.name).join(' · ')}</span>
+              <span className={tag}>
+                {tr.levels.map((l) => l.name.replace(tr.name, '').trim() || l.name).join(' · ')}
+              </span>
               <b className="font-serif text-[21px]">{tr.name}</b>
               <span className="text-[14px] text-ink-muted">{tr.forWhom}</span>
               <span className="mt-auto border-t border-line pt-3 text-[14px] text-ink-muted">

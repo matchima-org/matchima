@@ -28,7 +28,7 @@ export const learn = {
       ['ฆราวาส', 'อยากเข้าใจหลักธรรมพื้นฐาน', 'ธรรมศึกษาตรี', '/pariyatti/thammasueksa'],
       ['พระภิกษุ สามเณร', 'บวชแล้ว หรือเตรียมสอบ', 'นักธรรมตรี', '/pariyatti/naktham/tri'],
       ['ทุกคน', 'อยากอ่านพระไตรปิฎกภาษาบาลี', 'บาลีพื้นฐาน', '/pariyatti/pali'],
-      ['ทุกคน', 'สนใจอภิธรรม', 'อภิธรรม ชั้นจูฬ', '/pariyatti/abhidhamma'],
+      ['ทุกคน', 'สนใจจิต เจตสิก รูป', 'อภิธรรม ชั้นจูฬ', '/pariyatti/abhidhamma'],
     ] as [string, string, string, string][],
     startWith: (name: string) => `เริ่มที่ ${name}`,
     tracksTitle: 'สายการศึกษา',
