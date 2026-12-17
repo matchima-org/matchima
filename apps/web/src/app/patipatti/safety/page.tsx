@@ -21,20 +21,21 @@ export default function Safety() {
       lead={s.lead}
       blank={false}
     >
-      <Hotlines />
-      <Section id="stop" title={s.stopTitle}>
-        <ul className="flex flex-col gap-2">
-          {s.stopItems.map((x, i) => (
-            <li key={i} className="rounded-md border border-line bg-surface px-4 py-3">
-              {x}
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section id="help" title={s.helpTitle}>
-        <p>{s.lead}</p>
-        <Hotlines compact />
-      </Section>
+      <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-8">
+        <Section id="stop" title={s.stopTitle}>
+          <ul className="flex flex-col gap-3">
+            {s.stopItems.map((x, i) => (
+              <li key={i} className="rounded-lg border border-line bg-surface px-5 py-5 font-semibold">
+                {x}
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <Section id="help" title={s.helpTitle}>
+          <p className="rounded-lg border border-line bg-surface px-5 py-5">{s.lead}</p>
+          <Hotlines />
+        </Section>
+      </div>
     </LearnPage>
   );
 }
