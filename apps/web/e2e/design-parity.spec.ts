@@ -28,7 +28,7 @@ const PAGES: { name: string; path: string; h1: string | RegExp; h2: (string | Re
     name: 'parity-lesson',
     path: '/pariyatti/naktham/tri/s1-1',
     h1: /บทที่ ๑/,
-    h2: ['[ชื่อบทที่ ๑]', /^ขั้นที่ ๒/, /^ขั้นที่ ๓/, /^ขั้นที่ ๔/, 'ตัวบทที่มา'],
+    h2: ['[ชื่อบทที่ ๑]', 'ตัวบทที่มา'],
   },
   {
     name: 'parity-patipatti',
@@ -190,4 +190,14 @@ test('practice timer: custom minutes work and nothing is stored', async ({ page 
   await hero.getByLabel(/กี่นาที/).fill('5');
   await expect(hero.getByLabel('เวลาที่เหลือ')).toHaveText('๐๕:๐๐');
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('lesson shows one stage at a time; the stepper opens the others', async ({ page }) => {
+  await page.goto('/pariyatti/naktham/tri/s1-1');
+  await expect(page.getByRole('heading', { level: 2, name: '[ชื่อบทที่ ๑]' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^ขั้นที่ ๓/ })).toBeHidden();
+  await page.getByRole('tab').nth(2).click();
+  await expect(page.getByRole('heading', { level: 2, name: /^ขั้นที่ ๓/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '[ชื่อบทที่ ๑]' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'เปิดในห้องอ่านพระไตรปิฎก' })).toBeVisible();
 });

@@ -4,6 +4,7 @@ export const learn = {
   blankNote: 'โครงหน้านี้รอเนื้อหาจากผู้จัดทำหลักสูตร ข้อความในวงเล็บเหลี่ยมเป็นที่ว่าง',
   cite: '[ตัวบทที่อ้าง · เล่ม · ข้อ · ฉบับ]',
   openReader: 'เปิดหอไตร',
+  openInReader: 'เปิดในห้องอ่านพระไตรปิฎก',
   pariyatti: {
     title: 'ปริยัติ',
     eyebrow: 'ปริยัติ · เรียน',
@@ -64,6 +65,7 @@ export const learn = {
     start: 'เริ่มบทที่ ๑',
     lessonOf: (subject: string, n: string) => `${subject} · บทที่ ${n}`,
     stage: (n: string, name: string) => `ขั้นที่ ${n} · ${name}`,
+    stageOf: (n: string, total: string, name: string) => `ขั้น ${n} จาก ${total} · ${name}`,
     prev: 'บทก่อนหน้า',
     next: 'บทถัดไป',
   },
