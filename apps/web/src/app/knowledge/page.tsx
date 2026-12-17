@@ -53,7 +53,7 @@ export default async function Knowledge() {
                 className="min-h-[52px] min-w-0 flex-1 rounded-full border border-border bg-surface px-5 text-ink"
               />
               <input type="hidden" name="in" value="tipitaka" />
-              <button className="min-h-[52px] rounded-full bg-brand-cream px-5 font-semibold text-brand-maroon">
+              <button className="min-h-[52px] rounded-full bg-kasaya-deep px-5 font-semibold text-surface lg:bg-brand-cream lg:text-brand-maroon">
                 {t.searchCta}
               </button>
             </div>
