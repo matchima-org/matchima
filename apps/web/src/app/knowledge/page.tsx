@@ -21,9 +21,10 @@ export default async function Knowledge() {
   const [vols, eds] = await Promise.all([corpus().volumes(), corpus().editions()]);
   return (
     <Shell next="/knowledge">
-      <section className="bg-brand-maroon text-cream-soft">
-        <div className="wrap grid gap-8 py-10 lg:grid-cols-2 lg:py-14">
-          <div className="flex flex-col gap-4">
+      {/* HoTraiHomeM: the search sits under the maroon hero on phones; beside it from 1024px (HoTraiHome) */}
+      <section className="lg:bg-brand-maroon lg:text-cream-soft">
+        <div className="wrap grid gap-8 pb-10 lg:grid-cols-2 lg:py-14">
+          <div className="flex flex-col gap-4 bg-brand-maroon py-10 text-cream-soft shadow-[0_0_0_100vmax] shadow-brand-maroon [clip-path:inset(0_-100vmax)] lg:py-0 lg:shadow-none lg:[clip-path:none]">
             <span className="text-[14px] font-semibold">{t.eyebrow}</span>
             <h1 className="text-[36px] leading-[1.3] text-ground md:text-[44px]">{t.title}</h1>
             <p className="text-[17px] leading-[1.7]">{t.lead}</p>
@@ -37,8 +38,10 @@ export default async function Knowledge() {
             </div>
           </div>
           <form action="/search" className="flex flex-col gap-3" role="search">
-            <h2 className="font-sans text-[18px] font-semibold text-ground">{t.searchTitle}</h2>
-            <p className="text-[15px]">{t.searchLead}</p>
+            <h2 className="font-sans text-[18px] font-semibold text-ink lg:text-ground">
+              {t.searchTitle}
+            </h2>
+            <p className="text-[15px] text-ink-muted lg:text-cream-soft">{t.searchLead}</p>
             <div className="flex gap-2">
               <label htmlFor="kq" className="sr-only">
                 {t.searchLabel}
