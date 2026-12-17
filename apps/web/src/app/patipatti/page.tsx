@@ -38,7 +38,7 @@ export default function Patipatti() {
           <b id="timer" className="scroll-mt-24 text-[15px]">
             {t.timerTitle}
           </b>
-          <MeditationTimer options={[10, 20, 30]} initial={20} onDark thai />
+          <MeditationTimer options={[10, 20, 30]} initial={20} onDark thai bell wide />
         </>
       }
       asideLabel={t.timerTitle}

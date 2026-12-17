@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock } from './meditation-timer';
+import { formatClock, ringBell } from './meditation-timer';
 
 describe('formatClock', () => {
   it('shows mm:ss with Arabic digits by default (home card)', () => {
@@ -13,5 +13,11 @@ describe('formatClock', () => {
   });
   it('never goes below zero', () => {
     expect(formatClock(-3)).toBe('00:00');
+  });
+});
+
+describe('ringBell', () => {
+  it('does nothing and does not throw where Web Audio is missing', () => {
+    expect(() => ringBell()).not.toThrow();
   });
 });

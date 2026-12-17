@@ -139,8 +139,10 @@ export const site = {
     givingCta: 'ดูรายการร่วมบุญ',
   },
   timer: {
+    bellNote: 'มีเสียงระฆังเมื่อเริ่มและเมื่อครบเวลา · ใช้ได้ทันที',
     minutes: (m: string) => `${m} นาที`,
     start: 'เริ่ม',
+    startLong: 'เริ่มจับเวลา',
     pause: 'พัก',
     resume: 'ทำต่อ',
     reset: 'เริ่มใหม่',

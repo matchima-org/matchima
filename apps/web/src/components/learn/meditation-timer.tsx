@@ -17,6 +17,40 @@ export function formatClock(seconds: number, thai = false): string {
 }
 
 /**
+ * Soft bell made in the browser (no file, no network): a sine tone with its overtone, fading over ~3 s.
+ * Silent where Web Audio is missing.
+ */
+export function ringBell() {
+  const AC =
+    typeof window === 'undefined'
+      ? undefined
+      : (window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext);
+  if (!AC) return;
+  try {
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    for (const [hz, vol] of [
+      [528, 0.25],
+      [1056, 0.08],
+    ] as const) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 3);
+    }
+    setTimeout(() => void ctx.close(), 3500);
+  } catch {
+    // no sound is fine
+  }
+}
+
+/**
  * Meditation timer (home card + /patipatti/course). Runs only in the browser, stores nothing:
  * no history, no streaks, no scores (work order §3).
  */
@@ -26,6 +60,8 @@ export function MeditationTimer({
   compact = false,
   onDark = false,
   thai = false,
+  bell = false,
+  wide = false,
 }: {
   options?: number[];
   initial?: number;
@@ -34,6 +70,10 @@ export function MeditationTimer({
   onDark?: boolean;
   /** Thai digits for the clock and the minute chips. */
   thai?: boolean;
+  /** Ring a bell at start and at the end (PatipattiHome: "มีเสียงระฆังเมื่อเริ่มและเมื่อครบเวลา"). */
+  bell?: boolean;
+  /** Full-width start button (PatipattiHome hero card). */
+  wide?: boolean;
 }) {
   const [minutes, setMinutes] = useState(initial);
   const [left, setLeft] = useState(initial * 60);
@@ -46,10 +86,13 @@ export function MeditationTimer({
     const id = setInterval(() => {
       const rest = ((endAt.current ?? Date.now()) - Date.now()) / 1000;
       setLeft(Math.max(0, rest));
-      if (rest <= 0) setRunning(false);
+      if (rest <= 0) {
+        setRunning(false);
+        if (bell) ringBell();
+      }
     }, 250);
     return () => clearInterval(id);
-  }, [running]);
+  }, [running, bell]);
 
   const choose = (m: number) => {
     setMinutes(m);
@@ -62,6 +105,7 @@ export function MeditationTimer({
       return;
     }
     if (left <= 0) setLeft(minutes * 60);
+    if (bell && (left <= 0 || left >= minutes * 60)) ringBell();
     endAt.current = Date.now() + (left <= 0 ? minutes * 60 : left) * 1000;
     setRunning(true);
   };
@@ -113,11 +157,12 @@ export function MeditationTimer({
       type="button"
       onClick={toggle}
       className={cn(
-        'min-h-touch self-start rounded-full bg-kasaya-deep px-5 font-semibold text-surface',
+        'min-h-touch rounded-full bg-kasaya-deep px-5 font-semibold text-surface',
+        wide && !started ? 'w-full' : 'self-start',
         onDark && 'lg:bg-brand-cream lg:text-maroon-raised',
       )}
     >
-      {running ? t.pause : started && !done ? t.resume : t.start}
+      {running ? t.pause : started && !done ? t.resume : wide ? t.startLong : t.start}
     </button>
   );
   const reset = started && (
@@ -162,6 +207,11 @@ export function MeditationTimer({
         )}
       </div>
     );
+  const note = bell && (
+    <span className={cn('text-[14px]', onDark ? 'lg:opacity-80' : 'text-ink-muted')}>
+      {t.bellNote}
+    </span>
+  );
   return (
     <div className="flex flex-col gap-4">
       {clock}
@@ -187,6 +237,7 @@ export function MeditationTimer({
         {reset}
         {status}
       </div>
+      {note}
     </div>
   );
 }
