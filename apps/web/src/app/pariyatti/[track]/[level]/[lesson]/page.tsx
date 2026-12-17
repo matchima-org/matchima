@@ -77,7 +77,6 @@ export default async function LessonPage({ params }: P) {
     >
       <LessonStages
         stages={L.LESSON_STAGES}
-        of={t.stageOf}
         panels={panels}
         aside={
           <Section id="source" title={t.source}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { learn } from '@/i18n/th-learn';
 import { cn } from '@/lib/cn';
 
 const TH = '๑๒๓๔๕๖๗๘๙';
@@ -12,13 +13,10 @@ const TH = '๑๒๓๔๕๖๗๘๙';
  */
 export function LessonStages({
   stages,
-  of,
   panels,
   aside,
 }: {
   stages: readonly string[];
-  /** "ขั้น ๑ จาก ๔ · ฟัง · อ่าน" */
-  of: (n: string, total: string, name: string) => string;
   panels: React.ReactNode[];
   /** Right column on desktop (board: "ตัวบทที่มา"). */
   aside: React.ReactNode;
@@ -53,7 +51,7 @@ export function LessonStages({
           ))}
         </div>
         <p className="text-[14px] font-semibold lg:hidden">
-          {of(TH[at] ?? '', TH[stages.length - 1] ?? '', stages[at] ?? '')}
+          {learn.pariyatti.stageOf(TH[at] ?? '', TH[stages.length - 1] ?? '', stages[at] ?? '')}
         </p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
