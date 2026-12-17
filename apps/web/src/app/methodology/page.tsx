@@ -43,6 +43,14 @@ export default function Methodology() {
             </li>
           ))}
         </ul>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {m.roles.map(([t, b]) => (
+            <li key={t} className="rounded-[12px] bg-maroon-card p-4">
+              <b className="font-serif text-surface">{t}</b>
+              <p className="text-[14px]">{b}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </InfoPage>
   );
