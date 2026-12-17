@@ -22,8 +22,10 @@ export function LearnPage({
   eyebrow,
   title,
   lead,
-  blank = true,
+  blank = false,
   plain = false,
+  upLink,
+  meta,
   actions,
   chips,
   aside,
@@ -35,8 +37,13 @@ export function LearnPage({
   eyebrow?: string;
   title: string;
   lead?: string;
+  /** Dashed "blank page" note. Only the lesson board has one (at the bottom); hero pages do not. */
   blank?: boolean;
   plain?: boolean;
+  /** Plain layout: one "‹ level · subject" link instead of the crumb trail (PariyattiLesson). */
+  upLink?: { href: string; label: string };
+  /** Plain layout: short line at the right of the title (PariyattiLesson "นักธรรมตรี · อ่านได้ทุกคน"). */
+  meta?: string;
   actions?: React.ReactNode;
   chips?: { label: string; dashed?: boolean }[];
   aside?: React.ReactNode;
@@ -46,11 +53,12 @@ export function LearnPage({
   // Owner decision (2026-12-15, Q1): the same logo header on every page; deep pages add a back + title row under it
   // on small screens, back to the nearest linked crumb.
   const up = crumbs.length > 1 ? [...crumbs].reverse().find(([, href]) => href)?.[1] : undefined;
-  const back = up ? { href: up, title } : undefined;
+  const label = typeof title === 'string' ? title : (crumbs[crumbs.length - 1]?.[0] ?? '');
+  const back = up ? { href: up, title: label } : undefined;
   const note = blank && (
     <p
       data-testid="blank-note"
-      className="rounded-md border border-dashed border-kasaya-deep/50 bg-sand px-4 py-3 text-[14px]"
+      className="rounded-md border border-dashed border-ink-muted/60 px-4 py-3 text-[14px] text-ink-muted"
     >
       {learn.blankNote}
     </p>
@@ -61,7 +69,7 @@ export function LearnPage({
         <Hero
           crumbs={crumbs}
           eyebrow={eyebrow}
-          title={title}
+          title={label}
           lead={lead}
           actions={actions}
           chips={chips}
@@ -69,8 +77,8 @@ export function LearnPage({
           asideLabel={asideLabel}
         />
         <div className="wrap flex flex-col gap-12 py-10 lg:gap-[88px] lg:py-14">
-          {note}
           {children}
+          {note}
         </div>
       </Shell>
     );
@@ -78,21 +86,30 @@ export function LearnPage({
     <Shell next={here} back={back}>
       <div className="wrap flex flex-col gap-8 py-10 lg:py-14">
         <header className="flex flex-col gap-3">
-          <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-            {crumbs.map(([label, href], i) => (
-              <span key={label}>
-                {i > 0 && ' › '}
-                {href ? <Link href={href}>{label}</Link> : label}
-              </span>
-            ))}
-          </nav>
+          {upLink ? (
+            <Link href={upLink.href} className="self-start text-[14px] font-semibold no-underline">
+              ‹ {upLink.label}
+            </Link>
+          ) : (
+            <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
+              {crumbs.map(([c, href], i) => (
+                <span key={c}>
+                  {i > 0 && ' › '}
+                  {href ? <Link href={href}>{c}</Link> : c}
+                </span>
+              ))}
+            </nav>
+          )}
           {eyebrow && <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>}
-          <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
+            {meta && <span className="text-[14px] text-ink-muted">{meta}</span>}
+          </div>
           {lead && <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>}
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
-          {note}
         </header>
         {children}
+        {note}
       </div>
     </Shell>
   );
@@ -158,13 +175,13 @@ export function Section({
 }
 
 /** "ตัวบทที่อ้าง" box: blank until texts are imported; links to หอไตร. */
-export function CiteBox() {
+export function CiteBox({ link = learn.openReader }: { link?: string }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
       <span className="font-reading text-reader">{learn.blank}</span>
       <span className="text-[14px] text-ink-muted">{learn.cite}</span>
       <Link href="/knowledge" className="self-start text-[14px] font-semibold underline">
-        {learn.openReader}
+        {link}
       </Link>
     </div>
   );
