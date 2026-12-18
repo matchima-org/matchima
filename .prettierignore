@@ -10,3 +10,5 @@ CLAUDE.md
 AGENTS.md
 docs/*.md
 **/*.generated.*
+# Terra deploy files moved from the burapha umbrella (2026-12-18): kept byte-for-byte as core v2 reads them
+platform

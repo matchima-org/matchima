@@ -1,0 +1,66 @@
+# matchima.org — the Dhamma study site with its giving board (this repo, github matchima-org/matchima).
+# Owner, 13 Dec 2026: "ใช้ server เดียวกับ burapha.org" + core v2 of this repo. Opened in PREVIEW (SITE_MODE=preview:
+# read-only, sample content, no sign-in, no giving) until the real providers exist; see docs/matchima/README.md.
+# Deploy (from the burapha umbrella, which keeps core and Terra's shared lists): cd infra && bundle exec cap production
+# core:deploy project=matchima [services=web|api] [migrate=1]. Owner, 18 Dec 2026: this file and the rest of platform/
+# moved here from the umbrella's infra/projects/matchima/; the umbrella finds it through infra/projects/external.yml
+# (dir ~/Repositories/Matchima, CORE_HOME_MATCHIMA overrides). core reads THIS file from that clone's working tree.
+project: matchima
+state: migrated
+# Deploy v3 step 5 (as every project): deploy/rollback hold only /run/lock/deploy/matchima.lock, not terra-prod-lock.
+terra_lock: false
+host: terra
+# The deploy user is burapha (as burapha.store): it already has the core v2 builder, registry login and ssh key. A
+# project user of its own (Platform Standard §4) is Phase 7's single deploy user + sudoers; owner 13 Dec 2026 "ทำเลย".
+user: burapha
+# Phase 7b-4 (owner, 15 Dec 2026): core logs in as the one deploy account; /srv/matchima is burapha-group g+rwX setgid
+# (infra/ops/deploy-user.rb apply project matchima). Undo: delete these lines (no box change), then core:deploy.
+ssh_user: deploy
+root: /srv/matchima
+ci_repo: matchima
+ci_target: matchima
+compose:
+  project: matchima
+  file: platform/compose.yml
+# env.schema's files (api.env, web.env) are here, 0600, owner matchima (platform-standard.md §5).
+env_dir: /srv/matchima/env
+# A release = this repo at the commit being deployed (the tip of origin/main), platform/ included. Until 18 Dec 2026
+# platform/ came from the umbrella (infra/projects/matchima), so the box path of the compose file is unchanged.
+sources:
+  - repo: .
+    to: .
+services:
+  api:
+    # Deploy v3 manifest (release-tree paths, infra/core/lib/core/manifest.rb). The pnpm workspace builds from the
+    # repo root: the image takes packages/shared and the root lockfile and configs too.
+    context: .
+    dockerfile: apps/api/Dockerfile
+    watch: [apps/api, packages/shared, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, tsconfig.base.json]
+    migrations: [apps/api/prisma/migrations]
+    image: matchima-api
+    container: matchima-api
+    port: 2261
+    health: /health
+    paths: [apps/api/**, packages/shared/**, pnpm-lock.yaml]
+  web:
+    context: .
+    dockerfile: apps/web/Dockerfile
+    watch: [apps/web, docs/design-system/tokens.json, packages/shared, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, tsconfig.base.json]
+    depends: [api]
+    image: matchima-web
+    container: matchima-web
+    port: 2260
+    health: /health
+    paths: [apps/web/**, docs/design-system/tokens.json, packages/shared/**, pnpm-lock.yaml]
+migrate:
+  service: api
+  database: matchima
+  # core runs these with --entrypoint sh; the image does not migrate on start, so `run` is the only migration path.
+  # prints the number of pending migrations; exits non-zero when prisma cannot tell (core then stops: exit 4).
+  pending: "out=$(npx prisma migrate status 2>&1) || true; if printf '%s\\n' \"$out\" | grep -q 'Database schema is up to date'; then echo 0; elif printf '%s\\n' \"$out\" | grep -q 'not yet been applied'; then n=$(printf '%s\\n' \"$out\" | grep -cE '^[0-9]+_[A-Za-z0-9_]+$' || true); [ \"${n:-0}\" -gt 0 ] || n=1; echo $n; else exit 1; fi"
+  run: "npx prisma migrate deploy"
+  # prints the dump's path last (platform/pg-backup.sh, installed as below)
+  backup: "ENV_FILE=/srv/matchima/env/api.env /usr/local/bin/matchima-pg-backup.sh"
+edge_gate:
+  https://matchima.org/: 200
+  https://matchima.org/knowledge: 200
