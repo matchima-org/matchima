@@ -1,0 +1,74 @@
+# platform/compose.yml — matchima.org's ONLY production compose (Platform Standard v1; moved here from the burapha
+# umbrella's infra/projects/matchima/ on 18 Dec 2026). pnpm monorepo: apps/api NestJS + Prisma, apps/web Next.js.
+# core builds from the build: sections below (release tree = this repo, so .. is the repo root).
+# The web's SITE_MODE is a build arg (inlined by Next) AND a runtime value: change both together, here and in web.env.
+#
+#   api  NestJS   127.0.0.1:2261  reached by the web inside matchima_net (API_URL=http://matchima-api:4000);
+#                                 not public while SITE_MODE=preview (no sign-in, no LINE webhook)
+#   web  Next.js  127.0.0.1:2260  every page; host nginx (nginx/matchima.org.conf) proxies matchima.org here
+#
+# Database: `matchima` with its own role on akashic-postgres (Luna 10.104.0.4:5432, over the VPC), DATABASE_URL in
+# /srv/matchima/env/api.env. The api image does NOT migrate on start: core runs `prisma migrate deploy` (migrate=1,
+# after the pre-migrate dump; deploy.yml `migrate`). Env changes need a recreate.
+name: matchima
+
+x-service: &service
+  restart: unless-stopped
+  networks: [matchima_net]
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  api:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: prod
+    image: matchima-api:latest
+    container_name: matchima-api
+    env_file: [/srv/matchima/env/api.env]
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      # preview refuses jobs (apps/api/src/config/env.ts); the live mode sets this in api.env instead
+      JOBS_ENABLED: "false"
+    ports: ["127.0.0.1:2261:4000"]
+    user: "1000:1000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy: { resources: { limits: { cpus: "0.50", memory: 512M } } }
+
+  web:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      target: prod
+      args:
+        SITE_MODE: preview
+        NEXT_PUBLIC_SITE_URL: https://matchima.org
+    image: matchima-web:latest
+    container_name: matchima-web
+    env_file: [/srv/matchima/env/web.env]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      API_URL: http://matchima-api:4000
+    ports: ["127.0.0.1:2260:3000"]
+    user: "1000:1000"
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy: { resources: { limits: { cpus: "0.50", memory: 512M } } }
+
+networks:
+  matchima_net: { name: matchima_net }

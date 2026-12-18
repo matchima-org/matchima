@@ -13,7 +13,7 @@ What lives where:
 |---|---|
 | Source | this repo (`matchima-org/matchima`), deployed from the tip of `main` only |
 | Images | `apps/web/Dockerfile` and `apps/api/Dockerfile`, target `prod`, built from the repo root (`.dockerignore` at the root) |
-| Production compose, env key names, nginx vhost | umbrella `burapha-corporation/burapha`: `infra/projects/matchima/` (owner merges) |
+| Production compose, env key names, nginx vhost, deploy.yml | **this repo, `platform/`** (moved from the umbrella's `infra/projects/matchima/` on 2026-12-18; owner merges). The umbrella keeps core v2 and Terra's shared lists (ports, deploy user, vhost tool) and reads `platform/deploy.yml` from `~/Repositories/Matchima` (`infra/projects/external.yml`) |
 | Env values | on the box only: `/srv/matchima/…/web.env`, `api.env` (0600) — never in a repo |
 | Ports (127.0.0.1) | web 2260 → container 3000 · api 2261 → container 4000 |
 | Public | `https://matchima.org` → Cloudflare → nginx → web. The api is **not** published through nginx in preview; web calls it inside the compose network (`API_URL=http://api:4000`) |

@@ -102,8 +102,10 @@ Choosing the monk/temple role in L0 does **not** grant it. It needs a temple inv
 - Slip verification: behind an interface `SlipVerifier` so the provider can be swapped. Provider not chosen yet — ask PO
 
 Hosting (PO, 2026-12-13, DECISIONS MO-9-1): **Terra**, the same box as burapha.org, deployed by the burapha umbrella's
-core v2 (`infra/projects/matchima/` in burapha-corporation/burapha: compose, env key names, nginx vhost; the owner
-merges those files). nginx behind Cloudflare → web container; the api is reached only inside the compose network.
+core v2. Since 2026-12-18 (owner) the deploy files live HERE in `platform/` (deploy.yml, compose, env key names, nginx
+vhost, pg-backup; `platform/README.md`); the umbrella keeps core and Terra's shared lists (ports, deploy user, vhost tool)
+and reads `platform/deploy.yml` from the clone at `~/Repositories/Matchima`. Local CI: `scripts/ci-local.sh`; the owner
+merges `platform/` changes. nginx behind Cloudflare → web container; the api is reached only inside the compose network.
 PostgreSQL on Luna; S3-compatible storage not chosen yet (MO-9-3). The Vercel, Railway and Neon projects created on
 2026-12-12 are kept, unused. `SITE_MODE=preview` (MO-9-2) opens the site read-only before the real providers exist.
 Portability rules:

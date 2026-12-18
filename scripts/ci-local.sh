@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Matchima's local CI: what .github/workflows/ci.yml runs, plus the Playwright e2e on the dev stack. Moved here from the
+# burapha umbrella's scripts/ci-local.sh (target `matchima`, 13 Dec 2026) on 18 Dec 2026, when the owner moved
+# everything about matchima out of the umbrella into this repo. The umbrella's target `matchima` still runs THIS script
+# (from ~/Repositories/Matchima, CORE_HOME_MATCHIMA overrides) and writes the PASS proof core reads before a deploy
+# (~/.ci-local/matchima/<sha>.json); see platform/README.md.
+#
+#   scripts/ci-local.sh            run every step; exit 0 = PASS, 1 = FAIL (the failed step is in $LOG_DIR/FAILED)
+#
+# Steps: a THROWAWAY postgres:16 on 127.0.0.1:5448 · pnpm install --frozen-lockfile (CI_LOCAL_SKIP_INSTALL=1 skips) ·
+# format:check · turbo lint typecheck test build · pnpm audit (high) · then the e2e: a THROWAWAY SeaweedFS (s3) on 9100, a
+# fresh database matchima_e2e migrated and seeded, `pnpm dev` (web 3000, api 4000: the ports the Playwright config
+# uses), every spec file. Refuses to start when 5448, 3000, 4000 or 9100 is taken. Logs: $LOG_DIR (MATCHIMA_CI_LOG_DIR).
+#
+# Never 127.0.0.1:5432 (on the owner's workstation that port can be an ssh tunnel to production): the .env.example
+# DATABASE_URL lines are dropped and only the 5448 URLs are exported. The JWT values below are test-only.
+set -uo pipefail
+DIR=$(cd "$(dirname "$0")/.." && pwd)
+LOG_DIR=${MATCHIMA_CI_LOG_DIR:-${TMPDIR:-/tmp}/matchima-ci/$(date +%Y%m%d-%H%M%S)}
+mkdir -p "$LOG_DIR"
+LOG="$LOG_DIR/matchima.log"
+PG_CONTAINER="ci-local-matchima-pg-$$"
+PG_PORT=5448
+S3_CONTAINER="ci-local-matchima-s3-$$"
+DEV_PID=""
+FAIL_STEP=""
+
+cleanup() {
+  if [ -n "$DEV_PID" ]; then kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; fi
+  docker rm -fv "$PG_CONTAINER" "$S3_CONTAINER" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+trap 'echo; echo "interrupted"; exit 130' INT TERM
+
+port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
+
+# step <name> <command...>: run quietly into the log; on failure remember the step's name.
+step() {
+  local name=$1; shift
+  printf '  %-34s' "$name"
+  echo "=== $name: $*" >>"$LOG"
+  if "$@" >>"$LOG" 2>&1; then echo ok; return 0; fi
+  echo FAIL; FAIL_STEP=$name; return 1
+}
+
+finish() {
+  if [ -z "$FAIL_STEP" ]; then rm -f "$LOG_DIR/FAILED"; echo "matchima: PASS (log: $LOG)"; exit 0; fi
+  echo "$FAIL_STEP" >"$LOG_DIR/FAILED"; echo "matchima: FAIL at $FAIL_STEP (log: $LOG)"; exit 1
+}
+
+cd "$DIR" || exit 1
+[ -f pnpm-lock.yaml ] || { FAIL_STEP="no pnpm-lock.yaml in $DIR"; finish; }
+for p in "$PG_PORT" 3000 4000 9100; do
+  if port_busy "$p"; then echo "  port $p is taken"; FAIL_STEP="port $p busy"; finish; fi
+done
+
+export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_test" \
+  TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_test" \
+  JWT_SECRET=ci-local-secret-0123456789abcdef0123456789abcdef \
+  ADMIN_JWT_SECRET=ci-local-admin-secret-0123456789abcdef0123456789 \
+  STORAGE_DRIVER=memory API_URL=http://localhost:4000
+step "postgres:16 on 127.0.0.1:$PG_PORT" \
+  docker run -d --rm --name "$PG_CONTAINER" -p "127.0.0.1:$PG_PORT:5432" \
+    -e POSTGRES_USER=matchima -e POSTGRES_PASSWORD=ci_local -e POSTGRES_DB=matchima_test postgres:16 &&
+step "pg_isready" sh -c "for i in \$(seq 1 60); do docker exec $PG_CONTAINER pg_isready -U matchima >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1" &&
+if [ "${CI_LOCAL_SKIP_INSTALL:-}" != 1 ]; then step "pnpm install --frozen-lockfile" pnpm install --frozen-lockfile; fi &&
+step "format:check" pnpm format:check &&
+step "lint typecheck test build" pnpm turbo lint typecheck test build &&
+step "audit (high)" pnpm audit --audit-level high
+[ -z "$FAIL_STEP" ] || finish
+
+# The e2e stack is a developer's: apps/*/.env from the repo's .env.example (git-ignored, local values, no secret) and S3
+# storage on a THROWAWAY SeaweedFS on 9100 (compose.dev.yml's s3). The database the unit tests used is not reused: a
+# fresh database (matchima_e2e) is migrated and seeded with that storage.
+[ -e apps/api/.env ] || grep -vE '^(TEST_)?DATABASE_URL=' apps/api/.env.example >apps/api/.env
+[ -e apps/web/.env ] || cp apps/web/.env.example apps/web/.env
+export STORAGE_DRIVER=s3
+step "seaweedfs (s3) on 127.0.0.1:9100" \
+  docker run -d --rm --name "$S3_CONTAINER" -p 127.0.0.1:9100:9000 -v "$DIR/scripts/s3-local.json:/etc/seaweedfs/s3.json:ro" \
+    chrislusf/seaweedfs:4.50 server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0 &&
+step "s3 ready" sh -c "for i in \$(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:9100/ && exit 0; sleep 1; done; exit 1" &&
+export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e" \
+  TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e" &&
+step "createdb matchima_e2e" docker exec "$PG_CONTAINER" createdb -U matchima matchima_e2e &&
+step "migrate + seed (s3)" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed"
+[ -z "$FAIL_STEP" ] || finish
+
+pnpm dev >"$LOG_DIR/matchima-dev.log" 2>&1 &
+DEV_PID=$!
+for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:3000/ && curl -s -o /dev/null http://127.0.0.1:4000/health/ready && break; sleep 1; done
+step "e2e (every spec file)" pnpm --filter @matchima/web e2e
+kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; DEV_PID=""
+# The e2e rewrites docs/screenshots: put them back so the proof sees the clean commit (one pathspec per call: a path the
+# repo does not track, like next-env.d.ts here, would make git restore nothing at all).
+git -C "$DIR" checkout -q -- docs/screenshots 2>/dev/null
+finish
