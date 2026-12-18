@@ -64,6 +64,9 @@ step "postgres:16 on 127.0.0.1:$PG_PORT" \
     -e POSTGRES_USER=matchima -e POSTGRES_PASSWORD=ci_local -e POSTGRES_DB=matchima_test postgres:16 &&
 step "pg_isready" sh -c "for i in \$(seq 1 60); do docker exec $PG_CONTAINER pg_isready -U matchima >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1" &&
 if [ "${CI_LOCAL_SKIP_INSTALL:-}" != 1 ]; then step "pnpm install --frozen-lockfile" pnpm install --frozen-lockfile; fi &&
+# A fresh checkout has no Prisma client: turbo runs `test` after ^build only, not after the api's own build (which is
+# where `prisma generate` runs), so generate it first (18 Dec 2026: the first run from a new worktree failed 74 tests).
+step "prisma generate" pnpm --filter @matchima/api exec prisma generate &&
 step "format:check" pnpm format:check &&
 step "lint typecheck test build" pnpm turbo lint typecheck test build &&
 step "audit (high)" pnpm audit --audit-level high
