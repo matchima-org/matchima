@@ -299,7 +299,7 @@ export function ReaderApp({
               disabled={prefs.size === 0}
               aria-label={`ก− ${t.sizeLabel} เล็กลง`}
               onClick={() => change({ size: Math.max(0, prefs.size - 1) })}
-              className="flex h-11 w-10 items-center justify-center rounded-full text-[15px] font-semibold disabled:opacity-40"
+              className="flex h-11 w-10 max-[359px]:w-8 items-center justify-center rounded-full text-[15px] font-semibold disabled:opacity-40"
             >
               ก−
             </button>
@@ -308,7 +308,7 @@ export function ReaderApp({
               disabled={prefs.size === SIZES.length - 1}
               aria-label={`ก+ ${t.sizeLabel} ใหญ่ขึ้น`}
               onClick={() => change({ size: Math.min(SIZES.length - 1, prefs.size + 1) })}
-              className="flex h-11 w-10 items-center justify-center rounded-full text-[18px] font-semibold disabled:opacity-40"
+              className="flex h-11 w-10 max-[359px]:w-8 items-center justify-center rounded-full text-[18px] font-semibold disabled:opacity-40"
             >
               ก+
             </button>
@@ -318,7 +318,7 @@ export function ReaderApp({
               type="button"
               onClick={() => toggle('toc')}
               aria-pressed={tool === 'toc'}
-              className="flex min-h-11 flex-none items-center rounded-full border border-border px-4 text-[14px] font-semibold lg:hidden"
+              className="flex min-h-11 flex-none items-center rounded-full border border-border px-4 max-[359px]:px-3 text-[14px] font-semibold lg:hidden"
             >
               {t.toc}
             </button>
@@ -333,7 +333,7 @@ export function ReaderApp({
           {TOOLS.map((x) =>
             toolButton(
               x,
-              'flex min-h-[52px] flex-col items-center justify-center gap-[2px] text-[11px] font-semibold text-ink',
+              'flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-[2px] px-[2px] text-center text-[11px] font-semibold leading-tight text-ink max-[359px]:text-[10px]',
             ),
           )}
         </div>
