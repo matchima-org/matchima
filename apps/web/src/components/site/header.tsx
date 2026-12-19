@@ -46,17 +46,19 @@ export async function SiteHeader({ next = '/' }: { next?: string }) {
         >
           {site.nav.giving}
         </Link>
+        {/* Below 414px the 21px wordmark, search, ร่วมบุญ and this button do not fit in one row; the bottom
+            menu already carries the same sign-in / mine item there (BottomNav). */}
         {preview ? null : me ? (
           <Link
             href="/me"
-            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
+            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] max-[413px]:hidden text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
           >
             {site.nav.me}
           </Link>
         ) : (
           <Link
             href={login}
-            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
+            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] max-[413px]:hidden text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
           >
             {site.nav.login}
           </Link>
