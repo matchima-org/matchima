@@ -43,7 +43,7 @@ export default async function Sources() {
             <tbody>
               {r.value.map((e) => (
                 <tr key={e.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3">
+                  <td className="min-w-[200px] px-4 py-3">
                     <Link href={`/knowledge/sources/${e.id}`} className="font-semibold">
                       {e.name}
                     </Link>
@@ -51,11 +51,11 @@ export default async function Sources() {
                       {t.sources.volumes(thaiNum(e.volumes))}
                     </span>
                   </td>
-                  <td className="px-4 py-3">{e.language}</td>
+                  <td className="whitespace-nowrap px-4 py-3">{e.language}</td>
                   <td className="px-4 py-3">{e.publisher || '–'}</td>
                   <td className="px-4 py-3">{e.year || '–'}</td>
                   <td className="px-4 py-3">{e.license}</td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     {thaiNum(e.rightsLevel)} · {t.sources.levels[e.rightsLevel]}
                   </td>
                 </tr>
