@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { PLACEHOLDER, site } from '@/i18n/th-site';
 
 /**
- * One footer for every page (board OnlineHomeV3 `.f3`): brand + 6 columns. 1024px+: one row of 7;
+ * One footer for every page (board OnlineHomeV3 `.f3`): brand + 6 columns. 1280px+: one row of 7;
+ * 1024–1279px: brand on its own row, then 6 columns (7 in a row wrapped every label);
  * 640–1023px: two columns; below 640px each column folds (details/summary, no JS).
  * The language switch is hidden until translated content exists (work order §5, SECTIONS lang.*).
  */
@@ -10,8 +11,8 @@ export function SiteFooter() {
   return (
     <footer data-testid="site-footer" className="mt-auto bg-brand-maroon text-cream-soft">
       <div className="mx-auto max-w-[1280px] px-5 pb-[92px] pt-9 md:pb-7 lg:px-10 lg:pb-8 lg:pt-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-[1.25fr_repeat(6,minmax(0,1fr))] lg:gap-10">
-          <div className="mb-4 sm:col-span-2 sm:mb-0 lg:col-span-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-8 xl:grid-cols-[1.25fr_repeat(6,minmax(0,1fr))] xl:gap-10">
+          <div className="mb-4 sm:col-span-2 sm:mb-0 lg:col-span-6 xl:col-span-1">
             <Link
               href="/"
               className="block font-serif text-[21px] font-semibold leading-[1.3] text-surface no-underline hover:text-surface"
