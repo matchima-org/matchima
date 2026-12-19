@@ -174,7 +174,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
         <SampleBanner />
         {!r && <p className="text-ink-muted">{t.start}</p>}
         {r?.ok && all.length > 0 && (
-          <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:gap-8">
+          <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[260px_minmax(0,1fr)_320px] xl:gap-8">
             {groups.length > 0 ? (
               <aside aria-label={t.filters.title} className="hidden lg:block">
                 <div className="sticky top-6 flex flex-col gap-5 rounded-lg border border-line bg-surface p-5">
@@ -220,18 +220,18 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
                       <b className="text-[18px]">{h.title}</b>
                       <span className="text-[15px]">{mark(h.snippet, q)}</span>
                     </Link>
-                    {i === 1 && <div className="lg:hidden">{askCard}</div>}
+                    {i === 1 && <div className="xl:hidden">{askCard}</div>}
                   </li>
                 ))}
               </ol>
-              {hits.length < 2 && <div className="lg:hidden">{askCard}</div>}
+              {hits.length < 2 && <div className="xl:hidden">{askCard}</div>}
               {filtered && hits.length === 0 && (
                 <p className="rounded-lg border border-line bg-surface p-5 text-ink-muted">
                   {t.noneFiltered}
                 </p>
               )}
             </div>
-            <aside aria-label={t.askAside} className="hidden lg:block">
+            <aside aria-label={t.askAside} className="hidden xl:block">
               <div className="sticky top-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
                 <h2 className="flex items-center gap-2 font-sans text-[17px] font-semibold">
                   <IconSparkle className="text-kasaya-deep" /> {t.askAside}
