@@ -211,3 +211,34 @@ test('lesson on a phone has one back link, as on PariyattiLessonM', async ({ pag
   await page.goto('/pariyatti/naktham/tri');
   await expect(page.getByRole('link', { name: 'ย้อนกลับ', exact: true })).toBeVisible();
 });
+
+test('in-between widths: no sideways scroll, header items do not overlap, footer and search fit', async ({
+  page,
+}) => {
+  // Small phones: the hero search form and the reader toolbar fit in 320px.
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const path of ['/knowledge', '/knowledge/dict', '/knowledge/tipitaka/sutta/s1/s1-2']) {
+    await page.goto(path);
+    expect(await horizontalOverflow(page), path).toBe(0);
+  }
+  // 320–413px: the wordmark never runs under the search button or the pills.
+  for (const width of [320, 360, 375, 390, 414]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/pariyatti');
+    const header = page.locator('header').first();
+    const word = await header.getByText('Matchima.org').first().boundingBox();
+    const search = await header.getByRole('link', { name: 'ค้นหา' }).boundingBox();
+    expect(word!.x + word!.width, `wordmark at ${width}`).toBeLessThanOrEqual(search!.x + 1);
+  }
+  // 1024–1279px: two search columns (the AI pane moves into the list), footer brand on its own row.
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto('/search?q=' + encodeURIComponent('เรื่อง'));
+  await expect(page.getByRole('complementary', { name: 'ถาม AI' })).toBeHidden();
+  const footer = page.getByTestId('site-footer');
+  const brand = await footer.getByRole('link', { name: 'Matchima.org' }).first().boundingBox();
+  const firstCol = await footer.getByRole('heading', { name: 'ปริยัติ' }).last().boundingBox();
+  expect(firstCol!.y).toBeGreaterThan(brand!.y + brand!.height);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/search?q=' + encodeURIComponent('เรื่อง'));
+  await expect(page.getByRole('complementary', { name: 'ถาม AI' })).toBeVisible();
+});
