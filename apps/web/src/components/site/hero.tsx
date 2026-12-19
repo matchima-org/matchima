@@ -45,7 +45,8 @@ export function Hero({
     >
       <div
         className={cn(
-          'wrap grid gap-6 lg:items-center lg:gap-12',
+          // minmax(0,1fr): a long unbroken line (search form, eyebrow) must not widen the column past a 320px screen.
+          'wrap grid grid-cols-[minmax(0,1fr)] gap-6 lg:items-center lg:gap-12',
           aside ? 'lg:grid-cols-2 lg:py-10' : 'lg:py-14',
         )}
       >

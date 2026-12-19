@@ -23,7 +23,7 @@ export default async function Knowledge() {
     <Shell next="/knowledge">
       {/* HoTraiHomeM: the search sits under the maroon hero on phones; beside it from 1024px (HoTraiHome) */}
       <section className="lg:bg-brand-maroon lg:text-cream-soft">
-        <div className="wrap grid gap-8 pb-10 lg:grid-cols-2 lg:py-14">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 pb-10 lg:grid-cols-2 lg:py-14">
           <div className="flex flex-col gap-4 bg-brand-maroon py-10 text-cream-soft shadow-[0_0_0_100vmax] shadow-brand-maroon [clip-path:inset(0_-100vmax)] lg:py-0 lg:shadow-none lg:[clip-path:none]">
             <span className="text-[14px] font-semibold">{t.eyebrow}</span>
             <h1 className="text-[36px] leading-[1.3] text-ground md:text-[44px]">{t.title}</h1>
