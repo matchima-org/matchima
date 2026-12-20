@@ -132,7 +132,7 @@ Portability rules:
 
 ## 9. Definition of done
 
-- Matches the board it implements in `docs/design/matchima-org/screens/` at desktop, iPad (820) and mobile (390); header and logo are the same size on every page (desktop 72px, mobile 56px, icon 30px, wordmark 21px)
+- Matches the board it implements in `docs/design/matchima-org/screens/` at desktop, iPad (820) and mobile (390); header and logo are the same size on every page (desktop 72px, mobile 56px, icon 30px, wordmark 21px); below 768px deep pages show the title bar in place of the logo, as their phone boards do (owner 2026-12-21, DECISIONS MO-10-39)
 - Constraints in section 2 hold, with tests where listed
 - Lint, typecheck and tests pass in CI
 - PR notes: screens implemented, constraints touched, open questions for PO
