@@ -183,14 +183,19 @@ export function LearnPage({
       >
         {aside && flow ? (
           <>
-            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-12">
-              <div className="flex min-w-0 flex-col gap-5">
-                {header}
-                {children}
-              </div>
-              <aside aria-label={asideLabel} className="lg:sticky lg:top-6">
+            {/* Reading order header → aside → body (PatipattiCourseM puts the timer first); from lg the aside
+                moves to the right column beside both. */}
+            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-5">
+              <div className="flex min-w-0 flex-col gap-5 lg:col-start-1">{header}</div>
+              <aside
+                aria-label={asideLabel}
+                className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+              >
                 {aside}
               </aside>
+              <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
+                {children}
+              </div>
             </div>
             {footer}
           </>
@@ -287,7 +292,10 @@ export function CiteBox({
 }) {
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-cream-soft bg-ground px-[26px] py-[22px]">
-      {label && <span className="text-[13px] font-bold text-kasaya-deep">{label}</span>}
+      {/* Drawn as the board's small orange label, kept as the section heading (h2) for the outline. */}
+      {label && (
+        <h2 className="font-sans text-[13px] font-bold leading-[1.5] text-kasaya-deep">{label}</h2>
+      )}
       <span className="border-l-4 border-kasaya pl-4 font-reading text-reader">{learn.blank}</span>
       <span className="text-[14px] text-ink-muted md:text-[15px]">{learn.cite}</span>
       <Link href="/knowledge" className="self-start text-[14px] font-bold underline md:text-[15px]">

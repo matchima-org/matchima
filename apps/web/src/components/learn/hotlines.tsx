@@ -21,6 +21,7 @@ export function Hotlines({ compact, strip }: { compact?: boolean; strip?: boolea
             </span>
           </a>
         ))}
+        <p className="text-[13px] text-ink-muted">{t.note}</p>
       </section>
     );
   return (
