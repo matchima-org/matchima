@@ -20,6 +20,7 @@ export async function Shell({
   narrow,
   className,
   fab = true,
+  footer = true,
   sub,
 }: {
   children: React.ReactNode;
@@ -28,12 +29,17 @@ export async function Shell({
   narrow?: 'tablet' | 'liff';
   className?: string;
   fab?: boolean;
+  /**
+   * false = full-screen app frame (/ai boards): the frame is exactly one viewport high (header, app, bottom menu),
+   * no site footer, the app scrolls inside. Pages that need a footer then render it themselves inside the app.
+   */
+  footer?: boolean;
   /** Section sub-menu under the header (giving: GivingNav). */
   sub?: React.ReactNode;
 }) {
   const me = await currentUser();
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn('flex flex-col', footer ? 'min-h-dvh' : 'h-dvh overflow-hidden')}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2"
@@ -47,6 +53,7 @@ export async function Shell({
         id="main"
         className={cn(
           'flex-1',
+          !footer && 'min-h-0',
           narrow === 'tablet' && 'mx-auto w-full max-w-tablet',
           narrow === 'liff' && 'mx-auto w-full max-w-liff',
           className,
@@ -54,7 +61,7 @@ export async function Shell({
       >
         {children}
       </main>
-      <SiteFooter />
+      {footer && <SiteFooter />}
       {fab && <AskFab />}
       <BottomNav signedIn={!!me} showAccount={!isPreview()} />
     </div>

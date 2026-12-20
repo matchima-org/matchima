@@ -10,7 +10,7 @@ import { PLACEHOLDER, site } from '@/i18n/th-site';
 export function SiteFooter() {
   return (
     <footer data-testid="site-footer" className="mt-auto bg-brand-maroon text-cream-soft">
-      <div className="mx-auto max-w-[1280px] px-5 pb-[92px] pt-9 md:pb-7 lg:px-10 lg:pb-8 lg:pt-14">
+      <div className="mx-auto max-w-[1280px] px-[clamp(20px,3vw,40px)] pb-[92px] pt-9 md:pb-7 md:pt-16 lg:pb-8 lg:pt-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-8 xl:grid-cols-[1.25fr_repeat(6,minmax(0,1fr))] xl:gap-10">
           <div className="mb-4 sm:col-span-2 sm:mb-0 lg:col-span-6 xl:col-span-1">
             <Link
@@ -28,9 +28,7 @@ export function SiteFooter() {
               {/* Mobile: folded */}
               <details className="border-t border-surface/15 sm:hidden [&:last-child]:border-b">
                 <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
-                  <h2 className="m-0 font-sans text-[15px] font-semibold text-surface">
-                    {c.title}
-                  </h2>
+                  <h2 className="m-0 font-serif text-[15px] font-bold text-surface">{c.title}</h2>
                   <span
                     aria-hidden
                     className="mr-[6px] mt-[-4px] h-2 w-2 rotate-45 border-b-2 border-r-2 border-cream-soft"
@@ -51,7 +49,7 @@ export function SiteFooter() {
               </details>
               {/* 640px+: open columns */}
               <div className="hidden sm:block">
-                <h2 className="mb-[10px] font-sans text-[13px] font-semibold tracking-[.02em] text-surface">
+                <h2 className="mb-[10px] font-serif text-[13px] font-bold leading-[18px] tracking-[.02em] text-surface">
                   {c.title}
                 </h2>
                 <ul>
@@ -74,8 +72,8 @@ export function SiteFooter() {
           <p className="max-w-[860px] text-[13px] leading-[1.65] opacity-85">{site.footer.note}</p>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-          <span>{PLACEHOLDER.foundation}</span>
-          <span>{PLACEHOLDER.email}</span>
+          <span className="inline-flex min-h-touch items-center">{PLACEHOLDER.foundation}</span>
+          <span className="inline-flex min-h-touch items-center">{PLACEHOLDER.email}</span>
           <Link
             href="/privacy"
             className="inline-flex min-h-touch items-center text-cream-soft underline hover:text-surface"

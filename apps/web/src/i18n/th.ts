@@ -5,7 +5,7 @@ import { liff } from './th-liff';
  * — "ร่วมบุญ" not "บริจาค", money goes "เข้าบัญชีวัด/มูลนิธิ", tax label only for e-Donation receivers (C7).
  */
 export const th = {
-  brand: { name: 'Matchima', thai: 'มัชฌิมา' },
+  brand: { name: 'Matchima', thai: 'มัชฌิมา', markAlt: 'สัญลักษณ์ Matchima.org ธรรมจักรประทีปบัว' },
   nav: {
     needs: 'รายการร่วมบุญ',
     temples: 'วัดในเครือข่าย',
@@ -98,8 +98,10 @@ export const th = {
     creator: 'ผู้แจ้ง',
     endorsedBy: 'รับรองโดย',
     verifiedBy: 'ตรวจโดย',
-    team: 'ทีม Matchima',
+    team: 'ทีม Matchima.org',
     receiver: 'ผู้รับเงิน',
+    receiverTempleShort: 'บัญชีวัด',
+    receiverFoundationShort: 'บัญชีมูลนิธิ',
     receiverTemple: (n: string) => `บัญชีวัด ${n}`,
     receiverFoundation: (n: string) => `บัญชีมูลนิธิ ${n}`,
     direct: 'เงินเข้าบัญชีวัดโดยตรง ไม่ผ่านแพลตฟอร์ม และไม่เข้าบัญชีส่วนตัวของพระรูปใด',
@@ -145,6 +147,7 @@ export const th = {
     amount: 'จำนวนเงิน',
     rest: 'ที่เหลือ',
     custom: 'ระบุจำนวนเอง (บาท)',
+    customPill: 'ระบุเอง',
     anonymous: 'ไม่แสดงชื่อของฉันในรายชื่อผู้ร่วมบุญ',
     showQr: 'แสดง QR สำหรับโอน',
     direct: (toFoundation: boolean) =>
@@ -159,6 +162,11 @@ export const th = {
     drop: 'ลากรูปสลิปมาวาง หรือกดเพื่อเลือกไฟล์',
     transferTitle: (toFoundation: boolean) => (toFoundation ? 'โอนเข้าบัญชีมูลนิธิ' : 'โอนเข้าบัญชีวัด'),
     pickHint: 'ระบบตรวจยอดและบัญชีผู้รับให้อัตโนมัติ',
+    pickHintLong: 'ระบบตรวจยอดและบัญชีผู้รับให้อัตโนมัติ ถ้าไม่ตรงจะส่งให้ทีมตรวจสอบ',
+    qrWaiting: 'กำลังสร้าง QR…',
+    bankAmount: 'ธนาคาร / จำนวน',
+    qrLabel: (toFoundation: boolean, edonation: boolean) =>
+      `${edonation ? 'QR e-Donation' : 'QR'} ของ${toFoundation ? 'มูลนิธิ' : 'วัด'}`,
     picked: (n: string) => `เลือกแล้ว: ${n}`,
     send: 'ส่งสลิป',
     sending: 'กำลังส่ง…',
@@ -188,10 +196,15 @@ export const th = {
     years: (n: number) => (n < 1 ? 'ไม่ถึง 1 ปี' : `${n} ปี`),
     openTab: (n: number) => `เปิดรับ (${n})`,
     deliveredTab: (n: number) => `ประวัติส่งมอบ (${n})`,
+    deliveredTabShort: 'ประวัติส่งมอบ',
+    pageTitle: 'หน้าวัด',
     recent: 'ส่งมอบล่าสุด',
     deliveredMeta: (d: string, n: number, days: number | null) =>
       `ปิดเมื่อ ${d} · ผู้ร่วมบุญ ${n} คน${days === null ? '' : ` · ส่งหลักฐานใน ${days} วัน`}`,
+    deliveredMetaShort: (d: string, days: number | null) =>
+      `ปิดเมื่อ ${d}${days === null ? '' : ` · หลักฐานใน ${days} วัน`}`,
     closedBadge: 'ปิดแล้ว · มีหลักฐาน',
+    closedBadgeShort: 'มีหลักฐาน',
     noOpen: 'ขณะนี้วัดยังไม่มีรายการที่เปิดรับ',
     suspended: 'วัดนี้พักการรับร่วมบุญระหว่างตรวจสอบ',
     photo: 'ภาพวัด',

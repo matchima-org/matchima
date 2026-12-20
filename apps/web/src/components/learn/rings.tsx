@@ -16,8 +16,8 @@ export function Rings({ className, size = 520 }: { className?: string; size?: nu
           cy="260"
           r={r}
           stroke="var(--kasaya-warm)"
-          strokeOpacity={0.55 - i * 0.08}
-          strokeWidth="2"
+          strokeOpacity={0.9 - i * 0.12}
+          strokeWidth={3.5 - i * 0.3}
         />
       ))}
       <circle
@@ -25,21 +25,21 @@ export function Rings({ className, size = 520 }: { className?: string; size?: nu
         cy="260"
         r="88"
         stroke="var(--cream-soft)"
-        strokeOpacity=".75"
+        strokeOpacity=".9"
         strokeWidth="5"
       />
       <circle cx="260" cy="260" r="46" stroke="var(--kasaya)" strokeWidth="3" />
       <path
         d="M260 10v500M10 260h500"
         stroke="var(--kasaya-warm)"
-        strokeOpacity=".35"
-        strokeWidth="1.5"
+        strokeOpacity=".55"
+        strokeWidth="2"
       />
       <path
         d="M83 83l354 354M437 83L83 437"
         stroke="var(--kasaya-warm)"
-        strokeOpacity=".25"
-        strokeWidth="1.5"
+        strokeOpacity=".4"
+        strokeWidth="2"
       />
     </svg>
   );

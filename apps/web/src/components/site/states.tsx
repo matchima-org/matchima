@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { site } from '@/i18n/th-site';
-import { IconSearch, IconXCircle } from '@/components/ui/icons';
+import { IconXCircle } from '@/components/ui/icons';
 
 /**
  * Page states shared by every learning page (board OnlineStatesDesktop + OnlineState* mobile):
@@ -41,10 +41,8 @@ export function NotFoundState() {
       role="status"
       className="mx-auto my-12 flex w-full max-w-[560px] flex-col items-center gap-3 text-center lg:my-20"
     >
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-subtle text-kasaya-deep">
-        <IconXCircle size={34} />
-      </span>
-      <h1 className="font-sans text-[22px] font-semibold md:text-[26px]">{s.title}</h1>
+      <IconXCircle size={34} className="text-kasaya-deep" />
+      <h1 className="font-sans text-[24px] font-bold md:text-[26px]">{s.title}</h1>
       <p className="text-ink-muted">{s.body}</p>
       <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Link
@@ -61,7 +59,7 @@ export function NotFoundState() {
   );
 }
 
-/** Reference not found (OnlineStateNotFound): centred, search icon, search first, how references work second. */
+/** Reference not found (OnlineStateNotFound): plain brown icon, short title, two full-width 50px buttons (search, home). */
 export function RefNotFoundState() {
   const s = site.states.refNotFound;
   return (
@@ -69,19 +67,33 @@ export function RefNotFoundState() {
       role="status"
       className="mx-auto my-12 flex w-full max-w-[560px] flex-col items-center gap-3 text-center lg:my-20"
     >
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sand text-kasaya-deep">
-        <IconSearch size={30} />
-      </span>
-      <h1 className="font-sans text-[22px] font-semibold md:text-[26px]">{s.title}</h1>
-      <p className="text-ink-muted">{s.body}</p>
-      <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+      <svg
+        aria-hidden="true"
+        width={44}
+        height={44}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        className="text-kasaya-deep"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-4-4M8 11h6" />
+      </svg>
+      <h1 className="font-sans text-[22px] font-bold">{s.title}</h1>
+      <p className="text-[15px] text-ink-muted">{s.body}</p>
+      <div className="mt-4 flex w-full flex-col gap-3">
         <Link
           href="/search"
-          className="inline-flex min-h-touch items-center justify-center rounded-full bg-kasaya-deep px-6 font-semibold text-surface no-underline hover:text-surface"
+          className="inline-flex min-h-[50px] items-center justify-center rounded-[12px] bg-kasaya-deep px-6 font-bold text-surface no-underline hover:text-surface"
         >
           {s.cta}
         </Link>
-        <Link href="/methodology" className={pillLink + ' justify-center'}>
+        <Link
+          href="/"
+          className="inline-flex min-h-[50px] items-center justify-center rounded-[12px] border-[1.5px] border-border bg-surface px-6 font-bold text-ink no-underline hover:text-ink"
+        >
           {s.how}
         </Link>
       </div>
@@ -114,21 +126,20 @@ export function EmptyState({
   );
 }
 
-/** Loading (OnlineStateLoading): label and a text-shaped skeleton in the page column. */
+/** Loading (OnlineStateLoading): text-shaped skeleton in the page column; the label is for screen readers only. */
 export function LoadingState({ label = site.states.loading }: { label?: string }) {
+  const bar = 'h-[30px] animate-pulse rounded-[12px] bg-surface-subtle';
   return (
     <section
       aria-busy="true"
       aria-live="polite"
       className="mx-auto my-10 flex w-full max-w-[860px] flex-col gap-4"
     >
-      <b className="text-[15px] text-ink-muted">{label}</b>
-      <span className="h-8 w-2/3 animate-pulse rounded-md bg-surface-subtle" />
-      {[0, 1, 2, 3, 4].map((i) => (
-        <span
-          key={i}
-          className={`h-[18px] animate-pulse rounded-full bg-surface-subtle ${i % 3 === 2 ? 'w-4/5' : 'w-full'}`}
-        />
+      <b className="sr-only">{label}</b>
+      <span className="block h-11 w-full animate-pulse rounded-[12px] bg-surface-subtle" />
+      <span className="block h-2 w-[210px] max-w-full animate-pulse rounded-full bg-surface-subtle" />
+      {['w-full', 'w-full', 'w-[85%]', 'w-full', 'w-[70%]'].map((w, i) => (
+        <span key={i} className={`${bar} ${w}`} />
       ))}
     </section>
   );

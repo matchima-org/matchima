@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { site } from '@/i18n/th-site';
 import { cn } from '@/lib/cn';
-import { IconBook, IconLibrary, IconLogin, IconPractice, IconSparkle, IconUser } from '../ui/icons';
+import { IconCap, IconLibrary, IconLogin, IconTarget, IconUser, IconWheel } from '../ui/icons';
 
 /** The four approved main menus (MC-Decisions item 2). Giving is a header button, not a fifth menu. */
 export const MAIN_NAV = [
-  { href: '/pariyatti', label: site.nav.pariyatti, Icon: IconBook },
-  { href: '/patipatti', label: site.nav.patipatti, Icon: IconPractice },
-  { href: '/pativedha', label: site.nav.pativedha, Icon: IconSparkle },
+  { href: '/pariyatti', label: site.nav.pariyatti, Icon: IconCap },
+  { href: '/patipatti', label: site.nav.patipatti, Icon: IconTarget },
+  { href: '/pativedha', label: site.nav.pativedha, Icon: IconWheel },
   { href: '/knowledge', label: site.nav.knowledge, Icon: IconLibrary },
 ] as const;
 

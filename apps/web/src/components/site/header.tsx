@@ -15,11 +15,12 @@ export async function SiteHeader({ next = '/' }: { next?: string }) {
   const me = await currentUser();
   // SITE_MODE=preview: nobody can sign in, so the sign-in button is not shown
   const preview = isPreview();
+  const initial = Array.from(me?.displayName.match(/\p{L}/u)?.[0] ?? site.nav.me)[0];
   const login = `/login?next=${encodeURIComponent(next)}`;
   return (
     <header
       data-testid="site-header"
-      className="sticky top-0 z-30 flex h-14 items-center gap-[2px] border-b border-line bg-ground/95 px-[6px] backdrop-blur md:static md:h-[72px] md:gap-3 md:px-4 lg:gap-7 lg:px-10"
+      className="sticky top-0 z-30 flex h-14 items-center gap-[2px] border-b border-line bg-ground/95 px-[6px] backdrop-blur md:static md:h-[72px] md:gap-3 md:px-6 lg:gap-7 lg:px-10"
     >
       <Link
         href="/"
@@ -46,14 +47,21 @@ export async function SiteHeader({ next = '/' }: { next?: string }) {
         >
           {site.nav.giving}
         </Link>
-        {/* Below 414px the 21px wordmark, search, ร่วมบุญ and this button do not fit in one row; the bottom
-            menu already carries the same sign-in / mine item there (BottomNav). */}
+        {/* Below 414px the sign-in button is hidden (the bottom menu carries it); the signed-in state is the
+            40px initial circle (board MC-Onboard-M). */}
         {preview ? null : me ? (
           <Link
             href="/me"
-            className="flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] max-[413px]:hidden text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]"
+            aria-label={site.nav.me}
+            className="flex h-10 items-center gap-[6px] whitespace-nowrap rounded-full border border-kasaya-warm bg-sand p-[3px] text-[15px] font-bold text-ink no-underline hover:text-ink md:h-11 md:py-0 md:pl-[14px] md:pr-[6px]"
           >
-            {site.nav.me}
+            <span className="hidden md:inline">{site.nav.me}</span>
+            <span
+              aria-hidden
+              className="flex h-[32px] w-[32px] flex-none items-center justify-center rounded-full bg-cream-soft text-[14px] text-kasaya-deep max-md:h-[32px] max-md:w-[32px]"
+            >
+              {initial}
+            </span>
           </Link>
         ) : (
           <Link

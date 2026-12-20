@@ -199,3 +199,36 @@ export const IconCamera = ({ className, size }: P) => (
     <circle cx="12" cy="13" r="3.2" />
   </svg>
 );
+
+/** Bottom-menu and state icons (boards OnlineStateBrowser · OnlineStateError, 1.7px stroke). */
+export const IconCap = ({ className, size }: P) => (
+  <svg {...base(size)} strokeWidth={1.7} className={className}>
+    <path d="M3 8l9-4 9 4-9 4z" />
+    <path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5" />
+  </svg>
+);
+export const IconTarget = ({ className, size }: P) => (
+  <svg {...base(size)} strokeWidth={1.7} className={className}>
+    <circle cx="12" cy="12" r="8" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+export const IconWheel = ({ className, size }: P) => (
+  <svg {...base(size)} strokeWidth={1.7} className={className}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="2" />
+    <path d="M12 3.5v6.5M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4 18 18M18 6l-4.6 4.6M10.6 13.4 6 18" />
+  </svg>
+);
+export const IconChat = ({ className, size }: P) => (
+  <svg {...base(size)} strokeWidth={1.5} className={className}>
+    <path d="M4 5h16v11H9l-5 4z" />
+    <path d="M8 10h8" />
+  </svg>
+);
+export const IconWifiOff = ({ className, size }: P) => (
+  <svg {...base(size)} strokeWidth={1.5} className={className}>
+    <path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0" />
+    <path d="M3 3l18 18" />
+  </svg>
+);

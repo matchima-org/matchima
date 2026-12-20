@@ -160,10 +160,10 @@ export const site = {
       search: 'ค้นหา',
     },
     refNotFound: {
-      title: 'ไม่พบเลขอ้างอิง',
-      body: 'เลขนี้ไม่มีในคลัง ตรวจรูปแบบเลขอีกครั้ง',
+      title: 'ไม่พบเลขอ้างอิงนี้',
+      body: 'เลขอ้างอิงนี้ไม่มีในคลัง ตรวจตัวสะกด หรือค้นจากชื่อพระสูตร',
       cta: 'ค้นในหอไตร',
-      how: 'รูปแบบเลขอ้างอิง',
+      how: 'กลับหน้าแรก',
     },
     empty: { title: 'ยังไม่มีรายการ', body: 'ยังไม่ได้เก็บที่คั่น', cta: 'เริ่มอ่าน' },
     error: { title: 'เกิดข้อผิดพลาด', body: 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง', cta: 'ลองใหม่' },
@@ -229,6 +229,8 @@ export const site = {
     entryTitle: '[หัวข้อการเปลี่ยนแปลง]',
     entryBody: '[รายละเอียด · บันทึกจริงของ Matchima.org เริ่มนับเมื่อเปิดเว็บ]',
     follow: 'ติดตามทาง LINE Official Account ของ Matchima.org',
+    /** Phone board OnlineChangelog (shown under the entries instead of the title block). */
+    note: 'บันทึกทุกการเปลี่ยนแปลงตัวบทและการทำงานของ AI ที่ผู้อ่านควรรู้',
   },
   contact: {
     title: 'ติดต่อ',
