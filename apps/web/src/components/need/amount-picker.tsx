@@ -20,6 +20,7 @@ export function AmountPicker({
   onChange,
   submitLabel,
   hint,
+  revealCustom = false,
 }: {
   needId: string;
   remaining: number;
@@ -28,6 +29,9 @@ export function AmountPicker({
   onChange?: (satang: number | null) => void;
   submitLabel?: string;
   hint?: string;
+  /** Give page (MC-Give / UI-Mobile-Give): pills from lg and the custom amount behind a "ระบุเอง" button.
+   * Off (need page sidebar): squares with the custom field always shown. */
+  revealCustom?: boolean;
 }) {
   const router = useRouter();
   const presets = PRESETS.filter((p) => p <= remaining);
@@ -36,6 +40,7 @@ export function AmountPicker({
   );
   const [custom, setCustom] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [customOpen, setCustomOpen] = useState(false);
   const pick = (v: number | null) => {
     setAmount(v);
     onChange?.(v);
@@ -47,7 +52,13 @@ export function AmountPicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={cn('grid gap-2', choices.length >= 4 ? 'grid-cols-4' : 'grid-cols-3')}>
+      <div
+        className={cn(
+          'grid gap-2',
+          choices.length >= 4 ? 'grid-cols-4' : 'grid-cols-3',
+          revealCustom && 'lg:flex lg:flex-wrap lg:gap-[10px]',
+        )}
+      >
         {choices.map((c) => (
           <button
             key={c.label}
@@ -59,18 +70,44 @@ export function AmountPicker({
               pick(c.v);
             }}
             className={cn(
-              'min-h-control rounded-full font-semibold',
+              'min-h-control rounded-[10px] font-semibold',
+              revealCustom && 'lg:rounded-full lg:px-5',
               amount === c.v && !custom
-                ? 'border-2 border-kasaya-deep bg-ground text-kasaya-deep'
-                : 'border border-border bg-surface text-ink',
-              c.label === th.give.rest && 'text-[14px]',
+                ? cn(
+                    'border-2 border-kasaya-deep bg-surface-subtle text-kasaya-deep',
+                    revealCustom && 'lg:border-kasaya-deep lg:bg-kasaya-deep lg:text-surface',
+                  )
+                : cn(
+                    'border border-border bg-surface text-ink',
+                    revealCustom && 'lg:border-[1.5px] lg:border-line',
+                  ),
+              c.label === th.give.rest && 'text-[14px] lg:text-[16px]',
             )}
           >
             {c.label}
           </button>
         ))}
+        {revealCustom && (
+          <button
+            type="button"
+            aria-expanded={customOpen}
+            onClick={() => setCustomOpen((o) => !o)}
+            className={cn(
+              'min-h-control font-semibold max-lg:col-span-4 max-lg:min-h-touch max-lg:text-[14px] max-lg:text-kasaya-deep max-lg:underline',
+              'lg:rounded-full lg:border-[1.5px] lg:bg-surface lg:px-5 lg:text-ink',
+              customOpen || custom ? 'lg:border-kasaya-deep' : 'lg:border-line',
+            )}
+          >
+            {th.give.customPill}
+          </button>
+        )}
       </div>
-      <label className="flex flex-col gap-[6px] text-[14px] font-semibold">
+      <label
+        className={cn(
+          'flex flex-col gap-[6px] text-[14px] font-semibold',
+          revealCustom && !customOpen && !custom && 'hidden',
+        )}
+      >
         {th.need.custom}
         <input
           inputMode="decimal"
@@ -96,7 +133,7 @@ export function AmountPicker({
             pick(s);
           }}
           className={cn(
-            'min-h-control rounded-md border bg-surface px-[14px] text-[16px] font-normal',
+            'min-h-control rounded-[10px] border bg-surface px-[14px] text-[16px] font-normal',
             error ? 'border-alert' : 'border-border',
           )}
         />
@@ -108,7 +145,7 @@ export function AmountPicker({
             type="button"
             disabled={!amount}
             onClick={() => amount && router.push(`/giving/needs/${needId}/give?amount=${amount}`)}
-            className="flex min-h-[52px] items-center justify-center rounded-md bg-kasaya-deep text-[17px] font-semibold text-surface disabled:bg-line disabled:text-ink-muted"
+            className="flex min-h-[52px] items-center justify-center rounded-[10px] bg-kasaya-deep text-[17px] font-semibold text-surface disabled:bg-line disabled:text-ink-muted"
           >
             {submitLabel}
           </button>

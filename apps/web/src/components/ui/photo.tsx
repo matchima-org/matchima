@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
-/** Temple photo, or the brand placeholder: a line-outlined ground box labelled "ภาพจากวัด". Never stock photos. */
+/** Temple photo, or the brand placeholder: a sand box (sand-deep, boards) labelled "ภาพจากวัด". Never stock photos. */
 export function Photo({
   src,
   alt,
@@ -18,10 +18,7 @@ export function Photo({
   if (!src)
     return (
       <div
-        className={cn(
-          'flex items-end border-b border-line bg-ground p-3 text-[12px] text-ink-muted',
-          className,
-        )}
+        className={cn('flex items-end bg-sand-deep p-3 text-[12px] text-ink-muted', className)}
         aria-hidden="true"
       >
         {label}

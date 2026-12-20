@@ -17,7 +17,8 @@ export function Chip({
       scroll={false}
       aria-current={active ? 'true' : undefined}
       className={cn(
-        'inline-flex min-h-touch items-center whitespace-nowrap rounded-full border px-[14px] text-[14px] no-underline lg:px-4',
+        // Boards: 38px high (mobile) / 40px (desktop); the ::after keeps a 44px hit area.
+        "relative inline-flex min-h-[38px] items-center whitespace-nowrap rounded-full border px-[14px] text-[14px] no-underline after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] lg:min-h-[40px] lg:px-4 lg:after:-inset-y-[2px]",
         active
           ? 'border-kasaya-deep bg-kasaya-deep text-surface hover:text-surface'
           : 'border-border bg-surface text-ink hover:text-ink',

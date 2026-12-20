@@ -42,31 +42,41 @@ export default async function TemplePage({ params, searchParams }: Props) {
 
   return (
     <Shell
-      sub={<GivingNav />}
-      back={{ href: '/giving/needs', title: t.name }}
+      sub={<GivingNav hideOnMobile />}
+      back={{ href: '/giving/needs', title: th.temple.pageTitle }}
       next={`/giving/temples/${t.id}`}
     >
       <section className="bg-brand-maroon text-brand-cream">
-        <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-wrap items-center gap-4 py-6 lg:gap-8 lg:py-10">
+        <div className="flex flex-col pb-5 lg:wrap lg:max-w-page lg:flex-row lg:flex-wrap lg:items-center lg:gap-8 lg:py-10">
           <Photo
             src={t.photoUrl}
             alt={t.name}
             label={th.temple.photo}
-            className="h-[88px] w-[88px] flex-none rounded-lg border-none bg-brand-maroon text-brand-cream outline outline-1 outline-brand-cream/40 lg:h-[184px] lg:w-[244px]"
-            sizes="(min-width: 1024px) 244px, 88px"
+            className="h-[180px] w-full flex-none rounded-none bg-maroon-photo p-3 text-brand-cream sm:mx-auto sm:max-w-tablet lg:h-[184px] lg:w-[244px] lg:rounded-lg"
+            sizes="(min-width: 1024px) 244px, 100vw"
           />
-          <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-[10px] lg:flex-[1_1_420px]">
+          <div className="flex min-w-0 flex-col gap-2 px-4 pt-4 sm:mx-auto sm:w-full sm:max-w-tablet lg:m-0 lg:max-w-none lg:flex-[1_1_420px] lg:gap-[10px] lg:p-0">
             {t.verifiedAt && (
               <span>
                 <Badge tone="verified">{th.temple.verified(thaiDate(t.verifiedAt))}</Badge>
               </span>
             )}
-            <h1 className="text-[28px] text-ground lg:text-[40px]">{t.name}</h1>
-            <span className="text-[15px] lg:text-[16px]">
+            <h1 className="text-[26px] font-semibold text-ground lg:text-[40px]">{t.name}</h1>
+            <span className="text-[14px] lg:text-[16px]">
               {th.temple.meta(place, t.abbotName, t.monkCount)}
             </span>
+            <div className="mt-[6px] lg:hidden">
+              <FollowButton
+                templeId={t.id}
+                signedIn={!!me}
+                following={follows.includes(t.id)}
+                className="min-h-[48px] w-full justify-center text-[15px]"
+              />
+            </div>
           </div>
-          <FollowButton templeId={t.id} signedIn={!!me} following={follows.includes(t.id)} />
+          <div className="hidden lg:block">
+            <FollowButton templeId={t.id} signedIn={!!me} following={follows.includes(t.id)} />
+          </div>
         </div>
       </section>
       <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-7 pb-[72px] pt-6 lg:pt-8">
@@ -79,19 +89,20 @@ export default async function TemplePage({ params, searchParams }: Props) {
           <Stat v={`${baht(t.stats.totalRaisedSatang)} บาท`} k={th.temple.stats.total} />
           <Stat v={th.temple.years(yearsSince(t.stats.memberSince))} k={th.temple.stats.years} />
         </div>
-        <div role="tablist" className="flex gap-2 border-b border-line">
+        <div role="tablist" className="flex border-b border-line lg:gap-2">
           <Tab href={`/giving/temples/${t.id}`} active={!showDelivered}>
             {th.temple.openTab(t.open.length)}
           </Tab>
           <Tab href={`/giving/temples/${t.id}?tab=delivered`} active={showDelivered}>
-            {th.temple.deliveredTab(t.delivered.length)}
+            <span className="lg:hidden">{th.temple.deliveredTabShort}</span>
+            <span className="hidden lg:inline">{th.temple.deliveredTab(t.delivered.length)}</span>
           </Tab>
         </div>
         {!showDelivered &&
           (t.open.length ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] lg:gap-5">
               {t.open.map((n) => (
-                <NeedCard key={n.id} need={n} />
+                <NeedCard key={n.id} need={n} compact />
               ))}
             </div>
           ) : (
@@ -100,21 +111,31 @@ export default async function TemplePage({ params, searchParams }: Props) {
             </p>
           ))}
         <section className="flex flex-col gap-1">
-          <h2 className="text-[22px] lg:text-[26px]">{th.temple.recent}</h2>
+          <h2 className="mb-1 text-[19px] font-semibold lg:text-[26px]">{th.temple.recent}</h2>
           {(showDelivered ? t.delivered : t.delivered.slice(0, 3)).map((d) => (
             <Link
               key={d.id}
               href={`/giving/needs/${d.id}`}
-              className="flex flex-wrap items-center gap-4 border-b border-line py-4 text-ink no-underline hover:text-ink"
+              className="flex items-center gap-3 border-b border-line py-3 text-ink no-underline hover:text-ink lg:gap-4 lg:py-4"
             >
-              <ProofThumbs thumbs={d.thumbs} />
-              <div className="flex min-w-[200px] flex-grow flex-col">
-                <b>{d.title}</b>
-                <span className="text-[14px] text-ink-muted">
-                  {th.temple.deliveredMeta(thaiDate(d.closedAt), d.donorCount, d.proofDays)}
+              <ProofThumbs thumbs={d.thumbs} temple />
+              <div className="flex min-w-0 flex-grow flex-col gap-[2px]">
+                <b className="text-[15px] lg:text-[16px]">{d.title}</b>
+                <span className="text-[13px] text-ink-muted lg:text-[14px]">
+                  <span className="lg:hidden">
+                    {th.temple.deliveredMetaShort(thaiDate(d.closedAt), d.proofDays)}
+                  </span>
+                  <span className="hidden lg:inline">
+                    {th.temple.deliveredMeta(thaiDate(d.closedAt), d.donorCount, d.proofDays)}
+                  </span>
+                </span>
+                <span className="lg:hidden">
+                  <Badge tone="solidVerified">{th.temple.closedBadgeShort}</Badge>
                 </span>
               </div>
-              <Badge tone="verified">{th.temple.closedBadge}</Badge>
+              <Badge tone="verified" className="hidden lg:inline-flex">
+                {th.temple.closedBadge}
+              </Badge>
             </Link>
           ))}
         </section>
@@ -128,9 +149,9 @@ export default async function TemplePage({ params, searchParams }: Props) {
 
 function Stat({ v, k }: { v: string; k: string }) {
   return (
-    <div className="flex flex-col gap-[2px] rounded-lg border border-line bg-surface p-4 lg:p-5">
-      <span className="text-[22px] font-semibold lg:text-[28px]">{v}</span>
-      <span className="text-[14px] text-ink-muted">{k}</span>
+    <div className="flex flex-col rounded-[14px] border border-line bg-surface p-3 lg:rounded-lg lg:p-5">
+      <span className="text-[20px] font-semibold lg:text-[28px]">{v}</span>
+      <span className="text-[12px] text-ink-muted lg:text-[14px]">{k}</span>
     </div>
   );
 }
@@ -151,7 +172,7 @@ function Tab({
       aria-selected={active}
       scroll={false}
       className={cn(
-        'inline-flex min-h-control items-center px-[18px] no-underline',
+        'inline-flex min-h-control flex-1 items-center justify-center px-[18px] no-underline lg:flex-none lg:justify-start',
         active
           ? 'border-b-[3px] border-kasaya-deep font-semibold text-ink'
           : 'text-ink-muted hover:text-ink',

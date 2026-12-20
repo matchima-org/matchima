@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { AutoForm } from '@/components/needs/auto-form';
 import { FilterFields } from '@/components/needs/filter-form';
 import { FilterSheet } from '@/components/needs/filter-sheet';
+import { NeedsSearchInput } from '@/components/needs/search-input';
 import { SortSelect } from '@/components/needs/sort-select';
 import { NeedCard } from '@/components/need/need-card';
 import { GivingNav } from '@/components/giving/giving-nav';
@@ -48,7 +49,7 @@ export default async function NeedsPage({
       <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-[14px] pb-[72px] pt-4 lg:gap-6 lg:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-[2px] lg:gap-[6px]">
-            <h1 className="text-[24px] lg:text-[36px]">{th.needs.title}</h1>
+            <h1 className="text-[24px] font-semibold lg:text-[36px]">{th.needs.title}</h1>
             <span className="text-[14px] text-ink-muted lg:text-[16px]">
               {th.needs.count(list.total)}
             </span>
@@ -73,14 +74,7 @@ export default async function NeedsPage({
           {f.category.length > 0 && (
             <input type="hidden" name="category" value={f.category.join(',')} />
           )}
-          <input
-            type="search"
-            name="q"
-            defaultValue={f.q}
-            aria-label="ค้นหา"
-            placeholder={th.needs.search}
-            className="min-h-touch flex-grow bg-transparent text-[16px] outline-none"
-          />
+          <NeedsSearchInput defaultValue={f.q} />
         </form>
 
         {/* Mobile: filter sheet + sort, category chips */}

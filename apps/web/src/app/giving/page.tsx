@@ -13,10 +13,11 @@ import { Step } from '@/components/site/step';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { IconSearch } from '@/components/ui/icons';
+import { HeroMark } from '@/components/giving/hero-mark';
 import { Mark } from '@/components/ui/logo';
 import { th } from '@/i18n/th';
 import { api } from '@/lib/api';
-import { baht } from '@/lib/format';
+import { baht, daysLeft } from '@/lib/format';
 import { LINE_OA_URL } from '@/lib/env';
 import { filtersToSearch, parseFilters } from '@/lib/needs-query';
 
@@ -32,8 +33,8 @@ export default async function Home({
 }) {
   const sp = await searchParams;
   const f = parseFilters(sp);
-  // Nearest deadlines first (urgent before others); not limited to 7 days so the grid is never near-empty.
-  const qs = new URLSearchParams({ pageSize: '6', sort: 'deadline' });
+  // Nearest deadlines first; one row of three (boards). Not limited to 7 days so the row is never near-empty.
+  const qs = new URLSearchParams({ pageSize: '3', sort: 'deadline' });
   if (f.category.length) qs.set('category', f.category.join(','));
   if (f.taxDeductible) qs.set('taxDeductible', 'true');
   const [list, stats] = await Promise.all([
@@ -59,7 +60,7 @@ export default async function Home({
               <br />
               {th.home.title[1]}
             </p>
-            <p className="max-w-[560px] text-[19px]">{th.home.lead}</p>
+            <p className="max-w-[560px] text-[19px] leading-[1.7]">{th.home.lead}</p>
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="cream" size="lg">
                 <Link href="/giving/needs">{th.home.ctaNeeds}</Link>
@@ -70,7 +71,7 @@ export default async function Home({
             </div>
           </div>
           <div className="flex flex-[1_1_320px] justify-center">
-            <Mark size={260} />
+            <HeroMark size={300} />
           </div>
         </div>
       </section>
@@ -131,8 +132,11 @@ export default async function Home({
       <section className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-4 pb-6 lg:gap-7 lg:pt-[72px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-[6px]">
-            <h2 className="text-[20px] lg:text-[32px]">{th.home.closingTitle}</h2>
-            <span className="hidden text-ink-muted lg:inline">{th.home.closingSub}</span>
+            <h2 className="text-[20px] font-semibold lg:text-[32px]">{th.home.closingTitle}</h2>
+            {/* The "this week" line is only true when every card shown closes within 7 days */}
+            {list.items.length > 0 && list.items.every((n) => daysLeft(n.deadline) <= 7) && (
+              <span className="hidden text-ink-muted lg:inline">{th.home.closingSub}</span>
+            )}
           </div>
           <Link
             href="/giving/needs"
@@ -162,7 +166,7 @@ export default async function Home({
           </div>
         </div>
         {list.items.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] lg:gap-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] lg:gap-6 max-lg:[&>*:nth-child(n+3)]:hidden">
             {list.items.map((n) => (
               <NeedCard key={n.id} need={n} />
             ))}
@@ -180,7 +184,7 @@ export default async function Home({
       {/* Desktop-only explainer sections (UI-Web-Home) */}
       <section className="wrap max-md:px-4 hidden flex-col gap-8 py-[72px] lg:flex">
         <div className="flex max-w-[640px] flex-col gap-[6px]">
-          <h2 className="text-[32px]">{th.home.stepsTitle}</h2>
+          <h2 className="text-[32px] font-semibold">{th.home.stepsTitle}</h2>
           <span className="text-ink-muted">{th.home.stepsSub}</span>
         </div>
         <div className="grid grid-cols-4 gap-5">
@@ -189,10 +193,10 @@ export default async function Home({
           ))}
         </div>
       </section>
-      <section className="hidden bg-sand lg:block">
+      <section className="hidden border-y border-line bg-surface-subtle lg:block">
         <div className="wrap max-md:px-4 flex flex-wrap items-center gap-12 py-[72px]">
           <div className="flex flex-[1_1_420px] flex-col gap-4">
-            <h2 className="text-[32px]">{th.home.moneyTitle}</h2>
+            <h2 className="text-[32px] font-semibold">{th.home.moneyTitle}</h2>
             <p className="text-[17px]">{th.home.moneyBody}</p>
             <Link href="/giving/transparency" className="font-semibold">
               {th.home.moneyLink}
@@ -221,7 +225,7 @@ export default async function Home({
       <section className="wrap max-md:px-4 hidden py-[72px] lg:block">
         <div className="flex flex-wrap items-center justify-between gap-8 rounded-[20px] bg-brand-maroon p-12 text-brand-cream">
           <div className="flex max-w-[620px] flex-col gap-[10px]">
-            <h2 className="text-[30px] text-ground">{th.home.templeTitle}</h2>
+            <h2 className="text-[30px] font-semibold text-ground">{th.home.templeTitle}</h2>
             <span className="text-[17px]">{th.home.templeBody}</span>
           </div>
           <Button asChild variant="cream" size="lg">

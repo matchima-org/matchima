@@ -29,7 +29,7 @@ export default async function GivePage({
   const initial = Number(amount);
   return (
     <Shell
-      sub={<GivingNav />}
+      sub={<GivingNav hideOnMobile />}
       back={{ href: `/giving/needs/${id}`, title: th.give.title }}
       next={`/giving/needs/${id}/give`}
     >

@@ -100,18 +100,32 @@ export default async function NeedPage({ params }: Props) {
         />
         <Fact
           k={th.need.verifiedBy}
-          v={`${th.need.team}${n.verifiedAt ? ` · ${thaiDate(n.verifiedAt)}` : ''}`}
+          v={
+            <>
+              {th.need.team}
+              {n.verifiedAt && (
+                <span className="hidden lg:inline"> · {thaiDate(n.verifiedAt)}</span>
+              )}
+            </>
+          }
         />
         <Fact
           k={th.need.receiver}
           v={
-            toFoundation
-              ? th.need.receiverFoundation(n.receiver.accountName)
-              : th.need.receiverTemple(n.receiver.accountName)
+            <>
+              <span className="lg:hidden">
+                {toFoundation ? th.need.receiverFoundationShort : th.need.receiverTempleShort}
+              </span>
+              <span className="hidden lg:inline">
+                {toFoundation
+                  ? th.need.receiverFoundation(n.receiver.accountName)
+                  : th.need.receiverTemple(n.receiver.accountName)}
+              </span>
+            </>
           }
         />
       </dl>
-      <p className="border-t border-line pt-[14px] text-[14px] text-ink-muted">
+      <p className="hidden border-t border-line pt-[14px] text-[14px] text-ink-muted lg:block">
         {toFoundation ? th.need.directFoundation : th.need.direct}
       </p>
     </section>
@@ -119,7 +133,7 @@ export default async function NeedPage({ params }: Props) {
 
   return (
     <Shell
-      sub={<GivingNav />}
+      sub={<GivingNav hideOnMobile />}
       back={{ href: '/giving/needs', title: th.need.detail }}
       next={`/giving/needs/${n.id}`}
     >
@@ -131,7 +145,7 @@ export default async function NeedPage({ params }: Props) {
         className="h-[244px] lg:hidden"
         sizes="100vw"
       />
-      <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-5 pb-[120px] pt-[18px] lg:pb-[72px] lg:pt-7">
+      <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-5 pb-6 pt-[18px] lg:pb-[72px] lg:pt-7">
         <nav aria-label="breadcrumb" className="hidden text-[14px] text-ink-muted lg:block">
           <Link href="/giving" className="text-ink-muted">
             หน้าแรก
@@ -146,7 +160,9 @@ export default async function NeedPage({ params }: Props) {
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4 lg:gap-7">
             <div className="flex flex-col gap-3">
               {badges}
-              <h1 className="text-[24px] leading-snug lg:text-[38px]">{n.title}</h1>
+              <h1 className="text-[24px] font-semibold leading-snug lg:text-[38px] lg:leading-[1.35]">
+                {n.title}
+              </h1>
             </div>
             {/* Desktop gallery */}
             <div className="hidden grid-cols-[2fr_1fr] gap-3 lg:grid">
@@ -154,7 +170,7 @@ export default async function NeedPage({ params }: Props) {
                 src={n.photos[0] ?? null}
                 alt={n.title}
                 label={th.card.photo}
-                className="h-[360px] rounded-lg"
+                className="h-[360px] rounded-lg p-4"
                 sizes="760px"
               />
               <div className="grid gap-3">
@@ -207,12 +223,12 @@ export default async function NeedPage({ params }: Props) {
               </p>
             )}
             <section className="flex flex-col gap-2 lg:gap-[14px]">
-              <h2 className="text-[18px] lg:text-[22px]">{th.need.progress}</h2>
+              <h2 className="text-[18px] font-semibold lg:text-[22px]">{th.need.progress}</h2>
               <Timeline need={n} proofDays={DEFAULT_POLICY.proofDueDays} />
             </section>
             {n.proofs.length > 0 && (
               <section className="flex flex-col gap-3">
-                <h2 className="text-[18px] lg:text-[22px]">{th.need.proofs}</h2>
+                <h2 className="text-[18px] font-semibold lg:text-[22px]">{th.need.proofs}</h2>
                 <div className="flex flex-wrap gap-2">
                   {n.proofs.map((p, i) =>
                     p.url ? (
@@ -243,10 +259,7 @@ export default async function NeedPage({ params }: Props) {
               href={`/giving/temples/${n.templeId}`}
               className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:text-ink"
             >
-              <div
-                className="h-16 w-16 shrink-0 rounded-[12px] border border-line bg-ground"
-                aria-hidden="true"
-              />
+              <div className="h-16 w-16 shrink-0 rounded-[12px] bg-sand-deep" aria-hidden="true" />
               <div className="flex flex-grow flex-col">
                 <b className="text-[17px]">{n.templeName}</b>
                 <span className="text-[14px] text-ink-muted">
@@ -289,7 +302,7 @@ export default async function NeedPage({ params }: Props) {
       </div>
 
       {/* Mobile bottom CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface px-4 pb-5 pt-3 lg:hidden">
+      <div className="sticky bottom-[69px] z-10 border-t border-line bg-surface px-4 pb-5 pt-3 md:bottom-0 lg:hidden">
         <div className="mx-auto flex max-w-tablet gap-[10px]">
           <ShareButtons url={url} title={n.title} compact />
           {open ? (
@@ -310,7 +323,7 @@ export default async function NeedPage({ params }: Props) {
   );
 }
 
-function Fact({ k, v }: { k: string; v: string }) {
+function Fact({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="flex flex-col">
       <dt className="text-ink-muted lg:text-[13px]">{k}</dt>
@@ -322,7 +335,7 @@ function Fact({ k, v }: { k: string; v: string }) {
 function Why({ reason }: { reason: string }) {
   return (
     <section className="flex flex-col gap-[6px] lg:gap-[10px]">
-      <h2 className="text-[18px] lg:text-[24px]">{th.need.why}</h2>
+      <h2 className="text-[18px] font-semibold lg:text-[24px]">{th.need.why}</h2>
       <p className="whitespace-pre-line text-[15px] lg:text-[17px]">{reason}</p>
     </section>
   );

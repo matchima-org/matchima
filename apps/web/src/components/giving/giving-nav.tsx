@@ -15,10 +15,15 @@ export const GIVING_SANGHA: [string, string] = ['สำหรับวัดแ�
 const active = (path: string, href: string) =>
   href === '/giving' ? path === '/giving' : path === href || path.startsWith(`${href}/`);
 
-export function GivingNav() {
+/** `hideOnMobile`: detail pages that draw a back bar below lg (boards: one bar instead of header + sub-menu + back). */
+export function GivingNav({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
   const path = usePathname();
   return (
-    <nav aria-label="ร่วมบุญ" data-testid="giving-nav" className="border-b border-line bg-surface">
+    <nav
+      aria-label="ร่วมบุญ"
+      data-testid="giving-nav"
+      className={cn('border-b border-line bg-surface', hideOnMobile && 'max-lg:hidden')}
+    >
       <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 md:gap-3 md:px-10">
         <span className="mr-2 hidden whitespace-nowrap font-semibold text-ink md:inline">
           ร่วมบุญ

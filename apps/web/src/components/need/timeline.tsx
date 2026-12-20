@@ -9,7 +9,7 @@ type StepState = 'done' | 'current' | 'todo';
 export function Timeline({ need, proofDays }: { need: NeedDetailView; proofDays: number }) {
   const s = need.status;
   const after = (...xs: string[]) => xs.includes(s);
-  const steps: { title: string; hint?: string; state: StepState }[] = [
+  const steps: { title: string; short?: [string, string]; hint?: string; state: StepState }[] = [
     {
       title: th.need.timeline.opened,
       hint: need.verifiedAt ? thaiDate(need.verifiedAt) : undefined,
@@ -31,6 +31,8 @@ export function Timeline({ need, proofDays }: { need: NeedDetailView; proofDays:
         },
     {
       title: th.need.timeline.closed,
+      // Mobile board: title and hint on two lines ("ปิดรายการ" / "ส่งรายงานทาง LINE")
+      short: [th.need.timeline.closedShort, th.need.timeline.closedHint],
       hint: need.closedAt ? thaiDate(need.closedAt) : undefined,
       state: s === 'CLOSED' ? 'done' : s === 'FULFILLED' ? 'current' : 'todo',
     },
@@ -55,11 +57,23 @@ export function Timeline({ need, proofDays }: { need: NeedDetailView; proofDays:
             )}
           />
           <div className={cn(st.state === 'todo' && 'text-ink-muted')}>
-            <b className="text-[15px] lg:text-[16px]">{st.title}</b>
+            <b className="text-[15px] lg:text-[16px]">
+              {st.short ? (
+                <>
+                  <span className="lg:hidden">{st.short[0]}</span>
+                  <span className="hidden lg:inline">{st.title}</span>
+                </>
+              ) : (
+                st.title
+              )}
+            </b>
             <span className="sr-only">
               {' '}
               — {st.state === 'done' ? 'เสร็จแล้ว' : st.state === 'current' ? 'ขั้นปัจจุบัน' : 'ยังไม่ถึง'}
             </span>
+            {st.short && !st.hint && (
+              <div className="text-[13px] text-ink-muted lg:hidden">{st.short[1]}</div>
+            )}
             {st.hint && <div className="text-[13px] text-ink-muted lg:text-[14px]">{st.hint}</div>}
           </div>
         </li>
