@@ -21,9 +21,9 @@ export interface RichMenuTile {
     | 'list'
     | 'shield'
     | 'settings'
-    | 'plus'
-    | 'check'
-    | 'temple'
+    | 'document'
+    | 'check-circle'
+    | 'home'
     | 'book'
     | 'lotus'
     | 'scroll'
@@ -57,14 +57,14 @@ export const RICH_MENUS: RichMenuDef[] = [
       { title: 'ถาม AI', sub: 'ตอบพร้อมเล่มและข้อ', icon: 'chat', path: '/ai', col: 0, row: 1 },
       { title: 'ร่วมบุญ', sub: 'รายการที่วัดแจ้ง', icon: 'heart', path: '/giving', col: 1, row: 1 },
       {
-        // Board: "สมัคร / เข้าสู่ระบบ · เก็บที่คั่น". Shorter title fits one line; bookmarks are not built (MO-8-2).
-        title: 'เข้าสู่ระบบ',
+        // Board: "สมัคร / เข้าสู่ระบบ · เก็บที่คั่น". Same colour as the other tiles. The sub differs: bookmarks are
+        // not built, so "เก็บที่คั่น" would promise a feature that does not exist (MO-8-2).
+        title: 'สมัคร / เข้าสู่ระบบ',
         sub: 'สมัครด้วยบัญชี LINE',
         icon: 'user',
         path: '/login',
         col: 2,
         row: 1,
-        primary: true,
       },
     ],
   },
@@ -91,7 +91,7 @@ export const RICH_MENUS: RichMenuDef[] = [
       {
         title: 'แจ้งความต้องการ',
         sub: 'ตรวจก่อนเผยแพร่',
-        icon: 'plus',
+        icon: 'document',
         path: '/liff/request',
         col: 0,
         row: 0,
@@ -101,23 +101,23 @@ export const RICH_MENUS: RichMenuDef[] = [
       {
         title: 'คำขอของฉัน',
         sub: 'ติดตามสถานะ',
-        icon: 'list',
+        icon: 'check-circle',
         path: '/liff/requests',
         col: 2,
         row: 0,
       },
-      { title: 'งานของวัด', sub: 'ไวยาวัจกร', icon: 'temple', path: '/liff/temple', col: 0, row: 1 },
+      { title: 'งานของวัด', sub: 'ไวยาวัจกร', icon: 'home', path: '/liff/temple', col: 0, row: 1 },
       {
         title: 'รับรองรายการ',
         sub: 'เจ้าอาวาส',
-        icon: 'check',
+        icon: 'shield',
         path: '/liff/temple/endorse',
         col: 1,
         row: 1,
       },
       {
-        title: 'ตั้งค่าวัด',
-        sub: 'สมาชิก',
+        title: 'ตั้งค่า',
+        sub: 'วัด · สมาชิก',
         icon: 'settings',
         path: '/liff/temple/members',
         col: 2,
