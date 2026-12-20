@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import type { Doc, TreeNode } from '@/lib/corpus';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Doc, Paragraph, Pitaka, TreeNode } from '@/lib/corpus';
 import { knowledge } from '@/i18n/th-knowledge';
 import { cn } from '@/lib/cn';
 import { thaiNum } from '@/lib/thai-num';
@@ -11,18 +11,18 @@ import {
   IconBook,
   IconBookmark,
   IconClose,
-  IconQuote,
   IconSearch,
   IconSparkle,
-  IconType,
 } from '@/components/ui/icons';
-import { CopyButton } from './copy-button';
-import { TreeList } from './tree-list';
+import { IconInfo, IconLink, IconMenu, IconUpDown, GlyphAa } from './reader-icons';
+import { CopyAction } from './cite-actions';
+import { filterTree, TreeList } from './tree-list';
 
 const t = knowledge.reader;
-type Tool = 'search' | 'dict' | 'marks' | 'cite' | 'type' | 'toc';
+const x = knowledge.explorer;
+type Tool = 'search' | 'dict' | 'marks' | 'cite' | 'type' | 'ai' | 'toc';
 const SIZES = [18, 20, 22, 24, 26, 28, 32] as const;
-const LEADING = { tight: 1.6, normal: 1.82, loose: 2.1 } as const;
+const LEADING = { tight: 1.6, normal: 1.8, loose: 2 } as const;
 type Prefs = {
   size: number;
   leading: keyof typeof LEADING;
@@ -30,52 +30,115 @@ type Prefs = {
   theme: 'light' | 'paper' | 'dark';
   nums: boolean;
 };
-const DEFAULT: Prefs = { size: 2, leading: 'normal', wide: false, theme: 'light', nums: true };
+// Boards (ReadDeskType): ๑๘ and โปร่ง are the defaults.
+const DEFAULT: Prefs = { size: 0, leading: 'loose', wide: false, theme: 'light', nums: true };
 const KEY = 'matchima.reader';
 
-/** Filters a contents tree by label; keeps the groups that hold a match. */
-function filterTree(nodes: TreeNode[], q: string): TreeNode[] {
-  if (!q) return nodes;
-  const out: TreeNode[] = [];
-  for (const n of nodes) {
-    const kids = n.children ? filterTree(n.children, q) : [];
-    if (n.label.includes(q) || kids.length)
-      out.push({
-        ...n,
-        children: kids.length ? kids : n.children && n.label.includes(q) ? n.children : undefined,
-      });
-  }
-  return out;
-}
+/**
+ * Colours of the three backgrounds, as CSS variables on the reader shell so that bars, contents, rail, panels and
+ * the text all change together (OnlineReadPaper, OnlineReadDark). light and paper map to tokens.json; the dark values
+ * are the board's `[data-theme="dark"]` (docs/design/matchima-org/screens/theme/matchima.css) and are not tokens yet.
+ */
+const THEME: Record<Prefs['theme'], Record<string, string>> = {
+  light: {
+    canvas: 'var(--ground)',
+    surface: 'var(--surface)',
+    subtle: 'var(--surface-subtle)',
+    sel: 'var(--sand)',
+    line: 'var(--line)',
+    strong: 'var(--border)',
+    soft: 'var(--kasaya)',
+    ink: 'var(--ink)',
+    muted: 'var(--ink-muted)',
+    act: 'var(--kasaya-deep)',
+    onact: 'var(--surface)',
+    edge: 'var(--kasaya-deep)',
+  },
+  paper: {
+    canvas: 'var(--sand)',
+    surface: 'var(--sand)',
+    subtle: 'var(--surface-subtle)',
+    sel: 'var(--surface)',
+    line: 'var(--line)',
+    strong: 'var(--border)',
+    soft: 'var(--kasaya)',
+    ink: 'var(--ink)',
+    muted: 'var(--ink-muted)',
+    act: 'var(--kasaya-deep)',
+    onact: 'var(--surface)',
+    edge: 'var(--kasaya-deep)',
+  },
+  dark: {
+    canvas: 'var(--reader-night)',
+    surface: 'var(--ink)',
+    subtle: 'var(--reader-night-raised)',
+    sel: 'var(--reader-night-raised)',
+    line: 'var(--ink-muted)',
+    strong: 'var(--border)',
+    soft: 'var(--border)',
+    ink: 'var(--ground)',
+    muted: 'var(--reader-night-muted)',
+    act: 'var(--brand-cream)',
+    onact: 'var(--reader-night)',
+    edge: 'var(--brand-cream)',
+  },
+};
+
+// Class strings on the theme variables (written out in full so Tailwind finds them).
+const c = {
+  canvas: 'bg-[var(--r-canvas)]',
+  surface: 'bg-[var(--r-surface)]',
+  subtle: 'bg-[var(--r-subtle)]',
+  ink: 'text-[color:var(--r-ink)]',
+  muted: 'text-[color:var(--r-muted)]',
+  line: 'border-[color:var(--r-line)]',
+  strong: 'border-[color:var(--r-strong)]',
+  act: 'bg-[var(--r-act)] text-[color:var(--r-onact)]',
+  accent: 'text-[color:var(--r-act)]',
+  // Selected tile / chip: soft fill, accent border + text (ReadDeskType)
+  on: 'border-[1.5px] border-[color:var(--r-edge)] bg-[var(--r-subtle)] text-[color:var(--r-act)]',
+  off: 'border border-[color:var(--r-line)] bg-[var(--r-surface)] text-[color:var(--r-ink)]',
+};
+
+const langKind = (language: string) =>
+  language.startsWith('ภาษาบาลี') ? 'pali' : language === 'ภาษาไทย' ? 'thai' : 'other';
 
 /**
- * Reading room app (TipiTreeReader, TipiReaderM, OnlineRead*, ReadDesk*, ReadMob*):
- * sticky tool bar with progress, contents on the left (sheet on mobile), tool rail on the right that opens a
- * 420px panel (bottom sheet on mobile): search in this text, dictionary, bookmarks, citation, type settings, ask AI.
- * Settings are kept on this device only after the reader changes them (board ReadDeskType: จำค่าไว้ในเครื่องนี้).
+ * Reading room app (TipiTreeReader, TipiReaderM, OnlineRead*, ReadDesk*, ReadMob*): the tool bar sits in the text
+ * column with its progress line, contents on the left (a sheet below 1280px), a tool rail on the right that opens a
+ * 528px panel (an overlay below 1280px, a bottom sheet on a phone): search, dictionary, bookmarks, citation, type
+ * settings, ask AI. Settings are kept on this device only after the reader changes them (board ReadDeskType).
  */
 export function ReaderApp({
   doc,
   tree,
-  pitakaName,
   current,
   crumbs,
   backHref,
   cite,
+  citeSheet,
   banner,
   canSignIn,
+  pali,
+  both,
 }: {
   doc: Doc;
+  /** Contents: one root per pitaka (id = pitaka), each holding that pitaka's groups. */
   tree?: TreeNode[];
-  pitakaName?: string;
   current?: string;
+  /** Names above the text: หอไตร, pitaka, groups, title. */
   crumbs: string[];
   backHref: string;
-  /** The source panel (server-rendered) shown under the text and in the อ้างอิง panel. */
+  /** The source box shown under the text (server-rendered). */
   cite: React.ReactNode;
+  /** The อ้างอิง panel (server-rendered). */
+  citeSheet: React.ReactNode;
   /** Sample-data notice (only while the fake corpus is used). */
   banner?: React.ReactNode;
   canSignIn: boolean;
+  /** Paragraphs of the Pali edition, only when the corpus holds one and the reader asked for บาลี/ไทย. */
+  pali?: Paragraph[];
+  both: boolean;
 }) {
   const [tool, setTool] = useState<Tool | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT);
@@ -83,6 +146,9 @@ export function ReaderApp({
   const [progress, setProgress] = useState(0);
   const [q, setQ] = useState('');
   const [tocQ, setTocQ] = useState('');
+  const [only, setOnly] = useState<Pitaka | 'all'>('all');
+  const [depth, setDepth] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -110,6 +176,9 @@ export function ReaderApp({
       const r = el.getBoundingClientRect();
       const total = r.height - window.innerHeight;
       setProgress(total <= 0 ? 100 : Math.min(100, Math.max(0, (-r.top / total) * 100)));
+      // Rail, contents and panel start under the site header and grow to the top once it has scrolled away.
+      const head = document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();
+      root.current?.style.setProperty('--hg', `${Math.max(0, Math.round(head?.bottom ?? 0))}px`);
     };
     on();
     window.addEventListener('scroll', on, { passive: true });
@@ -127,74 +196,117 @@ export function ReaderApp({
     () => (q.trim() ? doc.paragraphs.filter((p) => p.text.includes(q.trim())) : []),
     [q, doc.paragraphs],
   );
-  const shownTree = useMemo(() => (tree ? filterTree(tree, tocQ.trim()) : []), [tree, tocQ]);
-  const toggle = (x: Tool) => setTool((cur) => (cur === x ? null : x));
-  const px = SIZES[prefs.size]!;
-  const theme =
-    prefs.theme === 'dark'
-      ? 'bg-ink text-ground'
-      : prefs.theme === 'paper'
-        ? 'bg-sand text-ink'
-        : 'bg-ground text-ink';
+  const shownTree = useMemo(
+    () =>
+      tree
+        ? filterTree(
+            tree.filter((r) => only === 'all' || r.id === only),
+            tocQ.trim(),
+          )
+        : [],
+    [tree, tocQ, only],
+  );
+  const toggle = (v: Tool) => setTool((cur) => (cur === v ? null : v));
+  const px = SIZES[prefs.size] ?? SIZES[0];
+  const vars = {
+    '--hg': '72px',
+    ...Object.fromEntries(Object.entries(THEME[prefs.theme]).map(([k, v]) => [`--r-${k}`, v])),
+  } as React.CSSProperties;
+
+  // The contents column shows from 1280px while no tool is open; otherwise a floating สารบัญ button stands for it.
+  const tocShown = !!tree && tocOpen && !tool;
+  const openToc = () => {
+    if (window.matchMedia('(min-width: 1280px)').matches) {
+      setTool(null);
+      setTocOpen(true);
+    } else toggle('toc');
+  };
 
   const TOOLS: {
-    id: Tool | 'ai';
+    id: Tool;
     label: string;
+    short: string;
     Icon: (p: { size?: number }) => React.ReactElement;
   }[] = [
-    { id: 'search', label: t.tools.search, Icon: IconSearch },
-    { id: 'dict', label: t.tools.dict, Icon: IconBook },
-    { id: 'marks', label: t.tools.marks, Icon: IconBookmark },
-    { id: 'cite', label: t.tools.cite, Icon: IconQuote },
-    { id: 'type', label: t.tools.type, Icon: IconType },
-    { id: 'ai', label: t.tools.ai, Icon: IconSparkle },
+    { id: 'search', label: t.tools.search, short: t.tools.searchShort, Icon: IconSearch },
+    { id: 'dict', label: t.tools.dict, short: t.tools.dict, Icon: IconBook },
+    { id: 'marks', label: t.tools.marks, short: t.tools.marks, Icon: IconBookmark },
+    { id: 'cite', label: t.tools.cite, short: t.tools.cite, Icon: IconLink },
+    { id: 'type', label: t.tools.type, short: t.tools.type, Icon: GlyphAa },
+    { id: 'ai', label: t.tools.ai, short: t.tools.ai, Icon: IconSparkle },
   ];
-  const toolButton = (x: (typeof TOOLS)[number], cls: string) =>
-    x.id === 'ai' ? (
-      <Link key={x.id} href="/ai" className={cn(cls, 'no-underline')}>
-        <x.Icon size={20} />
-        <span>{x.label}</span>
-      </Link>
-    ) : (
-      <button
-        key={x.id}
-        type="button"
-        aria-pressed={tool === x.id}
-        aria-controls={tool ? 'reader-panel' : undefined}
-        onClick={() => toggle(x.id as Tool)}
-        className={cn(cls, tool === x.id && 'bg-sand text-kasaya-deep')}
-      >
-        <x.Icon size={20} />
-        <span>{x.label}</span>
-      </button>
-    );
+  const toolButton = (v: (typeof TOOLS)[number], cls: string, short: boolean) => (
+    <button
+      key={v.id}
+      type="button"
+      aria-pressed={tool === v.id}
+      aria-controls={tool === v.id ? 'reader-panel' : undefined}
+      onClick={() => toggle(v.id)}
+      className={cn(cls, tool === v.id && 'bg-[var(--r-subtle)] text-[color:var(--r-act)]')}
+    >
+      <v.Icon size={24} />
+      <span>{short ? v.short : v.label}</span>
+    </button>
+  );
+
+  const field =
+    'flex items-center gap-3 rounded-full border-[1.5px] bg-[var(--r-surface)] pl-[22px] pr-[6px] text-[16px] border-[color:var(--r-strong)] focus-within:border-[color:var(--r-edge)] focus-within:shadow-[0_0_0_3px_var(--r-sel)]';
+  const help = 'm-0 text-[14px] leading-[1.9] text-[color:var(--r-muted)]';
 
   const panel = (() => {
     switch (tool) {
       case 'toc':
         return tree ? (
           <TocBody
-            pitakaName={pitakaName}
+            roots={tree}
             nodes={shownTree}
             current={current}
             q={tocQ}
             setQ={setTocQ}
+            only={only}
+            setOnly={setOnly}
+            depth={depth}
+            setDepth={setDepth}
           />
         ) : null;
       case 'search':
         return (
-          <div className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-[14px] font-semibold">
-              {t.searchIn}
+          <div className="flex flex-col gap-[18px]">
+            <label className={cn(field, 'h-[60px] md:h-[62px]')}>
+              <IconSearch size={22} />
               <input
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                className="min-h-[52px] rounded-md border border-border bg-surface px-4 text-[17px] font-normal text-ink"
+                aria-label={t.searchIn}
+                placeholder={t.searchPlaceholder}
+                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[color:var(--r-muted)]"
               />
             </label>
+            <div className={cn('grid grid-cols-2 gap-1 rounded-[12px] p-[6px]', c.subtle)}>
+              <span
+                aria-current="true"
+                className={cn(
+                  'flex h-[52px] items-center justify-center rounded-[8px] text-[15px] font-bold shadow-[0_1px_3px_rgba(17,15,13,.12)]',
+                  c.surface,
+                )}
+              >
+                {t.scopePage}
+              </span>
+              <Link
+                href={`/search${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`}
+                className={cn(
+                  'flex h-[52px] items-center justify-center rounded-[8px] text-[15px] font-bold no-underline',
+                  c.muted,
+                  'hover:text-[color:var(--r-ink)]',
+                )}
+              >
+                {t.scopeAll}
+              </Link>
+            </div>
+            <p className={help}>{t.searchHelp}</p>
             {q.trim() && (
-              <p role="status" className="text-[14px] text-ink-muted">
+              <p role="status" className="text-[14px] text-[color:var(--r-muted)]">
                 {t.hits(thaiNum(hits.length))}
               </p>
             )}
@@ -204,41 +316,56 @@ export function ReaderApp({
                   <a
                     href={p.n ? `#p${p.n}` : undefined}
                     onClick={() => setTool(null)}
-                    className="flex flex-col gap-1 rounded-md border border-line bg-surface p-3 text-ink no-underline hover:text-ink"
+                    className={cn(
+                      'flex flex-col gap-1 rounded-md border p-3 no-underline hover:text-[color:var(--r-ink)]',
+                      c.off,
+                    )}
                   >
-                    {p.n && <b className="text-[13px] text-kasaya-deep">{t.para(p.n)}</b>}
+                    {p.n && <b className={cn('text-[13px]', c.accent)}>{t.para(p.n)}</b>}
                     <span className="line-clamp-2 text-[15px]">{p.text}</span>
                   </a>
                 </li>
               ))}
             </ul>
-            <Link
-              href={`/search${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`}
-              className="text-[14px] font-semibold"
-            >
-              {t.searchAll} ›
-            </Link>
           </div>
         );
       case 'dict':
         return (
-          <div className="flex flex-col gap-3 rounded-lg border border-dashed border-kasaya-deep bg-surface p-4 text-ink">
-            <b className="text-kasaya-deep">{knowledge.dict.state}</b>
-            <p className="text-[15px]">{knowledge.dict.body}</p>
-            <Link href="/knowledge/dict" className="text-[14px] font-semibold">
-              {knowledge.dict.title} ›
-            </Link>
+          <div className="flex flex-col gap-[18px]">
+            <DictSearch field={field} />
+            <p className={help}>{t.dictHelp}</p>
+            <div
+              className={cn(
+                'flex flex-col gap-3 rounded-lg border border-dashed border-[color:var(--r-edge)] p-4',
+                c.surface,
+              )}
+            >
+              <b className={c.accent}>{knowledge.dict.state}</b>
+              <p className="text-[15px]">{knowledge.dict.body}</p>
+              <Link
+                href="/knowledge/dict"
+                className="text-[14px] font-semibold text-[color:var(--r-act)]"
+              >
+                {knowledge.dict.title} ›
+              </Link>
+            </div>
           </div>
         );
       case 'marks':
         return (
-          <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 text-ink">
-            <b>{t.marksTitle}</b>
-            <p className="text-[15px] text-ink-muted">{t.marksNeedLogin}</p>
+          <div
+            className={cn(
+              'flex flex-col gap-3 rounded-[12px] border-[1.5px] border-dashed px-[26px] py-[22px]',
+              c.strong,
+            )}
+          >
+            <p className="m-0 text-[14px] leading-[1.9] text-[color:var(--r-muted)]">
+              {t.marksNeedLogin}
+            </p>
             {canSignIn && (
               <Link
                 href={`/login?next=${encodeURIComponent(`/knowledge/tipitaka/${current ?? ''}`)}`}
-                className="font-semibold"
+                className="min-h-11 py-2 font-semibold text-[color:var(--r-act)]"
               >
                 {t.signIn} ›
               </Link>
@@ -246,200 +373,307 @@ export function ReaderApp({
           </div>
         );
       case 'cite':
-        return <div className="text-ink">{cite}</div>;
+        return <>{citeSheet}</>;
       case 'type':
         return <TypeBody prefs={prefs} change={change} />;
+      case 'ai':
+        return <AiBody title={doc.title} field={field} help={help} />;
       default:
         return null;
     }
   })();
   const panelTitle = tool && tool !== 'toc' ? t.panel[tool] : t.toc;
+  const first = doc.paragraphs.find((p) => p.n)?.n;
+  const last = [...doc.paragraphs].reverse().find((p) => p.n)?.n;
+  const range = first ? (first === last ? t.para(first) : t.paraRange(first, last!)) : '';
+  const group = crumbs.length > 1 ? crumbs[crumbs.length - 2] : undefined;
+  const title = crumbs[crumbs.length - 1];
+  const edit = edQuery(doc, both);
+
+  const paliFor = (p: Paragraph, i: number) =>
+    pali ? (pali.find((q2) => q2.n && q2.n === p.n) ?? pali[i]) : undefined;
 
   return (
-    <div className={cn('flex flex-col', theme)} data-reader-theme={prefs.theme}>
-      {/* Tool bar (sticky under the 56px mobile header; the desktop header is not sticky) */}
-      <div className="sticky top-14 z-20 border-b border-line bg-surface text-ink md:top-0">
-        <div className="flex min-h-[52px] items-center gap-1 px-2 lg:px-4">
-          {tree && (
-            <button
-              type="button"
-              onClick={() => setTocOpen((o) => !o)}
-              aria-expanded={tocOpen}
-              aria-label={tocOpen ? t.tocHide : t.tocShow}
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-[18px] hover:bg-surface-subtle lg:flex"
-            >
-              {tocOpen ? '«' : '»'}
-            </button>
-          )}
-          <Link
-            href={backHref}
-            aria-label={t.back}
-            className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-ink"
-          >
-            <IconBack />
-          </Link>
-          <nav aria-label="ตำแหน่ง" className="min-w-0 flex-1 truncate text-[14px] text-ink-muted">
-            {crumbs.slice(0, -1).map((c) => (
-              <span key={c} className="max-lg:hidden">
-                {c} ›{' '}
-              </span>
-            ))}
-            <b className="text-ink">{crumbs[crumbs.length - 1]}</b>
-          </nav>
-          {doc.editions && doc.editions.length > 1 ? (
-            <EditionSwitch doc={doc} />
-          ) : (
-            <span className="hidden flex-none text-[14px] text-ink-muted md:inline">
-              {t.edition}: <b className="text-ink">{doc.source.edition.name}</b>
-            </span>
-          )}
-          <div role="group" aria-label={t.sizeLabel} className="flex flex-none items-center">
-            <button
-              type="button"
-              disabled={prefs.size === 0}
-              aria-label={`ก− ${t.sizeLabel} เล็กลง`}
-              onClick={() => change({ size: Math.max(0, prefs.size - 1) })}
-              className="flex h-11 w-10 max-[359px]:w-8 items-center justify-center rounded-full text-[15px] font-semibold disabled:opacity-40"
-            >
-              ก−
-            </button>
-            <button
-              type="button"
-              disabled={prefs.size === SIZES.length - 1}
-              aria-label={`ก+ ${t.sizeLabel} ใหญ่ขึ้น`}
-              onClick={() => change({ size: Math.min(SIZES.length - 1, prefs.size + 1) })}
-              className="flex h-11 w-10 max-[359px]:w-8 items-center justify-center rounded-full text-[18px] font-semibold disabled:opacity-40"
-            >
-              ก+
-            </button>
-          </div>
-          {tree && (
-            <button
-              type="button"
-              onClick={() => toggle('toc')}
-              aria-pressed={tool === 'toc'}
-              className="flex min-h-11 flex-none items-center rounded-full border border-border px-4 max-[359px]:px-3 text-[14px] font-semibold lg:hidden"
-            >
-              {t.toc}
-            </button>
-          )}
-        </div>
-        {/* Mobile and iPad: the 6 tools sit in a second row (the site bottom menu stays, one bottom menu per site) */}
-        <div
-          role="toolbar"
-          aria-label={t.toolsLabel}
-          className="grid grid-cols-6 border-t border-line lg:hidden"
-        >
-          {TOOLS.map((x) =>
-            toolButton(
-              x,
-              'flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-[2px] px-[2px] text-center text-[11px] font-semibold leading-tight text-ink max-[359px]:text-[10px]',
-            ),
-          )}
-        </div>
-        <div
-          role="progressbar"
-          aria-label={t.progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress)}
-          className="h-[3px] bg-line"
-        >
-          <div className="h-full bg-kasaya" style={{ width: `${progress}%` }} />
-        </div>
-      </div>
-
+    <div
+      ref={root}
+      className={cn('flex flex-col', c.canvas, c.ink)}
+      style={vars}
+      data-reader-theme={prefs.theme}
+    >
       <div className="flex w-full">
-        {tree && tocOpen && (
+        {tocShown && (
           <nav
             aria-label={t.toc}
-            className="sticky top-[55px] hidden max-h-[calc(100dvh-55px)] w-[420px] flex-none flex-col gap-3 overflow-y-auto border-r border-line bg-surface p-5 text-ink lg:flex"
+            className={cn(
+              'sticky top-0 hidden h-[calc(100dvh_-_var(--hg))] w-[420px] flex-none flex-col self-start border-r xl:flex',
+              c.canvas,
+              c.line,
+            )}
           >
+            <span className="flex-none px-5 pb-1 pt-[18px] text-[18px] font-bold">{t.toc}</span>
             <TocBody
-              pitakaName={pitakaName}
+              roots={tree!}
               nodes={shownTree}
               current={current}
               q={tocQ}
               setQ={setTocQ}
+              only={only}
+              setOnly={setOnly}
+              depth={depth}
+              setDepth={setDepth}
             />
           </nav>
         )}
-        <article
-          id="reader-body"
-          className={cn(
-            'mx-auto flex w-full min-w-0 flex-col gap-6 px-5 py-8 md:px-10',
-            prefs.wide ? 'max-w-none' : 'max-w-[860px]',
-          )}
-        >
-          {banner}
-          <ReaderHeader doc={doc} />
-          <div
-            data-testid="reader-text"
-            className="flex flex-col gap-5 font-reading"
-            style={{ fontSize: `${px}px`, lineHeight: LEADING[prefs.leading] }}
-          >
-            {doc.paragraphs.map((p, i) => (
-              <div
-                key={p.n || `u${i}`}
-                id={p.n ? `p${p.n}` : undefined}
-                className="flex scroll-mt-32 flex-col gap-2"
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          {/* Tool bar (sticky under the 56px phone header; the desktop header is not sticky) */}
+          <div className={cn('sticky top-14 z-30 border-b md:top-0', c.surface, c.line)}>
+            <div className="flex h-14 items-center gap-1 pl-1 pr-2 md:hidden">
+              <Link
+                href={backHref}
+                aria-label={t.back}
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-[color:var(--r-ink)]"
               >
-                {p.n && prefs.nums && (
-                  <div className="flex items-center gap-2 font-sans">
-                    <span className="rounded-full bg-sand px-3 py-1 text-[13px] font-semibold text-kasaya-deep">
-                      {t.para(p.n)}
-                    </span>
-                    <ParaMenu text={`${p.n} ${p.text}`} link={`${doc.permalink}#p${p.n}`} />
-                  </div>
-                )}
-                <p className="indent-[36px] md:indent-[56px]">{p.text}</p>
-              </div>
-            ))}
+                <IconBack />
+              </Link>
+              <nav
+                aria-label="ตำแหน่ง"
+                className="min-w-0 flex-1 truncate text-[14px] text-[color:var(--r-muted)]"
+              >
+                {group && <span>{group} › </span>}
+                <b className={c.ink}>{title}</b>
+              </nav>
+              {tree && (
+                <button
+                  type="button"
+                  onClick={() => toggle('toc')}
+                  aria-pressed={tool === 'toc'}
+                  className={cn(
+                    'flex h-11 flex-none items-center gap-2 rounded-full border px-[14px] text-[14px] font-bold max-[359px]:px-2',
+                    c.surface,
+                    c.line,
+                    c.ink,
+                  )}
+                >
+                  <IconMenu size={20} />
+                  {t.toc}
+                </button>
+              )}
+            </div>
+            <div className="relative hidden h-[73px] items-center gap-3 px-6 md:flex">
+              {tocShown && (
+                <button
+                  type="button"
+                  onClick={() => setTocOpen(false)}
+                  aria-expanded
+                  aria-label={t.tocHide}
+                  className={cn(
+                    'absolute -left-[22px] top-4 z-10 hidden h-11 w-11 items-center justify-center rounded-full border text-[18px] shadow-[0_2px_8px_rgba(17,15,13,.08)] xl:flex',
+                    c.surface,
+                    c.line,
+                  )}
+                >
+                  «
+                </button>
+              )}
+              <Link
+                href={backHref}
+                aria-label={t.back}
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-[color:var(--r-ink)]"
+              >
+                <IconBack />
+              </Link>
+              <nav
+                aria-label="ตำแหน่ง"
+                className="min-w-0 flex-1 truncate text-[15px] text-[color:var(--r-muted)]"
+              >
+                {[t.rootCrumb, ...crumbs.slice(0, -1)].map((s, i) => (
+                  <span key={`${s}${i}`}>
+                    {s} <span aria-hidden="true">›</span>{' '}
+                  </span>
+                ))}
+                <b className={c.ink}>{title}</b>
+              </nav>
+              {doc.editions && doc.editions.length > 1 ? (
+                <EditionSwitch doc={doc} both={both} size="bar" />
+              ) : (
+                <span className="flex-none text-[14px] text-[color:var(--r-muted)]">
+                  {t.edition}: <b className={c.ink}>{doc.source.edition.name}</b>
+                </span>
+              )}
+            </div>
+            <div
+              role="progressbar"
+              aria-label={t.progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+              className={cn('h-[3px]', 'bg-[var(--r-line)]')}
+            >
+              <div className="h-full bg-kasaya" style={{ width: `${progress}%` }} />
+            </div>
           </div>
-          <SelectionBar
-            source={`${doc.title} · ${doc.source.edition.name}`}
-            onDict={() => setTool('dict')}
-          />
-          <EndCard doc={doc} />
-          {tool !== 'cite' && <div className="text-ink">{cite}</div>}
-        </article>
+          {doc.editions && doc.editions.length > 1 && (
+            <div
+              className={cn(
+                'flex h-14 items-center gap-2 border-b px-3 md:hidden',
+                c.surface,
+                c.line,
+              )}
+            >
+              <EditionSwitch doc={doc} both={both} size="row" />
+            </div>
+          )}
+
+          {tree && (
+            <div
+              className={cn('sticky top-[76px] z-20 hidden h-0 md:block', tocShown && 'xl:hidden')}
+            >
+              <button
+                type="button"
+                onClick={openToc}
+                className={cn(
+                  'ml-4 mt-4 flex h-12 items-center gap-[10px] rounded-full border px-5 text-[15px] font-bold shadow-[0_2px_8px_rgba(17,15,13,.08)]',
+                  c.surface,
+                  c.line,
+                  c.ink,
+                )}
+              >
+                <IconMenu size={22} />
+                {t.toc}
+              </button>
+            </div>
+          )}
+
+          <article
+            id="reader-body"
+            className={cn(
+              'flex w-full min-w-0 flex-col px-5 pb-24 pt-[18px] md:px-[72px] md:pt-8',
+              tree && 'md:pt-[88px] xl:pt-8',
+              tree && !tocShown && 'xl:pl-[180px]',
+              !prefs.wide && 'md:max-w-[1184px]',
+            )}
+          >
+            {banner && <div className="mb-5">{banner}</div>}
+            <ReaderHeader
+              doc={doc}
+              kicker={crumbs.slice(1, -1).join(' · ')}
+              range={range}
+              onInfo={() => setTool('cite')}
+            />
+            <div
+              data-testid="reader-text"
+              className="font-reading text-[length:var(--rd-fs)] selection:bg-kasaya/40 md:text-[length:calc(var(--rd-fs)_+_1px)]"
+              style={
+                {
+                  '--rd-fs': `${px}px`,
+                  '--rd-lh': LEADING[prefs.leading],
+                } as React.CSSProperties
+              }
+            >
+              {doc.paragraphs.map((p, i) => {
+                const pl = both ? paliFor(p, i) : undefined;
+                return (
+                  <div
+                    key={p.n || `u${i}`}
+                    id={p.n ? `p${p.n}` : undefined}
+                    className="mt-6 scroll-mt-32 md:mt-11"
+                  >
+                    {p.n && prefs.nums && (
+                      <div className="flex items-center gap-[10px] font-sans md:gap-3">
+                        <span
+                          className={cn(
+                            'inline-flex h-9 items-center rounded-full px-3 text-[14px] font-bold md:h-[38px] md:px-[14px]',
+                            c.subtle,
+                            c.accent,
+                          )}
+                        >
+                          {t.para(p.n)}
+                        </span>
+                        <ParaMenu text={`${p.n} ${p.text}`} link={`${doc.permalink}#p${p.n}`} />
+                      </div>
+                    )}
+                    {pl && (
+                      <p
+                        lang="pi"
+                        className={cn(
+                          'mt-3 rounded-[10px] px-[14px] py-3 font-reading text-[16px] leading-[1.8]',
+                          c.subtle,
+                          c.muted,
+                        )}
+                      >
+                        {pl.text}
+                      </p>
+                    )}
+                    <p className="mt-3 indent-[2em] leading-[var(--rd-lh)] max-md:leading-[calc(var(--rd-lh)_-_0.1)] md:mt-5 md:indent-[2.6em]">
+                      {p.text}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <SelectionBar
+              source={`${doc.title} · ${doc.source.edition.name}`}
+              onDict={() => setTool('dict')}
+            />
+            <EndCard doc={doc} edit={edit} />
+            {tool !== 'cite' && <div className="mt-6 text-ink">{cite}</div>}
+          </article>
+        </div>
+
         <aside
           aria-label={t.toolsLabel}
-          className="sticky top-[55px] hidden h-[calc(100dvh-55px)] w-[72px] flex-none flex-col gap-1 border-l border-line bg-surface py-3 text-ink lg:flex"
+          className={cn(
+            'sticky top-0 z-[45] hidden h-[calc(100dvh_-_var(--hg))] w-[84px] flex-none flex-col gap-[6px] self-start border-l px-[6px] py-[10px] md:flex',
+            c.canvas,
+            c.line,
+          )}
         >
-          {TOOLS.map((x) =>
+          {TOOLS.map((v) =>
             toolButton(
-              x,
-              'mx-1 flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-md text-[11px] font-semibold text-ink hover:bg-surface-subtle',
+              v,
+              cn(
+                'flex flex-col items-center gap-1 rounded-[10px] px-[2px] py-[10px] text-[13px] font-bold leading-[1.35] whitespace-nowrap hover:bg-[var(--r-subtle)]',
+                c.ink,
+                v.id === 'ai' && 'mt-auto',
+              ),
+              false,
             ),
           )}
         </aside>
+
         {tool && (
           <>
             <button
               type="button"
               aria-label={t.close}
               onClick={() => setTool(null)}
-              className="fixed inset-0 z-40 bg-ink/40 lg:hidden"
+              className="fixed inset-0 z-40 bg-[rgba(17,15,13,.45)] md:top-[var(--hg)] xl:hidden"
             />
             <section
               id="reader-panel"
               role="dialog"
               aria-label={panelTitle}
               className={cn(
-                'fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-ground p-5 text-ink shadow-[0_-8px_24px_rgba(0,0,0,.15)]',
-                'lg:sticky lg:inset-auto lg:top-[55px] lg:z-10 lg:h-[calc(100dvh-55px)] lg:max-h-none lg:w-[420px] lg:flex-none lg:rounded-none lg:border-l lg:border-line lg:shadow-none',
-                tool === 'toc' && 'lg:hidden',
+                'fixed inset-x-0 bottom-0 z-[44] flex max-h-[86dvh] flex-col gap-[18px] overflow-y-auto rounded-t-[20px] px-5 pb-6 pt-2 shadow-[0_-8px_24px_rgba(17,15,13,.18)]',
+                'md:inset-x-auto md:right-[84px] md:top-[var(--hg)] md:h-[calc(100dvh_-_var(--hg))] md:max-h-none md:w-[410px] md:rounded-none md:border-l md:px-8 md:py-[26px] md:shadow-[-8px_0_24px_rgba(17,15,13,.12)] lg:w-[480px]',
+                'xl:sticky xl:inset-auto xl:top-0 xl:w-[528px] xl:flex-none xl:self-start xl:shadow-none',
+                c.canvas,
+                c.ink,
+                c.line,
+                tool === 'toc' && 'xl:hidden',
               )}
             >
-              <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-line lg:hidden" />
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-sans text-[19px] font-semibold">{panelTitle}</h2>
+              <div
+                aria-hidden="true"
+                className="mx-auto h-1 w-10 flex-none rounded-full bg-[var(--r-strong)] md:hidden"
+              />
+              <div className="flex flex-none items-center justify-between gap-3 max-md:pl-0 max-md:pr-0">
+                <h2 className="font-sans text-[18px] font-bold md:text-[19px]">{panelTitle}</h2>
                 <button
                   type="button"
-                  aria-label={t.close}
+                  aria-label={tool === 'cite' ? t.toolClose : t.close}
                   onClick={() => setTool(null)}
-                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-subtle"
+                  className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full"
                 >
                   <IconClose />
                 </button>
@@ -449,6 +683,100 @@ export function ReaderApp({
           </>
         )}
       </div>
+
+      {/* Phone: the 6 tools (OnlineRead bottom bar), kept above the site's own bottom menu */}
+      <div
+        role="toolbar"
+        aria-label={t.toolsLabel}
+        className={cn(
+          'sticky bottom-[calc(65px+max(4px,env(safe-area-inset-bottom)))] z-20 grid grid-cols-6 gap-[2px] border-t px-1 py-1 shadow-[0_-2px_12px_rgba(17,15,13,.05)] md:hidden',
+          c.surface,
+          c.line,
+        )}
+      >
+        {TOOLS.map((v) =>
+          toolButton(
+            v,
+            cn(
+              'flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-[2px] rounded-[10px] text-[13px] font-bold leading-[1.35] whitespace-nowrap max-[359px]:text-[11px]',
+              c.ink,
+            ),
+            true,
+          ),
+        )}
+      </div>
+
+      <Link
+        href="/ai"
+        className="fixed bottom-6 right-[100px] z-[46] hidden h-14 items-center gap-2 rounded-full bg-[var(--r-act)] px-[22px] text-[16px] font-bold leading-none text-[color:var(--r-onact)] no-underline shadow-[0_6px_20px_rgba(17,15,13,.22)] hover:text-[color:var(--r-onact)] md:inline-flex"
+      >
+        <IconSparkle size={22} />
+        {t.tools.ai}
+      </Link>
+    </div>
+  );
+}
+
+/** Pill search that goes to the dictionary page (the word list lives there). */
+function DictSearch({ field }: { field: string }) {
+  const router = useRouter();
+  const [w, setW] = useState('');
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        router.push(`/knowledge/dict${w.trim() ? `?q=${encodeURIComponent(w.trim())}` : ''}`);
+      }}
+      className={cn(field, 'h-[60px]')}
+    >
+      <IconSearch size={22} />
+      <input
+        type="search"
+        value={w}
+        onChange={(e) => setW(e.target.value)}
+        aria-label={t.dictLabel}
+        placeholder={t.dictPlaceholder}
+        className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[color:var(--r-muted)]"
+      />
+    </form>
+  );
+}
+
+/** Ask-AI panel: scope chip + question box. The question opens /ai (answers come from there). */
+function AiBody({ title, field, help }: { title: string; field: string; help: string }) {
+  const router = useRouter();
+  const [w, setW] = useState('');
+  return (
+    <div className="flex flex-col gap-[18px]">
+      <span
+        className={cn(
+          'inline-flex h-[38px] items-center self-start rounded-full px-[14px] text-[14px] font-bold',
+          'bg-[var(--r-sel)]',
+          c.accent,
+        )}
+      >
+        {t.aiScope(title)}
+      </span>
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          router.push(`/ai${w.trim() ? `?q=${encodeURIComponent(w.trim())}` : ''}`);
+        }}
+        className={cn(field, 'h-[60px]')}
+      >
+        <IconSearch size={22} />
+        <input
+          type="text"
+          value={w}
+          onChange={(e) => setW(e.target.value)}
+          aria-label={t.aiLabel}
+          placeholder={t.aiPlaceholder}
+          className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[color:var(--r-muted)]"
+        />
+      </form>
+      <p className={help}>{t.aiHelp}</p>
     </div>
   );
 }
@@ -497,7 +825,7 @@ function SelectionBar({ source, onDict }: { source: string; onDict: () => void }
       // Keep the selection when a button is pressed.
       onPointerDown={(e) => e.preventDefault()}
       onMouseDown={(e) => e.preventDefault()}
-      className="fixed z-30 flex -translate-x-1/2 items-center rounded-[12px] bg-ink p-1 font-sans text-[14px] font-bold text-ground shadow-lg"
+      className="fixed z-[47] flex -translate-x-1/2 items-center rounded-[12px] bg-ink p-1 font-sans text-[14px] font-bold text-ground shadow-lg"
       style={{ left: at.x, top: at.y }}
     >
       <button type="button" className={b} onClick={onDict}>
@@ -516,30 +844,74 @@ function SelectionBar({ source, onDict }: { source: string; onDict: () => void }
   );
 }
 
-/** Keeps a non-default edition when moving to the previous or next text. */
-const edQuery = (doc: Doc) =>
-  doc.editions && doc.source.edition.id !== doc.editions[0]?.id
-    ? `?ed=${encodeURIComponent(doc.source.edition.id)}`
-    : '';
+/** Keeps a non-default edition (and the บาลี/ไทย view) when moving to the previous or next text. */
+const edQuery = (doc: Doc, both: boolean) => {
+  const p: string[] = [];
+  if (doc.editions && doc.source.edition.id !== doc.editions[0]?.id)
+    p.push(`ed=${encodeURIComponent(doc.source.edition.id)}`);
+  if (both) p.push('view=both');
+  return p.length ? `?${p.join('&')}` : '';
+};
 
 /**
- * Edition picker and ไทย / บาลี switch (TipiTreeReader tool bar). Built from the editions the corpus says hold this
- * text, so every option opens something; with one edition the bar shows its name only.
+ * Edition picker and the บาลี | ไทย | บาลี/ไทย switch (TipiTreeReader tool bar, OnlineRead row 2). Built from the
+ * editions the corpus says hold this text, so every option opens something. The บาลี/ไทย option is offered only when
+ * the corpus holds both a Thai and a Pali edition; it shows the Pali edition's own text above each Thai paragraph.
  */
-function EditionSwitch({ doc }: { doc: Doc }) {
+function EditionSwitch({ doc, both, size }: { doc: Doc; both: boolean; size: 'bar' | 'row' }) {
   const router = useRouter();
   const editions = doc.editions ?? [];
   const now = doc.source.edition;
-  const go = (id: string) => router.push(`?ed=${encodeURIComponent(id)}`, { scroll: false });
+  const go = (id: string, view?: 'both') =>
+    router.push(`?ed=${encodeURIComponent(id)}${view ? `&view=${view}` : ''}`, { scroll: false });
+  const thai = editions.find((e) => langKind(e.language) === 'thai');
+  const paliEd = editions.find((e) => langKind(e.language) === 'pali');
   const languages = [...new Set(editions.map((e) => e.language))];
+  const options: { key: string; label: string; on: boolean; open: () => void }[] =
+    thai && paliEd
+      ? [
+          {
+            key: 'pali',
+            label: t.languageShort(paliEd.language),
+            on: !both && langKind(now.language) === 'pali',
+            open: () => go(paliEd.id),
+          },
+          {
+            key: 'thai',
+            label: t.languageShort(thai.language),
+            on: !both && langKind(now.language) === 'thai',
+            open: () => go(thai.id),
+          },
+          { key: 'both', label: t.languageBoth, on: both, open: () => go(thai.id, 'both') },
+        ]
+      : languages.length > 1
+        ? languages.map((l) => ({
+            key: l,
+            label: t.languageShort(l),
+            on: l === now.language,
+            open: () => go(editions.find((e) => e.language === l)!.id),
+          }))
+        : [];
+  const row = size === 'row';
   return (
-    <div className="flex flex-none items-center gap-3 text-[14px]">
-      <label className="hidden items-center gap-2 text-ink-muted xl:flex">
-        {t.edition}:
+    <>
+      {!row && (
+        <span className="hidden flex-none text-[14px] text-[color:var(--r-muted)] lg:inline">
+          {t.edition}:
+        </span>
+      )}
+      <span className={cn('relative flex-none', row ? 'min-w-0 flex-1' : 'w-[150px] lg:w-[176px]')}>
         <select
+          aria-label={t.edition}
           value={now.id}
           onChange={(e) => go(e.target.value)}
-          className="min-h-11 rounded-md border border-border bg-surface px-3 font-semibold text-ink"
+          className={cn(
+            'w-full appearance-none rounded-[8px] border pl-3 pr-9 text-[14px] font-normal md:h-12 md:pl-[14px] md:text-[15px]',
+            row ? 'h-11' : 'h-12',
+            c.surface,
+            c.line,
+            c.ink,
+          )}
         >
           {editions.map((e) => (
             <option key={e.id} value={e.id}>
@@ -547,65 +919,96 @@ function EditionSwitch({ doc }: { doc: Doc }) {
             </option>
           ))}
         </select>
-      </label>
-      {languages.length > 1 && (
+        <IconUpDown
+          size={18}
+          className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 text-[color:var(--r-muted)]"
+        />
+      </span>
+      {options.length > 1 && (
         <div
           role="group"
           aria-label={t.languageLabel}
-          className="flex rounded-full border border-border bg-surface-subtle p-[2px]"
+          className={cn('inline-flex flex-none rounded-[12px]', c.subtle, row ? 'p-[3px]' : 'p-1')}
         >
-          {languages.map((l) => (
+          {options.map((o) => (
             <button
-              key={l}
+              key={o.key}
               type="button"
-              aria-pressed={l === now.language}
-              onClick={() => go(editions.find((e) => e.language === l)!.id)}
+              aria-pressed={o.on}
+              onClick={o.open}
               className={cn(
-                'min-h-11 rounded-full px-3 font-semibold',
-                l === now.language ? 'bg-surface text-kasaya-deep shadow-sm' : 'text-ink-muted',
+                'inline-flex items-center whitespace-nowrap rounded-[8px] px-[10px] text-[14px] font-bold max-[359px]:px-[6px]',
+                row ? 'h-10' : 'h-11 md:px-[14px] md:text-[15px]',
+                o.on
+                  ? 'bg-[var(--r-surface)] text-[color:var(--r-ink)] shadow-[0_1px_3px_rgba(17,15,13,.12)]'
+                  : 'text-[color:var(--r-muted)]',
               )}
             >
-              {t.languageShort(l)}
+              {o.label}
             </button>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
-function ReaderHeader({ doc }: { doc: Doc }) {
-  const first = doc.paragraphs.find((p) => p.n)?.n;
-  const last = [...doc.paragraphs].reverse().find((p) => p.n)?.n;
+function ReaderHeader({
+  doc,
+  kicker,
+  range,
+  onInfo,
+}: {
+  doc: Doc;
+  kicker: string;
+  range: string;
+  onInfo: () => void;
+}) {
+  const kick = [kicker, ...doc.crumbs.filter((cr) => !kicker.includes(cr))]
+    .filter(Boolean)
+    .join(' · ');
+  const editions = doc.editions?.length ?? 0;
   return (
-    <header className="flex flex-col gap-3 border-b border-line pb-5">
-      {doc.crumbs.length > 0 && (
-        <span className="text-[14px] font-semibold text-kasaya-deep">{doc.crumbs.join(' · ')}</span>
-      )}
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-[24px] leading-[1.35] md:text-[32px]">{doc.title}</h1>
+    <header className="flex flex-col">
+      {kick && <span className="text-[14px] text-[color:var(--r-muted)]">{kick}</span>}
+      <div className="mt-[6px] flex flex-wrap items-center gap-3 md:mt-2 md:gap-4">
+        <h1 className="text-[21px] leading-[1.4] md:text-[26px]">{doc.title}</h1>
         {doc.volume && (
-          <span className="rounded-md border border-kasaya-deep px-2 py-1 text-[14px] font-semibold text-kasaya-deep">
+          <span className="inline-flex h-[30px] items-center rounded-[8px] border-[1.5px] border-[color:var(--r-edge)] px-2 text-[14px] font-bold text-[color:var(--r-act)] md:h-[34px] md:px-[10px]">
             {knowledge.vol(thaiNum(doc.volume))}
           </span>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-[14px]">
-        {first && (
-          <span className="rounded-full border border-line bg-surface px-3 py-1 text-ink">
-            {first === last ? t.para(first) : t.paraRange(first, last!)} ({doc.source.edition.name})
+      <div className="mt-[14px] flex flex-wrap items-center gap-2 text-[14px] md:mt-[18px] md:gap-[10px]">
+        {range && (
+          <span className="inline-flex h-9 items-center rounded-full bg-[var(--r-subtle)] px-3 md:h-10 md:px-[14px]">
+            {range} ({doc.source.edition.name})
           </span>
         )}
-        <span className="text-ink-muted">
-          {t.edition}: <b className="text-ink">{doc.source.edition.name}</b>
-        </span>
-        <span className="ml-auto">
-          <CopyButton
-            text={doc.paragraphs.map((p) => `${p.n} ${p.text}`).join('\n\n')}
-            label={t.copyAll}
-          />
-        </span>
+        {editions > 1 && (
+          <>
+            <span className="text-[color:var(--r-muted)]">
+              {t.editionsCount(thaiNum(editions))}
+            </span>
+            <button
+              type="button"
+              onClick={onInfo}
+              aria-label={t.editionsInfo}
+              className="-m-[11px] hidden h-11 w-11 items-center justify-center text-[color:var(--r-muted)] md:flex"
+            >
+              <IconInfo size={22} />
+            </button>
+          </>
+        )}
+        <span className="hidden flex-1 md:block" />
+        <CopyAction
+          kind="all"
+          text={doc.paragraphs.map((p) => `${p.n} ${p.text}`).join('\n\n')}
+          label={t.copyAll}
+          className="max-md:mt-[6px] max-md:basis-auto"
+        />
       </div>
+      <hr className="mb-0 mt-[18px] w-full border-0 border-t border-[color:var(--r-line)] md:mt-6" />
     </header>
   );
 }
@@ -619,6 +1022,7 @@ function ParaMenu({ text, link }: { text: string; link: string }) {
       setOpen(false);
       setTimeout(() => setDone(''), 2000);
     });
+  const item = 'min-h-11 px-4 text-left hover:bg-[var(--r-subtle)]';
   return (
     <span className="relative flex items-center">
       <button
@@ -626,24 +1030,23 @@ function ParaMenu({ text, link }: { text: string; link: string }) {
         aria-expanded={open}
         aria-label={t.paraMenu}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 items-center justify-center rounded-full text-[18px] text-ink-muted hover:bg-surface-subtle"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-[16px] tracking-[2px] text-[color:var(--r-ink)] hover:bg-[var(--r-subtle)] md:text-[18px]"
       >
-        ⋯
+        ···
       </button>
       {open && (
-        <span className="absolute left-0 top-11 z-10 flex w-max flex-col rounded-md border border-line bg-surface py-1 text-[14px] text-ink shadow-md">
-          <button
-            type="button"
-            onClick={() => copy(text, t.copied)}
-            className="min-h-11 px-4 text-left hover:bg-surface-subtle"
-          >
+        <span
+          className={cn(
+            'absolute left-0 top-11 z-10 flex w-max flex-col rounded-md border py-1 text-[14px] shadow-md',
+            c.surface,
+            c.line,
+            c.ink,
+          )}
+        >
+          <button type="button" onClick={() => copy(text, t.copied)} className={item}>
             {t.copyPara}
           </button>
-          <button
-            type="button"
-            onClick={() => copy(link, t.copied)}
-            className="min-h-11 px-4 text-left hover:bg-surface-subtle"
-          >
+          <button type="button" onClick={() => copy(link, t.copied)} className={item}>
             {t.copyLink}
           </button>
         </span>
@@ -655,140 +1058,214 @@ function ParaMenu({ text, link }: { text: string; link: string }) {
   );
 }
 
-function EndCard({ doc }: { doc: Doc }) {
+function EndCard({ doc, edit }: { doc: Doc; edit: string }) {
+  const group = doc.crumbs[doc.crumbs.length - 1];
   return (
-    <section
-      aria-label={t.endOf(doc.title)}
-      className="flex flex-col items-center gap-4 py-6 text-center"
-    >
-      <p className="font-sans text-[15px] text-ink-muted">— {t.endOf(doc.title)} —</p>
+    <section aria-label={t.endOf(doc.title)} className="mt-7 flex flex-col font-sans">
+      <p className="m-0 text-center text-[14px] text-[color:var(--r-muted)]">
+        {t.endOf(doc.title)}
+      </p>
       {doc.next && (
         <Link
-          href={`/knowledge/tipitaka/${doc.next.path}${edQuery(doc)}`}
-          className="flex w-full max-w-[520px] items-center justify-between gap-3 rounded-lg border border-kasaya-deep/40 bg-sand p-5 text-left text-ink no-underline hover:text-ink"
+          href={`/knowledge/tipitaka/${doc.next.path}${edit}`}
+          className="mt-4 flex flex-col gap-[2px] rounded-[14px] border border-[color:var(--r-soft)] bg-[var(--r-sel)] px-[18px] py-4 text-[color:var(--r-ink)] no-underline hover:text-[color:var(--r-ink)] md:max-w-[520px]"
         >
-          <span className="flex flex-col">
-            <span className="text-[13px] text-ink-muted">{t.next}</span>
-            <b className="text-[18px]">{doc.next.title}</b>
-          </span>
-          <span aria-hidden="true">›</span>
+          <span className="text-[13px] text-[color:var(--r-muted)]">{t.next}</span>
+          <b className="text-[17px]">{doc.next.title} ›</b>
         </Link>
       )}
-      <nav
-        aria-label="เรื่องก่อนและถัดไป"
-        className="flex w-full max-w-[520px] flex-wrap justify-between gap-3 font-sans text-[15px]"
+      <Link
+        href="/knowledge/tipitaka"
+        className="mt-[10px] flex h-12 items-center justify-center rounded-full border-[1.5px] border-[color:var(--r-strong)] px-5 text-center text-[14px] font-bold text-[color:var(--r-ink)] no-underline hover:text-[color:var(--r-ink)] md:max-w-[520px]"
       >
-        {doc.prev ? (
-          <Link
-            href={`/knowledge/tipitaka/${doc.prev.path}${edQuery(doc)}`}
-            className="min-h-touch py-2"
-          >
-            ‹ {t.prev}: {doc.prev.title}
-          </Link>
-        ) : (
-          <span />
-        )}
-        <Link href="/knowledge/tipitaka" className="min-h-touch py-2">
-          {t.backToc}
+        {group ? t.backToGroup(group) : t.backToc}
+      </Link>
+      {doc.prev && (
+        <Link
+          href={`/knowledge/tipitaka/${doc.prev.path}${edit}`}
+          className="mt-1 flex min-h-touch items-center py-2 text-[15px] text-[color:var(--r-act)] md:max-w-[520px]"
+        >
+          ‹ {t.prev}: {doc.prev.title}
         </Link>
-      </nav>
+      )}
     </section>
   );
 }
 
 function TocBody({
-  pitakaName,
+  roots,
   nodes,
   current,
   q,
   setQ,
+  only,
+  setOnly,
+  depth,
+  setDepth,
 }: {
-  pitakaName?: string;
+  roots: TreeNode[];
   nodes: TreeNode[];
   current?: string;
   q: string;
   setQ: (v: string) => void;
+  only: Pitaka | 'all';
+  setOnly: (v: Pitaka | 'all') => void;
+  depth: number;
+  setDepth: (n: number) => void;
 }) {
+  const chip = (on: boolean) =>
+    cn(
+      'flex h-10 flex-none items-center rounded-full px-3 text-[15px] font-bold whitespace-nowrap md:px-4',
+      on ? c.act : cn('border', c.strong, c.surface, c.ink),
+    );
   return (
-    <div className="flex flex-col gap-3">
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        aria-label={t.tocFilter}
-        placeholder={t.tocFilter}
-        className="min-h-[48px] rounded-md border border-border bg-surface px-4 text-[15px] text-ink"
-      />
-      {pitakaName && <p className="text-[14px] font-semibold">{pitakaName}</p>}
-      {nodes.length ? (
-        <TreeList nodes={nodes} current={current} />
-      ) : (
-        <p className="text-[14px] text-ink-muted">{t.tocNone}</p>
-      )}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div
+        className={cn(
+          'flex flex-none flex-col gap-[10px] border-b px-[14px] py-3 md:px-0 xl:px-[14px]',
+          c.line,
+        )}
+      >
+        <label
+          className={cn(
+            'flex h-12 items-center gap-3 rounded-full border-[1.5px] pl-[18px] pr-[6px]',
+            c.surface,
+            c.strong,
+          )}
+        >
+          <IconSearch size={22} />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label={t.tocFilter}
+            placeholder={t.tocFilter}
+            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[color:var(--r-muted)]"
+          />
+        </label>
+        {roots.length > 1 && (
+          <div
+            role="group"
+            aria-label={x.pitakaChips}
+            className="-mx-[14px] flex gap-2 overflow-x-auto px-[14px] md:mx-0 md:px-0 xl:-mx-[14px] xl:px-[14px]"
+          >
+            <button
+              type="button"
+              aria-pressed={only === 'all'}
+              onClick={() => setOnly('all')}
+              className={chip(only === 'all')}
+            >
+              {x.all}
+            </button>
+            {roots.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                aria-pressed={only === r.id}
+                onClick={() => setOnly(r.id as Pitaka)}
+                className={chip(only === r.id)}
+              >
+                {x.short[r.id as Pitaka] ?? r.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div role="group" aria-label={x.depth} className="flex flex-wrap items-center gap-2">
+          <span className="text-[14px] text-[color:var(--r-muted)]">{x.depth}</span>
+          <div className={cn('inline-flex gap-[2px] rounded-[10px] p-[3px]', c.subtle)}>
+            {x.levels.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={depth === i + 1}
+                onClick={() => setDepth(i + 1)}
+                className={cn(
+                  'min-h-11 rounded-[8px] px-3 text-[14px] font-bold xl:min-h-10',
+                  depth === i + 1
+                    ? 'bg-[var(--r-surface)] text-[color:var(--r-ink)] shadow-[0_1px_3px_rgba(17,15,13,.12)]'
+                    : 'text-[color:var(--r-muted)]',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-6 pt-[6px]">
+        {nodes.length ? (
+          <TreeList key={depth} nodes={nodes} current={current} depth={depth} query={q.trim()} />
+        ) : (
+          <p className="px-3 py-2 text-[14px] text-[color:var(--r-muted)]">{t.tocNone}</p>
+        )}
+      </div>
     </div>
   );
 }
 
 function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) => void }) {
-  const seg = (on: boolean) =>
+  const tile = (on: boolean) =>
     cn(
-      'min-h-11 flex-1 rounded-full border px-3 text-[14px] font-semibold',
-      on ? 'border-kasaya-deep bg-kasaya-deep text-surface' : 'border-border bg-surface text-ink',
+      'flex h-14 items-center justify-center gap-2 rounded-[10px] px-1 text-[15px] font-bold',
+      on ? c.on : c.off,
     );
+  const legend = 'mb-2 mt-[6px] text-[15px] font-bold';
+  const dot: Record<Prefs['theme'], string> = {
+    light: 'border border-[color:var(--r-strong)] bg-surface',
+    paper: 'border border-[color:var(--r-strong)] bg-sand',
+    dark: 'bg-ink',
+  };
   return (
     <div className="flex flex-col gap-5">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-semibold">{t.sizeLabel}</legend>
-        <div className="flex items-center gap-1">
-          <span aria-hidden="true" className="text-[13px]">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className={legend}>{t.sizeLabel}</legend>
+        <div className="flex items-center gap-[10px]">
+          <span aria-hidden="true" className="text-[14px]">
             ก
           </span>
-          {SIZES.map((s, i) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={prefs.size === i}
-              aria-label={`${t.sizeLabel} ${thaiNum(s)}`}
-              onClick={() => change({ size: i })}
-              className={cn(
-                'flex h-11 flex-1 items-center justify-center rounded-md border text-[13px] font-semibold',
-                prefs.size === i
-                  ? 'border-kasaya-deep bg-sand text-kasaya-deep'
-                  : 'border-line bg-surface text-ink',
-              )}
-            >
-              {thaiNum(s)}
-            </button>
-          ))}
-          <span aria-hidden="true" className="text-[20px]">
+          <div className="grid min-w-0 flex-1 grid-cols-7 gap-2 md:gap-[10px]">
+            {SIZES.map((s, i) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={prefs.size === i}
+                aria-label={`${t.sizeLabel} ${thaiNum(s)}`}
+                onClick={() => change({ size: i })}
+                className={tile(prefs.size === i)}
+              >
+                {thaiNum(s)}
+              </button>
+            ))}
+          </div>
+          <span aria-hidden="true" className="text-[21px]">
             ก
           </span>
         </div>
       </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-semibold">{t.leading}</legend>
-        <div className="flex gap-2">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className={legend}>{t.leading}</legend>
+        <div className="grid grid-cols-3 gap-[10px]">
           {(['tight', 'normal', 'loose'] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={prefs.leading === k}
               onClick={() => change({ leading: k })}
-              className={seg(prefs.leading === k)}
+              className={tile(prefs.leading === k)}
             >
               {t.leadings[k]}
             </button>
           ))}
         </div>
       </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-semibold">{t.measure}</legend>
-        <div className="flex gap-2">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className={legend}>{t.measure}</legend>
+        <div className="grid grid-cols-2 gap-[10px]">
           <button
             type="button"
             aria-pressed={!prefs.wide}
             onClick={() => change({ wide: false })}
-            className={seg(!prefs.wide)}
+            className={tile(!prefs.wide)}
           >
             {t.measureFit}
           </button>
@@ -796,38 +1273,46 @@ function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>)
             type="button"
             aria-pressed={prefs.wide}
             onClick={() => change({ wide: true })}
-            className={seg(prefs.wide)}
+            className={tile(prefs.wide)}
           >
             {t.measureFull}
           </button>
         </div>
       </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-semibold">{t.background}</legend>
-        <div className="flex gap-2">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className={legend}>{t.background}</legend>
+        <div className="grid grid-cols-3 gap-[10px]">
           {(['light', 'paper', 'dark'] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={prefs.theme === k}
               onClick={() => change({ theme: k })}
-              className={seg(prefs.theme === k)}
+              className={tile(prefs.theme === k)}
             >
+              <span aria-hidden="true" className={cn('h-[18px] w-[18px] rounded-full', dot[k])} />
               {t.themes[k]}
             </button>
           ))}
         </div>
       </fieldset>
-      <label className="flex min-h-11 items-center justify-between gap-3 text-[15px] font-semibold">
-        {t.showNums}
-        <input
-          type="checkbox"
-          checked={prefs.nums}
-          onChange={(e) => change({ nums: e.target.checked })}
-          className="h-6 w-6 accent-kasaya-deep"
-        />
-      </label>
-      <p className="text-[13px] text-ink-muted">{t.remember}</p>
+      <div className="mt-[10px] flex min-h-11 items-center justify-between gap-3 text-[15px] font-bold">
+        <span id="nums-l">{t.showNums}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={prefs.nums}
+          aria-labelledby="nums-l"
+          onClick={() => change({ nums: !prefs.nums })}
+          className={cn(
+            'inline-flex h-8 w-14 flex-none items-center rounded-full p-[3px]',
+            prefs.nums ? 'justify-end bg-[var(--r-act)]' : 'justify-start bg-[var(--r-strong)]',
+          )}
+        >
+          <span className="h-[26px] w-[26px] rounded-full bg-surface" />
+        </button>
+      </div>
+      <p className="m-0 text-[15px] leading-[1.9] text-[color:var(--r-muted)]">{t.remember}</p>
     </div>
   );
 }

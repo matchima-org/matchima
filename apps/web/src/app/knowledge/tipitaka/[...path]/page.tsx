@@ -8,7 +8,7 @@ import { Shell } from '@/components/site/shell';
 import { LoadingState } from '@/components/site/states';
 import { knowledge } from '@/i18n/th-knowledge';
 import { site } from '@/i18n/th-site';
-import { corpus, type Doc, type Pitaka } from '@/lib/corpus';
+import { corpus, type Doc, type Paragraph, type Pitaka, type TreeNode } from '@/lib/corpus';
 import { isPreview } from '@/lib/site-mode';
 
 export const dynamic = 'force-dynamic';
@@ -35,12 +35,28 @@ export default async function Reader({
   searchParams,
 }: {
   params: Promise<{ path: string[] }>;
-  searchParams: Promise<{ ed?: string }>;
+  searchParams: Promise<{ ed?: string; view?: string }>;
 }) {
-  const { ed } = await searchParams;
+  const { ed, view } = await searchParams;
   const { path } = await params;
   const here = `/knowledge/tipitaka/${path.join('/')}`;
-  const r = await load(path, ed);
+  let r = await load(path, ed);
+  // บาลี/ไทย: the Thai edition is the base text and the corpus's Pali edition goes above each paragraph.
+  // Only offered when the corpus lists both; otherwise the view falls back to one text.
+  let pali: Paragraph[] | undefined;
+  if (r.ok && view === 'both') {
+    const eds = r.value.editions ?? [];
+    const thai = eds.find((e) => e.language === 'ภาษาไทย');
+    const paliEd = eds.find((e) => e.language.startsWith('ภาษาบาลี'));
+    if (thai && paliEd) {
+      if (r.value.source.edition.id !== thai.id) {
+        const again = await load(path, thai.id);
+        if (again.ok) r = again;
+      }
+      const p = await load(path, paliEd.id);
+      if (p.ok && r.ok) pali = p.value.paragraphs;
+    }
+  }
   if (!r.ok && r.reason === 'not_found') notFound();
   if (!r.ok)
     return (
@@ -59,27 +75,46 @@ export default async function Reader({
           </div>
         }
       >
-        <Room doc={r.value} path={path} />
+        <Room doc={r.value} path={path} pali={pali} />
       </Suspense>
     </Shell>
   );
 }
 
-async function Room({ doc, path }: { doc: Doc; path: string[] }) {
+const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
+
+async function Room({ doc, path, pali }: { doc: Doc; path: string[]; pali?: Paragraph[] }) {
   const pitaka = path[0] as Pitaka;
-  const tree = await corpus().tree(pitaka, path[1]);
   const pitakaName = knowledge.pitaka[pitaka]?.name;
+  // Contents of all three pitakas (the chips filter them); the reader's own pitaka opens at its volume.
+  const trees = await Promise.all(
+    PITAKAS.map((p) => corpus().tree(p, p === pitaka ? path[1] : undefined)),
+  );
+  const roots: TreeNode[] = PITAKAS.flatMap((p, i) => {
+    const t = trees[i];
+    return t?.ok
+      ? [{ id: p, label: knowledge.pitaka[p].name, children: t.value } satisfies TreeNode]
+      : [];
+  });
+  const crumbs = [
+    knowledge.tipitaka,
+    ...(pitakaName ? [pitakaName] : []),
+    ...doc.crumbs,
+    doc.title,
+  ];
   return (
     <ReaderApp
       doc={doc}
-      tree={tree.ok ? tree.value : undefined}
-      pitakaName={pitakaName}
+      tree={roots.length ? roots : undefined}
       current={path.join('/')}
-      crumbs={[knowledge.tipitaka, ...(pitakaName ? [pitakaName] : []), ...doc.crumbs, doc.title]}
+      crumbs={crumbs}
       backHref="/knowledge/tipitaka"
       cite={<SourcePanel doc={doc} />}
+      citeSheet={<SourcePanel doc={doc} variant="sheet" trail={crumbs.slice(1)} />}
       banner={<SampleBanner />}
       canSignIn={!isPreview()}
+      pali={pali}
+      both={!!pali}
     />
   );
 }
