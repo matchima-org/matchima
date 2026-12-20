@@ -9,7 +9,9 @@ import { cn } from '@/lib/cn';
 export function TocNav({
   label,
   items,
+  className,
 }: {
+  className?: string;
   label: string;
   items: { id: string; label: string }[];
 }) {
@@ -32,16 +34,16 @@ export function TocNav({
     return () => io.disconnect();
   }, [items]);
   return (
-    <nav aria-label={label} className="hidden lg:block">
-      <div className="sticky top-6 flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 text-ink">
-        <b className="px-2 pb-1 text-[15px]">{label}</b>
+    <nav aria-label={label} className={cn('relative z-10 hidden lg:block', className)}>
+      <div className="sticky top-6 flex flex-col gap-1 rounded-[16px] border border-line bg-surface p-4 text-ink">
+        <b className="px-2 pb-1 text-[18px]">{label}</b>
         {items.map((t) => (
           <a
             key={t.id}
             href={`#${t.id}`}
             aria-current={active === t.id ? 'location' : undefined}
             className={cn(
-              'flex min-h-touch items-center rounded-md px-2 text-[14px] text-ink no-underline hover:text-ink',
+              'flex min-h-[46px] items-center rounded-md px-2 text-[16px] text-ink no-underline hover:text-ink',
               active === t.id &&
                 'bg-surface-subtle font-semibold shadow-[inset_3px_0_0_var(--kasaya-deep)]',
             )}

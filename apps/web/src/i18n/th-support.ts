@@ -16,7 +16,7 @@ export const supportCopy = {
   receiptTerms: '[ถ้อยคำรอทนาย]',
   noCard: 'โอนจากแอปธนาคารของคุณ Matchima.org ไม่รับชำระผ่านบัตรและไม่ถือเงินแทนใคร',
   step3: '3. แนบสลิป',
-  pick: 'เลือกรูปสลิป',
+  pick: 'แตะเพื่อเลือกรูปสลิป',
   pickHint: 'JPG, PNG หรือ WEBP ไม่เกิน 5 MB',
   send: 'ส่งสลิป',
   sending: 'กำลังส่ง…',

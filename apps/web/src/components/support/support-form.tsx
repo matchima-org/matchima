@@ -5,9 +5,10 @@ import { sendSupportSlip, type SupportState } from '@/app/support/actions';
 import { supportCopy as t } from '@/i18n/th-support';
 import { baht } from '@/lib/format';
 import { FOUNDATION_ACCOUNT, SUPPORT_AMOUNTS } from '@/lib/support-account';
-import { IconCheck, IconUpload } from '../ui/icons';
+import { IconCheck } from '../ui/icons';
 
-const box = 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-5';
+const box = 'flex flex-col gap-[14px] rounded-[18px] border border-line bg-surface p-6';
+const h2 = 'font-serif text-[20px] font-bold leading-[1.4]';
 
 /** MC-Support: amount → transfer to the foundation (blank account) → slip; then MC-Support-Done. */
 export function SupportForm({ signedIn }: { signedIn: boolean }) {
@@ -21,7 +22,7 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
       <section
         role="status"
         data-testid="support-done"
-        className={`${box} mx-auto w-full max-w-[560px] items-center p-8 text-center lg:col-span-2`}
+        className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-[14px] text-center lg:col-span-2"
       >
         <span
           aria-hidden="true"
@@ -29,25 +30,34 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
         >
           <IconCheck size={36} />
         </span>
-        <h2 className="text-[28px]">{t.done.title}</h2>
-        <p>{t.done.body}</p>
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-left">
-          <dt className="text-ink-muted">{t.done.to}</dt>
-          <dd>{FOUNDATION_ACCOUNT.name}</dd>
-          <dt className="text-ink-muted">{t.done.amount}</dt>
-          <dd>{baht(s.amountSatang)} บาท</dd>
-          <dt className="text-ink-muted">{t.done.status}</dt>
-          <dd>{t.done.waiting}</dd>
+        <h2 className="text-[28px] md:text-[30px]">{t.done.title}</h2>
+        <p className="text-ink-muted">{t.done.body}</p>
+        <dl className="w-full rounded-[18px] border border-line bg-surface px-6 py-2 text-left">
+          {(
+            [
+              [t.done.to, FOUNDATION_ACCOUNT.name],
+              [t.done.amount, `${baht(s.amountSatang)} บาท`],
+              [t.done.status, t.done.waiting],
+            ] as const
+          ).map(([k, v]) => (
+            <div key={k} className="flex flex-col border-b border-line py-3 last:border-b-0">
+              <dt className="text-[16px] font-bold">{k}</dt>
+              <dd className="text-[14px] text-ink-muted">{v}</dd>
+            </div>
+          ))}
         </dl>
-        <Link href="/" className="font-semibold underline">
+        <Link
+          href="/"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface no-underline hover:text-surface"
+        >
           {t.done.home}
         </Link>
       </section>
     );
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form action={action} className="flex flex-col gap-4">
       <section className={box}>
-        <h2 className="font-sans text-[18px] font-semibold">{t.step1}</h2>
+        <h2 className={h2}>{t.step1}</h2>
         {SUPPORT_AMOUNTS.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {SUPPORT_AMOUNTS.map((a) => (
@@ -88,12 +98,12 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
         </label>
       </section>
       <section className={box}>
-        <h2 className="font-sans text-[18px] font-semibold">{t.step2}</h2>
+        <h2 className={h2}>{t.step2}</h2>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           {/* The foundation's QR goes here when it gives its account (MO-8-3); nothing is drawn as a fake code */}
           <div
             data-testid="support-qr"
-            className="flex h-[180px] w-[180px] flex-none items-center justify-center rounded-md border border-line bg-ground p-3 text-center text-[14px] text-ink-muted"
+            className="flex h-[200px] w-[200px] flex-none items-center justify-center rounded-md border border-line bg-ground p-3 text-center text-[14px] text-ink-muted"
           >
             {t.qr}
           </div>
@@ -106,15 +116,13 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
             </dd>
           </dl>
         </div>
-        <p className="rounded-md bg-sand p-3 text-[14px]">{t.noCard}</p>
+        <p className="rounded-[12px] bg-sand px-[14px] py-3 text-[14px]">{t.noCard}</p>
       </section>
       <section className={box}>
-        <h2 className="font-sans text-[18px] font-semibold">{t.step3}</h2>
+        <h2 className={h2}>{t.step3}</h2>
         {signedIn ? (
-          <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border p-4 text-center focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
-            <IconUpload />
+          <label className="flex min-h-[110px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-border p-4 text-center focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
             <span className="font-semibold">{t.pick}</span>
-            <span className="text-[13px] text-ink-muted">{t.pickHint}</span>
             <input
               type="file"
               name="file"
@@ -131,6 +139,7 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
             {t.login}
           </Link>
         )}
+        {signedIn && <p className="text-[13px] text-ink-muted">{t.pickHint}</p>}
         {signedIn && (
           <label className="flex items-start gap-3 text-[15px]">
             <input
@@ -143,20 +152,20 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
             </span>
           </label>
         )}
+        {s && !s.ok && (
+          <p role="alert" className="rounded-md border border-alert bg-surface p-3 text-alert">
+            {t.errors[s.error]}
+          </p>
+        )}
+        {signedIn && (
+          <button
+            disabled={pending}
+            className="min-h-[52px] rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface disabled:opacity-60"
+          >
+            {pending ? t.sending : t.send}
+          </button>
+        )}
       </section>
-      {s && !s.ok && (
-        <p role="alert" className="rounded-md border border-alert bg-surface p-3 text-alert">
-          {t.errors[s.error]}
-        </p>
-      )}
-      {signedIn && (
-        <button
-          disabled={pending}
-          className="min-h-[52px] rounded-full bg-kasaya-deep font-semibold text-surface disabled:opacity-60"
-        >
-          {pending ? t.sending : t.send}
-        </button>
-      )}
       {!signedIn && <p className="text-[13px] text-ink-muted">{t.tax}</p>}
     </form>
   );

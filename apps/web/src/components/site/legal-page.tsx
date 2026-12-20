@@ -19,10 +19,10 @@ export function LegalPage({
     <InfoPage
       size="md"
       heroExtra={
-        <nav aria-label={l.tabs} className="mt-2 flex flex-wrap gap-2">
+        <nav aria-label={l.tabs} className="flex flex-wrap gap-2">
           {(
             [
-              ['privacy', l.privacyTitle, '/privacy'],
+              ['privacy', site.footer.privacy, '/privacy'],
               ['terms', l.termsTitle, '/terms'],
             ] as const
           ).map(([k, label, href]) => (
@@ -32,8 +32,8 @@ export function LegalPage({
               aria-current={k === current ? 'page' : undefined}
               className={
                 k === current
-                  ? 'flex min-h-touch items-center rounded-full bg-brand-cream px-4 font-bold text-maroon-raised no-underline hover:text-maroon-raised'
-                  : 'flex min-h-touch items-center rounded-full border border-surface/40 bg-surface/10 px-4 font-semibold text-surface no-underline hover:text-surface'
+                  ? 'flex min-h-[46px] items-center rounded-full bg-kasaya-deep px-5 text-[15px] font-bold text-surface no-underline hover:text-surface'
+                  : 'flex min-h-[46px] items-center rounded-full border border-line bg-surface px-5 text-[15px] font-bold text-ink no-underline hover:text-ink md:border-surface/40 md:bg-surface/10 md:text-surface md:hover:text-surface'
               }
             >
               {label}
@@ -46,16 +46,18 @@ export function LegalPage({
       tocLabel={l.toc}
       toc={sections.map(([t], i) => ({ id: `s${i + 1}`, label: t }))}
     >
-      <p className="rounded-[12px] border border-line bg-surface-subtle p-3 text-[14px] text-ink-muted">
+      <p className="rounded-[12px] bg-surface-subtle px-[14px] py-3 text-[14px] text-ink-muted">
         {l.draft}
       </p>
       {sections.map(([t, b], i) => (
         <section key={t} id={`s${i + 1}`} className="flex flex-col gap-1">
-          <h2 className="font-sans text-[20px] font-semibold">{t}</h2>
-          <p>{b}</p>
+          <h2 className="font-serif text-[19px] font-bold leading-[1.45]">{t}</h2>
+          <p className="text-[18px]">{b}</p>
         </section>
       ))}
-      <p className="text-[14px] text-ink-muted">{l.contact}</p>
+      <p className="rounded-[12px] bg-surface-subtle px-[14px] py-3 text-[14px] text-ink-muted">
+        {l.contact}
+      </p>
       {children}
     </InfoPage>
   );

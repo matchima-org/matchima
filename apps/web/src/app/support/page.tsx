@@ -16,11 +16,12 @@ export default async function Support() {
   const me = await currentUser();
   return (
     <Shell next="/support">
-      <div className="wrap grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:gap-14 lg:py-16">
-        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-          <h1 className="text-[32px] leading-[1.35] lg:text-[36px]">{t.title}</h1>
-          <p className="text-[17px] leading-[1.7]">{t.lead}</p>
-          <p className="rounded-md bg-sand p-4 text-[15px]">
+      <div className="group wrap grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:gap-14 lg:py-16">
+        {/* After the slip is sent the board shows only the centred done card (MC-Support-Done) */}
+        <div className="flex flex-col gap-6 group-has-[[data-testid=support-done]]:hidden lg:sticky lg:top-6 lg:self-start">
+          <h1 className="text-[28px] leading-[1.35] lg:text-[32px]">{t.title}</h1>
+          <p className="text-[16px] leading-[1.7] md:text-[17px]">{t.lead}</p>
+          <p className="rounded-[12px] bg-sand px-[14px] py-3 text-[15px]">
             {t.notGiving}{' '}
             <Link href="/giving/needs" className="font-semibold underline">
               {t.givingLink}

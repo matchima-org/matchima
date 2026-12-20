@@ -23,14 +23,14 @@ export default function Methodology() {
           <h2 className="font-serif text-[22px] font-bold text-surface md:text-[24px]">
             {i.title}
           </h2>
-          <p className="text-[17px] leading-[1.8]">{i.body}</p>
+          <p className="text-[18px] leading-[1.8]">{i.body}</p>
         </section>
       ))}
       <section id="review" className="flex flex-col gap-3">
         <h2 className="font-serif text-[22px] font-bold text-surface md:text-[24px]">
           {m.reviewTitle}
         </h2>
-        <p className="text-[17px] leading-[1.8]">{m.reviewSub}</p>
+        <p className="text-[18px] leading-[1.8]">{m.reviewSub}</p>
         <div className="rounded-[12px] border-l-4 border-kasaya bg-maroon-card p-4">
           <b>{m.principleTitle}</b>
           <p className="mt-1">{m.principle}</p>
