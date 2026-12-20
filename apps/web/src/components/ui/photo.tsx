@@ -18,7 +18,7 @@ export function Photo({
   if (!src)
     return (
       <div
-        className={cn('flex items-end bg-sand-deep p-3 text-[12px] text-ink-muted', className)}
+        className={cn('flex items-end bg-sand-deep p-3 text-[12px] text-ink', className)}
         aria-hidden="true"
       >
         {label}

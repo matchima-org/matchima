@@ -52,10 +52,10 @@ export async function SiteHeader({ next = '/' }: { next?: string }) {
         {preview ? null : me ? (
           <Link
             href="/me"
-            aria-label={site.nav.me}
             className="flex h-10 items-center gap-[6px] whitespace-nowrap rounded-full border border-kasaya-warm bg-sand p-[3px] text-[15px] font-bold text-ink no-underline hover:text-ink md:h-11 md:py-0 md:pl-[14px] md:pr-[6px]"
           >
-            <span className="hidden md:inline">{site.nav.me}</span>
+            {/* The text is the link's name at every width (only drawn from md; phones show the initial). */}
+            <span className="sr-only md:not-sr-only">{site.nav.me}</span>
             <span
               aria-hidden
               className="flex h-[32px] w-[32px] flex-none items-center justify-center rounded-full bg-cream-soft text-[14px] text-kasaya-deep max-md:h-[32px] max-md:w-[32px]"
