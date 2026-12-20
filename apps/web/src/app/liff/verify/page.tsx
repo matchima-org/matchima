@@ -26,7 +26,7 @@ export default async function VerifyPage() {
     (m) => m.status === 'PENDING' || (m.status === 'APPROVED' && !m.active),
   );
   return (
-    <LiffFrame title={t.title} back="/liff/role">
+    <LiffFrame title={t.title} back="/liff/role" className="gap-[18px] pt-5">
       {active ? (
         <>
           <Notice tone="ok">

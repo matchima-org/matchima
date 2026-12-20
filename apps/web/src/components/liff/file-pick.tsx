@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
-import { IconCamera, IconUpload } from '../ui/icons';
+import { IconCameraBoard, IconUploadBoard } from './icons';
 
 const MAX = 10 * 1024 * 1024;
 type Uploaded = { id: string; name: string };
@@ -22,6 +22,7 @@ export function FilePick({
   onChange,
   required,
   row,
+  camera,
 }: {
   purpose: DocumentPurpose;
   title: string;
@@ -32,6 +33,8 @@ export function FilePick({
   required?: boolean;
   /** UI-T4-Proof: a card row with a camera badge and "เพิ่ม" on the right instead of the dashed drop box. */
   row?: boolean;
+  /** Camera icon instead of the upload arrow (UI-Mobile-MonkRequest photo). */
+  camera?: boolean;
 }) {
   const id = useId();
   const [files, setFiles] = useState<Uploaded[]>([]);
@@ -69,31 +72,37 @@ export function FilePick({
           'flex cursor-pointer items-center bg-surface text-[15px] focus-within:outline focus-within:outline-[3px] focus-within:outline-ink',
           row
             ? 'gap-3 rounded-[14px] border p-[14px]'
-            : 'min-h-[96px] flex-col justify-center gap-1 rounded-md border-2 border-dashed px-[14px] py-3 text-center',
+            : camera
+              ? 'min-h-[76px] justify-center gap-2 rounded-[14px] border-2 border-dashed px-[10px] text-center'
+              : 'min-h-[96px] flex-col justify-center gap-[2px] rounded-[14px] border-2 border-dashed p-[10px] text-center',
           files.length ? 'border-bodhi' : row ? 'border-line' : 'border-border',
         )}
       >
-        {row ? (
-          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-sand text-kasaya-deep">
-            <IconCamera />
+        {row && (
+          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-subtle text-kasaya-deep">
+            <IconCameraBoard size={22} />
           </span>
-        ) : (
-          <IconUpload className="shrink-0 text-ink-muted" />
         )}
+        {camera && <IconCameraBoard size={22} className="shrink-0 text-kasaya-deep" />}
         <span className={cn('flex min-w-0 max-w-full flex-col', row ? 'flex-1' : 'items-center')}>
-          <b>
+          <b className={cn(!row && !camera && 'flex items-center gap-2', camera && 'font-normal')}>
+            {!row && !camera && <IconUploadBoard size={20} className="shrink-0 text-kasaya-deep" />}
             {title}
-            {required && <span className="text-alert"> *</span>}
           </b>
-          <span
-            className={cn('text-[13px] text-ink-muted', (!row || files.length > 0) && 'truncate')}
-          >
-            {busy
-              ? 'กำลังอัปโหลด…'
-              : files.length
-                ? `✓ ${files.map((f) => f.name).join(', ')}`
-                : (hint ?? th.liff.verify.pick)}
-          </span>
+          {(busy || files.length > 0 || hint) && (
+            <span
+              className={cn(
+                'text-[13px] font-normal text-ink-muted',
+                (!row || files.length > 0) && 'truncate',
+              )}
+            >
+              {busy
+                ? 'กำลังอัปโหลด…'
+                : files.length
+                  ? `✓ ${files.map((f) => f.name).join(', ')}`
+                  : hint}
+            </span>
+          )}
         </span>
         {row && (
           <span aria-hidden="true" className="flex-none font-semibold text-kasaya-deep">
@@ -103,6 +112,7 @@ export function FilePick({
         <input
           id={id}
           type="file"
+          aria-required={required || undefined}
           accept={accept}
           multiple={multiple}
           className="sr-only"

@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
-import { Checkbox, Field, Input } from '../ui/field';
+import { LCheck, LField, LInput } from './fields';
 import { FilePick } from './file-pick';
 import { Notice, primaryCls, secondaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
@@ -22,7 +22,7 @@ export function VerifyForm({
 }: {
   pending: { templeId: string; templeName: string; position: Pos } | null;
 }) {
-  const [position, setPosition] = useState<Pos | null>(pending?.position ?? null);
+  const [position, setPosition] = useState<Pos | null>(pending?.position ?? 'MONK');
   const [code, setCode] = useState('');
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<TempleHit[] | null>(null);
@@ -51,13 +51,25 @@ export function VerifyForm({
     (steward ? appointment.length : ordination.length) &&
     (position !== 'MONK' || chaya.trim());
 
-  async function search() {
-    setHits(
-      await bff<TempleHit[]>(`/onboarding/temples?q=${encodeURIComponent(q.trim())}`).catch(
-        () => [],
-      ),
-    );
-  }
+  // Temple search runs as the member types (UI-M0-Verify has a single search box, no button).
+  useEffect(() => {
+    const term = q.trim();
+    if (!term) {
+      setHits(null);
+      return;
+    }
+    let live = true;
+    const timer = setTimeout(async () => {
+      const found = await bff<TempleHit[]>(
+        `/onboarding/temples?q=${encodeURIComponent(term)}`,
+      ).catch(() => []);
+      if (live) setHits(found);
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [q]);
 
   async function submit() {
     if (!ready || !position) return;
@@ -98,7 +110,10 @@ export function VerifyForm({
   if (done) return <Notice tone="ok">{t.sent}</Notice>;
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), submit())}>
+    <form
+      className="flex flex-1 flex-col gap-[18px]"
+      onSubmit={(e) => (e.preventDefault(), submit())}
+    >
       <ol aria-label="ขั้นตอน" className="grid grid-cols-3 gap-2 text-[13px]">
         {t.steps.map((s, i) => (
           <li
@@ -113,15 +128,116 @@ export function VerifyForm({
           </li>
         ))}
       </ol>
+      {position !== 'STEWARD' && position !== 'ABBOT' && (
+        <LField label={t.chaya} className="text-[16px]">
+          <LInput
+            value={chaya}
+            onChange={(e) => setChaya(e.target.value)}
+            maxLength={120}
+            required={position === 'MONK'}
+            className="text-[17px]"
+          />
+        </LField>
+      )}
+      {position !== 'ABBOT' && (
+        <>
+          <div
+            className={cn(
+              'grid gap-[10px]',
+              steward ? 'grid-cols-1' : 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+            )}
+          >
+            <LField label={steward ? t.stewardName : t.formerName}>
+              <LInput
+                value={formerName}
+                onChange={(e) => setFormerName(e.target.value)}
+                maxLength={160}
+                required
+              />
+            </LField>
+            {!steward && (
+              <LField label={t.pansa}>
+                <LInput
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={90}
+                  value={pansa}
+                  onChange={(e) => setPansa(e.target.value)}
+                />
+              </LField>
+            )}
+          </div>
+          {pending ? (
+            <LField label={t.temple}>
+              <LInput value={pending.templeName} readOnly />
+            </LField>
+          ) : (
+            <>
+              <div className="flex flex-col gap-2">
+                <LField label={t.temple}>
+                  <LInput
+                    value={temple ? temple.name : q}
+                    placeholder={t.templeSearch}
+                    onChange={(e) => {
+                      setTemple(null);
+                      setQ(e.target.value);
+                    }}
+                    onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                  />
+                </LField>
+                {hits && (
+                  <ul className="flex flex-col gap-1" aria-label={t.temple}>
+                    {hits.map((h) => (
+                      <li key={h.id}>
+                        <label className="flex min-h-touch items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[15px]">
+                          <input
+                            type="radio"
+                            name="temple"
+                            checked={temple?.id === h.id}
+                            onChange={() => setTemple({ id: h.id, name: h.name })}
+                            className="h-5 w-5 accent-kasaya-deep"
+                          />
+                          {h.name} · {h.district} {h.province}
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <LField label={t.inviteCode} hint={t.inviteHint}>
+                <LInput
+                  inputMode="numeric"
+                  pattern="\d{6}"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                />
+              </LField>
+            </>
+          )}
+        </>
+      )}
       <Seg
         label={t.position}
-        options={(['MONK', 'ABBOT', 'NOVICE', 'STEWARD'] as const).map(
-          (p) => [p, t.positions[p]] as const,
-        )}
-        value={position}
+        options={(['MONK', 'ABBOT', 'NOVICE'] as const).map((p) => [p, t.positions[p]] as const)}
+        value={position === 'STEWARD' ? null : position}
         onChange={setPosition}
-        cols={2}
+        minH={52}
+        legendClass="text-[15px]"
       />
+      {/* UI-M0-Verify has no steward button: a steward (not a monk) still needs a way in, so it is a text option. */}
+      <button
+        type="button"
+        aria-pressed={steward}
+        onClick={() => setPosition(steward ? 'MONK' : 'STEWARD')}
+        className={cn(
+          'min-h-touch self-start rounded-[10px] px-1 text-[14px] underline underline-offset-4',
+          steward ? 'font-semibold text-kasaya-deep' : 'text-ink-muted',
+        )}
+      >
+        {t.stewardOption}
+      </button>
       {position === 'ABBOT' ? (
         <div className="flex flex-col gap-3">
           <Notice>{t.abbotGo}</Notice>
@@ -131,121 +247,47 @@ export function VerifyForm({
         </div>
       ) : (
         <>
-          {position !== 'STEWARD' && position && (
-            <Field label={t.chaya}>
-              <Input
-                value={chaya}
-                onChange={(e) => setChaya(e.target.value)}
-                maxLength={120}
-                required={position === 'MONK'}
+          <div className="flex flex-col gap-2">
+            <b className="text-[15px]">
+              {t.docsTitle} <span className="font-normal text-ink-muted">{t.docsNote}</span>
+            </b>
+            {!steward && (
+              <FilePick
+                purpose="ORDINATION_CERT"
+                title={t.ordination}
+                onChange={setOrdination}
+                required
               />
-            </Field>
-          )}
-          <Field label={steward ? t.stewardName : t.formerName}>
-            <Input
-              value={formerName}
-              onChange={(e) => setFormerName(e.target.value)}
-              maxLength={160}
-              required
-            />
-          </Field>
-          {position && !steward && (
-            <Field label={t.pansa}>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={90}
-                value={pansa}
-                onChange={(e) => setPansa(e.target.value)}
+            )}
+            {steward && (
+              <FilePick
+                purpose="APPOINTMENT_LETTER"
+                title={t.appointment}
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                onChange={setAppointment}
+                required
               />
-            </Field>
-          )}
-          {pending ? (
-            <Field label={t.temple}>
-              <Input value={pending.templeName} readOnly />
-            </Field>
-          ) : (
-            <>
-              <Field label={t.inviteCode} hint={t.inviteHint}>
-                <Input
-                  inputMode="numeric"
-                  pattern="\d{6}"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                />
-              </Field>
-              {!/^\d{6}$/.test(code) && (
-                <div className="flex flex-col gap-2">
-                  <Field label={t.temple}>
-                    <div className="flex gap-2">
-                      <Input
-                        value={q}
-                        placeholder={t.templeSearch}
-                        onChange={(e) => setQ(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search())}
-                      />
-                      <button type="button" onClick={search} className={secondaryCls}>
-                        {t.templeSearchBtn}
-                      </button>
-                    </div>
-                  </Field>
-                  {hits && (
-                    <ul className="flex flex-col gap-1" aria-label={t.temple}>
-                      {hits.map((h) => (
-                        <li key={h.id}>
-                          <label className="flex min-h-touch items-center gap-2 rounded-md border border-line bg-surface px-3 text-[15px]">
-                            <input
-                              type="radio"
-                              name="temple"
-                              checked={temple?.id === h.id}
-                              onChange={() => setTemple({ id: h.id, name: h.name })}
-                              className="h-5 w-5 accent-kasaya-deep"
-                            />
-                            {h.name} · {h.district} {h.province}
-                          </label>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-          <b className="text-[15px]">{t.docs}</b>
-          {position && !steward && (
+            )}
             <FilePick
-              purpose="ORDINATION_CERT"
-              title={t.ordination}
-              onChange={setOrdination}
+              purpose="SELFIE_WITH_CERT"
+              title={steward ? t.selfieSteward : t.selfie}
+              onChange={setSelfie}
               required
             />
-          )}
-          {steward && (
-            <FilePick
-              purpose="APPOINTMENT_LETTER"
-              title={t.appointment}
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={setAppointment}
-              required
-            />
-          )}
-          <FilePick
-            purpose="SELFIE_WITH_CERT"
-            title={steward ? t.selfieSteward : t.selfie}
-            onChange={setSelfie}
-            required
-          />
+          </div>
           <Notice>{t.flow}</Notice>
-          <Checkbox
+          <LCheck
             label={t.consent}
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
           />
           <StickyBar>
             {error && <Notice tone="alert">{error}</Notice>}
-            <button type="submit" disabled={!ready || busy} className={primaryCls}>
+            <button
+              type="submit"
+              disabled={!ready || busy}
+              className={cn(primaryCls, 'min-h-[56px] text-[17px]')}
+            >
               {t.send}
             </button>
           </StickyBar>

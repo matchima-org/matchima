@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { LiffFrame } from '@/components/liff/frame';
 import { LiffLogin } from '@/components/liff/liff-login';
-import { MembersPanel } from '@/components/liff/members-panel';
+import { InvitePanel, PendingPanel } from '@/components/liff/members-panel';
 import { Badge } from '@/components/ui/badge';
 import { th } from '@/i18n/th';
 import { api } from '@/lib/api';
@@ -33,44 +33,45 @@ export default async function MembersPage() {
   const pos = th.liff.verify.positions;
   const r = p.receiver;
   return (
-    <LiffFrame title={t.title} back="/liff/temple">
-      <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-[14px]">
-        <div className="flex items-center gap-2">
+    <LiffFrame title={t.title} back="/liff/temple" className="gap-4">
+      <div className="flex flex-col gap-[6px] rounded-[16px] border border-line bg-surface p-[18px]">
+        <div className="flex items-center justify-between gap-2">
           <b className="text-[18px]">{p.name}</b>
           {p.status === 'VERIFIED' && <Badge tone="verified">ผ่านการตรวจ</Badge>}
         </div>
-        <span className="text-[14px] text-ink-muted">
+        <span className="text-ink-muted">
           {p.district} {p.province} · {th.liff.register.kinds[p.kind]}
         </span>
         {r && (
-          <span className="text-[14px]">
-            {t.account}: {r.accountName} · {r.bankName} ···{r.accountNumberLast4} · e-Donation:{' '}
-            {t.eDonation(r.eDonationEnrolled, r.foundationName)}
-          </span>
+          <>
+            <span>
+              {t.account}: {r.accountName} · {r.bankName} ···{r.accountNumberLast4}
+            </span>
+            <span>e-Donation: {t.eDonation(r.eDonationEnrolled, r.foundationName)}</span>
+          </>
         )}
         <span className="text-[13px] text-ink-muted">{t.twoPerson}</span>
       </div>
-      <MembersPanel
+      <PendingPanel
         templeId={p.id}
-        templeName={p.name}
         pending={members.filter((x) => x.status === 'PENDING')}
         isAbbot={m.position === 'ABBOT'}
       />
-      <section className="flex flex-col gap-2">
-        <h2 className="text-[18px]">{t.members}</h2>
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+      <section className="flex flex-col">
+        <h2 className="mb-1 font-sans text-[16px] font-bold">{t.members}</h2>
+        <ul className="flex flex-col">
           {members
             .filter((x) => x.status === 'APPROVED')
             .map((x) => (
-              <li key={x.id} className="flex items-center gap-3 px-[14px] py-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-sand font-bold text-kasaya-deep"
-                >
-                  {x.displayName.charAt(0)}
+              <li
+                key={x.id}
+                className="flex items-center justify-between gap-3 border-b border-line py-3"
+              >
+                <span className="flex min-w-0 items-center gap-[10px]">
+                  <span aria-hidden="true" className="h-9 w-9 flex-none rounded-full bg-line" />
+                  <span className="truncate">{x.displayName}</span>
                 </span>
-                <b className="min-w-0 flex-1 truncate">{x.displayName}</b>
-                <span className="text-[14px] text-ink-muted">
+                <span className="flex-none text-[14px] text-ink-muted">
                   {pos[x.position]}
                   {x.identityStatus && x.identityStatus !== 'APPROVED'
                     ? ` · ${t.identityPending}`
@@ -80,6 +81,7 @@ export default async function MembersPage() {
             ))}
         </ul>
       </section>
+      {m.position === 'ABBOT' && <InvitePanel templeId={p.id} templeName={p.name} />}
     </LiffFrame>
   );
 }

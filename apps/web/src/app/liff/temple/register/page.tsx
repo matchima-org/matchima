@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function RegisterPage() {
   const me = await liffUser();
   return (
-    <LiffFrame title={th.liff.register.title} back="/liff/verify">
+    <LiffFrame title={th.liff.register.title} back="/liff/verify" className="pt-5">
       {me ? <RegisterForm /> : <LiffLogin />}
     </LiffFrame>
   );

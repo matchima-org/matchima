@@ -69,29 +69,31 @@ export default async function EndorsePage({
     );
 
   return (
-    <LiffFrame title={t.title} back="/liff/temple/endorse">
-      <span className="text-[14px] text-ink-muted">{t.asks(n.createdBy.displayName)}</span>
-      <h2 className="text-[24px]">{n.title}</h2>
-      <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-[14px]">
-        <dl className="grid grid-cols-2 gap-3">
-          <div>
-            <dt className="text-[13px] text-ink-muted">{t.amount}</dt>
-            <dd className="font-semibold">
-              {n.type === 'SERVICE' ? 'บริการ (ไม่รับปัจจัย)' : `${baht(n.targetSatang)} บาท`}
-            </dd>
+    <LiffFrame
+      title={t.title}
+      back="/liff/temple/endorse"
+      className="gap-[18px] px-[18px] pt-6 text-[18px]"
+    >
+      <span className="text-[15px] text-ink-muted">{t.asks(n.createdBy.displayName)}</span>
+      <h2 className="text-[28px] leading-[1.4]">{n.title}</h2>
+      <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface p-[18px] text-[18px]">
+        <div className="flex justify-between gap-3">
+          <span className="text-ink-muted">{t.amount}</span>
+          <b>{n.type === 'SERVICE' ? 'บริการ (ไม่รับปัจจัย)' : `${baht(n.targetSatang)} บาท`}</b>
+        </div>
+        <div className="flex justify-between gap-3">
+          <span className="text-ink-muted">{t.deadline}</span>
+          <b>{thaiDate(n.deadline)}</b>
+        </div>
+        {profile.receiver && n.type !== 'SERVICE' && (
+          <div className="flex justify-between gap-3">
+            <span className="shrink-0 text-ink-muted">{t.account[0]}</span>
+            <b className="text-right">{t.account[1](profile.receiver.accountName)}</b>
           </div>
-          <div>
-            <dt className="text-[13px] text-ink-muted">{t.deadline}</dt>
-            <dd className="font-semibold">{thaiDate(n.deadline)}</dd>
-          </div>
-          {profile.receiver && n.type !== 'SERVICE' && (
-            <div className="col-span-2">
-              <dt className="text-[13px] text-ink-muted">{th.liff.newNeed.account}</dt>
-              <dd className="text-[14px]">{t.account(profile.receiver.accountName)}</dd>
-            </div>
-          )}
-        </dl>
-        <p className="whitespace-pre-line border-t border-line pt-3 text-[15px]">{n.reason}</p>
+        )}
+        <p className="m-0 whitespace-pre-line border-t border-line pt-3 leading-[1.75]">
+          {n.reason}
+        </p>
       </div>
       <EndorseForm needId={n.id} />
     </LiffFrame>

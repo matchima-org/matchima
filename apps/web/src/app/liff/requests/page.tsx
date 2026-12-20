@@ -2,17 +2,17 @@ import type { SanghaNeedRow } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Card, LiffFrame, primaryCls } from '@/components/liff/frame';
+import { Card, LiffFrame, secondaryCls } from '@/components/liff/frame';
 import { LiffLogin } from '@/components/liff/liff-login';
+import { StageBadge } from '@/components/liff/stage-badge';
 import { StageTimeline } from '@/components/liff/stage-timeline';
-import { Badge } from '@/components/ui/badge';
-import { Chip } from '@/components/ui/chip';
 import { ProgressBar } from '@/components/ui/progress';
 import { th } from '@/i18n/th';
 import { api } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { baht, thaiDate } from '@/lib/format';
 import { activeMembership, liffUser } from '@/lib/liff';
-import { changeNote, STAGE_LABEL, STAGE_TONE, stage } from '@/lib/liff-needs';
+import { changeNote, stage } from '@/lib/liff-needs';
 
 export const metadata: Metadata = { title: th.liff.requests.title };
 export const dynamic = 'force-dynamic';
@@ -52,24 +52,23 @@ export default async function MyRequests({
     );
   });
   return (
-    <LiffFrame
-      title={t.title}
-      back="/liff"
-      footer={
-        <Link href="/liff/request" className={primaryCls}>
-          {t.new}
-        </Link>
-      }
-    >
+    <LiffFrame title={t.title} back="/liff" className="gap-[14px] text-[17px]">
       <div className="flex flex-wrap gap-2">
         {(Object.keys(t.tabs) as Tab[]).map((k) => (
-          <Chip
+          <Link
             key={k}
             href={k === 'all' ? '/liff/requests' : `/liff/requests?tab=${k}`}
-            active={tab === k}
+            scroll={false}
+            aria-current={tab === k ? 'true' : undefined}
+            className={cn(
+              'inline-flex min-h-[40px] items-center whitespace-nowrap rounded-[20px] border px-[14px] text-[14px] no-underline',
+              tab === k
+                ? 'border-kasaya-deep bg-kasaya-deep text-surface hover:text-surface'
+                : 'border-border bg-surface text-ink hover:text-ink',
+            )}
           >
             {t.tabs[k]}
-          </Chip>
+          </Link>
         ))}
       </div>
       {list.length === 0 && (
@@ -81,25 +80,27 @@ export default async function MyRequests({
         const s = stage(n);
         const note = changeNote(n);
         return (
-          <Card key={n.id}>
+          <Card key={n.id} className="gap-2 rounded-[16px] p-4">
             <div className="flex items-center justify-between gap-2 text-[13px]">
               <span className="text-ink-muted">{thaiDate(n.createdAt)}</span>
-              <Badge tone={STAGE_TONE[s]}>{STAGE_LABEL[s]}</Badge>
+              <StageBadge stage={s} />
             </div>
-            <b className="text-[16px]">{n.title}</b>
+            <b className="text-[17px]">{n.title}</b>
             {(s === 'endorse' || s === 'review') && <StageTimeline n={n} />}
             {s === 'changes' && (
               <>
                 {note && (
-                  <p className="rounded-md bg-ground p-3 text-[14px]">&ldquo;{note}&rdquo;</p>
+                  <p className="rounded-[12px] bg-surface-subtle px-[14px] py-3 text-[14px] leading-[1.6]">
+                    &ldquo;{note}&rdquo;
+                  </p>
                 )}
-                <Link href={`/liff/request?edit=${n.id}`} className="font-semibold">
+                <Link href={`/liff/request?edit=${n.id}`} className={secondaryCls}>
                   {t.edit}
                 </Link>
               </>
             )}
             {s === 'draft' && (
-              <Link href={`/liff/request?edit=${n.id}`} className="font-semibold">
+              <Link href={`/liff/request?edit=${n.id}`} className={secondaryCls}>
                 {t.submitDraft}
               </Link>
             )}
@@ -114,6 +115,10 @@ export default async function MyRequests({
           </Card>
         );
       })}
+      {/* The board has no bottom bar (the rich menu opens this); a plain link at the end keeps the way in when the page is opened outside the LINE menu. */}
+      <Link href="/liff/request" className={secondaryCls}>
+        {t.new}
+      </Link>
     </LiffFrame>
   );
 }

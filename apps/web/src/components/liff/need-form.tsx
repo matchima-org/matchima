@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
-import { Field, Input, Select } from '../ui/field';
+import { LField, LInput, LSelect, LTextarea } from './fields';
 import { FilePick } from './file-pick';
 import { Notice, primaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
@@ -73,97 +73,92 @@ export function NeedForm({
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), send())}>
-      <Seg
-        label={t.type}
-        options={(['FINANCIAL', 'MATERIAL', 'SERVICE'] as const).map(
-          (k) => [k, t.types[k]] as const,
-        )}
-        value={type}
-        onChange={setType}
-      />
-      {service && <Notice>{t.serviceNote}</Notice>}
-      <Field label={t.category}>
-        <Select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as NeedCategory)}
-          className="min-h-control"
-        >
+    <form className="flex flex-1 flex-col gap-5" onSubmit={(e) => (e.preventDefault(), send())}>
+      <div className="flex flex-col gap-2">
+        <Seg
+          label={t.type}
+          options={(['FINANCIAL', 'MATERIAL', 'SERVICE'] as const).map(
+            (k) => [k, t.types[k]] as const,
+          )}
+          value={type}
+          onChange={setType}
+        />
+        <span className="text-[13px] text-ink-muted">{t.serviceNote}</span>
+      </div>
+      <LField label={t.category}>
+        <LSelect value={category} onChange={(e) => setCategory(e.target.value as NeedCategory)}>
           {NEED_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {NEED_CATEGORY_LABEL[c]}
             </option>
           ))}
-        </Select>
-      </Field>
-      <Field label={t.subject}>
-        <Input
+        </LSelect>
+      </LField>
+      <LField label={t.subject}>
+        <LInput
           value={title}
           placeholder={t.subjectPh}
           maxLength={140}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
-      </Field>
-      {!service && (
-        <Field label={t.amount}>
-          <Input
-            inputMode="numeric"
-            value={amount}
-            placeholder="3,200"
-            onChange={(e) => setAmount(e.target.value.replace(/[^\d,]/g, ''))}
+      </LField>
+      <div className="grid grid-cols-2 gap-[10px]">
+        {!service && (
+          <LField label={t.amount}>
+            <LInput
+              inputMode="numeric"
+              value={amount}
+              placeholder="3,200"
+              onChange={(e) => setAmount(e.target.value.replace(/[^\d,]/g, ''))}
+              required
+            />
+          </LField>
+        )}
+        <LField label={t.deadline} className={service ? 'col-span-2' : undefined}>
+          <LInput
+            type="date"
+            min={minDeadline}
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
             required
           />
-        </Field>
-      )}
-      <Field label={t.deadline}>
-        <Input
-          type="date"
-          min={minDeadline}
-          value={deadline}
-          onChange={(e) => setDeadline(e.target.value)}
-          required
-        />
-      </Field>
-      <Field label={t.reason}>
-        <textarea
+        </LField>
+      </div>
+      <LField label={t.reason}>
+        <LTextarea
           rows={3}
           value={reason}
           maxLength={1200}
           placeholder={t.reasonPh}
           onChange={(e) => setReason(e.target.value)}
-          className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
           required
         />
-      </Field>
-      {category === 'MEDICAL' && <Notice tone="alert">{t.medicalNote}</Notice>}
-      <b className="text-[15px]">{t.evidence}</b>
-      <FilePick
-        purpose="NEED_EVIDENCE"
-        title={t.invoice[0]}
-        hint={t.invoice[1]}
-        accept={DOCS}
-        multiple
-        onChange={setEvidence}
-      />
-      {category === 'MEDICAL' && (
+      </LField>
+      <Notice>{t.medicalNote}</Notice>
+      <div className="flex flex-col gap-2">
+        <b>{t.evidence}</b>
         <FilePick
-          purpose="MEDICAL_DOC"
-          title={t.medical[0]}
-          hint={t.medical[1]}
+          purpose="NEED_EVIDENCE"
+          title={t.invoice[0]}
+          hint={t.invoice[1]}
           accept={DOCS}
           multiple
-          onChange={setMedical}
+          onChange={setEvidence}
         />
-      )}
-      <FilePick
-        purpose="NEED_PHOTO"
-        title={t.photo[0]}
-        hint={t.photo[1]}
-        multiple
-        onChange={setPhotos}
-      />
-      <div className="rounded-md border border-line bg-surface p-3 text-[14px]">
+        {category === 'MEDICAL' && (
+          <FilePick
+            purpose="MEDICAL_DOC"
+            title={t.medical[0]}
+            hint={t.medical[1]}
+            accept={DOCS}
+            multiple
+            onChange={setMedical}
+          />
+        )}
+        <FilePick purpose="NEED_PHOTO" title={t.photo[0]} multiple onChange={setPhotos} />
+      </div>
+      <div className="flex flex-col gap-1 rounded-[16px] border border-line bg-surface p-4">
         <b>{t.account}</b>
         {account}
       </div>

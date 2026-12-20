@@ -2,8 +2,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
+import { cn } from '@/lib/cn';
 import { bff, BffError } from '@/lib/bff-client';
-import { Checkbox, Field } from '../ui/field';
+import { LCheck, LField, LTextarea } from './fields';
 import { Notice, primaryCls, secondaryCls, StickyBar } from './frame';
 
 const t = th.liff.endorse;
@@ -35,49 +36,57 @@ export function EndorseForm({ needId }: { needId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <Checkbox
+    <div className="flex flex-1 flex-col gap-[18px]">
+      <LCheck
+        large
         label={t.confirm}
         checked={confirm}
         onChange={(e) => setConfirm(e.target.checked)}
       />
       <span className="text-[13px] text-ink-muted">{t.statementNote}</span>
-      <StickyBar>
+      <StickyBar className="-mx-[18px]">
         {error && <Notice tone="alert">{error}</Notice>}
         <button
           type="button"
           disabled={!confirm || busy}
           onClick={() => decide('ENDORSE')}
-          className={primaryCls}
+          className={cn(primaryCls, 'min-h-[60px] text-[19px]')}
         >
           {t.endorse}
         </button>
         {mode ? (
           <div className="flex flex-col gap-2">
-            <Field label={t.note}>
-              <textarea
+            <LField label={t.note}>
+              <LTextarea
                 rows={3}
                 value={note}
                 maxLength={500}
                 onChange={(e) => setNote(e.target.value)}
-                className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
               />
-            </Field>
+            </LField>
             <button
               type="button"
               disabled={!note.trim() || busy}
               onClick={() => decide(mode)}
-              className={secondaryCls}
+              className={cn(secondaryCls, 'text-[16px]')}
             >
               {mode === 'RETURN' ? t.ret : t.decline}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setMode('RETURN')} className={secondaryCls}>
+          <div className="grid grid-cols-2 gap-[10px]">
+            <button
+              type="button"
+              onClick={() => setMode('RETURN')}
+              className={cn(secondaryCls, 'text-[16px]')}
+            >
               {t.ret}
             </button>
-            <button type="button" onClick={() => setMode('DECLINE')} className={secondaryCls}>
+            <button
+              type="button"
+              onClick={() => setMode('DECLINE')}
+              className={cn(secondaryCls, 'text-[16px]')}
+            >
               {t.decline}
             </button>
           </div>

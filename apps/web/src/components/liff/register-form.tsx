@@ -3,7 +3,7 @@ import { THAI_BANKS, type BankCode, type TempleKind } from '@matchima/shared';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
-import { Field, Input, Select } from '../ui/field';
+import { LField, LInput, LSelect } from './fields';
 import { FilePick } from './file-pick';
 import { Notice, primaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
@@ -23,7 +23,7 @@ export function RegisterForm() {
   const [accountName, setAccountName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [passbook, setPassbook] = useState<string[]>([]);
-  const [eDon, setEDon] = useState<'yes' | 'no'>('no');
+  const [eDon, setEDon] = useState<'yes' | 'no'>('yes');
   const [unitNo, setUnitNo] = useState('');
   const [appointment, setAppointment] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -70,87 +70,94 @@ export function RegisterForm() {
   }
 
   if (done) return <Notice tone="ok">{t.sent}</Notice>;
-  const section = 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-[14px]';
+  const section = 'flex flex-col gap-3';
+  const h2 = 'font-sans text-[18px]';
   return (
-    <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), send())}>
+    <form className="flex flex-1 flex-col gap-6" onSubmit={(e) => (e.preventDefault(), send())}>
       <Notice>{t.lead}</Notice>
       <section className={section}>
-        <h2 className="text-[18px]">{t.info}</h2>
+        <h2 className={h2}>{t.info}</h2>
         <Seg
           label="ประเภท"
+          hideLabel
           options={(['WAT', 'SAMNAK_SONG', 'THI_PHAK_SONG'] as const).map(
             (k) => [k, t.kinds[k]] as const,
           )}
           value={kind}
           onChange={setKind}
+          minH={52}
         />
-        <Field label={t.name}>
-          <Input value={name} maxLength={160} onChange={(e) => setName(e.target.value)} required />
-        </Field>
-        <Field label={t.province}>
-          <Input
-            value={province}
-            maxLength={80}
-            onChange={(e) => setProvince(e.target.value)}
-            required
-          />
-        </Field>
-        <Field label={t.district}>
-          <Input
-            value={district}
-            maxLength={80}
-            onChange={(e) => setDistrict(e.target.value)}
-            required
-          />
-        </Field>
-        <Field label={t.registryNo}>
-          <Input
+        <LField label={t.name}>
+          <LInput value={name} maxLength={160} onChange={(e) => setName(e.target.value)} required />
+        </LField>
+        <div className="grid grid-cols-2 gap-[10px]">
+          <LField label={t.province}>
+            <LInput
+              value={province}
+              maxLength={80}
+              onChange={(e) => setProvince(e.target.value)}
+              required
+            />
+          </LField>
+          <LField label={t.district}>
+            <LInput
+              value={district}
+              maxLength={80}
+              onChange={(e) => setDistrict(e.target.value)}
+              required
+            />
+          </LField>
+        </div>
+        <LField label={t.registryNo}>
+          <LInput
             value={registryNo}
             maxLength={40}
             onChange={(e) => setRegistryNo(e.target.value)}
           />
-        </Field>
-        <span className="text-[13px] text-ink-muted">{t.mapNote}</span>
+        </LField>
+        {/* Static panel: the real map picker is a third-party service (PO decision); the text says what happens. */}
+        <div className="flex h-[120px] items-center justify-center rounded-[12px] bg-surface-subtle px-4 text-center text-[13px] text-ink-muted">
+          {t.mapNote}
+        </div>
         <Seg
           label={t.you}
           options={(['STEWARD', 'ABBOT'] as const).map((k) => [k, t.youAre[k]] as const)}
           value={position}
           onChange={setPosition}
+          minH={52}
         />
       </section>
       <section className={section}>
-        <h2 className="text-[18px]">{t.account}</h2>
-        <Field label={t.bank}>
-          <Select
-            value={bankCode}
-            onChange={(e) => setBankCode(e.target.value as BankCode)}
-            className="min-h-control"
-          >
-            {(Object.entries(THAI_BANKS) as [BankCode, string][]).map(([c, n]) => (
-              <option key={c} value={c}>
-                {n}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t.accountName} hint={t.noPersonal}>
-          <Input
-            value={accountName}
-            placeholder={t.accountNamePh}
-            maxLength={160}
-            onChange={(e) => setAccountName(e.target.value)}
-            required
-          />
-        </Field>
-        <Field label={t.accountNumber}>
-          <Input
+        <h2 className={h2}>{t.account}</h2>
+        <div className="grid grid-cols-2 gap-[10px]">
+          <LField label={t.bank}>
+            <LSelect value={bankCode} onChange={(e) => setBankCode(e.target.value as BankCode)}>
+              {(Object.entries(THAI_BANKS) as [BankCode, string][]).map(([c, n]) => (
+                <option key={c} value={c}>
+                  {n}
+                </option>
+              ))}
+            </LSelect>
+          </LField>
+          <LField label={t.accountName}>
+            <LInput
+              value={accountName}
+              placeholder={t.accountNamePh}
+              maxLength={160}
+              onChange={(e) => setAccountName(e.target.value)}
+              required
+            />
+          </LField>
+        </div>
+        <LField label={t.accountNumber}>
+          <LInput
             inputMode="numeric"
             value={accountNumber}
             maxLength={15}
             onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ''))}
             required
           />
-        </Field>
+        </LField>
         <FilePick
           purpose="PASSBOOK"
           title={t.passbook}
@@ -158,11 +165,13 @@ export function RegisterForm() {
           onChange={setPassbook}
           required
         />
+        <span className="text-[13px] font-semibold text-alert">{t.noPersonal}</span>
       </section>
       <section className={section}>
-        <h2 className="text-[18px]">{t.eDonation}</h2>
+        <h2 className={h2}>{t.eDonation}</h2>
         <Seg
           label={t.eDonation}
+          hideLabel
           options={
             [
               ['yes', t.hasUnit],
@@ -171,17 +180,17 @@ export function RegisterForm() {
           }
           value={eDon}
           onChange={setEDon}
+          minH={52}
         />
-        {eDon === 'yes' ? (
-          <Field label={t.unitNo}>
-            <Input value={unitNo} maxLength={40} onChange={(e) => setUnitNo(e.target.value)} />
-          </Field>
-        ) : (
-          <span className="text-[13px] text-ink-muted">{t.noUnitNote}</span>
+        {eDon === 'yes' && (
+          <LField label={t.unitNo}>
+            <LInput value={unitNo} maxLength={40} onChange={(e) => setUnitNo(e.target.value)} />
+          </LField>
         )}
+        <span className="text-[13px] text-ink-muted">{t.noUnitNote}</span>
       </section>
       <section className={section}>
-        <h2 className="text-[18px]">{t.authority}</h2>
+        <h2 className={h2}>{t.authority}</h2>
         {position === 'STEWARD' && (
           <FilePick
             purpose="APPOINTMENT_LETTER"

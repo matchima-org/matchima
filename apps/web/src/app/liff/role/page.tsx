@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { LiffFrame, Notice } from '@/components/liff/frame';
+import { HeroMark } from '@/components/liff/icons';
 import { LiffLogin } from '@/components/liff/liff-login';
 import { RolePicker } from '@/components/liff/role-picker';
-import { Mark } from '@/components/ui/logo';
 import { th } from '@/i18n/th';
 import { liffUser } from '@/lib/liff';
 
@@ -13,17 +13,24 @@ export const dynamic = 'force-dynamic';
 export default async function RolePage() {
   const me = await liffUser();
   const t = th.liff;
+  const [before, bold, after] = t.roleNote;
   return (
-    <LiffFrame className="gap-6 pt-0">
-      <div className="-mx-4 flex min-h-[250px] flex-col items-center justify-center gap-3 bg-maroon-deep px-6 text-center">
-        <Mark size={92} />
-        <b className="font-serif text-[24px] text-brand-cream">{t.welcome}</b>
-        <span className="text-[14px] text-brand-cream/85">{t.tagline}</span>
+    <LiffFrame className="gap-0 p-0">
+      <div className="flex flex-col items-center gap-[10px] bg-brand-maroon px-6 pb-8 pt-10 text-center">
+        <HeroMark />
+        <b className="text-[24px] text-ground">{t.welcome}</b>
+        <span className="text-[14px] text-brand-cream">{t.tagline}</span>
       </div>
-      <h1 className="text-[24px]">{t.roleTitle}</h1>
-      {me ? <RolePicker /> : <LiffLogin />}
-      <Notice>{t.roleNote}</Notice>
-      <span className="text-center text-[13px] text-ink-muted">{t.roleChange}</span>
+      <div className="flex flex-col gap-[14px] px-4 py-6">
+        <h1 className="text-[22px]">{t.roleTitle}</h1>
+        {me ? <RolePicker /> : <LiffLogin />}
+        <Notice>
+          {before}
+          <b>{bold}</b>
+          {after}
+        </Notice>
+        <span className="text-center text-[13px] text-ink-muted">{t.roleChange}</span>
+      </div>
     </LiffFrame>
   );
 }

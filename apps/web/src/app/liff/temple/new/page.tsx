@@ -30,7 +30,7 @@ export default async function NewNeedPage() {
   const r = p.receiver;
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   return (
-    <LiffFrame title={t.title} back="/liff/temple">
+    <LiffFrame title={t.title} back="/liff/temple" className="pt-5">
       {m.position === 'ABBOT' ? (
         <Notice>เจ้าอาวาสรับรองรายการที่พระลูกวัดหรือไวยาวัจกรแจ้ง จึงไม่แจ้งรายการเอง</Notice>
       ) : blocked ? (
@@ -42,15 +42,15 @@ export default async function NewNeedPage() {
           account={
             r ? (
               <>
-                <div>
+                <span>
                   {r.accountName} · {r.bankName} ···{r.accountNumberLast4}
-                </div>
-                <div className="text-ink-muted">
+                </span>
+                <span className="text-[13px] text-ink-muted">
                   {t.accountFrom(th.liff.members.eDonation(r.eDonationEnrolled, r.foundationName))}
-                </div>
+                </span>
               </>
             ) : (
-              <div className="text-alert">ยังไม่มีบัญชีรับเงินที่ตรวจแล้ว</div>
+              <span className="text-alert">ยังไม่มีบัญชีรับเงินที่ตรวจแล้ว</span>
             )
           }
         />

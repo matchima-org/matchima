@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
-import { Field, Input } from '../ui/field';
+import { LField, LInput, LTextarea } from './fields';
 import { FilePick } from './file-pick';
 import { Notice, primaryCls, StickyBar } from './frame';
 
@@ -57,57 +57,58 @@ export function ProofForm({
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), send())}>
-      <b className="text-[15px]">{t.required}</b>
-      <FilePick
-        purpose="PROOF_RECEIPT"
-        title={t.receipt[0]}
-        hint={t.receipt[1]}
-        accept="image/jpeg,image/png,image/webp,application/pdf"
-        multiple
-        row
-        onChange={setReceipts}
-        required
-      />
-      <FilePick
-        purpose="PROOF_PHOTO"
-        title={t.photo[0]}
-        hint={material ? `${t.photoRequired} · ${t.photo[1]}` : t.photo[1]}
-        multiple
-        row
-        onChange={setPhotos}
-        required={material}
-      />
-      <Field label={t.spent}>
-        <Input
+    <form
+      className="flex flex-1 flex-col gap-[18px]"
+      onSubmit={(e) => (e.preventDefault(), send())}
+    >
+      <div className="flex flex-col gap-[10px]">
+        <b>{t.required}</b>
+        <FilePick
+          purpose="PROOF_RECEIPT"
+          title={t.receipt[0]}
+          hint={t.receipt[1]}
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          multiple
+          row
+          onChange={setReceipts}
+          required
+        />
+        <FilePick
+          purpose="PROOF_PHOTO"
+          title={t.photo[0]}
+          hint={material ? `${t.photoRequired} · ${t.photo[1]}` : t.photo[1]}
+          multiple
+          row
+          onChange={setPhotos}
+          required={material}
+        />
+      </div>
+      <LField label={t.spent}>
+        <LInput
           inputMode="numeric"
           value={spent}
           onChange={(e) => setSpent(e.target.value.replace(/[^\d,.]/g, ''))}
         />
-      </Field>
-      {spentBaht * 100 < raisedSatang && (
-        <Field label={t.surplus}>
-          <textarea
-            rows={3}
-            value={surplus}
-            maxLength={1000}
-            placeholder={t.surplusPh}
-            onChange={(e) => setSurplus(e.target.value)}
-            className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
-          />
-        </Field>
-      )}
-      <Field label={t.message}>
-        <textarea
+      </LField>
+      <LField label={t.surplus} className="text-[16px]">
+        <LTextarea
+          rows={3}
+          value={surplus}
+          maxLength={1000}
+          placeholder={t.surplusPh}
+          onChange={(e) => setSurplus(e.target.value)}
+        />
+      </LField>
+      <LField label={t.message} className="text-[16px]">
+        <LTextarea
           rows={3}
           value={message}
           maxLength={500}
           placeholder={t.messagePh}
           onChange={(e) => setMessage(e.target.value)}
-          className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
         />
-      </Field>
-      <Notice>{t.final}</Notice>
+      </LField>
+      <Notice className="border border-line bg-surface">{t.final}</Notice>
       <StickyBar>
         {error && <Notice tone="alert">{error}</Notice>}
         <button type="submit" disabled={!ready || busy} className={primaryCls}>

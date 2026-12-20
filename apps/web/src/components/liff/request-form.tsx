@@ -5,9 +5,16 @@ import { useState } from 'react';
 import { th } from '@/i18n/th';
 import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
-import { Field, Input } from '../ui/field';
-import { IconBook, IconBox, IconHeart, IconPill, IconRain, IconRobe } from '../ui/icons';
+import { LField, LInput, LTextarea } from './fields';
 import { FilePick } from './file-pick';
+import {
+  IconBookOpen,
+  IconCapsule,
+  IconGarment,
+  IconJar,
+  IconPlusSquare,
+  IconTowel,
+} from './icons';
 import { Notice, primaryCls, StickyBar } from './frame';
 import { Seg } from './seg';
 
@@ -23,8 +30,10 @@ const KINDS: [NeedCategory, NeedType][] = [
   ['OTHER', 'FINANCIAL'],
 ];
 /** Card icons for the first six kinds; the seventh ("อื่น ๆ") is the dashed button under the grid. */
-const ICONS = [IconPill, IconBox, IconRobe, IconRain, IconBook, IconHeart];
+const ICONS = [IconCapsule, IconJar, IconGarment, IconTowel, IconBookOpen, IconPlusSquare];
 const OTHER = 6;
+/** Board inputs here are 52px, 12px radius, 17px text. */
+const big = 'min-h-[52px] rounded-[12px] text-[17px]';
 const DEFAULT_DAYS = 30;
 
 function isoDay(d: Date) {
@@ -91,9 +100,18 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), send())}>
-      <Notice>{t.lead}</Notice>
-      <fieldset className="flex flex-col gap-2">
+    <form
+      className="flex flex-1 flex-col gap-[22px]"
+      onSubmit={(e) => (e.preventDefault(), send())}
+    >
+      <Notice className="rounded-[14px] px-4 py-[14px] text-[15px]">
+        {t.lead[0]}
+        <b>{t.lead[1]}</b>
+        {t.lead[2]}
+        <b>{t.lead[3]}</b>
+        {t.lead[4]}
+      </Notice>
+      <fieldset className="flex flex-col gap-[10px]">
         <legend className="mb-[10px] text-[18px] font-semibold">{t.what}</legend>
         <div className="grid grid-cols-3 gap-[10px]">
           {ICONS.map((Icon, i) => (
@@ -103,10 +121,10 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
               aria-pressed={kind === i}
               onClick={() => pick(i)}
               className={cn(
-                'flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-[6px] rounded-[14px] border-2 bg-surface px-1 text-[15px]',
+                'flex min-h-[92px] min-w-0 flex-col items-center justify-center gap-[6px] rounded-[14px] bg-surface px-1 text-[15px]',
                 kind === i
-                  ? 'border-kasaya-deep font-semibold text-kasaya-deep'
-                  : 'border-line text-ink',
+                  ? 'border-2 border-kasaya-deep font-semibold text-kasaya-deep'
+                  : 'border border-line text-ink',
               )}
             >
               <Icon size={26} />
@@ -119,7 +137,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
           aria-pressed={kind === OTHER}
           onClick={() => pick(OTHER)}
           className={cn(
-            'min-h-control rounded-[12px] border border-dashed text-[15px]',
+            'min-h-[48px] rounded-[12px] border border-dashed text-[15px]',
             kind === OTHER
               ? 'border-kasaya-deep bg-surface font-semibold text-kasaya-deep'
               : 'border-border text-ink',
@@ -128,19 +146,26 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
           {t.kinds[OTHER]}
         </button>
       </fieldset>
-      <Field label={t.subject}>
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} required />
-      </Field>
+      <LField label={t.subject} className="text-[16px]">
+        <LInput
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={140}
+          required
+          className={big}
+        />
+      </LField>
       <div className="grid grid-cols-2 items-start gap-[10px]">
-        <Field label={t.amount}>
-          <Input
+        <LField label={t.amount} className="text-[16px]">
+          <LInput
             inputMode="numeric"
             value={amount}
             placeholder={t.baht}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d,]/g, ''))}
             required
+            className={big}
           />
-        </Field>
+        </LField>
         <Seg
           label={t.urgency}
           options={
@@ -151,23 +176,29 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
           }
           value={urgent}
           onChange={setUrgent}
+          minH={52}
+          round12
         />
       </div>
-      <Field label={t.detail}>
-        <textarea
+      <LField label={t.detail} className="text-[16px]">
+        <LTextarea
           rows={3}
           value={detail}
           maxLength={1200}
           placeholder={t.detailPh}
           onChange={(e) => setDetail(e.target.value)}
-          className="rounded-md border border-border bg-surface p-3 text-[16px] font-normal"
+          className="rounded-[12px] text-[17px]"
         />
-      </Field>
-      <FilePick purpose="NEED_PHOTO" title={t.photo} multiple onChange={setPhotos} />
+      </LField>
+      <FilePick purpose="NEED_PHOTO" title={t.photo} multiple onChange={setPhotos} camera />
       <p className="text-[14px] text-ink-muted">{t.medicalNote}</p>
       <StickyBar>
         {error && <Notice tone="alert">{error}</Notice>}
-        <button type="submit" disabled={!ready || busy} className={primaryCls}>
+        <button
+          type="submit"
+          disabled={!ready || busy}
+          className={cn(primaryCls, 'min-h-[56px] rounded-[12px] text-[18px]')}
+        >
           {t.send}
         </button>
       </StickyBar>

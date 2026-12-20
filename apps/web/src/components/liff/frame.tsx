@@ -64,20 +64,23 @@ export function Card({ children, className }: { children: React.ReactNode; class
 export function Notice({
   children,
   tone = 'neutral',
+  className,
 }: {
   children: React.ReactNode;
   tone?: 'neutral' | 'alert' | 'ok';
+  className?: string;
 }) {
   return (
     <p
       role={tone === 'alert' ? 'alert' : undefined}
       className={cn(
-        'rounded-md border p-3 text-[14px]',
-        tone === 'alert'
-          ? 'border-alert bg-surface text-alert'
-          : tone === 'ok'
-            ? 'border-bodhi bg-surface text-bodhi'
-            : 'border-line bg-surface text-ink-muted',
+        'p-3 text-[14px] leading-[1.6]',
+        tone === 'neutral'
+          ? 'rounded-[12px] bg-surface-subtle px-[14px] text-ink'
+          : tone === 'alert'
+            ? 'rounded-md border border-alert bg-surface text-alert'
+            : 'rounded-md border border-bodhi bg-surface text-bodhi',
+        className,
       )}
     >
       {children}
@@ -86,17 +89,28 @@ export function Notice({
 }
 
 export const primaryCls =
-  'flex min-h-[52px] w-full items-center justify-center rounded-md bg-kasaya-deep px-4 text-[17px] font-semibold text-surface no-underline hover:text-surface disabled:bg-line disabled:text-ink-muted';
+  'flex min-h-[52px] w-full items-center justify-center rounded-[10px] bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface no-underline hover:text-surface disabled:bg-line disabled:text-ink-muted';
 export const secondaryCls =
-  'flex min-h-control items-center justify-center rounded-md border border-border bg-surface px-4 text-[15px] font-semibold text-ink no-underline hover:text-ink disabled:opacity-60';
+  'flex min-h-[52px] items-center justify-center rounded-[10px] border border-border bg-surface px-4 text-[15px] font-semibold text-ink no-underline hover:text-ink disabled:opacity-60';
 
 /**
  * Submit bar pinned to the bottom of the screen inside a form (UI-M0-Verify, UI-Mobile-MonkRequest,
  * UI-T0-Onboard, UI-T2-NewNeed, UI-T3-Endorse, UI-T4-Proof). Stays inside the <form>, so the button still submits it.
  */
-export function StickyBar({ children }: { children: React.ReactNode }) {
+export function StickyBar({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 border-t border-line bg-surface px-4 pb-5 pt-3">
+    <div
+      className={cn(
+        'sticky bottom-0 z-10 -mx-4 -mb-4 mt-auto flex flex-col gap-2 border-t border-line bg-surface px-4 pb-5 pt-3',
+        className,
+      )}
+    >
       {children}
     </div>
   );

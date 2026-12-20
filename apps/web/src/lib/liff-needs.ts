@@ -27,24 +27,30 @@ export const STAGE_LABEL: Record<SanghaStage, string> = {
   draft: 'ร่าง · ยังไม่ส่ง',
   endorse: 'รอเจ้าอาวาสรับรอง',
   review: 'กำลังตรวจ',
-  changes: 'ขอข้อมูลเพิ่ม',
+  changes: 'ทีมขอข้อมูลเพิ่ม',
   open: 'เปิดรับ',
   proof: 'รอหลักฐาน',
   closed: 'ปิดแล้ว',
   rejected: 'ไม่ผ่านการตรวจ',
 };
 
-export const STAGE_TONE: Record<SanghaStage, 'neutral' | 'open' | 'verified' | 'overdue' | 'info'> =
-  {
-    draft: 'neutral',
-    endorse: 'info',
-    review: 'info',
-    changes: 'overdue',
-    open: 'open',
-    proof: 'overdue',
-    closed: 'verified',
-    rejected: 'neutral',
-  };
+/**
+ * Badge look per stage (boards UI-M2-MyRequests, UI-T1-Home): waiting = dark outline, "changes requested" = solid
+ * kasaya, open = kasaya outline, proof due = red outline.
+ */
+export const STAGE_TONE: Record<
+  SanghaStage,
+  'neutral' | 'open' | 'verified' | 'overdue' | 'solid'
+> = {
+  draft: 'neutral',
+  endorse: 'neutral',
+  review: 'neutral',
+  changes: 'solid',
+  open: 'open',
+  proof: 'overdue',
+  closed: 'verified',
+  rejected: 'neutral',
+};
 
 /** The note the writer must act on: the Verifier's (CHANGES_REQUESTED) or the abbot's (RETURN / DECLINE). */
 export function changeNote(n: SanghaNeedRow): string | null {

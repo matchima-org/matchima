@@ -29,20 +29,25 @@ export default async function ProofPage({ params }: { params: Promise<{ id: stri
     await api<SanghaNeedRow[]>(`/sangha/temples/${m.templeId}/needs`, { auth: true })
   ).find((r) => r.id === id);
   if (!n) notFound();
+  const due = t.due(n.daysLeft);
   return (
-    <LiffFrame title={t.title(n.title)} back="/liff/temple">
-      <div className="grid grid-cols-3 divide-x divide-brand-cream/20 rounded-lg bg-maroon-deep py-3 text-center text-brand-cream">
-        <div className="px-2">
-          <div className="text-[18px] font-semibold">{baht(n.raisedSatang)}</div>
-          <div className="text-[12px] text-brand-cream/80">{t.received}</div>
+    <LiffFrame title={t.title(n.title)} back="/liff/temple" className="gap-[18px] pt-5">
+      <div className="grid grid-cols-3 gap-2 rounded-[18px] bg-brand-maroon p-[18px] text-center text-brand-cream">
+        <div>
+          <div className="text-[20px] font-semibold text-ground">{baht(n.raisedSatang)}</div>
+          <span className="text-[12px]">{t.received}</span>
         </div>
-        <div className="px-2">
-          <div className="text-[18px] font-semibold">{n.donorCount}</div>
-          <div className="text-[12px] text-brand-cream/80">{t.donors}</div>
+        <div>
+          <div className="text-[20px] font-semibold text-ground">{n.donorCount}</div>
+          <span className="text-[12px]">{t.donors}</span>
         </div>
-        <div className={`px-2 ${n.proofOverdue ? 'font-bold text-[#FFB4A8]' : ''}`}>
-          <div className="text-[18px] font-semibold">{n.daysLeft ?? '–'}</div>
-          <div className="text-[12px]">{t.due(n.daysLeft)}</div>
+        <div>
+          <div className="text-[20px] font-semibold text-ground">{due[0]}</div>
+          <span
+            className={n.proofOverdue ? 'text-[12px] font-bold text-alert-on-dark' : 'text-[12px]'}
+          >
+            {due[1]}
+          </span>
         </div>
       </div>
       {['FUNDED', 'EXPIRED', 'FULFILLED'].includes(n.status) ? (

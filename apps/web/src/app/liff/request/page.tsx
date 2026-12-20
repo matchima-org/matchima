@@ -36,7 +36,7 @@ export default async function RequestPage({
   ]);
   const edit = rows.find((r) => r.id === editId && r.createdById === me.id) ?? null;
   return (
-    <LiffFrame title={t.title} back="/liff/requests">
+    <LiffFrame title={t.title} back="/liff/requests" className="pt-5">
       {blocked && !edit ? (
         <Notice tone="alert">{t.blocked}</Notice>
       ) : (
