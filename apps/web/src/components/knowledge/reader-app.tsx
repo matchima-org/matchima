@@ -192,6 +192,14 @@ export function ReaderApp({
     return () => window.removeEventListener('keydown', esc);
   }, [tool]);
 
+  // The stacked iPad contents sit above the text: bring them into view when opened from further down the page.
+  const stacked = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (tool !== 'toc' || !stacked.current) return;
+    if (stacked.current.getBoundingClientRect().top < 0)
+      stacked.current.scrollIntoView({ block: 'start' });
+  }, [tool]);
+
   const hits = useMemo(
     () => (q.trim() ? doc.paragraphs.filter((p) => p.text.includes(q.trim())) : []),
     [q, doc.paragraphs],
@@ -526,7 +534,11 @@ export function ReaderApp({
 
           {tree && (
             <div
-              className={cn('sticky top-[76px] z-20 hidden h-0 md:block', tocShown && 'xl:hidden')}
+              className={cn(
+                'sticky top-[76px] z-20 hidden h-0 md:block',
+                tocShown && 'xl:hidden',
+                tool === 'toc' && 'md:hidden',
+              )}
             >
               <button
                 type="button"
@@ -544,11 +556,53 @@ export function ReaderApp({
             </div>
           )}
 
+          {/* iPad (768–1279px, TipiTreeReaderPad): the contents open stacked above the text, full width */}
+          {tree && tool === 'toc' && (
+            <nav
+              aria-label={t.toc}
+              ref={stacked}
+              data-testid="reader-toc-stacked"
+              className={cn(
+                'hidden max-h-[70dvh] min-h-0 flex-col border-b px-5 pb-2 md:flex xl:hidden',
+                c.canvas,
+                c.line,
+              )}
+            >
+              <div className="flex flex-none items-center justify-between gap-3 pb-1 pt-[18px]">
+                <span className="text-[18px] font-bold">{t.toc}</span>
+                <button
+                  type="button"
+                  onClick={() => setTool(null)}
+                  aria-expanded
+                  className={cn(
+                    'flex h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-bold',
+                    c.surface,
+                    c.line,
+                    c.ink,
+                  )}
+                >
+                  {t.tocHide}
+                </button>
+              </div>
+              <TocBody
+                roots={tree}
+                nodes={shownTree}
+                current={current}
+                q={tocQ}
+                setQ={setTocQ}
+                only={only}
+                setOnly={setOnly}
+                depth={depth}
+                setDepth={setDepth}
+              />
+            </nav>
+          )}
+
           <article
             id="reader-body"
             className={cn(
               'flex w-full min-w-0 flex-col px-5 pb-24 pt-[18px] md:px-[72px] md:pt-8',
-              tree && 'md:pt-[88px] xl:pt-8',
+              tree && tool !== 'toc' && 'md:pt-[88px] xl:pt-8',
               tree && !tocShown && 'xl:pl-[180px]',
               !prefs.wide && 'md:max-w-[1184px]',
             )}
@@ -647,7 +701,10 @@ export function ReaderApp({
               type="button"
               aria-label={t.close}
               onClick={() => setTool(null)}
-              className="fixed inset-0 z-40 bg-[rgba(17,15,13,.45)] md:top-[var(--hg)] xl:hidden"
+              className={cn(
+                'fixed inset-0 z-40 bg-[rgba(17,15,13,.45)] md:top-[var(--hg)] xl:hidden',
+                tool === 'toc' && 'md:hidden',
+              )}
             />
             <section
               id="reader-panel"
@@ -660,7 +717,7 @@ export function ReaderApp({
                 c.canvas,
                 c.ink,
                 c.line,
-                tool === 'toc' && 'xl:hidden',
+                tool === 'toc' && 'md:hidden',
               )}
             >
               <div

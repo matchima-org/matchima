@@ -111,3 +111,26 @@ test('reader: selecting text shows copy and dictionary, not highlight or note (n
   await bar.getByRole('button', { name: 'พจนานุกรม' }).click();
   await expect(page.getByRole('dialog', { name: 'พจนานุกรม' })).toBeVisible();
 });
+
+test('reader on iPad (TipiTreeReaderPad): สารบัญ opens stacked above the text, not as a side sheet', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/knowledge/tipitaka/sutta/s1/s1-2');
+  const stacked = page.getByTestId('reader-toc-stacked');
+  await expect(stacked).toHaveCount(0);
+  await page.getByRole('button', { name: 'สารบัญ', exact: true }).first().click();
+  await expect(stacked).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const nav = await stacked.boundingBox();
+  const body = await page.locator('#reader-body').boundingBox();
+  expect(nav!.y + nav!.height).toBeLessThanOrEqual(body!.y + 1);
+  expect(nav!.width).toBeGreaterThan(600);
+  await expect(stacked.getByRole('searchbox', { name: /กรองในต้นไม้/ })).toBeVisible();
+  await stacked.getByRole('button', { name: 'ซ่อนสารบัญ' }).click();
+  await expect(stacked).toHaveCount(0);
+  // Phones keep the bottom sheet.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'สารบัญ', exact: true }).first().click();
+  await expect(page.getByRole('dialog', { name: 'สารบัญ' })).toBeVisible();
+});
