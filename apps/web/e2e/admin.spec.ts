@@ -41,7 +41,7 @@ test('verifier approves an endorsed Need → the public page shows it', async ({
   await adminLoginUi(page, 'verifier-a@example.test');
   await page
     .getByRole('row', { name: new RegExp(title) })
-    .getByRole('link', { name: 'เปิดดู' })
+    .getByRole('link')
     .click();
   const panel = page.getByRole('region', { name: title });
   const approve = panel.getByRole('button', { name: 'อนุมัติและเผยแพร่' });
@@ -95,7 +95,7 @@ test('receiving-account change needs a second, different verifier (2P)', async (
   await page
     .getByRole('row', { name: new RegExp(digits.slice(-4)) })
     .first()
-    .getByRole('link', { name: 'เปิดดู' })
+    .getByRole('link')
     .click();
   await page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' }).click();
   await page.waitForURL('**/admin/giving/identity?tab=receivers');
@@ -104,7 +104,7 @@ test('receiving-account change needs a second, different verifier (2P)', async (
     .filter({ hasText: digits.slice(-4) })
     .filter({ hasText: '1/2' });
   await expect(row.first()).toBeVisible();
-  await row.first().getByRole('link', { name: 'เปิดดู' }).click();
+  await row.first().getByRole('link').click();
   await expect(page.getByText('ท่านอนุมัติแล้ว ต้องเป็นผู้ตรวจอีกคน')).toBeVisible();
   await expect(page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' })).toHaveCount(0);
 
@@ -120,7 +120,7 @@ test('receiving-account change needs a second, different verifier (2P)', async (
     .getByRole('row')
     .filter({ hasText: digits.slice(-4) })
     .first()
-    .getByRole('link', { name: 'เปิดดู' })
+    .getByRole('link')
     .click();
   await page.getByRole('button', { name: 'อนุมัติการเปลี่ยนบัญชี' }).click();
   await page.waitForURL('**/admin/giving/identity?tab=receivers');

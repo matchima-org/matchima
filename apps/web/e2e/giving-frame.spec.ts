@@ -39,7 +39,7 @@ test('desktop give page: summary on the left, amount on the right; mobile: one c
   await expect(back).toBeVisible();
   await expect(page.getByText(/ไม่ถือเงินและไม่หักค่าธรรมเนียม/)).toBeVisible();
   const aside = await page.locator('aside').boundingBox();
-  const amount = await page.getByRole('button', { name: 'แสดง QR สำหรับโอน' }).boundingBox();
+  const amount = await page.getByRole('heading', { name: /1\. จำนวนเงิน/ }).boundingBox();
   expect(aside!.x + aside!.width).toBeLessThan(amount!.x);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(back).toBeHidden();

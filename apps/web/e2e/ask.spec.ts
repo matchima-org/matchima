@@ -14,7 +14,8 @@ test('sample question: answer marked as sample, with volume, paragraph and editi
   const r = page.getByTestId('ask-result');
   await expect(r.getByText(/ไม่ใช่คำอธิบายหลักธรรม/).first()).toBeVisible();
   await expect(r.getByTestId('citation')).toHaveText('เล่ม ๙ · ข้อ ๑ · [ฉบับหลัก]');
-  await r.getByRole('link', { name: 'เปิดในห้องอ่าน' }).click();
+  // The source card under the answer opens the reader at the cited paragraph (board AskDeskChat).
+  await r.getByRole('link', { name: /เล่ม ๙/ }).click();
   await expect(page).toHaveURL(/\/knowledge\/tipitaka\/sutta\/s1\/s1-1#p๑|%E0%B9%91$/);
 });
 
@@ -41,7 +42,8 @@ test('attainment question: never assessed', async ({ page }) => {
 
 test('visitors get 3 questions a day, then the quota screen with sign-in', async ({ page }) => {
   await page.goto('/ai');
-  await expect(page.getByTestId('ask-quota')).toContainText('๓ / ๓ ผู้เยี่ยมชม');
+  await expect(page.getByTestId('ask-quota')).toHaveText('๓ / ๓');
+  await expect(page.getByText('ผู้เยี่ยมชม · เริ่มใหม่เที่ยงคืน')).toBeVisible();
   for (let i = 0; i < 3; i++) {
     await ask(page, `ตัวอย่าง ${i}`);
     await expect(page.getByTestId('ask-quota')).toContainText(`${'๒๑๐'[i]} / ๓`);

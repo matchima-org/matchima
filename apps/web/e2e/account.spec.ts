@@ -86,6 +86,8 @@ test('signed-out visitors are sent to /login from /me and /welcome; login page o
   await page.goto('/me');
   await expect(page).toHaveURL(/\/login\?next=%2Fme$/);
   await expect(page.getByRole('heading', { name: 'เข้าสู่ระบบ Matchima.org' })).toBeVisible();
+  // Desktop board OnlineLoginDesktop has one LINE button only; the phone board (OnlineStateBrowser) pins the guest link.
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('link', { name: 'อ่านต่อโดยไม่เข้าสู่ระบบ' })).toHaveAttribute('href', '/');
   await page.goto('/welcome');
   await expect(page).toHaveURL(/\/login\?next=%2Fwelcome/);

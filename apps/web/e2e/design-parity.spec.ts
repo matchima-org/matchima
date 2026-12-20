@@ -159,8 +159,11 @@ test('reader: edition picker and Thai/Pali switch come from the corpus and open 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/knowledge/tipitaka/sutta/s1/s1-2');
   const lang = page.getByRole('group', { name: 'ภาษาของตัวบท' });
-  await expect(lang.getByRole('button', { name: 'ไทย' })).toHaveAttribute('aria-pressed', 'true');
-  await lang.getByRole('button', { name: 'บาลี' }).click();
+  await expect(lang.getByRole('button', { name: 'ไทย', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await lang.getByRole('button', { name: 'บาลี', exact: true }).click();
   await expect(page).toHaveURL(/\?ed=pali$/);
   await expect(page.getByTestId('source-panel')).toContainText('[ฉบับบาลี]');
   await page

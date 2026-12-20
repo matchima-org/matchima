@@ -35,7 +35,9 @@ test('tree → reader: reading font, numbered paragraphs, source + edition + per
   await expect(page).toHaveURL(/s1-3$/);
   const size = () => text.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
   const before = await size();
-  await page.getByRole('button', { name: /ขนาดตัวอักษร ใหญ่/ }).click();
+  // Board ReadDeskType: the size tiles are in the type panel (the bar has no ก−/ก+).
+  await page.getByRole('button', { name: 'ตัวอักษร', exact: true }).first().click();
+  await page.getByRole('button', { name: 'ขนาดตัวอักษร ๒๖' }).click();
   expect(await size()).toBeGreaterThan(before);
 });
 
@@ -80,7 +82,7 @@ test('commentaries share one template; dictionary waits for rights; sources list
   await page.goto('/knowledge/dict');
   await expect(page.getByText('รอตรวจสิทธิ์พจนานุกรม')).toBeVisible();
   await page.goto('/knowledge/sources');
-  await expect(page.getByRole('columnheader', { name: 'สัญญาอนุญาต' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'สิทธิ์' })).toBeVisible();
   await page.getByRole('link', { name: '[ฉบับหลัก]' }).click();
   await expect(page).toHaveURL(/\/knowledge\/sources\/main$/);
   expect((await page.goto('/knowledge/sources/nope'))?.status()).toBe(404);
