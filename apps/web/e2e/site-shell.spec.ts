@@ -14,6 +14,12 @@ const OUT = path.resolve(__dirname, '../../../docs/screenshots');
  */
 const ALL = [...SITE_ROUTES, ...DONOR_ROUTES.map((r) => ({ ...r }))];
 
+/**
+ * Full-screen app pages whose boards draw no site footer (TipiTree, TipiVolMap, AskDeskHome; owner 2026-12-21,
+ * MO-10-36). They must NOT show the footer; every other page must show all 6 columns.
+ */
+const NO_FOOTER = new Set(['/knowledge/tipitaka', '/knowledge/tipitaka/volumes', '/ai']);
+
 async function open(page: Page, r: { path: string; login?: string }) {
   if (r.login) await devLogin(page, r.login, r.path);
   else await page.goto(r.path);
@@ -35,10 +41,14 @@ for (const r of ALL) {
         expect(await logo.locator('span').evaluate((e) => getComputedStyle(e).fontSize)).toBe(
           '21px',
         );
-        await expect(page.getByTestId('site-footer')).toBeVisible();
-        const cols = page.getByTestId('site-footer').locator('h2');
-        // 6 columns; mobile renders each title in the fold and the open list (one is display:none)
-        expect(await cols.count()).toBe(12);
+        if (NO_FOOTER.has(r.path)) {
+          await expect(page.getByTestId('site-footer')).toHaveCount(0);
+        } else {
+          await expect(page.getByTestId('site-footer')).toBeVisible();
+          const cols = page.getByTestId('site-footer').locator('h2');
+          // 6 columns; mobile renders each title in the fold and the open list (one is display:none)
+          expect(await cols.count()).toBe(12);
+        }
         expect(findForbidden(await page.locator('body').innerText())).toEqual([]);
         const bottomNav = page.getByTestId('bottom-nav');
         if (w.width < 768) await expect(bottomNav).toBeVisible();
