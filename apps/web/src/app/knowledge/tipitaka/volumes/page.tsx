@@ -33,6 +33,8 @@ export default async function Volumes() {
       className="flex flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {/* One h1 for every width; the phone and desktop titles below are drawn text (MO-10-11 pattern). */}
+        <h1 className="sr-only">{t.volumesMapTitle}</h1>
         {/* From 768px (TipiVolMap): crumb row on cream, then a maroon strip with title, lead and the view switch at the right. */}
         <nav
           aria-label="ตำแหน่ง"
@@ -59,9 +61,12 @@ export default async function Volumes() {
         >
           <div className="wrap flex flex-wrap items-center justify-between gap-6 py-8">
             <div className="flex min-w-0 flex-col gap-3">
-              <h1 className="font-serif text-[30px] font-bold leading-[1.35] text-surface">
+              <p
+                aria-hidden="true"
+                className="font-serif text-[30px] font-bold leading-[1.35] text-surface"
+              >
                 {t.volumesMapTitle}
-              </h1>
+              </p>
               <p className="max-w-[684px] text-[19px] leading-[1.7] text-surface/[.82]">{lead}</p>
             </div>
             <nav
@@ -86,7 +91,9 @@ export default async function Volumes() {
         {/* Phone (TipiVolMapM): no maroon band, no chart; kicker, title, lead, then the volumes by pitaka. */}
         <header className="wrap flex flex-col gap-2 pb-2 pt-5 md:hidden">
           <span className="text-[14px] font-bold text-kasaya-deep">{t.volumesKicker}</span>
-          <h1 className="text-[26px] leading-[1.35]">{t.volumesListTitle}</h1>
+          <p aria-hidden="true" className="font-serif text-[26px] font-bold leading-[1.35]">
+            {t.volumesListTitle}
+          </p>
           <p className="text-[16px] text-ink-muted">
             {main ? `${main.name} · ${t.volumesListLead}` : t.volumesListLead}
           </p>

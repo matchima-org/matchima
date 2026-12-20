@@ -33,14 +33,13 @@ export function LibrarySource({ doc }: { doc: Doc }) {
             <dd className="text-[14px] text-ink-muted">{v}</dd>
           </div>
         ))}
-        <div className="flex items-center justify-between gap-3 border-t border-line py-[10px]">
-          <div className="flex min-w-0 flex-col">
-            <dt className="text-[14px] font-bold">{t.permalink}</dt>
-            <dd className="break-all text-[14px] text-ink-muted">
-              {doc.permalink.replace(/^https:\/\//, '')}
-            </dd>
-          </div>
-          <CopyButton text={doc.permalink} variant="link" />
+        {/* dt and dd sit directly in the row (valid dl); the copy link is part of the value. */}
+        <div className="flex flex-col border-t border-line py-[10px]">
+          <dt className="text-[14px] font-bold">{t.permalink}</dt>
+          <dd className="flex items-center justify-between gap-3 text-[14px] text-ink-muted">
+            <span className="min-w-0 break-all">{doc.permalink.replace(/^https:\/\//, '')}</span>
+            <CopyButton text={doc.permalink} variant="link" />
+          </dd>
         </div>
       </dl>
     </section>

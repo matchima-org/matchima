@@ -28,6 +28,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
   const sub = [e.language, e.publisher, e.year].filter(Boolean).join(' · ');
   return (
     <Shell next={here} back={{ href: '/knowledge/sources', title: e.name }}>
+      <h1 className="sr-only">{e.name}</h1>
       {/* Phone (LibSource): light page with one card of rows. From 768px (LibSourceDesktop): everything sits in the maroon hero. */}
       <div className="wrap flex flex-col gap-4 pb-10 pt-6 md:hidden">
         <nav
@@ -40,7 +41,9 @@ export default async function Source({ params }: { params: Promise<{ id: string 
           <span aria-hidden="true">›</span>
           <span>{t.title}</span>
         </nav>
-        <h1 className="text-[26px] leading-[1.35]">{e.name}</h1>
+        <p aria-hidden="true" className="font-serif text-[26px] font-bold leading-[1.35]">
+          {e.name}
+        </p>
         {sub && <p className="text-[16px] text-ink-muted">{sub}</p>}
         <SampleBanner />
         <dl className="grid grid-cols-1 gap-3 rounded-[16px] border border-line bg-surface p-5">
@@ -70,6 +73,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
         <Hero
           crumbs={[[t.title, '/knowledge'], [t.sources.title, '/knowledge/sources'], [e.name]]}
           title={e.name}
+          titleAs="p"
           lead={sub || undefined}
         >
           <dl className="mt-2 grid max-w-[640px] grid-cols-3 gap-3">

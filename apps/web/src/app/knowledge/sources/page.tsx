@@ -23,8 +23,11 @@ export default async function Sources() {
   return (
     <Shell next="/knowledge/sources" back={{ href: '/knowledge', title: t.sources.title }}>
       {/* Phone (LibSources): light page with one card per edition. From 768px (LibSourcesDesktop): the table sits in the maroon hero. */}
+      <h1 className="sr-only">{t.sources.title}</h1>
       <div className="wrap flex flex-col gap-4 pb-10 pt-6 md:hidden">
-        <h1 className="text-[26px] leading-[1.35]">{t.sources.title}</h1>
+        <p aria-hidden="true" className="font-serif text-[26px] font-bold leading-[1.35]">
+          {t.sources.title}
+        </p>
         <p className="text-[16px] text-ink-muted">{t.sources.lead}</p>
         <p className="rounded-r-lg border-l-4 border-kasaya bg-surface-subtle px-[22px] py-[18px] text-[15px]">
           {t.sources.note}
@@ -58,6 +61,7 @@ export default async function Sources() {
         <Hero
           crumbs={[[t.title, '/knowledge'], [t.sources.title]]}
           title={t.sources.title}
+          titleAs="p"
           lead={t.sources.heroLead}
         >
           <p className="rounded-lg border-l-4 border-kasaya bg-surface/10 px-[22px] py-[18px] text-[15px]">

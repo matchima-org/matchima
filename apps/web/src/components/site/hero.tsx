@@ -23,6 +23,7 @@ export function Hero({
   aside,
   asideLabel,
   size = 'md',
+  titleAs = 'h1',
   children,
 }: {
   eyebrow?: string;
@@ -36,8 +37,11 @@ export function Hero({
   asideLabel?: string;
   /** `lg` = site and หอไตร pages (38px title), `md` = section pages (30px). */
   size?: 'md' | 'lg';
+  /** `p` when the page draws its title twice (phone block + hero) and keeps one screen-reader h1 of its own. */
+  titleAs?: 'h1' | 'p';
   children?: React.ReactNode;
 }) {
+  const Title = titleAs;
   return (
     <section
       data-testid="hero"
@@ -83,7 +87,8 @@ export function Hero({
             </nav>
           )}
           {eyebrow && <span className="text-[14px] font-bold md:text-[15px]">{eyebrow}</span>}
-          <h1
+          <Title
+            aria-hidden={titleAs === 'p' ? true : undefined}
             // Size first, leading after it: tailwind-merge drops a leading-* that comes before a text-[px] size.
             className={cn(
               'max-w-[600px] font-serif font-bold text-surface',
@@ -92,7 +97,7 @@ export function Hero({
             )}
           >
             {title}
-          </h1>
+          </Title>
           {lead && (
             <p className="max-w-[684px] text-[17px] leading-[1.7] text-surface/80 md:text-[19px]">
               {lead}
