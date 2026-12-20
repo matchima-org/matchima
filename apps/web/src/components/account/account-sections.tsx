@@ -8,7 +8,14 @@ import { thaiDate } from '@/lib/format';
 import { NotifyToggles } from './notify-toggles';
 
 const t = account.acc;
-const card = 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 md:p-5';
+const card = 'flex flex-col gap-[14px] rounded-[18px] border border-line bg-surface p-6';
+const h2 = 'font-serif text-[22px] font-bold leading-[1.4] md:text-[20px]';
+/** Board row: bold 15px label over a muted 14px value, the action as an underlined brown link on the right. */
+export const rowCls = 'flex items-center gap-3 border-b border-line py-3';
+const linkBase =
+  'inline-flex min-h-touch flex-none items-center whitespace-nowrap text-[15px] font-semibold underline disabled:opacity-60';
+const link = `${linkBase} text-kasaya-deep hover:text-kasaya-deep`;
+const linkAlert = `${linkBase} text-alert hover:text-alert`;
 const ghost =
   'inline-flex min-h-touch items-center justify-center rounded-full border border-border bg-surface px-4 text-[14px] font-semibold text-ink no-underline hover:text-ink';
 
@@ -37,10 +44,10 @@ export function ProfileCard({ a }: { a: AccountView }) {
   const { busy, error, run } = useAction();
   return (
     <section aria-labelledby="profile" className={card}>
-      <h2 id="profile" className="font-sans text-[18px] font-semibold">
+      <h2 id="profile" className={h2}>
         {t.profile}
       </h2>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+      <div className={rowCls}>
         {editing ? (
           <form
             className="flex w-full flex-wrap items-end gap-2"
@@ -70,23 +77,29 @@ export function ProfileCard({ a }: { a: AccountView }) {
           </form>
         ) : (
           <>
-            <div>
-              <span className="text-[13px] text-ink-muted">{t.name}</span>
-              <p className="font-semibold">{a.displayName}</p>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <b className="text-[15px]">{t.name}</b>
+              <span className="text-[14px] text-ink-muted">{a.displayName}</span>
             </div>
-            <button type="button" onClick={() => setEditing(true)} className={ghost}>
+            <button type="button" onClick={() => setEditing(true)} className={link}>
               {t.edit}
             </button>
           </>
         )}
       </div>
-      <div className="border-b border-line pb-3">
-        <span className="text-[13px] text-ink-muted">{t.line}</span>
-        <p>{a.lineLinked ? t.lineLinked(thaiDate(a.createdAt)) : t.lineNone}</p>
+      <div className={rowCls}>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <b className="text-[15px]">{t.line}</b>
+          <span className="text-[14px] text-ink-muted">
+            {a.lineLinked ? t.lineLinked(thaiDate(a.createdAt)) : t.lineNone}
+          </span>
+        </div>
       </div>
-      <div>
-        <span className="text-[13px] text-ink-muted">{t.lang}</span>
-        <p>{t.langTh}</p>
+      <div className={rowCls}>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <b className="text-[15px]">{t.lang}</b>
+          <span className="text-[14px] text-ink-muted">{t.langTh}</span>
+        </div>
       </div>
       {error && (
         <p role="alert" className="text-[14px] text-alert">
@@ -102,10 +115,11 @@ export function NotifyCard({ a }: { a: AccountView }) {
   const { busy, error, run } = useAction();
   return (
     <section aria-labelledby="notify" className={card}>
-      <h2 id="notify" className="font-sans text-[18px] font-semibold">
+      <h2 id="notify" className={h2}>
         {t.notifyTitle}
       </h2>
       <NotifyToggles
+        variant="account"
         value={v}
         disabled={busy}
         onChange={(n) => {
@@ -138,10 +152,10 @@ export function DataCard({ a }: { a: AccountView }) {
   const row = (k: 'EXPORT' | 'DELETE', [title, sub]: readonly [string, string], cta: string) => {
     const p = open(k);
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-        <div className="min-w-0 flex-1">
-          <b>{title}</b>
-          <p className="text-[14px] text-ink-muted">{sub}</p>
+      <div className={rowCls}>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <b className="text-[15px]">{title}</b>
+          <span className="text-[14px] text-ink-muted">{sub}</span>
           {p && (
             <p role="status" className="mt-1 text-[14px] font-semibold text-bodhi">
               {t.pending(thaiDate(p.createdAt))}
@@ -153,7 +167,7 @@ export function DataCard({ a }: { a: AccountView }) {
             type="button"
             disabled={busy}
             onClick={() => void run(() => bff('/me/requests', { json: { kind: k } }))}
-            className={`min-h-touch px-1 text-[15px] font-semibold underline disabled:opacity-60 ${k === 'DELETE' ? 'text-alert' : 'text-kasaya-deep'}`}
+            className={k === 'DELETE' ? linkAlert : link}
           >
             {cta}
           </button>
@@ -163,10 +177,10 @@ export function DataCard({ a }: { a: AccountView }) {
   };
   return (
     <section aria-labelledby="data" className={card}>
-      <h2 id="data" className="font-sans text-[18px] font-semibold">
+      <h2 id="data" className={h2}>
         {t.dataTitle}
       </h2>
-      <p className="text-[14px] text-ink-muted">{t.controller}</p>
+      <span className="text-[14px] text-ink-muted">{t.controller}</span>
       {row('EXPORT', t.copy, t.send)}
       <a
         href="/bff/me/data-export"

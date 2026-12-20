@@ -13,7 +13,6 @@ import { MeTabs } from '@/components/account/me-tabs';
 import { ProofThumbs } from '@/components/need/proof-thumbs';
 import { Shell } from '@/components/site/shell';
 import { Badge } from '@/components/ui/badge';
-import { Chip } from '@/components/ui/chip';
 import { th } from '@/i18n/th';
 import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -23,6 +22,41 @@ export const metadata: Metadata = { title: th.mine.title, robots: { index: false
 export const dynamic = 'force-dynamic';
 
 type Tab = 'all' | 'checking' | 'waiting' | 'closed';
+
+/** Desktop status pill (MC-MyGiving): tinted fill, never colour alone (the word carries the meaning). */
+const tint: Record<BadgeTone, string> = {
+  neutral: 'bg-sand text-kasaya-deep',
+  open: 'bg-sand text-kasaya-deep',
+  verified: 'bg-bodhi/10 text-bodhi',
+  overdue: 'bg-alert/10 text-alert',
+};
+
+/** Filter pill (MC-MyGiving): maroon when selected, 40px high with a 44px hit area. */
+function FilterChip({
+  href,
+  active,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? 'true' : undefined}
+      className={cn(
+        "relative inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full px-4 text-[14px] font-semibold no-underline after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-['']",
+        active
+          ? 'bg-kasaya-deep text-surface hover:text-surface md:bg-brand-maroon md:text-ground md:hover:text-ground'
+          : 'bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--line)] hover:text-ink max-md:shadow-[inset_0_0_0_1px_var(--border)]',
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
 
 /** What the donor sees: slip state until confirmed, then the Need's state (proof!). */
 function badgeFor(i: MyGivingItem): { label: string; tone: BadgeTone } {
@@ -80,33 +114,35 @@ export default async function MyGiving({
 
   return (
     <Shell next="/me/giving">
-      <div className="wrap max-md:px-4 flex flex-col gap-5 py-6 lg:py-10">
-        <h1 className="text-[26px] leading-[1.35] lg:text-[32px]">{th.mine.me}</h1>
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 md:px-6 lg:py-10">
+        <h1 className="text-[26px] font-semibold leading-[1.35] lg:text-[30px]">{th.mine.me}</h1>
         <MeTabs />
         <div className="grid grid-cols-2 gap-3 max-md:rounded-lg max-md:bg-maroon-deep max-md:p-4 max-md:text-brand-cream md:grid-cols-3 md:gap-4">
           {stats.map(([label, value], n) => (
             <div
               key={label}
               className={cn(
-                'flex flex-col gap-1 md:rounded-lg md:border md:border-line md:bg-surface md:p-5',
+                'flex flex-col gap-1 md:rounded-[18px] md:border md:border-line md:bg-surface md:p-5',
                 n === 2 &&
                   'col-span-2 max-md:border-t max-md:border-brand-cream/20 max-md:pt-3 md:col-span-1',
               )}
             >
-              <span className="text-[13px] text-brand-cream/80 md:text-ink-muted">{label}</span>
-              <span className="text-[20px] font-semibold md:text-[28px]">{value}</span>
+              <span className="text-[13px] text-brand-cream/80 md:text-[14px] md:text-ink-muted">
+                {label}
+              </span>
+              <span className="text-[20px] font-semibold md:text-[26px] md:font-bold">{value}</span>
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           {(Object.keys(th.mine.tabs) as Tab[]).map((k) => (
-            <Chip
+            <FilterChip
               key={k}
               href={k === 'all' ? '/me/giving' : `/me/giving?tab=${k}`}
               active={tab === k}
             >
               {th.mine.tabs[k]}
-            </Chip>
+            </FilterChip>
           ))}
         </div>
         {items.length === 0 ? (
@@ -118,10 +154,10 @@ export default async function MyGiving({
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto rounded-lg border border-line bg-surface md:block">
+            <div className="hidden overflow-x-auto rounded-[16px] border border-line bg-surface md:block">
               <table className="w-full border-collapse text-left text-[15px]">
                 <thead>
-                  <tr className="border-b border-line bg-surface-subtle text-[14px]">
+                  <tr className="border-b border-line bg-surface-subtle text-[13px] text-ink-muted">
                     {th.mine.cols.map((c) => (
                       <th key={c} scope="col" className="px-4 py-3 font-semibold">
                         {c}
@@ -136,9 +172,9 @@ export default async function MyGiving({
                   {items.map((i) => {
                     const b = badgeFor(i);
                     return (
-                      <tr key={i.slipId} className="border-b border-line last:border-0">
-                        <td className="whitespace-nowrap px-4 py-3">{thaiDate(i.at)}</td>
-                        <td className="px-4 py-3">
+                      <tr key={i.slipId} className="border-b border-line align-top last:border-0">
+                        <td className="whitespace-nowrap px-4 py-[14px]">{thaiDate(i.at)}</td>
+                        <td className="px-4 py-[14px]">
                           <Link
                             href={`/giving/needs/${i.needId}`}
                             className="text-ink no-underline hover:underline"
@@ -146,12 +182,21 @@ export default async function MyGiving({
                             {i.needTitle}
                           </Link>
                         </td>
-                        <td className="px-4 py-3">{i.templeName}</td>
-                        <td className="whitespace-nowrap px-4 py-3">{baht(i.amountSatang)} บาท</td>
-                        <td className="px-4 py-3">
-                          <Badge tone={b.tone}>{b.label}</Badge>
+                        <td className="px-4 py-[14px]">{i.templeName}</td>
+                        <td className="whitespace-nowrap px-4 py-[14px]">
+                          {baht(i.amountSatang)} บาท
                         </td>
-                        <td className="px-4 py-3">{note(i)}</td>
+                        <td className="px-4 py-[14px]">
+                          <span
+                            className={cn(
+                              'inline-flex items-center whitespace-nowrap rounded-full px-[10px] py-[2px] text-[13px] font-semibold',
+                              tint[b.tone],
+                            )}
+                          >
+                            {b.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-[14px]">{note(i)}</td>
                       </tr>
                     );
                   })}
@@ -200,7 +245,7 @@ export default async function MyGiving({
             </ul>
           </>
         )}
-        <span className="text-[13px] text-ink-muted">{th.mine.footnote}</span>
+        <span className="text-[14px] text-ink-muted">{th.mine.footnote}</span>
       </div>
     </Shell>
   );

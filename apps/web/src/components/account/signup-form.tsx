@@ -12,25 +12,13 @@ export function SignupForm({ href }: { href: string }) {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const all = CONSENT_KINDS.every((k) => checked[k]);
   return (
-    <div className="flex flex-col gap-4">
-      <fieldset className="flex flex-col gap-3">
-        <legend className="sr-only">{t.title}</legend>
-        {CONSENT_KINDS.map((k) => (
-          <label key={k} className="flex min-h-touch items-start gap-3 text-[15px]">
-            <input
-              type="checkbox"
-              checked={!!checked[k]}
-              onChange={(e) => setChecked((c) => ({ ...c, [k]: e.target.checked }))}
-              className="mt-1 h-5 w-5 flex-none accent-kasaya-deep"
-            />
-            <span>{t.consents[k]}</span>
-          </label>
-        ))}
-      </fieldset>
+    <div className="flex flex-col gap-[14px]">
+      {/* Board MC-Signup: the LINE button comes first. Consent is still required, so it stays disabled until all
+          three boxes are ticked. */}
       {all ? (
         <a
           href={href}
-          className="flex min-h-[52px] items-center justify-center rounded-full bg-kasaya-deep font-semibold text-surface no-underline hover:text-surface"
+          className="flex min-h-[52px] items-center justify-center rounded-full bg-line-green px-[22px] text-[16px] font-semibold text-surface no-underline hover:text-surface"
         >
           {t.line}
         </a>
@@ -39,11 +27,25 @@ export function SignupForm({ href }: { href: string }) {
           type="button"
           disabled
           aria-describedby="need-all"
-          className="flex min-h-[52px] items-center justify-center rounded-full bg-kasaya-deep/40 font-semibold text-surface"
+          className="flex min-h-[52px] items-center justify-center rounded-full bg-line-green px-[22px] text-[16px] font-semibold text-surface opacity-50"
         >
           {t.line}
         </button>
       )}
+      <fieldset className="flex flex-col gap-1">
+        <legend className="sr-only">{t.title}</legend>
+        {CONSENT_KINDS.map((k) => (
+          <label key={k} className="flex min-h-touch items-start gap-3 text-[15px]">
+            <input
+              type="checkbox"
+              checked={!!checked[k]}
+              onChange={(e) => setChecked((c) => ({ ...c, [k]: e.target.checked }))}
+              className="mt-[2px] h-[22px] w-[22px] flex-none accent-kasaya-deep"
+            />
+            <span>{t.consents[k]}</span>
+          </label>
+        ))}
+      </fieldset>
       {!all && (
         <p id="need-all" className="text-[13px] text-ink-muted">
           {t.needAll}

@@ -8,6 +8,9 @@ export const account = {
     guest: 'อ่านต่อโดยไม่เข้าสู่ระบบ',
     noAccount: 'ยังไม่มีบัญชี?',
     signup: 'สมัครสมาชิก',
+    /** Phone layout (board OnlineStateBrowser). */
+    mTitle: 'เข้าสู่ระบบด้วย LINE',
+    mBody: 'อ่านการค้นพบและหอไตรได้เลยโดยไม่ต้องเข้าสู่ระบบ เข้าสู่ระบบเมื่ออยากเก็บที่คั่นและไฮไลต์',
   },
   signup: {
     title: 'สมัครสมาชิก Matchima.org',
@@ -31,6 +34,12 @@ export const account = {
     skip: 'ข้าม',
     next: 'ถัดไป',
   },
+  /** Sub-lines under the switches on /me/account (board MC-Account); /welcome keeps the longer ones below. */
+  notifyAccount: {
+    lessons: ['บทเรียนที่เรียนค้างไว้', 'ปริยัติ'],
+    givingReports: ['รายงานผลร่วมบุญ', 'เมื่อวัดส่งหลักฐาน'],
+    news: ['ข่าวจาก Matchima.org', ''],
+  },
   notify: {
     lessons: ['บทเรียนที่เรียนค้างไว้', 'เตือนเมื่อไม่ได้เรียนต่อ [ระยะเวลา]'],
     givingReports: ['รายงานผลร่วมบุญ', 'เมื่อวัดส่งหลักฐานการใช้ปัจจัย'],
@@ -40,7 +49,9 @@ export const account = {
     title: 'ของฉัน',
     lineNote: 'เข้าสู่ระบบด้วย LINE · บัญชีนี้ใช้กับ Matchima.org',
     giving: ['บุญของฉัน', 'ร่วมบุญที่ผ่านมาและรายงานผลจากวัด'],
-    account: ['บัญชีและข้อมูล', 'จัดการบัญชีที่หน้าบัญชีของ Matchima.org'],
+    accountTitle: 'บัญชีและข้อมูล',
+    account: ['จัดการบัญชีที่หน้าบัญชีของ Matchima.org', 'ใช้บัญชีของ Matchima.org'],
+    lang: ['ภาษา · Language', 'ไทย'],
     data: ['ความยินยอมและข้อมูลของฉัน', 'ดู ดาวน์โหลด หรือขอลบข้อมูล'],
     sangha: ['สำหรับพระและวัด', 'งานของวัดผ่าน LINE'],
     logout: 'ออกจากระบบ',
@@ -71,7 +82,7 @@ export const account = {
     askRole: 'ขอใช้บทบาทนี้',
     dataTitle: 'ข้อมูลของฉัน',
     controller: 'ผู้ควบคุมข้อมูล: [ชื่อมูลนิธิ] · ติดต่อ [อีเมลติดต่อ] · [ถ้อยคำสิทธิ์เจ้าของข้อมูลรอทนาย]',
-    copy: ['ขอสำเนา', 'ข้อมูล ที่คั่น ไฮไลต์ คำถามที่ถาม AI และประวัติร่วมบุญ'],
+    copy: ['ขอสำเนาข้อมูล', 'ที่คั่น ไฮไลต์ คำถามที่ถาม AI และประวัติร่วมบุญ'],
     copyNow: 'ดาวน์โหลดทันที (JSON)',
     del: [
       'ลบบัญชี',

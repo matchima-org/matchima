@@ -2,21 +2,24 @@ import type { AccountView } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { LogoutButton } from '@/components/account/logout-button';
-import { MeTabs } from '@/components/account/me-tabs';
-import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { IconChevronRight } from '@/components/ui/icons';
 import { account } from '@/i18n/th-account';
 import { api, ApiError } from '@/lib/api';
+import { csrfToken } from '@/lib/csrf';
 
 const t = account.me;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
+const card =
+  'flex min-h-[64px] w-full items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-5 py-[14px] text-left text-ink no-underline hover:text-ink';
+
 /**
- * /me (boards OnlineMeDesktop · OnlineMeDesktopPad · OnlineMe). Board rows without a working feature yet
- * (lessons in progress, bookmarks, AI history, practice log) are hidden, not shown empty (work order §3).
+ * /me (boards OnlineMeDesktop · OnlineMeDesktopPad · OnlineMe): avatar + name band, then "บัญชีและข้อมูล" as separate
+ * cards. Board sections without a working feature yet (lessons in progress, bookmarks, AI history, practice log)
+ * are hidden, not shown empty (work order §3). The board has no tab bar here; "บุญของฉัน" stays as the first card
+ * so the giving history is still one tap away.
  */
 export default async function Me() {
   let a: AccountView;
@@ -26,6 +29,7 @@ export default async function Me() {
     if (e instanceof ApiError && e.status === 401) redirect('/login?next=%2Fme');
     throw e;
   }
+  const csrf = await csrfToken();
   const sangha = a.roles.some((r) => r !== 'DONOR' && r !== 'VERIFIER');
   const rows: [readonly [string, string], string][] = [
     [t.giving, '/me/giving'],
@@ -35,28 +39,59 @@ export default async function Me() {
   ];
   return (
     <Shell next="/me">
-      <Hero eyebrow={t.title} title={a.displayName} lead={t.lineNote} />
-      <div className="wrap flex flex-col gap-6 py-8 lg:py-12">
-        <MeTabs />
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+      <section
+        data-testid="hero"
+        className="md:bg-maroon-deep md:bg-[radial-gradient(38%_140%_at_62%_0%,rgba(255,255,255,.07),rgba(255,255,255,0))]"
+      >
+        <div className="wrap flex flex-col max-md:pt-6 md:flex-row md:items-center md:gap-4 md:py-10">
+          <span
+            aria-hidden
+            className="relative z-10 flex h-16 w-16 flex-none items-center justify-center rounded-full bg-cream-soft text-[21px] font-bold text-kasaya-deep max-md:-mb-2"
+          >
+            {Array.from(a.displayName)[0]}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-[2px] bg-maroon-deep py-7 pt-9 text-surface [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--maroon-deep)] md:bg-transparent md:py-0 md:shadow-none">
+            <span className="text-[14px] font-bold md:text-[15px]">{t.title}</span>
+            <h1 className="font-serif text-[26px] font-bold leading-[1.35] text-surface md:text-[30px]">
+              {a.displayName}
+            </h1>
+            <span className="text-[14px] text-surface/80">{t.lineNote}</span>
+          </div>
+        </div>
+      </section>
+      <div className="wrap flex flex-col gap-[18px] py-8 lg:py-12">
+        <h2 className="font-serif text-[21px] font-bold leading-[1.4] md:text-[24px]">
+          {t.accountTitle}
+        </h2>
+        <ul className="flex flex-col gap-[10px]">
           {rows.map(([[title, sub], href]) => (
             <li key={href}>
-              <Link
-                href={href}
-                className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-2 text-ink no-underline hover:text-ink"
-              >
-                <span className="flex flex-col">
-                  <b>{title}</b>
+              <Link href={href} className={card}>
+                <span className="flex min-w-0 flex-col gap-[2px]">
+                  <b className="text-[15px]">{title}</b>
                   <span className="text-[14px] text-ink-muted">{sub}</span>
                 </span>
-                <IconChevronRight size={18} />
+                <IconChevronRight size={18} className="flex-none" />
               </Link>
             </li>
           ))}
+          <li>
+            <div className={card}>
+              <span className="flex min-w-0 flex-col gap-[2px]">
+                <b className="text-[15px]">{t.lang[0]}</b>
+                <span className="text-[14px] text-ink-muted">{t.lang[1]}</span>
+              </span>
+            </div>
+          </li>
+          <li>
+            <form action="/auth/logout" method="post">
+              <input type="hidden" name="csrf" value={csrf} />
+              <button className={card}>
+                <b className="text-[15px]">{t.logout}</b>
+              </button>
+            </form>
+          </li>
         </ul>
-        <div>
-          <LogoutButton />
-        </div>
       </div>
     </Shell>
   );

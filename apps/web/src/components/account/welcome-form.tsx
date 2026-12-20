@@ -49,23 +49,25 @@ export function WelcomeForm({
   };
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-[14px]"
       onSubmit={(e) => {
         e.preventDefault();
         void finish(true);
       }}
     >
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className="flex flex-col gap-[6px] text-[14px] font-semibold">
         {t.name}
         <input
           value={displayName}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          className="min-h-control rounded-md border border-border bg-surface px-3 font-normal"
+          className="min-h-[48px] rounded-[10px] border border-border bg-surface px-[14px] text-[16px] font-normal placeholder:text-ink-muted"
         />
       </label>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-semibold">{t.notifyTitle}</legend>
+      <fieldset className="flex flex-col">
+        <legend className="mb-[14px] font-serif text-[18px] font-bold leading-[1.4]">
+          {t.notifyTitle}
+        </legend>
         <NotifyToggles value={notify} onChange={setNotify} />
       </fieldset>
       {error && (
@@ -73,19 +75,19 @@ export function WelcomeForm({
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-3">
+      <div className="mt-[6px] flex gap-[10px]">
         <button
           type="button"
           disabled={busy}
           onClick={() => void finish(false)}
-          className="min-h-touch rounded-full border border-border bg-surface px-6 font-semibold text-ink"
+          className="min-h-[48px] rounded-full border border-border bg-surface px-[22px] text-[16px] font-semibold text-ink"
         >
           {t.skip}
         </button>
         <button
           type="submit"
           disabled={busy}
-          className="min-h-touch rounded-full bg-kasaya-deep px-6 font-semibold text-surface"
+          className="min-h-[48px] flex-1 rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface"
         >
           {t.next}
         </button>
