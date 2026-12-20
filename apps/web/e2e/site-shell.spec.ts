@@ -19,6 +19,39 @@ const ALL = [...SITE_ROUTES, ...DONOR_ROUTES.map((r) => ({ ...r }))];
  * MO-10-36). They must NOT show the footer; every other page must show all 6 columns.
  */
 const NO_FOOTER = new Set(['/knowledge/tipitaka', '/knowledge/tipitaka/volumes', '/ai']);
+/**
+ * Below 768px these deep pages draw a title bar (back · title · search · ร่วมบุญ) in place of the logo, as their phone
+ * boards do (owner 2026-12-21, MO-10-39). The reading room has no site header on phones: its own tool bar is the bar.
+ */
+const PHONE_BAR = new Set([
+  '/about',
+  '/methodology',
+  '/changelog',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/knowledge/tipitaka',
+  '/knowledge/tipitaka/volumes',
+  '/knowledge/atthakatha',
+  '/knowledge/dict',
+  '/knowledge/sources',
+  '/knowledge/sources/main',
+  '/library/notes/n-1',
+  '/library/unavailable/n-1',
+  '/pariyatti/naktham',
+  '/pariyatti/naktham/tri',
+  '/patipatti/start',
+  '/patipatti/safety',
+  '/patipatti/samatha/m1',
+  '/pativedha',
+  '/ai',
+  '/giving/needs/seed-need-open-electric',
+  '/giving/needs/seed-need-closed-1',
+  '/giving/needs/seed-need-open-electric/give',
+  '/giving/temples/seed-temple-1',
+  '/me/giving',
+]);
+const PHONE_NO_HEADER = new Set(['/knowledge/tipitaka/sutta/s1/s1-2']);
 
 async function open(page: Page, r: { path: string; login?: string }) {
   if (r.login) await devLogin(page, r.login, r.path);
@@ -33,14 +66,28 @@ for (const r of ALL) {
         await page.setViewportSize({ width: w.width, height: w.height });
         await open(page, r);
         const header = page.getByTestId('site-header');
-        const box = await header.boundingBox();
-        expect(box?.height).toBe(w.width >= 768 ? 72 : 56); // work order step 1
-        const logo = page.getByTestId('site-logo');
-        const icon = await logo.locator('svg').boundingBox();
-        expect(icon?.width).toBe(30);
-        expect(await logo.locator('span').evaluate((e) => getComputedStyle(e).fontSize)).toBe(
-          '21px',
-        );
+        const phone = w.width < 768;
+        if (phone && PHONE_NO_HEADER.has(r.path)) {
+          await expect(header).toBeHidden();
+        } else {
+          const box = await header.boundingBox();
+          expect(box?.height).toBe(phone ? 56 : 72); // work order step 1
+          if (phone && PHONE_BAR.has(r.path)) {
+            await expect(page.getByTestId('site-logo')).toBeHidden();
+            const bar = page.getByTestId('site-bar');
+            await expect(bar.getByRole('link', { name: 'ย้อนกลับ' })).toBeVisible();
+            await expect(header.getByRole('link', { name: 'ร่วมบุญ' })).toBeVisible();
+            await expect(header.getByRole('link', { name: 'ค้นหา' })).toBeVisible();
+          } else {
+            await expect(page.getByTestId('site-bar')).toBeHidden();
+            const logo = page.getByTestId('site-logo');
+            const icon = await logo.locator('svg').boundingBox();
+            expect(icon?.width).toBe(30);
+            expect(await logo.locator('span').evaluate((e) => getComputedStyle(e).fontSize)).toBe(
+              '21px',
+            );
+          }
+        }
         if (NO_FOOTER.has(r.path)) {
           await expect(page.getByTestId('site-footer')).toHaveCount(0);
         } else {

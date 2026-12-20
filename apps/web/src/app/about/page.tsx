@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: a.title };
 /** /about (boards OnlineAboutDesktop · OnlineAbout). Giving transparency lives at /giving/transparency. */
 export default function About() {
   return (
-    <Shell>
+    <Shell back={{ href: '/', title: a.title }}>
       <section className="bg-maroon-deep text-surface">
         <div className="wrap grid grid-cols-1 gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-20 lg:py-[41px] lg:pb-14">
           <div className="flex flex-col gap-5">

@@ -23,7 +23,7 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
   const row =
     'flex min-h-16 flex-col justify-center gap-[2px] rounded-[14px] border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink';
   return (
-    <Shell next="/knowledge/dict">
+    <Shell next="/knowledge/dict" back={{ href: '/knowledge', title: t.dict.crumb }}>
       <Hero
         crumbs={[[t.title, '/knowledge'], [t.dict.crumb]]}
         eyebrow={t.dict.eyebrow}

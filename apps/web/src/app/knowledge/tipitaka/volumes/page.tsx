@@ -29,7 +29,7 @@ export default async function Volumes() {
       next="/knowledge/tipitaka/volumes"
       footer={false}
       fab={false}
-      back={{ href: '/knowledge/tipitaka', title: t.volumesListTitle }}
+      back={{ href: '/knowledge/tipitaka', title: t.volumesBar }}
       className="flex flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

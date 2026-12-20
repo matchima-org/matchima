@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: c.title };
  */
 export default function Contact() {
   return (
-    <Shell>
+    <Shell back={{ href: '/', title: site.contact.title }}>
       <section className="md:bg-maroon-deep md:bg-[radial-gradient(38%_140%_at_62%_0%,rgba(255,255,255,.07),rgba(255,255,255,0))]">
         <div className="wrap grid grid-cols-1 gap-6 md:py-10 lg:grid-cols-[minmax(0,760px)_360px] lg:justify-between lg:gap-x-12 lg:py-[41px]">
           <div className="flex flex-col gap-4 bg-maroon-deep py-7 text-surface [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--maroon-deep)] md:bg-transparent md:py-0 md:shadow-none">

@@ -80,7 +80,7 @@ export function InfoPage({
 
   if (plain) {
     return (
-      <Shell>
+      <Shell back={{ href: '/', title }}>
         <div className={cn('wrap grid grid-cols-1 gap-8 py-10 lg:items-start lg:py-14', cols)}>
           <div className="flex min-w-0 flex-col gap-4 md:gap-6">
             <header className="flex flex-col gap-[10px] border-b border-line pb-5 max-md:sr-only">
@@ -103,7 +103,7 @@ export function InfoPage({
       : 'py-4 text-ink md:bg-maroon-deep md:pb-12 md:pt-[48px] md:text-surface md:shadow-[0_0_0_100vmax_var(--maroon-deep)]',
   );
   return (
-    <Shell>
+    <Shell back={{ href: '/', title }}>
       <div className={cn('wrap grid grid-cols-1', cols)}>
         <div className="flex min-w-0 flex-col">
           <div className={bandInner}>

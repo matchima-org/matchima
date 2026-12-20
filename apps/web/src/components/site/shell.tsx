@@ -22,6 +22,7 @@ export async function Shell({
   fab = true,
   footer = true,
   sub,
+  phoneHeader = true,
 }: {
   children: React.ReactNode;
   back?: { href: string; title: string };
@@ -36,6 +37,8 @@ export async function Shell({
   footer?: boolean;
   /** Section sub-menu under the header (giving: GivingNav). */
   sub?: React.ReactNode;
+  /** false = no site header below 768px: the page draws its own bar (reading room, OnlineRead). */
+  phoneHeader?: boolean;
 }) {
   const me = await currentUser();
   return (
@@ -46,7 +49,9 @@ export async function Shell({
       >
         {site.skip}
       </a>
-      <SiteHeader next={next} />
+      <div className={cn('contents', !phoneHeader && 'max-md:hidden')}>
+        <SiteHeader next={next} bar={back} />
+      </div>
       {sub}
       {back && <BackBar {...back} />}
       <main

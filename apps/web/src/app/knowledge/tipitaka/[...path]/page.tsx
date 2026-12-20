@@ -67,7 +67,7 @@ export default async function Reader({
   // The path is checked above, before anything streams, so an unknown path still answers 404. Only then does the
   // reading room stream in behind the OnlineStateLoading skeleton while the contents tree is fetched.
   return (
-    <Shell next={here} fab={false}>
+    <Shell next={here} fab={false} phoneHeader={false}>
       <Suspense
         fallback={
           <div className="wrap">

@@ -38,7 +38,7 @@ export async function CommentaryPage({ current }: { current: Commentary }) {
   });
   const example = groups.flatMap((g) => g.items)[0];
   return (
-    <Shell next={HERE}>
+    <Shell next={HERE} back={{ href: '/knowledge', title: t.commentaryCrumb }}>
       <Hero
         crumbs={[[t.title, '/knowledge'], [t.commentaryCrumb]]}
         eyebrow={t.commentaryEyebrow}

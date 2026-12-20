@@ -24,6 +24,7 @@ export default function Pativedha() {
       eyebrow={`${t.eyebrow} · ${t.title}`}
       title={t.title}
       lead={t.lead}
+      bar={{ href: '/', title: t.title }}
     >
       <NoteBar title={t.noCertTitle}>{t.noCert}</NoteBar>
       <Section id="texts" title={t.textsTitle} lead={t.textsLead}>

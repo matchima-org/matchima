@@ -113,7 +113,7 @@ export default async function MyGiving({
   ];
 
   return (
-    <Shell next="/me/giving">
+    <Shell next="/me/giving" back={{ href: '/me', title: th.tabs.mine }}>
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 md:px-6 lg:py-10">
         <h1 className="text-[26px] font-semibold leading-[1.35] lg:text-[30px]">{th.mine.me}</h1>
         <MeTabs />

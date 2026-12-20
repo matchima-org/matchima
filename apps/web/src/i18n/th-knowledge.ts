@@ -17,6 +17,9 @@ export const knowledge = {
   volumesMapTitle: 'แผนที่ ๔๕ เล่ม',
   volumesCrumb: 'แผนที่เล่ม',
   volumesListTitle: 'รายเล่ม ๔๕ เล่ม',
+  /** Phone title bars (TipiVolMapM, MC-Read-External-M). */
+  volumesBar: 'รายเล่ม',
+  libraryBar: 'ห้องอ่าน',
   volumesKicker: 'หอไตร · พระไตรปิฎก',
   volumesListLead: 'แตะเล่มเพื่อดูสารบัญ',
   volumesLead: 'ฉบับหลวง เรียงตามต้นฉบับไทย แตะสันหนังสือเพื่อเปิดสารบัญเล่ม',

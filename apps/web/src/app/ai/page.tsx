@@ -21,7 +21,13 @@ export default async function Ai({ searchParams }: { searchParams: Promise<{ q?:
   const member = !!user;
   const { left, limit } = await quota(member);
   return (
-    <Shell next="/ai" fab={false} footer={false} className="flex flex-col">
+    <Shell
+      next="/ai"
+      fab={false}
+      footer={false}
+      back={{ href: '/', title: t.title }}
+      className="flex flex-col"
+    >
       <AskBox
         initial={{ q, result: null, left, limit, member }}
         canSignIn={!isPreview()}

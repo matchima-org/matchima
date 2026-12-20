@@ -45,6 +45,7 @@ export function LearnPage({
   chips,
   aside,
   asideLabel,
+  bar,
   children,
 }: {
   here: string;
@@ -74,14 +75,18 @@ export function LearnPage({
   chips?: { label: string; dashed?: boolean }[];
   aside?: React.ReactNode;
   asideLabel?: string;
+  /** Phone title bar (MO-10-39): a back target when the crumbs have none (PativedhaHomeM), or false where the
+   *  phone board keeps the logo header (PatipattiCourseM). */
+  bar?: { href: string; title: string } | false;
   children: React.ReactNode;
 }) {
-  // Owner decision (2026-12-15, Q1): the same logo header on every page; deep pages add a back + title row under it
-  // on small screens, back to the nearest linked crumb.
+  // Deep pages get a back + title bar on small screens (MO-10-39: the phone header itself below 768px, a row under
+  // the logo to 1023px), back to the nearest linked crumb.
   const up = crumbs.length > 1 ? [...crumbs].reverse().find(([, href]) => href)?.[1] : undefined;
   const label = typeof title === 'string' ? title : (crumbs[crumbs.length - 1]?.[0] ?? '');
   // A page with its own "‹ up" link (PariyattiLesson) skips the shell back row: the board has only one back link.
-  const back = up && !upLink ? { href: up, title: label } : undefined;
+  const back =
+    bar === false ? undefined : (bar ?? (up && !upLink ? { href: up, title: label } : undefined));
   const note = blank && (
     <p
       data-testid="blank-note"

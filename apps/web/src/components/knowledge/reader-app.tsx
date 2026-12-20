@@ -433,8 +433,8 @@ export function ReaderApp({
           </nav>
         )}
         <div className="relative flex min-w-0 flex-1 flex-col">
-          {/* Tool bar (sticky under the 56px phone header; the desktop header is not sticky) */}
-          <div className={cn('sticky top-14 z-30 border-b md:top-0', c.surface, c.line)}>
+          {/* Tool bar (sticky at the top: phones have no site header here, OnlineRead; the desktop header is not sticky) */}
+          <div className={cn('sticky top-0 z-30 border-b', c.surface, c.line)}>
             <div className="flex h-14 items-center gap-1 pl-1 pr-2 md:hidden">
               <Link
                 href={backHref}

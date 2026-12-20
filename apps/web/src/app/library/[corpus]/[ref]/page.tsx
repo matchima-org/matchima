@@ -22,14 +22,14 @@ export default async function Library({
   if (!r.ok && r.reason === 'not_found') notFound();
   if (!r.ok)
     return (
-      <Shell next={here}>
+      <Shell next={here} back={{ href: '/knowledge', title: t.libraryBar }}>
         <CorpusUnavailable retry={here} />
       </Shell>
     );
   const doc = r.value;
   const e = doc.source.edition;
   return (
-    <Shell next={here} back={{ href: '/knowledge', title: doc.title }}>
+    <Shell next={here} back={{ href: '/knowledge', title: t.libraryBar }}>
       <div className="mx-auto grid w-full max-w-[1152px] gap-8 px-6 py-8 lg:grid-cols-[minmax(0,760px)_380px] lg:gap-10 lg:py-10">
         <article className="flex min-w-0 flex-col gap-5">
           <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
