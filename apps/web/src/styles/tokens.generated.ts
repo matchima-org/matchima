@@ -20,7 +20,15 @@ export const tokens = {
     "kasaya-warm": "#A0591A",
     "cream-soft": "#F3E3BE",
     "sand": "#F6EBD0",
-    "surface-subtle": "#F3EEE2"
+    "surface-subtle": "#F3EEE2",
+    "sand-deep": "#E6DFD0",
+    "maroon-photo": "#5A2E36",
+    "alert-soft": "#F6E3E1",
+    "alert-on-dark": "#FFB4A8",
+    "line-green": "#06C755",
+    "reader-night": "#110F0D",
+    "reader-night-raised": "#34332F",
+    "reader-night-muted": "#D0CDC9"
   },
   "spacing": {
     "2": "8px",
