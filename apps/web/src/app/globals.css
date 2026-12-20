@@ -8,18 +8,30 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-ground text-ink font-sans text-body;
+    /* Unitless line-height (boards: body 1.65): an absolute 26px would be inherited by every heading and big number. */
+    @apply bg-ground text-ink font-sans text-[16px] leading-[1.625];
   }
+  /* Boards: serif headings at weight 700, h1 1.35 / h2 1.4 / h3 1.45. Components set their own size. */
   h1,
   h2,
   h3 {
-    @apply font-serif;
+    @apply font-serif font-bold;
+  }
+  h1 {
+    line-height: 1.35;
+  }
+  h2 {
+    line-height: 1.4;
+  }
+  h3 {
+    line-height: 1.45;
   }
   a {
     @apply text-kasaya-deep;
   }
-  /* Breadcrumb links sit inside text: underline so they are not told apart by colour only (WCAG 1.4.1). */
-  nav[aria-label='ตำแหน่ง'] a {
+  /* Breadcrumb links: underlined by default (WCAG 1.4.1). :where() keeps the rule weak so a board that draws plain
+     crumbs (the hero: 15px, no underline, 32px targets) can switch it off with `no-underline`. */
+  :where(nav[aria-label='ตำแหน่ง']) a {
     @apply underline;
   }
   :focus-visible {

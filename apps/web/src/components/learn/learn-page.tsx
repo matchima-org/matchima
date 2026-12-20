@@ -171,7 +171,7 @@ export function HeroSteps({ title, steps }: { title: string; steps: [string, str
           <li key={head} className="flex gap-3">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface text-[14px] font-bold text-kasaya-deep lg:bg-surface/20 lg:text-surface"
+              className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface text-[14px] font-bold text-kasaya-deep md:bg-surface/20 md:text-surface"
             >
               {'๑๒๓๔๕๖๗๘๙'[i]}
             </span>

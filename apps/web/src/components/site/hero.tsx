@@ -30,8 +30,8 @@ export function Hero({
   lead?: React.ReactNode;
   crumbs?: [string, string?][];
   actions?: React.ReactNode;
-  /** Small notes under the buttons; `dashed` marks one that needs signing in. */
-  chips?: { label: string; dashed?: boolean }[];
+  /** Small notes under the buttons; `dashed` marks one that needs signing in, `outline` a white-bordered tag (PatipattiWay). */
+  chips?: { label: string; dashed?: boolean; outline?: boolean }[];
   aside?: React.ReactNode;
   asideLabel?: string;
   /** `lg` = site and หอไตร pages (38px title), `md` = section pages (30px). */
@@ -41,27 +41,42 @@ export function Hero({
   return (
     <section
       data-testid="hero"
-      className="lg:bg-maroon-deep lg:bg-[radial-gradient(38%_140%_at_62%_0%,rgba(255,255,255,.07),rgba(255,255,255,0))]"
+      // From 768px the whole band is dark and the side card sits in it (PariyattiHomePad, PatipattiHomePad); the two
+      // columns start at 1024px. Below 768px only the text block is dark and the card drops under it as a sand card.
+      className="md:bg-maroon-deep md:bg-[radial-gradient(38%_140%_at_62%_0%,rgba(255,255,255,.07),rgba(255,255,255,0))]"
     >
       <div
         className={cn(
           // minmax(0,1fr): a long unbroken line (search form, eyebrow) must not widen the column past a 320px screen.
-          'wrap grid grid-cols-[minmax(0,1fr)] gap-6 lg:items-center lg:gap-12',
-          aside ? 'lg:grid-cols-2 lg:py-10' : 'lg:py-14',
+          'wrap grid grid-cols-[minmax(0,1fr)] gap-6 md:gap-8 md:py-10 lg:items-center lg:gap-12',
+          aside ? 'lg:grid-cols-2' : 'md:py-[clamp(36px,5vw,56px)]',
         )}
       >
-        <div className="flex flex-col gap-3 bg-maroon-deep py-7 text-surface [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--maroon-deep)] lg:bg-transparent lg:py-0 lg:shadow-none">
+        <div className="flex flex-col gap-4 bg-maroon-deep py-7 text-surface [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--maroon-deep)] md:bg-transparent md:py-0 md:shadow-none">
           {crumbs && crumbs.length > 1 && (
-            <nav aria-label="ตำแหน่ง" className="text-[14px] text-surface/75">
+            // Boards: 15px crumbs at 82% white, no underline, 32px targets, an 18px '›' with 8px gaps.
+            <nav
+              aria-label="ตำแหน่ง"
+              className="flex flex-wrap items-center gap-2 text-[15px] text-surface/[.82]"
+            >
               {crumbs.map(([label, href], i) => (
-                <span key={label}>
-                  {i > 0 && ' › '}
+                <span key={label} className="inline-flex items-center gap-2">
+                  {i > 0 && (
+                    <span aria-hidden className="text-[18px] leading-none">
+                      ›
+                    </span>
+                  )}
                   {href ? (
-                    <Link href={href} className="text-surface/75 no-underline hover:text-surface">
+                    <Link
+                      href={href}
+                      className="inline-flex min-h-8 items-center text-surface/[.82] no-underline hover:text-surface"
+                    >
                       {label}
                     </Link>
                   ) : (
-                    <b className="text-surface">{label}</b>
+                    <span aria-current="page" className="inline-flex min-h-8 items-center">
+                      {label}
+                    </span>
                   )}
                 </span>
               ))}
@@ -69,9 +84,11 @@ export function Hero({
           )}
           {eyebrow && <span className="text-[14px] font-bold md:text-[15px]">{eyebrow}</span>}
           <h1
+            // Size first, leading after it: tailwind-merge drops a leading-* that comes before a text-[px] size.
             className={cn(
-              'font-serif font-bold leading-[1.35] text-surface',
+              'max-w-[600px] font-serif font-bold text-surface',
               size === 'lg' ? 'text-[30px] md:text-[38px]' : 'text-[26px] md:text-[30px]',
+              'leading-[1.35]',
             )}
           >
             {title}
@@ -81,14 +98,15 @@ export function Hero({
               {lead}
             </p>
           )}
-          {actions && <div className="mt-2 flex flex-wrap gap-3">{actions}</div>}
+          {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
           {chips && chips.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {chips.map((c) => (
                 <li
                   key={c.label}
                   className={cn(
-                    'rounded-full bg-surface/10 px-[10px] py-[2px] text-[13px] font-semibold',
+                    'rounded-full px-[10px] py-[2px] text-[13px] font-bold',
+                    c.outline ? 'border border-surface/50' : 'bg-surface/10',
                     c.dashed && 'border border-dashed border-kasaya',
                   )}
                 >
@@ -102,7 +120,7 @@ export function Hero({
         {aside && (
           <aside
             aria-label={asideLabel}
-            className="flex flex-col gap-3 rounded-[24px] border border-kasaya-warm bg-sand p-5 text-ink lg:bg-surface/[.12] lg:p-7 lg:text-surface"
+            className="flex flex-col gap-3 rounded-[24px] border border-kasaya-warm bg-sand p-5 text-ink md:bg-surface/[.12] md:p-[24px_28px] md:text-surface"
           >
             {aside}
           </aside>

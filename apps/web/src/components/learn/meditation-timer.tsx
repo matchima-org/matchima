@@ -119,7 +119,7 @@ export function MeditationTimer({
         ? 'border-kasaya-deep bg-kasaya-deep text-surface'
         : cn(
             'border-border bg-surface text-ink',
-            onDark && 'lg:border-surface/40 lg:bg-surface/10 lg:text-surface',
+            onDark && 'md:border-surface/40 md:bg-surface/10 md:text-surface',
           ),
     );
   const chips = (
@@ -159,7 +159,7 @@ export function MeditationTimer({
       className={cn(
         'min-h-touch rounded-full bg-kasaya-deep px-5 font-semibold text-surface',
         wide && !started ? 'w-full' : 'self-start',
-        onDark && 'lg:bg-brand-cream lg:text-maroon-raised',
+        onDark && 'md:bg-brand-cream md:text-maroon-raised',
       )}
     >
       {running ? t.pause : started && !done ? t.resume : wide ? t.startLong : t.start}
@@ -208,7 +208,7 @@ export function MeditationTimer({
       </div>
     );
   const note = bell && (
-    <span className={cn('text-[14px]', onDark ? 'lg:opacity-80' : 'text-ink-muted')}>
+    <span className={cn('text-[14px]', onDark ? 'md:opacity-80' : 'text-ink-muted')}>
       {t.bellNote}
     </span>
   );
