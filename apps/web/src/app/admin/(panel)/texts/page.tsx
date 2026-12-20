@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AdminShell, Pill, Table } from '@/components/admin/shell';
+import { AdminHeader, AdminShell, Pill, Table } from '@/components/admin/shell';
 import { adminLearn } from '@/i18n/th-admin-learn';
 import { requireAdmin } from '@/lib/admin';
 import { corpus } from '@/lib/corpus';
@@ -14,25 +14,24 @@ export default async function Texts() {
   const r = await corpus().editions();
   return (
     <AdminShell active="texts" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <p className="text-ink-muted">{t.lead}</p>
-      <p role="status" className="rounded-[12px] bg-alert/10 px-4 py-3 font-semibold text-alert">
+      <AdminHeader title={t.title} sub={t.lead} />
+      <p role="status" className="rounded-[12px] bg-alert-soft px-4 py-3 text-[14px] text-ink">
         {t.locked}
       </p>
       {r.ok ? (
-        <Table cols={t.cols}>
+        <Table cols={t.cols} dense>
           {r.value.map((e) => (
-            <tr key={e.id} className="border-b border-line last:border-0">
-              <td className="px-3 py-2">
+            <tr key={e.id} className="border-t border-line first:border-0">
+              <td className="px-3 py-3">
                 <b>{e.name}</b>
                 <span className="block text-[13px] text-ink-muted">
                   {[e.publisher, e.year].filter(Boolean).join(' · ')}
                 </span>
               </td>
-              <td className="px-3 py-2">arnon.online</td>
-              <td className="px-3 py-2">{t.level(e.rightsLevel)}</td>
-              <td className="px-3 py-2">{e.license}</td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-3">arnon.online</td>
+              <td className="px-3 py-3">{t.level(e.rightsLevel)}</td>
+              <td className="px-3 py-3">{e.license}</td>
+              <td className="px-3 py-3">
                 <Pill on={e.rightsLevel === 3}>{e.rightsLevel === 3 ? t.open : t.closed}</Pill>
               </td>
             </tr>

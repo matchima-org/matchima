@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { AdminShell } from '@/components/admin/shell';
+import { AdminHeader, AdminShell } from '@/components/admin/shell';
 import { adminLearn } from '@/i18n/th-admin-learn';
 import { requireAdmin } from '@/lib/admin';
+import { isPreview } from '@/lib/site-mode';
 
 const t = adminLearn.ai;
 export const metadata: Metadata = { title: t.title };
@@ -11,14 +12,19 @@ export default async function AdminAi() {
   const me = await requireAdmin();
   return (
     <AdminShell active="ai" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <p className="text-ink-muted">{t.lead}</p>
-      <p className="text-[14px]">{t.provider('fake (ยังไม่เลือกผู้ให้บริการ)')}</p>
-      <p role="status" className="rounded-lg border border-line bg-surface p-5">
+      <AdminHeader title={t.title} sub={t.lead} />
+      {/* internal detail: only while the site runs in preview mode, before a real provider exists */}
+      {isPreview() && (
+        <p className="text-[13px] text-ink-muted">{t.provider('fake (ยังไม่เลือกผู้ให้บริการ)')}</p>
+      )}
+      <p
+        role="status"
+        className="rounded-[12px] border border-line bg-surface px-4 py-3 text-[14px]"
+      >
         {t.empty}
       </p>
-      <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
-        <h2 className="text-[20px]">{t.rules}</h2>
+      <section className="flex flex-col gap-1 rounded-[12px] bg-sand px-[14px] py-3 text-[14px]">
+        <b>{t.rules}</b>
         <ul className="list-disc pl-5">
           {t.ruleList.map((x) => (
             <li key={x}>{x}</li>

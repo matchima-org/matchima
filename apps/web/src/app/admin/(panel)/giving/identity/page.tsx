@@ -110,22 +110,25 @@ export default async function Identities({
     },
   ];
   const pos = th.liff.verify.positions;
+  // Boards open with the first row selected and its panel filled.
+  const first = tab === 'monks' ? ids[0]?.id : tab === 'temples' ? temples[0]?.id : changes[0]?.id;
+  const sel = sp.id ?? first;
 
   return (
     <AdminShell active="identities" me={me}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px]">{t.title}</h1>
+        <h1 className="text-[28px] font-semibold">{t.title}</h1>
         <Tabs items={tabs} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-5">
+      <div className="flex flex-wrap items-start gap-4">
         {tab === 'monks' && (
           <>
-            <Table cols={[...t.cols, '']}>
+            <Table cols={t.cols} className="min-w-0 flex-[2_1_360px]">
               {ids.map((i) => (
                 <RowLink
                   key={i.id}
                   href={`/admin/giving/identity?id=${i.id}`}
-                  selected={i.id === sp.id}
+                  selected={i.id === sel}
                 >
                   <td className="px-3 py-2 font-semibold">{i.chaya ?? i.formerName}</td>
                   <td className="px-3 py-2">{i.temple.name}</td>
@@ -141,17 +144,20 @@ export default async function Identities({
                 </RowLink>
               ))}
             </Table>
-            <IdentityPanel i={ids.find((x) => x.id === sp.id)} me={me} />
+            <IdentityPanel i={ids.find((x) => x.id === sel)} me={me} />
           </>
         )}
         {tab === 'temples' && (
           <>
-            <Table cols={['วัด', 'จังหวัด', 'ประเภท', 'ผู้ลงทะเบียน', 'รอมา', '']}>
+            <Table
+              cols={['วัด', 'จังหวัด', 'ประเภท', 'ผู้ลงทะเบียน', 'รอมา']}
+              className="min-w-0 flex-[2_1_360px]"
+            >
               {temples.map((x) => (
                 <RowLink
                   key={x.id}
                   href={`/admin/giving/identity?tab=temples&id=${x.id}`}
-                  selected={x.id === sp.id}
+                  selected={x.id === sel}
                 >
                   <td className="px-3 py-2 font-semibold">{x.name}</td>
                   <td className="px-3 py-2">{x.province}</td>
@@ -163,17 +169,20 @@ export default async function Identities({
                 </RowLink>
               ))}
             </Table>
-            <TemplePanel x={temples.find((y) => y.id === sp.id)} />
+            <TemplePanel x={temples.find((y) => y.id === sel)} />
           </>
         )}
         {tab === 'receivers' && (
           <>
-            <Table cols={['วัด', 'บัญชีใหม่', 'ผู้ขอ', 'ผู้ตรวจ', 'รอมา', '']}>
+            <Table
+              cols={['วัด', 'บัญชีใหม่', 'ผู้ขอ', 'ผู้ตรวจ', 'รอมา']}
+              className="min-w-0 flex-[2_1_360px]"
+            >
               {changes.map((c) => (
                 <RowLink
                   key={c.id}
                   href={`/admin/giving/identity?tab=receivers&id=${c.id}`}
-                  selected={c.id === sp.id}
+                  selected={c.id === sel}
                 >
                   <td className="px-3 py-2 font-semibold">{c.temple.name}</td>
                   <td className="px-3 py-2">
@@ -185,7 +194,7 @@ export default async function Identities({
                 </RowLink>
               ))}
             </Table>
-            <ChangePanel c={changes.find((y) => y.id === sp.id)} me={me} />
+            <ChangePanel c={changes.find((y) => y.id === sel)} me={me} />
           </>
         )}
       </div>
@@ -195,7 +204,7 @@ export default async function Identities({
 
 function Empty() {
   return (
-    <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
+    <p className="min-w-0 flex-[3_1_420px] rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
       {th.admin.queue.pick}
     </p>
   );
@@ -208,10 +217,9 @@ function IdentityPanel({ i, me }: { i?: Identity; me: AdminMe }) {
   return (
     <Panel
       title={`${i.chaya ?? i.formerName} · ${th.liff.verify.positions[i.position]} · ${i.temple.name}`}
+      meta={`${i.formerName} · ${t.pansa(i.pansa)} · ${t.sentAt} ${thaiDate(i.createdAt)}`}
+      className="min-w-0 flex-[3_1_420px]"
     >
-      <span className="text-[14px] text-ink-muted">
-        {i.formerName} · {t.pansa(i.pansa)} · {t.sentAt} {thaiDate(i.createdAt)}
-      </span>
       {i.possibleDuplicate && <p className="font-semibold text-alert">{t.duplicate}</p>}
       <div className="flex flex-wrap gap-2">
         {i.ordinationDocumentId && (
@@ -234,6 +242,7 @@ function IdentityPanel({ i, me }: { i?: Identity; me: AdminMe }) {
         noteLabel={t.note}
         after="/admin/giving/identity"
         disabled={mine ? t.youApproved : null}
+        columns={2}
       />
       <span className="text-[13px] text-ink-muted">{t.twoPerson}</span>
     </Panel>
@@ -244,7 +253,7 @@ function TemplePanel({ x }: { x?: TempleRow }) {
   if (!x) return <Empty />;
   const r = x.ownReceivers[0];
   return (
-    <Panel title={x.name}>
+    <Panel title={x.name} className="min-w-0 flex-[3_1_420px]">
       <span className="text-[14px]">
         {TEMPLE_KIND_LABEL[x.kind]} · {x.district} {x.province}{' '}
         {x.registryNo ? `· ทะเบียน ${x.registryNo}` : ''}
@@ -294,7 +303,7 @@ function ChangePanel({ c, me }: { c?: Change; me: AdminMe }) {
   if (!c) return <Empty />;
   const t = th.admin.identity;
   return (
-    <Panel title={`${t.receiverTitle} · ${c.temple.name}`}>
+    <Panel title={`${t.receiverTitle} · ${c.temple.name}`} className="min-w-0 flex-[3_1_420px]">
       <dl className="flex flex-col gap-2 text-[14px]">
         <div>
           <dt className="text-ink-muted">{t.current}</dt>

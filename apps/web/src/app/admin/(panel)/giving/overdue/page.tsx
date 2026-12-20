@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FollowUpForm } from '@/components/admin/actions';
 import { AdminShell, Table } from '@/components/admin/shell';
-import { Badge } from '@/components/ui/badge';
 import { th } from '@/i18n/th';
 import { adminApi, requireAdmin } from '@/lib/admin';
 import { thaiDate } from '@/lib/format';
@@ -36,30 +35,31 @@ export default async function Overdue() {
     })),
     ...soon.map((s) => ({ ...s, kind: 'soon' as const })),
   ];
-  const box = 'flex flex-col gap-1 rounded-lg border bg-surface p-4';
+  const box = 'flex flex-col rounded-[10px] border bg-surface p-[14px]';
+  const label = 'text-[13px] text-ink-muted';
+  const num = 'text-[24px] font-bold';
+  const cap = 'text-[12px] text-ink-muted';
   return (
     <AdminShell active="overdue" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <p className="text-ink-muted">{t.rule(DEFAULT_POLICY.proofDueDays)}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <p className="text-[14px] text-ink-muted">{t.rule(DEFAULT_POLICY.proofDueDays)}</p>
+      </div>
       <div className="grid grid-cols-3 gap-4">
         <div className={`${box} border-line`}>
-          <b>{t.soon(DEFAULT_POLICY.proofReminderDays)[0]}</b>
-          <span className="text-[28px] font-semibold">{soon.length}</span>
-          <span className="text-[13px] text-ink-muted">
-            {t.soon(DEFAULT_POLICY.proofReminderDays)[1]}
-          </span>
+          <span className={label}>{t.soon(DEFAULT_POLICY.proofReminderDays)[0]}</span>
+          <span className={num}>{soon.length}</span>
+          <span className={cap}>{t.soon(DEFAULT_POLICY.proofReminderDays)[1]}</span>
         </div>
-        <div className={`${box} border-alert`}>
-          <b>{t.blocked[0]}</b>
-          <span className="text-[28px] font-semibold">{overdue.length - escalated.length}</span>
-          <span className="text-[13px] text-ink-muted">{t.blocked[1]}</span>
+        <div className={`${box} border-2 border-kasaya-deep`}>
+          <span className={label}>{t.blocked[0]}</span>
+          <span className={num}>{overdue.length - escalated.length}</span>
+          <span className={cap}>{t.blocked[1]}</span>
         </div>
-        <div className={`${box} border-alert`}>
-          <b>{t.escalated(DEFAULT_POLICY.proofEscalationDays)[0]}</b>
-          <span className="text-[28px] font-semibold">{escalated.length}</span>
-          <span className="text-[13px] text-ink-muted">
-            {t.escalated(DEFAULT_POLICY.proofEscalationDays)[1]}
-          </span>
+        <div className={`${box} border-line`}>
+          <span className={label}>{t.escalated(DEFAULT_POLICY.proofEscalationDays)[0]}</span>
+          <span className={num}>{escalated.length}</span>
+          <span className={cap}>{t.escalated(DEFAULT_POLICY.proofEscalationDays)[1]}</span>
         </div>
       </div>
       <Table cols={t.cols}>
@@ -75,8 +75,13 @@ export default async function Overdue() {
           return (
             <tr key={r.id} className="border-b border-line align-top last:border-0">
               <td className="px-3 py-2">{r.temple.name}</td>
-              <td className="px-3 py-2 font-semibold">
-                <Link href={`/admin/giving?id=${r.id}`}>{r.title}</Link>
+              <td className="px-3 py-2">
+                <Link
+                  href={`/admin/giving?id=${r.id}`}
+                  className="text-ink no-underline hover:underline"
+                >
+                  {r.title}
+                </Link>
               </td>
               <td className="px-3 py-2">{r.dueAt ? thaiDate(r.dueAt) : '–'}</td>
               <td className="px-3 py-2">
@@ -85,9 +90,7 @@ export default async function Overdue() {
               <td className="px-3 py-2">
                 {f ? `${t.channel[f.channel]} · ${thaiDate(f.createdAt)}` : t.auto}
               </td>
-              <td className="px-3 py-2">
-                <Badge tone={r.kind === 'soon' ? 'open' : 'overdue'}>{t.status[r.kind]}</Badge>
-              </td>
+              <td className="px-3 py-2">{t.status[r.kind]}</td>
               <td className="px-3 py-2">
                 <FollowUpForm needId={r.id} />
               </td>

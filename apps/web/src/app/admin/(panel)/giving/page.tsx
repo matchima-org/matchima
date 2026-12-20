@@ -92,14 +92,16 @@ export default async function Queue({
       )
     : all;
   const keep = `${tab === 'proofs' ? 'tab=proofs&' : ''}${q ? `q=${encodeURIComponent(q)}&` : ''}`;
-  const review = sp.id
-    ? await adminApi<Review>(`/admin/needs/${encodeURIComponent(sp.id)}`).catch(() => null)
+  // Boards open with the first row selected and its review panel filled.
+  const selectedId = sp.id ?? rows[0]?.id;
+  const review = selectedId
+    ? await adminApi<Review>(`/admin/needs/${encodeURIComponent(selectedId)}`).catch(() => null)
     : null;
 
   return (
     <AdminShell active="queue" me={me}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px]">{t.title}</h1>
+        <h1 className="text-[28px] font-semibold">{t.title}</h1>
         <form role="search" className="flex items-center gap-2 text-[14px]">
           {tab === 'proofs' && <input type="hidden" name="tab" value="proofs" />}
           <label htmlFor="queue-q">{t.search}</label>
@@ -142,17 +144,21 @@ export default async function Queue({
           },
         ]}
       />
-      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5">
-        <Table cols={[...t.cols, '']}>
+      <div className="flex flex-wrap items-start gap-4">
+        <Table cols={t.cols} className="min-w-0 flex-[3_1_520px]">
           {rows.length === 0 && (
             <tr>
-              <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">
+              <td colSpan={6} className="px-3 py-6 text-center text-ink-muted">
                 {q ? t.noMatch : t.empty}
               </td>
             </tr>
           )}
           {rows.map((r) => (
-            <RowLink key={r.id} href={`/admin/giving?${keep}id=${r.id}`} selected={r.id === sp.id}>
+            <RowLink
+              key={r.id}
+              href={`/admin/giving?${keep}id=${r.id}`}
+              selected={r.id === selectedId}
+            >
               <td className="px-3 py-2 font-semibold">{r.title}</td>
               <td className="px-3 py-2">{r.temple.name}</td>
               <td className="px-3 py-2">{NEED_CATEGORY_LABEL[r.category]}</td>
@@ -165,7 +171,7 @@ export default async function Queue({
         {review ? (
           <ReviewPanel n={review} />
         ) : (
-          <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
+          <p className="min-w-0 flex-[2_1_320px] rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
             {t.pick}
           </p>
         )}
@@ -178,7 +184,7 @@ function ReviewPanel({ n }: { n: Review }) {
   const t = th.admin.queue;
   const docs = n.documents.filter((d) => !d.purpose.startsWith('PROOF_'));
   return (
-    <Panel title={n.title}>
+    <Panel title={n.title} className="min-w-0 flex-[2_1_320px]">
       <dl className="grid grid-cols-2 gap-2 text-[14px]">
         <div>
           <dt className="text-ink-muted">วัด</dt>

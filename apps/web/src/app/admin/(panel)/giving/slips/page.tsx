@@ -25,13 +25,16 @@ export default async function Slips({
     adminApi<Record<Tab, number>>('/admin/slips/counts'),
     adminApi<SlipReviewItem[]>(`/admin/slips?tab=${tab}`),
   ]);
-  const s = rows.find((r) => r.id === sp.id);
+  // Boards open with the first row selected and the panel filled.
+  const selectedId = sp.id ?? rows[0]?.id;
+  const s = rows.find((r) => r.id === selectedId);
   const issues = (r: SlipReviewItem) => r.issues.map((i) => t.issues[i] ?? i).join(', ') || '–';
   return (
     <AdminShell active="slips" me={me}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px]">{t.title}</h1>
+        <h1 className="text-[28px] font-semibold">{t.title}</h1>
         <Tabs
+          pills
           items={(Object.keys(t.tabs) as Tab[]).map((k) => ({
             href: `/admin/giving/slips?tab=${k}`,
             label: t.tabs[k],
@@ -40,12 +43,14 @@ export default async function Slips({
           }))}
         />
       </div>
-      <p className="rounded-[10px] border border-line bg-surface px-4 py-3 text-[13px]">{t.lead}</p>
-      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5">
-        <Table cols={[...t.cols, '']}>
+      <p className="rounded-[10px] border border-line bg-surface px-4 py-3 text-[13px]">
+        {t.leadParts.map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part))}
+      </p>
+      <div className="flex flex-wrap items-start gap-4">
+        <Table cols={t.cols} className="min-w-0 flex-[3_1_520px]">
           {rows.length === 0 && (
             <tr>
-              <td colSpan={6} className="px-3 py-6 text-center text-ink-muted">
+              <td colSpan={5} className="px-3 py-6 text-center text-ink-muted">
                 {th.admin.queue.empty}
               </td>
             </tr>
@@ -54,7 +59,7 @@ export default async function Slips({
             <RowLink
               key={r.id}
               href={`/admin/giving/slips?tab=${tab}&id=${r.id}`}
-              selected={r.id === sp.id}
+              selected={r.id === selectedId}
             >
               <td className="px-3 py-2">{thaiDate(r.createdAt)}</td>
               <td className="px-3 py-2 font-semibold">{r.needTitle}</td>
@@ -65,7 +70,7 @@ export default async function Slips({
           ))}
         </Table>
         {s ? (
-          <Panel title={`${issues(s)} · ${s.needTitle}`}>
+          <Panel title={`${issues(s)} · ${s.needTitle}`} className="min-w-0 flex-[2_1_320px]">
             <DocButton slipId={s.id} label={t.image} isPrivate />
             <dl className="grid grid-cols-2 gap-[6px] text-[14px]">
               <div className="contents">
@@ -126,7 +131,7 @@ export default async function Slips({
             <span className="text-[13px] text-ink-muted">{t.immutable}</span>
           </Panel>
         ) : (
-          <p className="rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
+          <p className="min-w-0 flex-[2_1_320px] rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">
             {th.admin.queue.pick}
           </p>
         )}

@@ -1,7 +1,7 @@
 import type { AdminMemberRequestRow } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AdminShell, Table } from '@/components/admin/shell';
+import { AdminHeader, AdminShell, Table } from '@/components/admin/shell';
 import { adminLearn } from '@/i18n/th-admin-learn';
 import { adminApi, requireAdmin } from '@/lib/admin';
 import { thaiDate } from '@/lib/format';
@@ -16,23 +16,19 @@ export default async function Members() {
   const rows = await adminApi<AdminMemberRequestRow[]>('/admin/members/requests');
   return (
     <AdminShell active="members" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <p className="text-ink-muted">{t.lead}</p>
-      <p role="note" className="rounded-md border border-line bg-surface p-4 text-[14px]">
-        {t.ownerOnly}
-      </p>
+      <AdminHeader title={t.title} sub={t.lead} />
       {rows.length === 0 ? (
         <p className="text-ink-muted">{t.empty}</p>
       ) : (
-        <Table cols={[...t.cols, '']}>
+        <Table cols={[...t.cols, '']} dense>
           {rows.map((r) => (
-            <tr key={r.id} className="border-b border-line last:border-0">
-              <td className="px-3 py-2">{r.displayName}</td>
-              <td className="px-3 py-2">{t.kind[r.kind]}</td>
-              <td className="px-3 py-2">{thaiDate(r.createdAt)}</td>
-              <td className="px-3 py-2">{r.status === 'PENDING' ? t.due : '—'}</td>
-              <td className="px-3 py-2">{t.status[r.status]}</td>
-              <td className="px-3 py-2 text-right">
+            <tr key={r.id} className="border-t border-line first:border-0">
+              <td className="px-3 py-3">{r.displayName}</td>
+              <td className="px-3 py-3">{t.kind[r.kind]}</td>
+              <td className="px-3 py-3">{thaiDate(r.createdAt)}</td>
+              <td className="px-3 py-3">{r.status === 'PENDING' ? t.due : '—'}</td>
+              <td className="px-3 py-3">{t.status[r.status]}</td>
+              <td className="px-3 py-3 text-right">
                 <Link href={`/admin/members/${r.userId}`} className="font-semibold">
                   {t.open}
                 </Link>
@@ -41,6 +37,9 @@ export default async function Members() {
           ))}
         </Table>
       )}
+      <p role="note" className="rounded-[12px] bg-alert-soft px-[14px] py-3 text-[14px]">
+        {t.ownerOnly}
+      </p>
     </AdminShell>
   );
 }

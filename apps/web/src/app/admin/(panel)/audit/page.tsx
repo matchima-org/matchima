@@ -1,4 +1,9 @@
-import { AUDIT_ACTOR_FILTERS, AUDIT_ENTITY_FILTERS } from '@matchima/shared';
+import {
+  AUDIT_ACTOR_FILTERS,
+  AUDIT_ENTITY_FILTERS,
+  needStatusBadge,
+  type NeedStatus,
+} from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminShell, Table } from '@/components/admin/shell';
@@ -30,12 +35,18 @@ const fmt = new Intl.DateTimeFormat('th-TH', {
   timeZone: 'Asia/Bangkok',
 });
 
+/** Status codes shown as the Thai status labels the rest of the site uses; unknown values stay as written. */
+const status = (v: string) => {
+  const l = needStatusBadge(v as NeedStatus).label;
+  return l && l !== v ? l : v;
+};
+
 /** Short detail line. Values are already minimised by the api (no documents, slips or health data in the log). */
 function detail(r: Row) {
   const parts: string[] = [];
   const b = r.before as { status?: string } | null;
   const a = r.after as Record<string, unknown> | null;
-  if (b?.status && a?.status) parts.push(`${b.status} → ${String(a.status)}`);
+  if (b?.status && a?.status) parts.push(`${status(b.status)} → ${status(String(a.status))}`);
   else if (a) parts.push(JSON.stringify(a).slice(0, 80));
   const note = r.meta?.note;
   if (typeof note === 'string' && note) parts.push(note.slice(0, 80));
@@ -59,59 +70,62 @@ export default async function Audit({
   const t = th.admin.audit;
   const csv = new URLSearchParams({ actor, entity, ...(q ? { q } : {}) });
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
-  const sel = 'min-h-touch rounded-md border border-border bg-surface px-2';
+  const sel = 'min-h-[40px] rounded-lg border border-border bg-surface px-3 text-[15px]';
   const link = (p: number) =>
     `/admin/audit?${new URLSearchParams({ ...Object.fromEntries(qs), page: String(p) })}`;
   return (
     <AdminShell active="audit" me={me}>
-      <h1 className="text-[28px]">{t.title}</h1>
-      <form className="flex flex-wrap items-end gap-3" action="/admin/audit">
-        <label className="flex flex-col gap-1 text-[14px] font-semibold">
-          {t.actor}
-          <select name="actor" defaultValue={actor} className={sel}>
-            {AUDIT_ACTOR_FILTERS.map((a) => (
-              <option key={a} value={a}>
-                {t.actors[a]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-[14px] font-semibold">
-          {t.entity}
-          <select name="entity" defaultValue={entity} className={sel}>
-            {AUDIT_ENTITY_FILTERS.map((a) => (
-              <option key={a} value={a}>
-                {t.entities[a]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-[14px] font-semibold">
-          {t.search}
-          <input name="q" defaultValue={q} className={sel} />
-        </label>
-        <button className="min-h-touch rounded-md border border-border bg-surface px-4 font-semibold">
-          {t.filter}
-        </button>
-        <a
-          href={`/bff-admin/admin/audit.csv?${csv}`}
-          className="ml-auto inline-flex min-h-touch items-center rounded-md bg-kasaya-deep px-4 font-semibold text-surface no-underline hover:text-surface"
-        >
-          {t.csv}
-        </a>
+      <form className="flex flex-wrap items-center justify-between gap-3" action="/admin/audit">
+        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-[14px]">
+            {t.actor}
+            <select name="actor" defaultValue={actor} className={sel}>
+              {AUDIT_ACTOR_FILTERS.map((a) => (
+                <option key={a} value={a}>
+                  {t.actors[a]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[14px]">
+            {t.entity}
+            <select name="entity" defaultValue={entity} className={sel}>
+              {AUDIT_ENTITY_FILTERS.map((a) => (
+                <option key={a} value={a}>
+                  {t.entities[a]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[14px]">
+            {t.search}
+            <input name="q" defaultValue={q} className={sel} />
+          </label>
+          <button className="min-h-[40px] rounded-lg border border-border bg-surface px-4 text-[15px]">
+            {t.filter}
+          </button>
+          <a
+            href={`/bff-admin/admin/audit.csv?${csv}`}
+            className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-surface px-4 text-[15px] text-ink no-underline hover:text-ink"
+          >
+            {t.csv}
+          </a>
+        </div>
       </form>
       <Table cols={t.cols}>
         {data.items.map((r) => (
           <tr key={r.id} className="border-b border-line align-top last:border-0">
             <td className="whitespace-nowrap px-3 py-2">{fmt.format(new Date(r.createdAt))}</td>
-            <td className="px-3 py-2">
+            <td className="whitespace-nowrap px-3 py-2">
               {r.actorKind === 'SYSTEM'
                 ? t.system
-                : `${r.actorName ?? '–'}${r.actorRole ? ` (${r.actorRole})` : ''}`}
+                : `${r.actorName ?? '–'}${r.actorRole ? ` (${t.roles[r.actorRole] ?? r.actorRole})` : ''}`}
             </td>
-            <td className="px-3 py-2">{t.actions[r.action] ?? r.action}</td>
+            <td className="whitespace-nowrap px-3 py-2">{t.actions[r.action] ?? r.action}</td>
             <td className="px-3 py-2">
-              {r.targetName ?? `${r.entityType} ${r.entityId.slice(0, 10)}`}
+              {r.targetName ??
+                `${t.entityTypes[r.entityType] ?? r.entityType} ${r.entityId.slice(0, 10)}`}
             </td>
             <td className="px-3 py-2 text-ink-muted">{detail(r)}</td>
           </tr>

@@ -5,11 +5,12 @@ import { th } from '@/i18n/th';
 import { adminBff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
 
-const btn = 'min-h-touch rounded-md px-4 text-[15px] font-semibold disabled:opacity-50';
-const primary = cn(btn, 'bg-kasaya-deep text-surface');
+const btn = 'min-h-touch rounded-lg px-4 text-[15px] disabled:opacity-50';
+const primary = cn(btn, 'bg-kasaya-deep font-semibold text-surface');
 const secondary = cn(btn, 'border border-border bg-surface text-ink');
 const danger = cn(btn, 'border border-alert bg-surface text-alert');
-const area = 'w-full rounded-md border border-border bg-surface p-2 text-[15px]';
+const area =
+  'w-full rounded-lg border border-border bg-surface px-[10px] py-2 text-[15px] font-normal';
 
 function useAction(after?: string) {
   const router = useRouter();
@@ -94,7 +95,9 @@ export function ChecklistDecision({
   noteLabel,
   after,
   disabled,
+  columns = 1,
 }: {
+  columns?: 1 | 2;
   endpoint: string;
   checklist: readonly (readonly [string, string])[];
   labels: Record<Decision, string>;
@@ -118,13 +121,13 @@ export function ChecklistDecision({
     );
   return (
     <div className="flex flex-col gap-2">
-      <fieldset className="flex flex-col gap-1">
+      <fieldset className={cn('grid gap-2', columns === 2 ? 'grid-cols-2' : 'grid-cols-1')}>
         <legend className="sr-only">checklist</legend>
         {checklist.map(([k, label]) => (
-          <label key={k} className="flex min-h-9 items-center gap-2 text-[15px]">
+          <label key={k} className="flex min-h-[28px] items-center gap-2 text-[15px]">
             <input
               type="checkbox"
-              className="h-5 w-5 accent-kasaya-deep"
+              className="h-[18px] w-[18px] accent-kasaya-deep"
               checked={!!checked[k]}
               onChange={(e) => setChecked({ ...checked, [k]: e.target.checked })}
             />
@@ -237,7 +240,11 @@ export function FollowUpForm({ needId }: { needId: string }) {
   const t = th.admin.overdue;
   if (!open)
     return (
-      <button type="button" className={secondary} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={cn(secondary, 'min-h-[36px] whitespace-nowrap px-3 text-[13px]')}
+        onClick={() => setOpen(true)}
+      >
         {t.log}
       </button>
     );
