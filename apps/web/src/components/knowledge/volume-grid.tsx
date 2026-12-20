@@ -32,14 +32,14 @@ export function VolumeGrid({ pitaka, volumes }: { pitaka: Pitaka; volumes: Volum
               aria-haspopup="dialog"
               aria-label={`${t.vol(thaiNum(v.n))} ${v.title}`}
               className={cn(
-                'flex aspect-square w-full items-center justify-center rounded-md border text-left sm:aspect-auto sm:min-h-[60px] sm:justify-start sm:gap-3 sm:px-4',
+                'flex h-[54px] w-full items-center justify-center rounded-[12px] border text-left sm:min-h-[60px] sm:justify-start sm:gap-3 sm:px-4',
                 open?.n === v.n
                   ? 'border-kasaya-deep bg-sand'
-                  : 'border-line bg-surface hover:border-kasaya-deep',
-                pitaka === 'abhidhamma' && 'max-sm:bg-sand/60',
+                  : 'border-cream-soft bg-ground hover:border-kasaya-deep sm:border-line sm:bg-surface',
+                pitaka === 'abhidhamma' && 'max-sm:bg-sand',
               )}
             >
-              <b className="text-[17px] text-kasaya-deep">{thaiNum(v.n)}</b>
+              <b className="text-[16px] text-kasaya-deep sm:text-[13px]">{thaiNum(v.n)}</b>
               <span className="hidden text-[15px] text-ink sm:inline">{v.title}</span>
             </button>
           </li>
@@ -50,13 +50,13 @@ export function VolumeGrid({ pitaka, volumes }: { pitaka: Pitaka; volumes: Volum
         onClose={() => setOpen(null)}
         onClick={(e) => e.target === ref.current && setOpen(null)}
         aria-labelledby="vol-dialog-h"
-        className="w-[min(620px,calc(100vw-32px))] rounded-[20px] border border-line bg-surface p-0 text-ink backdrop:bg-ink/50"
+        className="w-[min(620px,calc(100vw-32px))] mb-auto mt-[65px] rounded-[20px] border border-line bg-surface p-0 text-ink shadow-[0_12px_32px_rgba(54,38,2,.18)] backdrop:bg-ground/40"
       >
         {open && (
           <div className="flex flex-col gap-4 p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <h2 id="vol-dialog-h" className="text-[24px] leading-[1.35]">
+                <h2 id="vol-dialog-h" className="text-[22px] font-bold leading-[1.35]">
                   {t.vol(thaiNum(open.n))} · {open.title}
                 </h2>
                 <p className="text-[14px] text-ink-muted">

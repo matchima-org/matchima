@@ -23,7 +23,7 @@ function mark(text: string, q: string) {
     i === 0
       ? [p]
       : [
-          <mark key={i} className="rounded-sm bg-cream-soft px-[2px] text-ink">
+          <mark key={i} className="rounded-[3px] bg-sand text-ink">
             {q}
           </mark>,
           p,
@@ -134,7 +134,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
   const askCard = (
     <Link
       href={`/ai?q=${encodeURIComponent(q)}`}
-      className="flex items-center gap-3 rounded-lg border border-kasaya-deep/30 bg-sand p-4 text-ink no-underline hover:text-ink"
+      className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
     >
       <IconSparkle className="flex-none text-kasaya-deep" />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -147,34 +147,32 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
 
   return (
     <Shell next={here}>
-      <div className="wrap flex flex-col gap-6 py-8 lg:py-10">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <h1 className="text-[26px] leading-[1.35] md:text-[32px]">{t.title}</h1>
-          <form
-            role="search"
-            className="flex min-h-[52px] w-full items-center gap-2 rounded-full border border-border bg-surface pl-4 pr-1 lg:w-[480px]"
-          >
-            <IconSearch className="flex-none text-ink-muted" />
-            <label htmlFor="sq" className="sr-only">
-              {t.label}
-            </label>
-            <input
-              id="sq"
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder={t.placeholder}
-              className="min-h-[48px] min-w-0 flex-1 bg-transparent outline-none"
-            />
-            <button className="min-h-[44px] flex-none rounded-full bg-kasaya-deep px-5 text-[15px] font-semibold text-surface">
-              {t.go}
-            </button>
-          </form>
-        </div>
-        <SampleBanner />
+      <div className="wrap flex flex-col gap-6 py-6 lg:py-8">
+        <h1 className="sr-only">{t.title}</h1>
+        <form
+          role="search"
+          className="flex h-[56px] w-full min-w-0 items-center gap-[10px] rounded-full border-[1.5px] border-border bg-surface pl-[22px] pr-[6px] md:h-[60px]"
+        >
+          <IconSearch className="flex-none text-ink-muted" size={24} />
+          <label htmlFor="sq" className="sr-only">
+            {t.label}
+          </label>
+          <input
+            id="sq"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder={t.placeholder}
+            className="min-w-0 flex-1 bg-transparent text-[18px] outline-none"
+          />
+          <button className="h-11 flex-none rounded-full bg-kasaya-deep px-[18px] text-[15px] font-bold text-surface md:h-10">
+            {t.go}
+          </button>
+        </form>
+        {all.length > 0 && <SampleBanner />}
         {!r && <p className="text-ink-muted">{t.start}</p>}
         {r?.ok && all.length > 0 && (
-          <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[260px_minmax(0,1fr)_320px] xl:gap-8">
+          <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
             {groups.length > 0 ? (
               <aside aria-label={t.filters.title} className="hidden lg:block">
                 <div className="sticky top-6 flex flex-col gap-5 rounded-lg border border-line bg-surface p-5">
@@ -196,31 +194,38 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
               <p data-testid="search-count" className="text-[14px] text-ink-muted">
                 {t.found(thaiNum(hits.length))}
               </p>
-              <ol className="flex flex-col gap-3">
+              <ol className="flex flex-col rounded-[20px] border border-line bg-surface px-5 py-2 md:px-7">
                 {hits.map((h, i) => (
-                  <li key={h.path} className="flex flex-col gap-3">
+                  <li
+                    key={h.path}
+                    className="flex flex-col gap-3 border-b border-line last:border-0"
+                  >
                     <Link
                       href={`/knowledge/tipitaka/${h.path}`}
-                      className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+                      className="flex flex-col gap-[6px] py-[14px] text-ink no-underline hover:text-ink"
                     >
-                      <span
-                        className={cn(
-                          'self-start rounded-full px-3 py-[2px] text-[13px] font-semibold',
-                          h.layer === 'buddhavacana'
-                            ? 'bg-kasaya-deep text-surface'
-                            : 'border border-dashed border-kasaya-deep text-kasaya-deep',
-                        )}
-                      >
-                        {t.layer[h.layer]}
+                      <span className="flex flex-wrap items-center gap-[6px]">
+                        <span
+                          className={cn(
+                            'inline-flex items-center rounded-full px-[9px] text-[14px] leading-[26px]',
+                            h.layer === 'buddhavacana'
+                              ? 'border border-sand bg-sand font-bold text-kasaya-deep'
+                              : 'border border-dashed border-border text-ink-muted',
+                          )}
+                        >
+                          {t.layer[h.layer]}
+                        </span>
+                        <span className="text-[14px] text-ink-muted">
+                          {h.crumbs}
+                          {h.volume ? ` · เล่ม ${thaiNum(h.volume)}` : ''} · {h.edition}
+                        </span>
                       </span>
-                      <span className="text-[13px] text-ink-muted">
-                        {h.crumbs}
-                        {h.volume ? ` · เล่ม ${thaiNum(h.volume)}` : ''} · {h.edition}
+                      <b className="text-[17px]">{h.title}</b>
+                      <span className="text-[15px] leading-[1.7] text-ink-muted">
+                        {mark(h.snippet, q)}
                       </span>
-                      <b className="text-[18px]">{h.title}</b>
-                      <span className="text-[15px]">{mark(h.snippet, q)}</span>
                     </Link>
-                    {i === 1 && <div className="xl:hidden">{askCard}</div>}
+                    {i === 1 && <div className="pb-[14px] xl:hidden">{askCard}</div>}
                   </li>
                 ))}
               </ol>
@@ -245,21 +250,34 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
         {r?.ok && all.length === 0 && (
           <section
             data-testid="search-empty"
-            className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-3 py-6 text-center"
+            className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 py-6 text-center"
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sand text-kasaya-deep">
-              <IconSearch size={30} />
-            </span>
-            <h2 className="text-[22px]">{t.emptyTitle(q)}</h2>
-            <b className="mt-2">{t.tryTitle}</b>
-            <ul className="flex flex-col gap-1 text-ink-muted">
-              {t.tips.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
+            <svg
+              aria-hidden="true"
+              width={36}
+              height={36}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              className="text-kasaya-deep"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4M8 11h6" />
+            </svg>
+            <h2 className="text-[22px] font-bold">{t.emptyTitle(q)}</h2>
+            <div className="flex w-full flex-col gap-2 rounded-[16px] border border-line bg-surface p-5 text-left">
+              <b>{t.tryTitle}</b>
+              <ul className="list-disc pl-5 text-ink-muted">
+                {t.tips.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
             <Link
               href={`/ai?q=${encodeURIComponent(q)}`}
-              className="mt-2 inline-flex min-h-touch items-center rounded-full bg-sand px-5 font-semibold text-ink no-underline hover:text-ink"
+              className="inline-flex min-h-touch items-center font-semibold underline"
             >
               {t.askInstead}
             </Link>

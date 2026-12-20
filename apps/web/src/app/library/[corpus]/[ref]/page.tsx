@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { SourcePanel } from '@/components/knowledge/source-panel';
+import { LibrarySource } from '@/components/knowledge/library-source';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
@@ -27,31 +27,35 @@ export default async function Library({
       </Shell>
     );
   const doc = r.value;
+  const e = doc.source.edition;
   return (
     <Shell next={here} back={{ href: '/knowledge', title: doc.title }}>
-      <div className="wrap grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:py-12">
-        <article className="flex min-w-0 flex-col gap-6">
+      <div className="mx-auto grid w-full max-w-[1152px] gap-8 px-6 py-8 lg:grid-cols-[minmax(0,760px)_380px] lg:gap-10 lg:py-10">
+        <article className="flex min-w-0 flex-col gap-5">
           <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
             {[...doc.crumbs, doc.title].join(' › ')}
           </nav>
-          <h1 className="text-[28px] leading-[1.35] md:text-[32px]">{doc.title}</h1>
+          <h1 className="font-sans text-[28px] font-semibold leading-[1.35]">{doc.title}</h1>
           <p
             data-testid="external-note"
-            className="rounded-md border-l-4 border-kasaya bg-sand px-4 py-3 text-[14px]"
+            className="rounded-[12px] border border-sand bg-sand px-4 py-3 text-[14px]"
           >
             <b>{t.reader.externalLabel}</b> {t.reader.external}
           </p>
           <SampleBanner />
-          <div className="flex flex-col gap-4 text-[17px] leading-[1.8]">
+          <div className="flex flex-col gap-4 text-[16px] leading-[1.8]">
             {doc.paragraphs.map((p, i) => (
               <p key={p.n || i} id={p.n ? `p${p.n}` : undefined}>
                 {p.text}
               </p>
             ))}
           </div>
+          <p className="text-[14px] text-ink-muted">
+            {t.reader.libraryCaption(doc.title, e.name, e.license)}
+          </p>
         </article>
-        <aside className="lg:sticky lg:top-6 lg:self-start [&>section]:rounded-[24px]">
-          <SourcePanel doc={doc} />
+        <aside className="lg:sticky lg:top-6 lg:self-start">
+          <LibrarySource doc={doc} />
         </aside>
       </div>
     </Shell>

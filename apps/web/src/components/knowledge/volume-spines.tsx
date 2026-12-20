@@ -24,10 +24,10 @@ export function VolumeSpines({
   href: (n: number) => string;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-3">
       <ol
         data-testid="spines"
-        className="flex h-[96px] items-end gap-px border-b-4 border-kasaya-deep md:h-[170px] md:gap-[3px]"
+        className="flex h-[120px] items-end gap-px px-[2px] md:h-[168px] md:gap-[5px]"
       >
         {volumes.map((v) => (
           <li key={v.n} className="h-full flex-1">
@@ -35,7 +35,7 @@ export function VolumeSpines({
               href={href(v.n)}
               aria-label={`${t.vol(thaiNum(v.n))} ${v.title}`}
               className={cn(
-                'flex h-full items-end justify-center rounded-t-[2px] pb-1 text-[11px] font-semibold text-ink no-underline md:rounded-t-[3px]',
+                'flex h-full items-end justify-center rounded-t-[3px] rounded-b-[1px] pb-2 text-[13px] font-bold leading-none text-ink no-underline transition-transform hover:-translate-y-1.5 motion-reduce:transition-none md:rounded-t-[4px]',
                 SPINE[v.pitaka],
                 v.n % 2 ? 'h-[96%]' : 'h-full',
                 v.pitaka !== 'vinaya' && 'text-surface hover:text-surface',
@@ -48,20 +48,24 @@ export function VolumeSpines({
           </li>
         ))}
       </ol>
-      <div
-        aria-hidden="true"
-        className="flex gap-1 text-[12px] text-ink-muted md:gap-[3px] md:text-[13px]"
-      >
+      {/* Brackets under the spines, one per pitaka, as wide as its volumes (HoTraiHome: name 15/700 + range 14). */}
+      <div aria-hidden="true" className="flex gap-1 px-[2px] md:gap-[5px]">
         {PITAKAS.map((p) => {
           const [a, b] = PITAKA_VOLUMES[p];
           return (
-            <span
+            <div
               key={p}
               style={{ flexGrow: b - a + 1 }}
-              className="basis-0 truncate border-t border-ink-muted/40 pt-1 text-center"
+              className="flex min-w-0 basis-0 flex-col items-center gap-1 text-center"
             >
-              {t.explorer.short[p]} {thaiNum(a)}–{thaiNum(b)}
-            </span>
+              <span className="h-2 w-full rounded-b-[6px] border-x-[1.5px] border-b-[1.5px] border-ink-muted/60" />
+              <b className="text-[13px] leading-tight text-ink md:text-[15px]">
+                {t.pitaka[p].name}
+              </b>
+              <span className="text-[13px] leading-tight text-ink-muted md:text-[14px]">
+                {t.vols(thaiNum(a), thaiNum(b))}
+              </span>
+            </div>
           );
         })}
       </div>

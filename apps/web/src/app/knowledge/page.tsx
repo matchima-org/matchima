@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SampleBanner } from '@/components/knowledge/unavailable';
 import { VolumeSpines } from '@/components/knowledge/volume-spines';
+import { heroPrimary } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
+import { SectionHead } from '@/components/knowledge/section-head';
+import { IconSearch } from '@/components/ui/icons';
+import { card, cardSub, cardTitle } from '@/components/learn/learn-page';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Pitaka } from '@/lib/corpus';
 import { PITAKA_VOLUMES } from '@/lib/corpus/fake';
@@ -13,81 +17,82 @@ export const metadata: Metadata = { title: t.title };
 export const dynamic = 'force-dynamic';
 
 const PITAKAS: Pitaka[] = ['vinaya', 'sutta', 'abhidhamma'];
-const card =
-  'flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
+const chip =
+  'inline-flex min-h-7 items-center self-start rounded-full bg-sand px-[10px] text-[13px] font-bold text-kasaya-deep';
 
 /** /knowledge (HoTraiHome · HoTraiHomePad · HoTraiHomeM). "อ่านต่อ" and the quick search chips are hidden (no reading history, no imported text). */
 export default async function Knowledge() {
   const [vols, eds] = await Promise.all([corpus().volumes(), corpus().editions()]);
   return (
     <Shell next="/knowledge">
-      {/* HoTraiHomeM: the search sits under the maroon hero on phones; beside it from 1024px (HoTraiHome) */}
-      <section className="lg:bg-brand-maroon lg:text-cream-soft">
-        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 pb-10 lg:grid-cols-2 lg:py-14">
-          <div className="flex flex-col gap-4 bg-brand-maroon py-10 text-cream-soft shadow-[0_0_0_100vmax] shadow-brand-maroon [clip-path:inset(0_-100vmax)] lg:py-0 lg:shadow-none lg:[clip-path:none]">
-            <span className="text-[14px] font-semibold">{t.eyebrow}</span>
-            <h1 className="text-[36px] leading-[1.3] text-ground md:text-[44px]">{t.title}</h1>
-            <p className="text-[17px] leading-[1.7]">{t.lead}</p>
+      {/* HoTraiHomeM: text block on the maroon band, the search under it on cream; from 768px (HoTraiHomePad) the band holds both columns */}
+      <section
+        data-testid="hero"
+        className="md:bg-maroon-deep md:bg-[radial-gradient(38%_140%_at_62%_0%,rgba(255,255,255,.07),rgba(255,255,255,0))] md:text-surface"
+      >
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 pb-10 md:grid-cols-2 md:gap-12 md:py-10">
+          <div className="flex flex-col gap-4 bg-maroon-deep py-8 text-surface shadow-[0_0_0_100vmax] shadow-maroon-deep [clip-path:inset(0_-100vmax)] md:bg-transparent md:py-0 md:shadow-none md:[clip-path:none]">
+            <span className="text-[15px] font-bold">{t.eyebrow}</span>
+            <h1 className="text-[26px] leading-[1.35] text-surface md:text-[34px] lg:text-[38px]">
+              {t.title}
+            </h1>
+            <p className="max-w-[684px] text-[16px] leading-[1.7] text-surface/[.82] md:text-[19px]">
+              {t.lead}
+            </p>
             <div>
-              <Link
-                href="/knowledge/tipitaka"
-                className="inline-flex min-h-touch items-center rounded-full bg-brand-cream px-6 font-semibold text-brand-maroon no-underline hover:text-brand-maroon"
-              >
+              <Link href="/knowledge/tipitaka" className={heroPrimary}>
                 {t.open}
               </Link>
             </div>
           </div>
-          <form action="/search" className="flex flex-col gap-3" role="search">
-            <h2 className="font-sans text-[18px] font-semibold text-ink lg:text-ground">
+          <form action="/search" className="flex flex-col gap-[14px]" role="search">
+            <h2 className="text-[21px] font-bold text-ink md:text-[19px] md:text-surface">
               {t.searchTitle}
             </h2>
-            <p className="text-[15px] text-ink-muted lg:text-cream-soft">{t.searchLead}</p>
-            <div className="flex gap-2">
-              <label htmlFor="kq" className="sr-only">
-                {t.searchLabel}
-              </label>
+            <p className="text-[14px] text-ink-muted md:text-[15px] md:text-surface/[.82]">
+              {t.searchLead}
+            </p>
+            <label
+              htmlFor="kq"
+              className="flex h-[58px] items-center gap-[10px] rounded-full border-[1.5px] border-border bg-surface pl-[22px] pr-[22px] text-ink md:h-[60px]"
+            >
+              <button
+                aria-label={t.searchCta}
+                className="-ml-3 flex h-[48px] w-[48px] flex-none items-center justify-center rounded-full text-ink-muted hover:text-kasaya-deep"
+              >
+                <IconSearch size={22} />
+              </button>
+              <span className="sr-only">{t.searchLabel}</span>
               <input
                 id="kq"
                 name="q"
                 type="search"
-                className="min-h-[52px] min-w-0 flex-1 rounded-full border border-border bg-surface px-5 text-ink"
+                className="min-w-0 flex-1 bg-transparent text-[18px] text-ink outline-none"
               />
               <input type="hidden" name="in" value="tipitaka" />
-              <button className="min-h-[52px] rounded-full bg-kasaya-deep px-5 font-semibold text-surface lg:bg-brand-cream lg:text-brand-maroon">
-                {t.searchCta}
-              </button>
-            </div>
+            </label>
           </form>
         </div>
       </section>
-      <div className="wrap flex flex-col gap-14 py-10 lg:gap-[88px] lg:py-14">
+      <div className="wrap flex flex-col gap-14 py-10 lg:gap-[72px] lg:py-14">
         <SampleBanner />
-        <section aria-labelledby="pitaka" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2
-                id="pitaka"
-                className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]"
-              >
-                {t.pitakaTitle}
-              </h2>
-              <p className="mt-2 text-ink-muted">{t.pitakaLead}</p>
-            </div>
-            <Link href="/knowledge/tipitaka" className="font-semibold underline">
-              {t.asTree} ›
-            </Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
+        <section aria-labelledby="pitaka" className="flex flex-col gap-[18px]">
+          <SectionHead
+            id="pitaka"
+            title={t.pitakaTitle}
+            lead={t.pitakaLead}
+            href="/knowledge/tipitaka"
+            link={t.asTree}
+          />
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
             {PITAKAS.map((p) => {
               const [a, b] = PITAKA_VOLUMES[p];
               return (
                 <Link key={p} href={`/knowledge/tipitaka#${p}`} className={card}>
-                  <span className="self-start rounded-full bg-sand px-3 py-1 text-[13px] font-semibold text-kasaya-deep">
-                    {t.vols(thaiNum(a), thaiNum(b))}
-                  </span>
-                  <b className="font-serif text-[21px]">{t.pitaka[p].name}</b>
-                  <span className="text-ink-muted">{t.pitaka[p].lead}</span>
-                  <span className="border-t border-line pt-2 text-[14px] text-ink-muted">
+                  <span className={chip}>{t.vols(thaiNum(a), thaiNum(b))}</span>
+                  <b className={cardTitle}>{t.pitaka[p].name}</b>
+                  <span className={cardSub}>{t.pitaka[p].lead}</span>
+                  <span className="border-t border-line pt-[10px] text-[13px] text-ink-muted md:text-[14px]">
                     {t.pitaka[p].parts}
                   </span>
                 </Link>
@@ -96,87 +101,78 @@ export default async function Knowledge() {
           </div>
         </section>
         {vols.ok && (
-          <section aria-labelledby="vols" className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <h2
-                  id="vols"
-                  className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]"
-                >
-                  {t.volumesTitle}
-                </h2>
-                <p className="mt-2 text-ink-muted">{t.volumesLead}</p>
-              </div>
-              <Link href="/knowledge/tipitaka/volumes" className="font-semibold underline">
-                {t.tools.volumes![0]} ›
-              </Link>
-            </div>
+          <section aria-labelledby="vols" className="flex flex-col gap-6">
+            <SectionHead
+              id="vols"
+              title={t.volumesTitle}
+              lead={t.volumesLead}
+              href="/knowledge/tipitaka"
+              link={t.asTree}
+            />
             <VolumeSpines volumes={vols.value} href={(n) => `/knowledge/tipitaka/volumes#v${n}`} />
           </section>
         )}
-        <section aria-labelledby="eds" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 id="eds" className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]">
-                {t.editionsTitle}
-              </h2>
-              <p className="mt-2 text-ink-muted">{t.editionsLead}</p>
-            </div>
-            <Link href="/knowledge/sources" className="font-semibold underline">
-              {t.allSources} ›
-            </Link>
-          </div>
+        <section aria-labelledby="eds" className="flex flex-col gap-[18px]">
+          <SectionHead
+            id="eds"
+            title={t.editionsTitle}
+            lead={t.editionsLead}
+            href="/knowledge/sources"
+            link={t.allSources}
+          />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {eds.ok &&
               eds.value.map((e) => (
                 <Link
                   key={e.id}
                   href={`/knowledge/sources/${e.id}`}
-                  className={cn(card, e.primary && 'border-kasaya-deep bg-sand')}
+                  className={cn(card, e.primary && 'border-kasaya-warm bg-sand')}
                 >
-                  {e.primary && (
-                    <span className="text-[13px] font-semibold text-kasaya-deep">{t.primary}</span>
-                  )}
-                  <b className="font-serif text-[20px]">{e.name}</b>
-                  <span className="text-[14px] text-ink-muted">
+                  {e.primary && <span className={chip}>{t.primary}</span>}
+                  <b className={cardTitle}>{e.name}</b>
+                  <span className={cardSub}>
                     {e.language} · {t.sources.volumes(thaiNum(e.volumes))}
                   </span>
                 </Link>
               ))}
             {(['atthakatha', 'tika'] as const).map((k) => (
               <Link key={k} href={`/knowledge/${k}`} className={card}>
-                <span className="self-start rounded-full border border-dashed border-kasaya-deep px-2 text-[13px] font-semibold text-kasaya-deep">
+                <span
+                  className={cn(chip, 'border border-dashed border-kasaya-deep bg-transparent')}
+                >
                   {t.perEdition}
                 </span>
-                <b className="font-serif text-[20px]">{t.commentary[k][0]}</b>
-                <span className="text-[14px] text-ink-muted">{t.commentary[k][1]}</span>
+                <b className={cardTitle}>{t.commentary[k][0]}</b>
+                <span className={cardSub}>{t.commentary[k][1]}</span>
               </Link>
             ))}
           </div>
         </section>
-        <section aria-labelledby="tools" className="flex flex-col gap-4">
-          <h2 id="tools" className="text-[20px] max-md:font-sans max-md:font-bold md:text-[26px]">
+        <section aria-labelledby="tools" className="flex flex-col gap-[18px]">
+          <h2 id="tools" className="text-[21px] font-bold md:text-[24px]">
             {t.toolsTitle}
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {Object.entries(t.tools).map(([k, [name, lead, href]]) => (
               <Link key={k} href={href} className={card}>
                 {k === 'dict' && (
-                  <span className="self-start rounded-full border border-dashed border-kasaya-deep px-2 text-[13px] font-semibold text-kasaya-deep">
+                  <span
+                    className={cn(chip, 'border border-dashed border-kasaya-deep bg-transparent')}
+                  >
                     {t.dictBadge}
                   </span>
                 )}
-                <b className="text-[18px]">{name}</b>
-                <span className="text-[14px] text-ink-muted">{lead}</span>
+                <b className={cardTitle}>{name}</b>
+                <span className={cardSub}>{lead}</span>
               </Link>
             ))}
           </div>
         </section>
-        <section className="flex flex-col items-start justify-between gap-3 rounded-lg border border-dashed border-kasaya-deep p-5 md:flex-row md:items-center">
-          <p>{t.askBand}</p>
+        <section className="flex flex-col items-start justify-between gap-3 rounded-lg border border-dashed border-kasaya-deep bg-surface px-6 py-5 md:flex-row md:items-center">
+          <p className="text-[15px]">{t.askBand}</p>
           <Link
             href="/ai"
-            className="inline-flex min-h-touch shrink-0 items-center rounded-full bg-kasaya-deep px-6 font-semibold text-surface no-underline hover:text-surface"
+            className="inline-flex min-h-touch shrink-0 items-center rounded-full bg-kasaya-deep px-6 text-[15px] font-bold text-surface no-underline hover:text-surface"
           >
             {t.askCta}
           </Link>

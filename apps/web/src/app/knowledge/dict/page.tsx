@@ -21,7 +21,7 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
   const r = q ? await searchProvider().search(q) : null;
   const hits = r?.ok ? r.hits.slice(0, 5) : [];
   const row =
-    'flex flex-col gap-1 rounded-lg border border-line bg-surface px-5 py-4 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
+    'flex min-h-16 flex-col justify-center gap-[2px] rounded-[14px] border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink';
   return (
     <Shell next="/knowledge/dict">
       <Hero
@@ -29,10 +29,11 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
         eyebrow={t.dict.eyebrow}
         title={t.dict.title}
         lead={t.dict.lead}
+        chips={[{ label: t.dict.state }]}
       >
         <form
           role="search"
-          className="mt-3 flex min-h-[56px] w-full items-center gap-2 rounded-full bg-surface pl-5 pr-[6px] text-ink"
+          className="mt-3 flex h-[60px] w-full items-center gap-[10px] rounded-full border-[1.5px] border-border bg-surface pl-[22px] pr-[6px] text-ink"
         >
           <IconSearch className="flex-none text-ink-muted" />
           <input
@@ -41,10 +42,10 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
             required
             defaultValue={q}
             aria-label={t.dict.label}
-            placeholder={t.dict.label}
-            className="min-h-[48px] min-w-0 flex-1 bg-transparent text-[17px] outline-none"
+            placeholder={t.dict.placeholder}
+            className="min-h-[48px] min-w-0 flex-1 bg-transparent text-[18px] outline-none"
           />
-          <button className="min-h-touch flex-none rounded-full bg-brand-cream px-5 font-bold text-maroon-raised">
+          <button className="h-10 flex-none rounded-full bg-brand-cream px-[18px] text-[15px] font-bold text-maroon-raised">
             {t.dict.search}
           </button>
         </form>
@@ -53,20 +54,20 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
         {q && (
           <>
             <SampleBanner />
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
               <article className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5 md:p-7">
                 <span className="text-[14px] text-ink-muted">{t.dict.term}</span>
-                <h2 className="break-words text-[26px]">{q}</h2>
-                <p className="text-[18px]">{t.dict.meaning}</p>
+                <h2 className="break-words text-[21px] md:text-[24px]">{q}</h2>
+                <p className="text-[16px] md:text-[18px]">{t.dict.meaning}</p>
                 <p className="text-[14px] text-ink-muted">{t.dict.source}</p>
               </article>
               <section aria-labelledby="uses" className="flex flex-col gap-3">
-                <h2 id="uses" className="text-[20px] md:text-[24px]">
+                <h2 id="uses" className="text-[21px] md:text-[24px]">
                   {t.dict.usesTitle}
                 </h2>
                 {hits.map((h) => (
                   <Link key={h.path} href={`/knowledge/tipitaka/${h.path}`} className={row}>
-                    <b>{h.title}</b>
+                    <b className="text-[15px]">{h.title}</b>
                     <span className="text-[14px] text-ink-muted">
                       {[h.crumbs, h.volume && t.vol(thaiNum(h.volume)), h.edition]
                         .filter(Boolean)
@@ -77,37 +78,21 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
                 {hits.length === 0 && (
                   <p className="text-ink-muted">{r?.ok ? t.dict.usesNone : t.dict.usesDown}</p>
                 )}
-                {hits.length > 0 && (
-                  <Link href={`/search?q=${encodeURIComponent(q)}`} className={row}>
-                    <b>{t.dict.usesAll(q)}</b>
-                    <span className="text-[14px] text-ink-muted">{t.dict.usesAllSub}</span>
-                  </Link>
-                )}
+                <Link href={`/search?q=${encodeURIComponent(q)}`} className={row}>
+                  <b className="text-[15px]">{t.dict.usesAll(q)}</b>
+                  <span className="text-[14px] text-ink-muted">{t.dict.usesAllSub}</span>
+                </Link>
               </section>
             </div>
           </>
         )}
-        <section
+        <aside
           role="status"
-          className="flex flex-col gap-3 rounded-md border-l-4 border-kasaya-deep bg-sand px-5 py-4"
+          className="flex flex-col gap-[6px] rounded-lg border-l-4 border-kasaya-deep bg-sand px-[22px] py-[18px]"
         >
-          <b className="text-[18px] text-kasaya-deep">{t.dict.state}</b>
-          <p>{t.dict.body}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/knowledge/tipitaka"
-              className="inline-flex min-h-touch items-center rounded-full bg-kasaya-deep px-5 font-semibold text-surface no-underline hover:text-surface"
-            >
-              {t.open}
-            </Link>
-            <Link
-              href="/search"
-              className="inline-flex min-h-touch items-center rounded-full border border-border px-5 font-semibold text-ink no-underline hover:text-ink"
-            >
-              {t.tools.search![0]}
-            </Link>
-          </div>
-        </section>
+          <b className="text-[15px]">{t.dict.notOpen}</b>
+          <p className="text-[15px]">{t.dict.body}</p>
+        </aside>
       </div>
     </Shell>
   );

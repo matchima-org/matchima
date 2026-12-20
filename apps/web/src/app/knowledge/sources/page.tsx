@@ -21,56 +21,101 @@ export default async function Sources() {
     );
   const first = r.value.find((e) => e.primary) ?? r.value[0];
   return (
-    <Shell next="/knowledge/sources">
-      <Hero
-        crumbs={[[t.title, '/knowledge'], [t.sources.title]]}
-        title={t.sources.title}
-        lead={t.sources.lead}
-      />
-      <div className="wrap flex flex-col gap-6 py-10">
+    <Shell next="/knowledge/sources" back={{ href: '/knowledge', title: t.sources.title }}>
+      {/* Phone (LibSources): light page with one card per edition. From 768px (LibSourcesDesktop): the table sits in the maroon hero. */}
+      <div className="wrap flex flex-col gap-4 pb-10 pt-6 md:hidden">
+        <h1 className="text-[26px] leading-[1.35]">{t.sources.title}</h1>
+        <p className="text-[16px] text-ink-muted">{t.sources.lead}</p>
+        <p className="rounded-r-lg border-l-4 border-kasaya bg-surface-subtle px-[22px] py-[18px] text-[15px]">
+          {t.sources.note}
+        </p>
         <SampleBanner />
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full border-collapse text-left text-[15px]">
-            <thead>
-              <tr className="border-b border-line bg-surface-subtle text-[14px]">
-                {t.sources.cols.map((c) => (
-                  <th key={c} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {r.value.map((e) => (
-                <tr key={e.id} className="border-b border-line last:border-0">
-                  <td className="min-w-[200px] px-4 py-3">
-                    <Link href={`/knowledge/sources/${e.id}`} className="font-semibold">
-                      {e.name}
-                    </Link>
-                    <span className="block text-[13px] text-ink-muted">
-                      {t.sources.volumes(thaiNum(e.volumes))}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">{e.language}</td>
-                  <td className="px-4 py-3">{e.publisher || '–'}</td>
-                  <td className="px-4 py-3">{e.year || '–'}</td>
-                  <td className="px-4 py-3">{e.license}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {thaiNum(e.rightsLevel)} · {t.sources.levels[e.rightsLevel]}
-                  </td>
+        <ul className="flex flex-col gap-3">
+          {r.value.map((e) => (
+            <li key={e.id}>
+              <Link
+                href={`/knowledge/sources/${e.id}`}
+                className="flex min-h-16 items-center justify-between gap-3 rounded-[16px] border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+              >
+                <span className="flex min-w-0 flex-col gap-[2px]">
+                  <b className="text-[16px]">{e.name}</b>
+                  <span className="text-[13px] text-ink-muted">
+                    {e.language} · {t.sources.volumes(thaiNum(e.volumes))}
+                  </span>
+                  <span className="text-[13px] text-ink-muted">
+                    {e.license} · {thaiNum(e.rightsLevel)} · {t.sources.levels[e.rightsLevel]}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="text-[20px] text-ink-muted">
+                  ›
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="hidden md:block">
+        <Hero
+          crumbs={[[t.title, '/knowledge'], [t.sources.title]]}
+          title={t.sources.title}
+          lead={t.sources.heroLead}
+        >
+          <p className="rounded-lg border-l-4 border-kasaya bg-surface/10 px-[22px] py-[18px] text-[15px]">
+            {t.sources.note}
+          </p>
+          <div className="overflow-x-auto rounded-lg bg-surface text-ink">
+            <table className="w-full border-collapse text-left text-[15px]">
+              <thead>
+                <tr>
+                  {t.sources.heroCols.map((c) => (
+                    <th
+                      key={c}
+                      scope="col"
+                      className="whitespace-nowrap border-b border-border px-[14px] py-3 font-bold"
+                    >
+                      {c}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {first && (
-          <Link
-            href={`/knowledge/sources/${first.id}`}
-            className="flex min-h-[52px] items-center justify-center gap-1 rounded-[14px] border border-border bg-surface px-6 font-semibold text-ink no-underline hover:border-kasaya-deep hover:text-ink"
-          >
-            {t.sources.one} ›
-          </Link>
-        )}
+              </thead>
+              <tbody className="text-ink-muted">
+                {r.value.map((e) => (
+                  <tr key={e.id}>
+                    <td className="whitespace-nowrap border-b border-line px-[14px] py-3 align-top">
+                      {e.language}
+                    </td>
+                    <td className="min-w-[200px] border-b border-line px-[14px] py-3 align-top">
+                      <Link href={`/knowledge/sources/${e.id}`} className="font-semibold">
+                        {e.name}
+                      </Link>
+                    </td>
+                    <td className="border-b border-line px-[14px] py-3 align-top">
+                      {e.license}
+                      <span className="block text-[13px]">
+                        {thaiNum(e.rightsLevel)} · {t.sources.levels[e.rightsLevel]}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap border-b border-line px-[14px] py-3 align-top">
+                      {t.sources.importedBlank}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {first && (
+            <Link
+              href={`/knowledge/sources/${first.id}`}
+              className="flex min-h-[56px] items-center justify-between gap-3 rounded-lg border border-surface/40 bg-surface/10 px-5 text-[15px] font-bold text-surface no-underline hover:text-surface"
+            >
+              {t.sources.one}
+              <span aria-hidden="true">›</span>
+            </Link>
+          )}
+        </Hero>
+      </div>
+      <div className="wrap hidden py-8 md:block">
+        <SampleBanner />
       </div>
     </Shell>
   );
