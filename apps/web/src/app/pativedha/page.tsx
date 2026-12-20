@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LearnPage, pillGhost, pillPrimary, Section } from '@/components/learn/learn-page';
-import { Hotlines } from '@/components/learn/hotlines';
+import {
+  card,
+  cardSub,
+  cardTitle,
+  LearnPage,
+  NoteBar,
+  Section,
+  tag,
+} from '@/components/learn/learn-page';
+import { Hotlines, SafeBar } from '@/components/learn/hotlines';
 import { learn } from '@/i18n/th-learn';
 
 const t = learn.pativedha;
@@ -17,38 +25,26 @@ export default function Pativedha() {
       title={t.title}
       lead={t.lead}
     >
-      <section className="flex flex-col gap-1 rounded-[14px] border-l-4 border-kasaya-deep bg-surface px-5 py-4">
-        <b className="text-[17px]">{t.noCertTitle}</b>
-        <p className="text-[15px]">{t.noCert}</p>
-      </section>
+      <NoteBar title={t.noCertTitle}>{t.noCert}</NoteBar>
       <Section id="texts" title={t.textsTitle} lead={t.textsLead}>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
           {t.topics.map((x) => (
-            <li
-              key={x}
-              className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5"
-            >
-              <b className="text-[18px]">{x}</b>
-              <span className="text-ink-muted">{learn.blank}</span>
-              <Link href="/search" className="self-start text-[14px] font-semibold underline">
-                {t.search}
+            <li key={x} className="flex">
+              <Link href="/search" className={`${card} w-full`}>
+                <span className={tag}>{t.search}</span>
+                <span className={cardTitle}>{x}</span>
+                <span className={cardSub}>{learn.blank}</span>
               </Link>
             </li>
           ))}
         </ul>
       </Section>
-      <section className="flex flex-col items-start justify-between gap-3 rounded-lg border border-dashed border-kasaya-deep p-5 md:flex-row md:items-center">
-        <p>{t.ask}</p>
-        <Link href="/ai" className={pillPrimary}>
-          {t.askCta}
-        </Link>
-      </section>
-      <Section id="safe" title={t.safeTitle}>
-        <Link href="/patipatti/safety" className={pillGhost + ' self-start'}>
-          {t.safeCta}
-        </Link>
-        <Hotlines compact />
-      </Section>
+      <Link href="/ai" className={`${card}`}>
+        <span className={cardTitle}>{t.askTitle}</span>
+        <span className={cardSub}>{t.ask}</span>
+      </Link>
+      <SafeBar />
+      <Hotlines compact />
     </LearnPage>
   );
 }

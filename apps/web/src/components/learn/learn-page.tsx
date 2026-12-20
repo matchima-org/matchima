@@ -2,14 +2,24 @@ import Link from 'next/link';
 import { Hero } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { learn } from '@/i18n/th-learn';
+import { cn } from '@/lib/cn';
 import { isVisible } from '@/lib/visibility';
 
 export const pillPrimary =
   'inline-flex min-h-touch items-center rounded-full bg-kasaya-deep px-6 font-semibold text-surface no-underline hover:text-surface';
 export const pillGhost =
   'inline-flex min-h-touch items-center rounded-full border border-border bg-surface px-6 font-semibold text-ink no-underline hover:text-ink';
+/** 54px buttons (PatipattiStart, PatipattiWay boards: 15px / 700). */
+export const pillPrimaryLg =
+  'inline-flex min-h-[54px] items-center rounded-full bg-kasaya-deep px-6 text-[15px] font-bold text-surface no-underline hover:text-surface';
+export const pillGhostLg =
+  'inline-flex min-h-[54px] items-center rounded-full border border-border bg-surface px-6 text-[15px] font-bold text-ink no-underline hover:text-ink';
 export const card =
-  'flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink';
+  'flex flex-col gap-[10px] rounded-[20px] border border-line bg-surface p-[24px_28px] text-ink no-underline hover:border-kasaya-deep hover:text-ink';
+/** Card title (boards: t-h3 span, sans 700, 18px phone / 19px). */
+export const cardTitle = 'font-sans text-[18px] font-bold leading-[1.45] md:text-[19px]';
+/** Small grey line under a card title (boards: t-sm, 14px phone / 15px). */
+export const cardSub = 'text-[14px] text-ink-muted md:text-[15px]';
 
 /**
  * Frame for ปริยัติ / ปฏิบัติ / ปฏิเวธ pages. Section pages open with the maroon hero (PariyattiHome,
@@ -24,6 +34,11 @@ export function LearnPage({
   lead,
   blank = false,
   plain = false,
+  loose = false,
+  chip,
+  big = false,
+  flow = false,
+  footer,
   upLink,
   meta,
   actions,
@@ -40,6 +55,17 @@ export function LearnPage({
   /** Dashed "blank page" note. Only the lesson board has one (at the bottom); hero pages do not. */
   blank?: boolean;
   plain?: boolean;
+  /** Plain layout: 72px between blocks (lesson and course boards) instead of 56px. */
+  loose?: boolean;
+  /** Plain layout: cream chip in place of the eyebrow (PatipattiCourse). */
+  chip?: string;
+  /** Plain layout: 38px title (PatipattiCourse). */
+  big?: boolean;
+  /** Plain layout with `aside`: heading and children share the left column, the aside sticks at the right
+   *  (PatipattiCourse). Below lg the aside comes last. */
+  flow?: boolean;
+  /** Rendered after the grid, full width (flow layout). */
+  footer?: React.ReactNode;
   /** Plain layout: one "‹ level · subject" link instead of the crumb trail (PariyattiLesson). */
   upLink?: { href: string; label: string };
   /** Plain layout: short line at the right of the title (PariyattiLesson "นักธรรมตรี · อ่านได้ทุกคน"). */
@@ -77,84 +103,106 @@ export function LearnPage({
           aside={aside}
           asideLabel={asideLabel}
         />
-        <div className="wrap flex flex-col gap-12 py-10 lg:gap-[88px] lg:py-14">
+        <div className="wrap flex flex-col gap-8 pb-10 pt-6 md:gap-14 md:pb-[72px] md:pt-10">
           {children}
           {note}
         </div>
       </Shell>
     );
-  return (
-    <Shell next={here} back={back}>
-      <div className="wrap flex flex-col gap-8 py-10 lg:py-14">
-        {aside ? (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
-            <header className="flex flex-col gap-3">
-              {upLink ? (
-                <Link
-                  href={upLink.href}
-                  className="self-start text-[14px] font-semibold no-underline"
-                >
-                  ‹ {upLink.label}
+  const header = (
+    <header className="flex flex-col gap-3">
+      {upLink ? (
+        <Link
+          href={upLink.href}
+          className="inline-flex min-h-8 items-center self-start text-[15px] font-semibold no-underline"
+        >
+          ‹ {upLink.label}
+        </Link>
+      ) : (
+        <nav
+          aria-label="ตำแหน่ง"
+          className="flex flex-wrap items-center gap-2 text-[15px] text-ink-muted"
+        >
+          {crumbs.map(([c, href], i) => (
+            <span key={c} className="inline-flex items-center gap-2">
+              {i > 0 && <span aria-hidden="true">›</span>}
+              {href ? (
+                <Link href={href} className="inline-flex min-h-8 items-center no-underline">
+                  {c}
                 </Link>
               ) : (
-                <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-                  {crumbs.map(([c, href], i) => (
-                    <span key={c}>
-                      {i > 0 && ' › '}
-                      {href ? <Link href={href}>{c}</Link> : c}
-                    </span>
-                  ))}
-                </nav>
+                c
               )}
-              {eyebrow && (
-                <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>
-              )}
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
-                {meta && <span className="text-[14px] text-ink-muted">{meta}</span>}
+            </span>
+          ))}
+        </nav>
+      )}
+      {chip && (
+        <span className={cn(tagCream, 'self-start')} data-testid="header-chip">
+          {chip}
+        </span>
+      )}
+      {eyebrow && !chip && (
+        <span className="text-[14px] font-semibold text-kasaya-deep md:text-[15px]">{eyebrow}</span>
+      )}
+      <div className="flex items-baseline justify-between gap-x-4">
+        <h1
+          className={cn(
+            'min-w-0 flex-1',
+            big ? 'text-[26px] md:text-[38px]' : 'text-[26px] md:text-[30px]',
+          )}
+        >
+          {title}
+        </h1>
+        {meta && (
+          <span className="max-w-[45%] text-right text-[14px] text-ink-muted md:text-[15px]">
+            {meta}
+          </span>
+        )}
+      </div>
+      {lead && (
+        <p
+          className={cn(
+            'max-w-[720px] leading-[1.7] text-ink-muted',
+            big ? 'text-[16px] md:text-[19px]' : 'text-[17px]',
+          )}
+        >
+          {lead}
+        </p>
+      )}
+      {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+    </header>
+  );
+  return (
+    <Shell next={here} back={back}>
+      <div
+        className={cn(
+          'wrap flex flex-col pb-10 pt-6 md:pb-[72px] md:pt-10',
+          loose ? 'gap-8 md:gap-[72px]' : 'gap-8 md:gap-14',
+        )}
+      >
+        {aside && flow ? (
+          <>
+            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-12">
+              <div className="flex min-w-0 flex-col gap-5">
+                {header}
+                {children}
               </div>
-              {lead && (
-                <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>
-              )}
-              {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
-            </header>
+              <aside aria-label={asideLabel} className="lg:sticky lg:top-6">
+                {aside}
+              </aside>
+            </div>
+            {footer}
+          </>
+        ) : aside ? (
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+            {header}
             <aside aria-label={asideLabel}>{aside}</aside>
           </div>
         ) : (
-          <>
-            <header className="flex flex-col gap-3">
-              {upLink ? (
-                <Link
-                  href={upLink.href}
-                  className="self-start text-[14px] font-semibold no-underline"
-                >
-                  ‹ {upLink.label}
-                </Link>
-              ) : (
-                <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
-                  {crumbs.map(([c, href], i) => (
-                    <span key={c}>
-                      {i > 0 && ' › '}
-                      {href ? <Link href={href}>{c}</Link> : c}
-                    </span>
-                  ))}
-                </nav>
-              )}
-              {eyebrow && (
-                <span className="text-[14px] font-semibold text-kasaya-deep">{eyebrow}</span>
-              )}
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{title}</h1>
-                {meta && <span className="text-[14px] text-ink-muted">{meta}</span>}
-              </div>
-              {lead && (
-                <p className="max-w-[720px] text-[17px] leading-[1.7] text-ink-muted">{lead}</p>
-              )}
-              {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
-            </header>
-          </>
+          header
         )}
-        {children}
+        {!(aside && flow) && children}
         {note}
       </div>
     </Shell>
@@ -171,7 +219,7 @@ export function HeroSteps({ title, steps }: { title: string; steps: [string, str
           <li key={head} className="flex gap-3">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface text-[14px] font-bold text-kasaya-deep md:bg-surface/20 md:text-surface"
+              className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface text-[15px] font-bold text-kasaya-deep md:bg-surface/20 md:text-surface"
             >
               {'๑๒๓๔๕๖๗๘๙'[i]}
             </span>
@@ -196,21 +244,29 @@ export function Section({
   id: string;
   title: string;
   lead?: string;
-  /** Link at the right of the heading (boards: "อ่านฉบับเต็ม ›"). */
-  more?: { href: string; label: string };
+  /** Link at the right of the heading (boards: "อ่านฉบับเต็ม ›"). `stack` puts it under the lead on phones. */
+  more?: { href: string; label: string; stack?: boolean };
   children: React.ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="flex flex-col gap-2">
-          <h2 id={id} className="text-[20px] md:text-[24px]">
+      <div
+        className={cn(
+          'flex items-end justify-between gap-x-4 gap-y-1',
+          more?.stack && 'max-md:flex-col max-md:items-start',
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-2">
+          <h2 id={id} className="text-[21px] md:text-[24px]">
             {title}
           </h2>
-          {lead && <p className="text-ink-muted">{lead}</p>}
+          {lead && <p className="text-[14px] text-ink-muted md:text-[15px]">{lead}</p>}
         </div>
         {more && (
-          <Link href={more.href} className="text-[14px] font-semibold">
+          <Link
+            href={more.href}
+            className="inline-flex min-h-touch flex-none items-center text-[14px] font-bold underline md:text-[15px]"
+          >
             {more.label} ›
           </Link>
         )}
@@ -221,12 +277,20 @@ export function Section({
 }
 
 /** "ตัวบทที่อ้าง" box: blank until texts are imported; links to หอไตร. */
-export function CiteBox({ link = learn.openReader }: { link?: string }) {
+export function CiteBox({
+  link = learn.openReader,
+  label,
+}: {
+  link?: string;
+  /** Orange label inside the box (PariyattiLesson "ตัวบทที่มา"). */
+  label?: string;
+}) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
-      <span className="font-reading text-reader">{learn.blank}</span>
-      <span className="text-[14px] text-ink-muted">{learn.cite}</span>
-      <Link href="/knowledge" className="self-start text-[14px] font-semibold underline">
+    <div className="flex flex-col gap-2 rounded-2xl border border-cream-soft bg-ground px-[26px] py-[22px]">
+      {label && <span className="text-[13px] font-bold text-kasaya-deep">{label}</span>}
+      <span className="border-l-4 border-kasaya pl-4 font-reading text-reader">{learn.blank}</span>
+      <span className="text-[14px] text-ink-muted md:text-[15px]">{learn.cite}</span>
+      <Link href="/knowledge" className="self-start text-[14px] font-bold underline md:text-[15px]">
         {link}
       </Link>
     </div>
@@ -244,27 +308,36 @@ export function BlankSteps({
   bare?: boolean;
 }) {
   return (
-    <ol className={row ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-5' : 'flex flex-col gap-3'}>
+    <ol
+      className={
+        row
+          ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,170px),1fr))] gap-3'
+          : 'flex flex-col gap-3'
+      }
+    >
       {Array.from({ length: n }, (_, i) => (
         <li
           key={i}
           className={
             row
-              ? 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-4'
+              ? 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-5'
               : bare
-                ? 'flex gap-4 py-1'
+                ? 'flex items-center gap-4 py-1'
                 : 'flex gap-4 rounded-lg border border-line bg-surface p-4'
           }
         >
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand font-semibold text-kasaya-deep"
+            className={cn(
+              'flex shrink-0 items-center justify-center rounded-full bg-sand text-[15px] font-bold text-kasaya-deep',
+              bare ? 'h-11 w-11' : 'h-9 w-9',
+            )}
           >
             {'๑๒๓๔๕๖๗๘๙'[i]}
           </span>
           <span className="flex flex-col">
-            <b>[หัวข้อขั้นที่ {'๑๒๓๔๕๖๗๘๙'[i]}]</b>
-            <span className="text-ink-muted">{learn.blank}</span>
+            <b className="text-[14px] md:text-[15px]">[หัวข้อขั้นที่ {'๑๒๓๔๕๖๗๘๙'[i]}]</b>
+            <span className="text-[13px] text-ink-muted md:text-[14px]">{learn.blank}</span>
           </span>
         </li>
       ))}
@@ -273,9 +346,23 @@ export function BlankSteps({
 }
 
 /** Accent-bar note (boards: "ข้อสอบเก่า" on PariyattiTrack and PariyattiLevel). */
-export function NoteBar({ title, children }: { title?: string; children: React.ReactNode }) {
+export function NoteBar({
+  title,
+  white = false,
+  children,
+}: {
+  title?: string;
+  /** White fill (PatipattiSafety notice); the other boards leave the page colour. */
+  white?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-1 rounded-[14px] border-l-4 border-kasaya-deep bg-surface px-5 py-4 text-[15px]">
+    <div
+      className={cn(
+        'flex flex-col gap-1 rounded-2xl border-l-4 border-kasaya-deep px-[22px] py-[18px] text-[14px] md:text-[15px]',
+        white ? 'bg-surface' : 'bg-ground',
+      )}
+    >
       {title && <b>{title}</b>}
       <p>{children}</p>
     </div>
@@ -300,8 +387,8 @@ export function PillLinks({
             aria-current={x.key === current ? 'true' : undefined}
             className={
               x.key === current
-                ? 'flex min-h-touch items-center rounded-full bg-kasaya-deep px-5 font-semibold text-surface no-underline hover:text-surface'
-                : 'flex min-h-touch items-center rounded-full border border-border bg-surface px-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink'
+                ? 'flex min-h-touch items-center rounded-full bg-kasaya-deep px-4 text-[14px] font-semibold text-surface no-underline hover:text-surface md:text-[15px]'
+                : 'flex min-h-touch items-center rounded-full border border-border bg-surface px-4 text-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink md:text-[15px]'
             }
           >
             {x.label}
@@ -328,6 +415,9 @@ export function MemberBand({ text, next }: { text: string; next: string }) {
   );
 }
 
-/** Small tag pill on cards. */
+/** Small tag pill on cards (boards: t-tag 13px / 700, 28px tall). */
 export const tag =
-  'self-start rounded-full border border-line bg-surface-subtle px-[10px] py-[2px] text-[13px] font-semibold text-ink-muted';
+  'inline-flex min-h-7 items-center self-start rounded-full border border-line bg-surface-subtle px-[10px] text-[13px] font-bold text-ink-muted';
+/** Cream tag (boards: oneness-100 fill, e.g. "อ่านได้ทุกคน"). */
+export const tagCream =
+  'inline-flex min-h-7 items-center rounded-full bg-cream-soft px-[10px] text-[13px] font-bold text-kasaya-deep';

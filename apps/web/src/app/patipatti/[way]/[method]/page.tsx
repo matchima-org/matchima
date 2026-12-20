@@ -5,9 +5,9 @@ import {
   BlankSteps,
   CiteBox,
   LearnPage,
-  pillGhost,
+  pillGhostLg,
   PillLinks,
-  pillPrimary,
+  pillPrimaryLg,
   Section,
 } from '@/components/learn/learn-page';
 import { Hotlines, SafeBar } from '@/components/learn/hotlines';
@@ -39,12 +39,12 @@ export default async function WayPage({ params }: P) {
         <Section id="how" title={t.howTo}>
           <BlankSteps n={5} bare />
         </Section>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/patipatti#timer" className={pillPrimary}>
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+          <Link href="/patipatti#timer" className={pillPrimaryLg}>
             {t.toTimer}
           </Link>
           {L.COURSES.map((c) => (
-            <Link key={c.id} href={`/patipatti/course/${c.id}`} className={pillGhost}>
+            <Link key={c.id} href={`/patipatti/course/${c.id}`} className={pillGhostLg}>
               {c.title}
             </Link>
           ))}
@@ -57,10 +57,10 @@ export default async function WayPage({ params }: P) {
             {[1, 2, 3].map((n) => (
               <li
                 key={n}
-                className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-5 py-4"
+                className="flex flex-col gap-1 rounded-[14px] border border-line bg-surface px-5 py-[14px]"
               >
-                <b>{t.cautionItem(L.thaiNumber(n))}</b>
-                <span className="text-[15px] text-ink-muted">{t.caution}</span>
+                <b className="text-[15px]">{t.cautionItem(L.thaiNumber(n))}</b>
+                <span className="text-[14px] text-ink-muted">{t.caution}</span>
               </li>
             ))}
           </ul>

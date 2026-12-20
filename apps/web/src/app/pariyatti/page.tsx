@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   card,
+  cardSub,
+  cardTitle,
   HeroSteps,
   LearnPage,
   MemberBand,
   Section,
   tag,
+  tagCream,
 } from '@/components/learn/learn-page';
 import { heroGhost, heroPrimary } from '@/components/site/hero';
 import { askCopy } from '@/i18n/th-ask';
@@ -59,12 +62,12 @@ export default function Pariyatti() {
       asideLabel={t.howTitle}
     >
       <Section id="where" title={t.whereTitle} lead={t.whereLead}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
           {t.where.map(([who, goal, start, href]) => (
             <Link key={href} href={href} className={card}>
               <span className={tag}>{who}</span>
-              <b className="text-balance font-serif text-[20px] leading-[1.45]">{goal}</b>
-              <span className="text-[14px] text-ink-muted">{t.startWith(start)}</span>
+              <b className={`text-balance ${cardTitle}`}>{goal}</b>
+              <span className={cardSub}>{t.startWith(start)}</span>
             </Link>
           ))}
         </div>
@@ -76,9 +79,9 @@ export default function Pariyatti() {
               <span className={tag}>
                 {tr.levels.map((l) => l.name.replace(tr.name, '').trim() || l.name).join(' · ')}
               </span>
-              <b className="font-serif text-[21px]">{tr.name}</b>
-              <span className="text-[14px] text-ink-muted">{tr.forWhom}</span>
-              <span className="mt-auto border-t border-line pt-3 text-[14px] text-ink-muted">
+              <b className={cardTitle}>{tr.name}</b>
+              <span className={cardSub}>{tr.forWhom}</span>
+              <span className="mt-auto border-t border-line pt-[10px] text-[14px] text-ink-muted">
                 <b className="text-ink">{t.mainSubjects}</b>{' '}
                 {tr.levels[0]!.subjects.map((s) => s.name).join(' · ')}
               </span>
@@ -86,11 +89,11 @@ export default function Pariyatti() {
           ))}
           <Link
             href="/ai"
-            className="flex flex-col gap-2 rounded-lg border border-kasaya-warm bg-sand p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+            className="flex flex-col gap-[10px] rounded-[20px] border border-kasaya bg-sand p-[24px_28px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
           >
-            <span className="text-[13px] font-semibold text-kasaya-deep">{askCopy.title}</span>
-            <b className="font-serif text-[21px]">{t.unsure}</b>
-            <span className="text-[14px]">{t.unsureSub}</span>
+            <span className="text-[13px] font-bold text-kasaya-deep">{askCopy.title}</span>
+            <b className={cardTitle}>{t.unsure}</b>
+            <span className={cardSub}>{t.unsureSub}</span>
           </Link>
         </div>
       </Section>
@@ -100,7 +103,7 @@ export default function Pariyatti() {
         lead={t.openLead}
         more={{ href: '/pariyatti/naktham/tri', label: t.openMore }}
       >
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
           {OPEN.map(({ track, level, subject }) => (
             <Link
               key={`${level.id}-${subject.id}`}
@@ -109,12 +112,10 @@ export default function Pariyatti() {
             >
               <span className="flex flex-wrap gap-2">
                 <span className={tag}>{level.name}</span>
-                <span className="rounded-full bg-sand px-[10px] py-[2px] text-[13px] font-semibold text-kasaya-deep">
-                  {learn.patipatti.readAll}
-                </span>
+                <span className={tagCream}>{learn.patipatti.readAll}</span>
               </span>
-              <b className="font-serif text-[21px]">{subject.name}</b>
-              <span className="text-[14px] text-ink-muted">
+              <b className={cardTitle}>{subject.name}</b>
+              <span className={cardSub}>
                 {learn.blank} · {t.lessonCount(L.thaiNumber(subject.lessons.length))}
               </span>
             </Link>

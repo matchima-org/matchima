@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CiteBox, LearnPage, pillPrimary, Section } from '@/components/learn/learn-page';
+import { LearnPage, pillPrimary, Section } from '@/components/learn/learn-page';
 import { Hotlines } from '@/components/learn/hotlines';
 import { MeditationTimer } from '@/components/learn/meditation-timer';
 import { learn } from '@/i18n/th-learn';
@@ -21,19 +21,23 @@ export default async function CoursePage({ params }: P) {
   return (
     <LearnPage
       plain
+      loose
+      flow
+      big
       here={`/patipatti/course/${c.id}`}
       crumbs={[[t.title, '/patipatti'], [t.course], [c.title]]}
-      eyebrow={t.course}
+      upLink={{ href: '/patipatti', label: t.title }}
+      chip={t.course}
       title={c.title}
       lead={learn.blank}
       asideLabel={t.timer}
       aside={
-        <div className="flex flex-col gap-4 self-start rounded-[20px] border border-line bg-surface p-5 lg:p-6">
-          <h2 id="timer" className="font-sans text-[17px] font-bold">
+        <div className="flex flex-col gap-[14px] rounded-3xl border border-line bg-surface p-6">
+          <h2 id="timer" className="font-sans text-[15px] font-semibold">
             {t.timer}
           </h2>
-          <MeditationTimer options={[10, 20, 30]} initial={20} thai />
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 border-t border-line pt-4 text-[15px]">
+          <MeditationTimer options={[10, 20, 30]} initial={20} thai allowCustom={false} boxed />
+          <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-[6px] text-[14px] md:text-[15px]">
             {(
               [
                 [t.duration, `${L.thaiNumber(c.days)} วัน`],
@@ -50,37 +54,48 @@ export default async function CoursePage({ params }: P) {
           {isVisible('practice.log') && (
             <Link
               href={`/login?next=${encodeURIComponent(`/patipatti/course/${c.id}`)}`}
-              className={`${pillPrimary} justify-center`}
+              className={`${pillPrimary} min-h-[52px] justify-center text-[15px] font-bold`}
             >
               {t.startCourse}
             </Link>
           )}
         </div>
       }
+      footer={
+        <>
+          <p className="rounded-xl bg-surface-subtle px-[14px] py-[10px] text-[13px] text-ink-muted md:text-[14px]">
+            {t.noEval} ·{' '}
+            <Link href="/patipatti/safety" className="font-semibold underline">
+              {learn.safety.title}
+            </Link>
+          </p>
+          <Hotlines />
+        </>
+      }
     >
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
-        <Section id="schedule" title={t.courseSchedule}>
-          <ol className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
-            {Array.from({ length: c.days }, (_, i) => (
-              <li key={i} className="flex min-h-[52px] items-center gap-4 px-4 py-2">
-                <b className="w-14 shrink-0">{t.day(L.thaiNumber(i + 1))}</b>
-                <span className="flex-1">[หัวข้อ]</span>
-                <span className="text-[14px] text-ink-muted">[นาที]</span>
-              </li>
-            ))}
-          </ol>
-        </Section>
-        <Section id="course-source" title={t.courseSource}>
-          <CiteBox />
-        </Section>
-      </div>
-      <p className="rounded-[10px] bg-surface-subtle px-4 py-3 text-[15px]">
-        {t.noEval} ·{' '}
-        <Link href="/patipatti/safety" className="font-semibold underline">
-          {learn.safety.title}
+      <Section id="schedule" title={t.courseSchedule}>
+        <ol className="flex flex-col">
+          {Array.from({ length: c.days }, (_, i) => (
+            <li key={i} className="flex items-start gap-[14px] border-b border-line py-[14px]">
+              <b className="w-16 shrink-0 text-[14px] text-kasaya-deep md:text-[15px]">
+                {t.day(L.thaiNumber(i + 1))}
+              </b>
+              <span className="flex flex-col">
+                <b className="text-[14px] md:text-[15px]">[หัวข้อ]</b>
+                <span className="text-[13px] text-ink-muted md:text-[14px]">{t.minutes}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Section>
+      <Section id="course-source" title={t.courseSource}>
+        <Link
+          href="/knowledge"
+          className="self-start text-[14px] font-bold underline md:text-[15px]"
+        >
+          {learn.blank} · {learn.openReader}
         </Link>
-      </p>
-      <Hotlines />
+      </Section>
     </LearnPage>
   );
 }

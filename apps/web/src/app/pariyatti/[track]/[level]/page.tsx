@@ -7,7 +7,7 @@ import {
   NoteBar,
   PillLinks,
   Section,
-  tag,
+  tagCream,
 } from '@/components/learn/learn-page';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
@@ -39,7 +39,7 @@ export default async function LevelPage({ params, searchParams }: P & S) {
     >
       <Section id="subjects" title={t.subjects}>
         <PillLinks
-          current={subject.id}
+          current={q.s ? subject.id : undefined}
           items={level.subjects.map((x) => ({ key: x.id, href: `?s=${x.id}`, label: x.name }))}
         />
       </Section>
@@ -47,22 +47,24 @@ export default async function LevelPage({ params, searchParams }: P & S) {
         id="lessons"
         title={t.subjectLessons(subject.name)}
         lead={learn.blank}
-        more={{ href: `${base}/${subject.id}-1`, label: t.start }}
+        more={{ href: `${base}/${subject.id}-1`, label: t.start, stack: true }}
       >
         <ol className="flex flex-col gap-3">
           {subject.lessons.map((l) => (
             <li key={l.id}>
               <Link
                 href={`${base}/${subject.id}-${l.id}`}
-                className="flex min-h-[72px] items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-3 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+                className="flex min-h-[72px] items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
               >
                 <span className="flex min-w-0 flex-col">
-                  <b>
+                  <b className="text-[15px]">
                     {t.lessonNo(L.thaiNumber(Number(l.id)))} · {l.title}
                   </b>
                   <span className="text-[14px] text-ink-muted">{learn.blank}</span>
                 </span>
-                <span className={`${tag} flex-none self-center`}>{learn.patipatti.readAll}</span>
+                <span className={`${tagCream} flex-none self-center`}>
+                  {learn.patipatti.readAll}
+                </span>
               </Link>
             </li>
           ))}

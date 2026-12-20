@@ -62,6 +62,8 @@ export function MeditationTimer({
   thai = false,
   bell = false,
   wide = false,
+  allowCustom = true,
+  boxed = false,
 }: {
   options?: number[];
   initial?: number;
@@ -74,6 +76,10 @@ export function MeditationTimer({
   bell?: boolean;
   /** Full-width start button (PatipattiHome hero card). */
   wide?: boolean;
+  /** "กำหนดเอง" chip (the course board has only the fixed chips). */
+  allowCustom?: boolean;
+  /** Clock in a ground-coloured 120px box, 45px bold (PatipattiCourse). */
+  boxed?: boolean;
 }) {
   const [minutes, setMinutes] = useState(initial);
   const [left, setLeft] = useState(initial * 60);
@@ -139,7 +145,7 @@ export function MeditationTimer({
           {t.minutes(thai ? thaiNum(String(m)) : String(m))}
         </button>
       ))}
-      {!compact && (
+      {!compact && allowCustom && (
         <button
           type="button"
           role="radio"
@@ -179,8 +185,12 @@ export function MeditationTimer({
       aria-label={t.remaining}
       aria-live="off"
       className={cn(
-        'font-sans font-semibold tabular-nums',
-        compact ? 'min-w-[96px] text-[32px]' : 'text-[44px] leading-tight',
+        'font-sans tabular-nums',
+        compact ? 'min-w-[96px] text-[32px] font-semibold' : 'font-semibold',
+        !compact && !boxed && 'text-[44px] leading-tight',
+        !compact &&
+          boxed &&
+          'flex min-h-[120px] items-center justify-center rounded-[18px] bg-ground text-[45px] font-bold tracking-[.02em]',
       )}
     >
       {formatClock(left, thai)}

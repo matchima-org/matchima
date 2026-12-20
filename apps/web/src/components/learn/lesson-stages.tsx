@@ -25,7 +25,11 @@ export function LessonStages({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <div role="tablist" aria-label="ขั้นของบทเรียน" className="flex gap-3 lg:grid lg:grid-cols-4">
+        <div
+          role="tablist"
+          aria-label="ขั้นของบทเรียน"
+          className="flex gap-3 md:grid md:max-w-[88%] lg:max-w-[66%] md:grid-cols-4"
+        >
           {stages.map((s, n) => (
             <button
               key={s}
@@ -35,26 +39,26 @@ export function LessonStages({
               aria-controls={`stage-panel-${n + 1}`}
               aria-selected={n === at}
               onClick={() => setAt(n)}
-              className="flex min-h-touch items-center gap-3 text-left text-[15px] font-semibold text-ink-muted hover:text-ink aria-selected:text-ink"
+              className="flex min-h-touch items-center gap-3 text-left text-[15px] font-bold text-ink-muted hover:text-ink aria-selected:text-ink"
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-kasaya-deep',
+                  'flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-kasaya-deep text-[16px] font-bold',
                   n === at ? 'bg-kasaya-deep text-surface' : 'bg-surface text-kasaya-deep',
                 )}
               >
                 {TH[n]}
               </span>
-              <span className="sr-only lg:not-sr-only">{s}</span>
+              <span className="sr-only md:not-sr-only">{s}</span>
             </button>
           ))}
         </div>
-        <p className="text-[14px] font-semibold lg:hidden">
+        <p className="text-[14px] font-bold md:hidden">
           {learn.pariyatti.stageOf(TH[at] ?? '', TH[stages.length - 1] ?? '', stages[at] ?? '')}
         </p>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0">
           {panels.map((p, n) => (
             <div

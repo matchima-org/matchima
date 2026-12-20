@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { card, LearnPage, NoteBar, PillLinks, Section, tag } from '@/components/learn/learn-page';
+import {
+  card,
+  cardTitle,
+  LearnPage,
+  NoteBar,
+  PillLinks,
+  Section,
+  tag,
+} from '@/components/learn/learn-page';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
 
@@ -28,18 +36,20 @@ export default async function TrackPage({ params }: P) {
           {tr.levels.map((l, i) => (
             <Link key={l.id} href={`/pariyatti/${tr.id}/${l.id}`} className={card}>
               <span className={tag}>{t.levelNo(L.thaiNumber(i + 1))}</span>
-              <b className="font-serif text-[21px]">{l.name}</b>
-              <ul className="list-disc pl-5 text-[14px] text-ink-muted">
+              <b className={cardTitle}>{l.name}</b>
+              <ul className="list-disc pl-[22px] text-[14px] text-ink-muted md:text-[15px]">
                 {l.subjects.map((s) => (
                   <li key={s.id}>{s.name}</li>
                 ))}
               </ul>
-              <span className="text-[14px] font-semibold text-kasaya-deep">{t.open} ›</span>
+              <span className="text-[14px] font-bold text-kasaya-deep md:text-[15px]">
+                {t.open} ›
+              </span>
             </Link>
           ))}
         </div>
       </Section>
-      <NoteBar title={t.examTitle}>{t.examBody}</NoteBar>
+      <NoteBar title={t.examTitle}>{t.examBodyTrack}</NoteBar>
       <Section id="other" title={t.otherTracks}>
         <PillLinks
           items={L.TRACKS.filter((x) => x.id !== tr.id).map((x) => ({

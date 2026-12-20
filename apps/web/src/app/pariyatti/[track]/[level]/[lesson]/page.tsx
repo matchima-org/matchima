@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CiteBox, LearnPage, pillPrimary, Section } from '@/components/learn/learn-page';
+import { CiteBox, LearnPage, pillPrimary } from '@/components/learn/learn-page';
 import { LessonStages } from '@/components/learn/lesson-stages';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
@@ -30,7 +30,7 @@ export default async function LessonPage({ params }: P) {
     <section
       key={s}
       aria-labelledby={`stage-${n + 1}`}
-      className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5 md:p-7"
+      className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-5 md:px-7 md:py-6"
     >
       {n === 0 && (
         <span className="text-[14px] font-semibold text-kasaya-deep">
@@ -58,7 +58,7 @@ export default async function LessonPage({ params }: P) {
   return (
     <LearnPage
       plain
-      blank
+      loose
       here={`${base}/${p.lesson}`}
       crumbs={[
         [t.title, '/pariyatti'],
@@ -78,25 +78,29 @@ export default async function LessonPage({ params }: P) {
       <LessonStages
         stages={L.LESSON_STAGES}
         panels={panels}
-        aside={
-          <Section id="source" title={t.source}>
-            <CiteBox link={learn.openInReader} />
-          </Section>
-        }
+        aside={<CiteBox label={t.source} link={learn.openInReader} />}
       />
+      <p
+        data-testid="blank-note"
+        className="rounded-md border border-dashed border-ink-muted/60 px-4 py-3 text-[14px] text-ink-muted"
+      >
+        {learn.blankNote}
+      </p>
       <nav aria-label="บทก่อนและถัดไป" className="flex flex-col gap-3">
         {next && (
           <Link
             href={`${base}/${subject.id}-${next.id}`}
-            className="flex items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-4 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
           >
             <span className="flex min-w-0 flex-col">
-              <span className="text-[14px] text-ink-muted">{t.next}</span>
+              <span className="text-[13px] text-ink-muted">{t.next}</span>
               <b>
                 {t.lessonNo(L.thaiNumber(Number(next.id)))} · {next.title}
               </b>
             </span>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true" className="text-[19px] font-bold text-kasaya-deep">
+              ›
+            </span>
           </Link>
         )}
         {prev && (

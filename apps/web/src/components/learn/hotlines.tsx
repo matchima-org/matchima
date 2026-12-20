@@ -3,8 +3,26 @@ import { learn } from '@/i18n/th-learn';
 import { IconPhone } from '../ui/icons';
 
 /** 1323 / 1669 on every practice page (work order §3). Tap to call; never a diagnosis or advice. */
-export function Hotlines({ compact }: { compact?: boolean }) {
+export function Hotlines({ compact, strip }: { compact?: boolean; strip?: boolean }) {
   const t = learn.hotlines;
+  if (strip)
+    return (
+      <section aria-label={t.title} data-testid="hotlines" className="flex flex-col gap-[10px]">
+        {[t.mental, t.emergency].map(([label, num, when]) => (
+          <a
+            key={num}
+            href={`tel:${num}`}
+            className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-cream-soft bg-ground px-5 py-2 text-ink no-underline hover:text-ink"
+          >
+            <IconPhone />
+            <b className="text-[15px]">{num}</b>
+            <span className="text-[14px] md:text-[15px]">
+              {label} · {when}
+            </span>
+          </a>
+        ))}
+      </section>
+    );
   return (
     <section
       aria-label={t.title}
@@ -39,7 +57,7 @@ export function Hotlines({ compact }: { compact?: boolean }) {
 export function SafeBar() {
   const t = learn.patipatti;
   return (
-    <div className="flex flex-col gap-1 rounded-[14px] border-l-4 border-kasaya-deep bg-surface px-5 py-4 text-[15px]">
+    <div className="flex flex-col gap-1 rounded-2xl border-l-4 border-kasaya-deep bg-surface px-6 py-5 text-[14px] md:text-[15px]">
       <b>{t.safeTitle}</b>
       <p>
         {t.caution}{' '}

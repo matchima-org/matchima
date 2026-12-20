@@ -4,11 +4,11 @@ import {
   BlankSteps,
   CiteBox,
   LearnPage,
-  pillGhost,
-  pillPrimary,
+  pillGhostLg,
+  pillPrimaryLg,
   Section,
 } from '@/components/learn/learn-page';
-import { Hotlines } from '@/components/learn/hotlines';
+import { Hotlines, SafeBar } from '@/components/learn/hotlines';
 import { learn } from '@/i18n/th-learn';
 
 const t = learn.patipatti;
@@ -19,7 +19,7 @@ export default function Start() {
   return (
     <LearnPage
       here="/patipatti/start"
-      crumbs={[[t.title, '/patipatti'], [t.start]]}
+      crumbs={[[t.title, '/patipatti'], ['เริ่มต้น']]}
       eyebrow={`${t.title} · เริ่มต้น`}
       title={t.start}
       lead={learn.blank}
@@ -30,18 +30,19 @@ export default function Start() {
             <BlankSteps n={5} bare />
           </Section>
           <div className="flex flex-wrap gap-3">
-            <Link href="/patipatti#timer" className={pillPrimary}>
+            <Link href="/patipatti#timer" className={pillPrimaryLg}>
               {t.toTimer}
             </Link>
-            <Link href="/patipatti/safety" className={pillGhost}>
+            <Link href="/patipatti/safety" className={pillGhostLg}>
               {t.safety}
             </Link>
           </div>
         </div>
-        <Section id="src" title={t.source}>
+        <Section id="src" title={t.cited}>
           <CiteBox />
         </Section>
       </div>
+      <SafeBar />
       <Hotlines />
     </LearnPage>
   );

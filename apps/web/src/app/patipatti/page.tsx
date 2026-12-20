@@ -1,6 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BlankSteps, card, LearnPage, Section, tag } from '@/components/learn/learn-page';
+import {
+  BlankSteps,
+  card,
+  cardSub,
+  cardTitle,
+  LearnPage,
+  Section,
+  tag,
+  tagCream,
+} from '@/components/learn/learn-page';
 import { heroGhost, heroPrimary } from '@/components/site/hero';
 import { Hotlines, SafeBar } from '@/components/learn/hotlines';
 import { MeditationTimer } from '@/components/learn/meditation-timer';
@@ -52,27 +61,29 @@ export default function Patipatti() {
         <BlankSteps n={5} row />
       </Section>
       <Section id="ways" title={t.waysTitle} lead={t.waysLead}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {L.WAYS.map((w) => (
             <div
               key={w.id}
-              className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5"
+              className="flex flex-col gap-[10px] rounded-[20px] border border-line bg-surface p-[24px_28px]"
             >
               <span className={tag}>{w.name}</span>
-              <h3 className="text-[21px]">{t.wayShort[w.id]}</h3>
-              <p className="text-ink-muted">{learn.blank}</p>
+              <h3 className={cardTitle}>{t.wayShort[w.id]}</h3>
+              <p className={cardSub}>{learn.blank}</p>
               <ul className="flex flex-col">
                 {w.methods.map((m) => (
                   <li key={m.id} className="border-t border-line">
                     <Link
                       href={`/patipatti/${w.id}/${m.id}`}
-                      className="flex min-h-[60px] items-center justify-between gap-3 text-ink no-underline hover:text-kasaya-deep"
+                      className="flex min-h-[72px] items-center justify-between gap-3 text-ink no-underline hover:text-kasaya-deep"
                     >
                       <span className="flex flex-col">
-                        <b>{m.name}</b>
+                        <b className="text-[15px]">{m.name}</b>
                         <span className="text-[14px] text-ink-muted">{learn.blank}</span>
                       </span>
-                      <span aria-hidden="true">›</span>
+                      <span aria-hidden="true" className="text-[15px] font-bold text-kasaya-deep">
+                        ›
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -85,26 +96,26 @@ export default function Patipatti() {
         </div>
       </Section>
       <Section id="tools" title={t.toolsTitle}>
-        <div className={cn('grid gap-4', log ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+        <div className={cn('grid gap-4', log ? 'lg:grid-cols-3' : 'md:grid-cols-2')}>
           <a href="#timer" className={card}>
-            <span className="text-[13px] text-ink-muted">{t.ready}</span>
-            <b className="text-[18px]">{t.timerTitle}</b>
-            <span className="text-[14px] text-ink-muted">{t.timerSub}</span>
+            <span className={`${tagCream} self-start`}>{t.ready}</span>
+            <b className={cardTitle}>{t.timerTitle}</b>
+            <span className={cardSub}>{t.timerSub}</span>
           </a>
           {L.COURSES.map((c) => (
             <Link key={c.id} href={`/patipatti/course/${c.id}`} className={card}>
-              <span className="text-[13px] text-ink-muted">{t.course}</span>
-              <b className="text-[18px]">{c.title}</b>
-              <span className="text-[14px] text-ink-muted">
+              <span className={`${tagCream} self-start`}>{t.course}</span>
+              <b className={cardTitle}>{c.title}</b>
+              <span className={cardSub}>
                 {L.thaiNumber(c.days)} วัน · {learn.blank}
               </span>
             </Link>
           ))}
           {log && (
             <Link href="/login?next=%2Fpatipatti" className={card}>
-              <span className={tag}>{t.logTag}</span>
-              <b className="text-[18px]">{t.logTitle}</b>
-              <span className="text-[14px] text-ink-muted">{t.logSub}</span>
+              <span className={cn(tag, 'border-dashed')}>{t.logTag}</span>
+              <b className={cardTitle}>{t.logTitle}</b>
+              <span className={cardSub}>{t.logSub}</span>
             </Link>
           )}
         </div>
@@ -113,17 +124,17 @@ export default function Patipatti() {
         <dl className="flex flex-col">
           {[1, 2, 3].map((n) => (
             <div key={n} className="flex flex-col gap-1 border-t border-line py-4">
-              <dt className="font-semibold">{t.faqQ(L.thaiNumber(n))}</dt>
-              <dd className="text-[15px] text-ink-muted">{learn.safety.lead}</dd>
+              <dt className="text-[14px] font-bold md:text-[15px]">{t.faqQ(L.thaiNumber(n))}</dt>
+              <dd className="text-[13px] text-ink-muted md:text-[14px]">{learn.safety.lead}</dd>
             </div>
           ))}
         </dl>
       </Section>
       <Section id="fruit" title={t.fruitTitle}>
         <Link href="/pativedha" className={card}>
-          <span className="text-[13px] text-ink-muted">{t.fruitTag}</span>
-          <b className="font-serif text-[21px]">{t.fruitHead}</b>
-          <span className="text-[14px] text-ink-muted">{t.fruitSub}</span>
+          <span className={tag}>{t.fruitTag}</span>
+          <b className={cardTitle}>{t.fruitHead}</b>
+          <span className={cardSub}>{t.fruitSub}</span>
         </Link>
       </Section>
       <SafeBar />
