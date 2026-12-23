@@ -71,6 +71,24 @@ test('writes through the proxies are refused and no session is created', async (
   expect((await page.context().cookies()).map((c) => c.name)).not.toContain('sd_at');
 });
 
+test('ลานสนทนา stays off in preview even with BOARD_ENABLED=true', async ({ page }) => {
+  for (const path of [
+    '/pativedha/board',
+    '/pativedha/board/new',
+    '/pativedha/board/t/x',
+    '/pativedha/board/media/x',
+    '/me/board',
+    '/admin/board',
+    '/bff/board/suttas?q=x',
+  ])
+    expect((await page.request.get(path)).status(), path).toBe(404);
+  for (const path of ['/', '/pativedha', '/knowledge/tipitaka/sutta/s1/s1-2']) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="/board"]'), path).toHaveCount(0);
+    expect(await page.content(), path).not.toContain('ลานสนทนา');
+  }
+});
+
 test('robots.txt closes the site and /health answers', async ({ page }) => {
   const robots = await (await page.request.get('/robots.txt')).text();
   expect(robots).toMatch(/Disallow: \/\s*$/m);

@@ -6,11 +6,12 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
-    "lint": "eslint --no-error-on-unmatched-pattern src e2e e2e-preview scripts",
+    "lint": "eslint --no-error-on-unmatched-pattern src e2e e2e-preview e2e-board scripts",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:preview": "playwright test -c playwright.preview.config.ts",
+    "e2e:board": "playwright test -c playwright.board.config.ts",
     "screenshots": "playwright test e2e/screenshots.spec.ts",
     "richmenu:build": "tsx scripts/richmenu-build.ts"
   },

@@ -30,6 +30,8 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: 'http://localhost:3100',
       // the fake sign-in picker must not appear in preview even when the dev env asks for it
       NEXT_PUBLIC_AUTH_MODE: 'fake',
+      // preview forces ลานสนทนา off, whatever the switch says
+      BOARD_ENABLED: 'true',
     },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

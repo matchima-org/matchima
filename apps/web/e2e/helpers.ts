@@ -74,7 +74,7 @@ export const file = (name: string) => ({ name, mimeType: 'image/png', buffer: PN
 /** Browser-session call through /bff (what the UI does), with the CSRF double-submit header. */
 export async function bffCall(
   page: Page,
-  method: 'POST' | 'GET',
+  method: 'POST' | 'GET' | 'PATCH' | 'DELETE',
   path: string,
   data?: unknown,
   multipart?: Record<string, string | { name: string; mimeType: string; buffer: Buffer }>,
@@ -113,8 +113,10 @@ export async function adminLoginUi(page: Page, email: string) {
     await page.getByLabel('รหัสผ่าน').fill(ADMIN.password);
     await page.getByLabel('รหัส 2FA (6 หลัก)').fill(totp(ADMIN.totpSecret));
     await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
-    await page.waitForURL((u) => u.pathname === '/admin/giving' || u.searchParams.has('error'));
-    if (new URL(page.url()).pathname === '/admin/giving') break;
+    // a Verifier lands on /admin/giving, a moderator of ลานสนทนา on /admin/board
+    const inside = (u: URL) => /^\/admin\/(?!login$)/.test(u.pathname);
+    await page.waitForURL((u) => inside(u) || u.searchParams.has('error'));
+    if (inside(new URL(page.url()))) break;
     if (attempt >= 2) throw new Error(`admin login failed twice for ${email}`);
   }
   uiSessions.set(

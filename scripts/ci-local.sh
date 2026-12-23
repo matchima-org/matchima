@@ -10,7 +10,8 @@
 # Steps: a THROWAWAY postgres:16 on 127.0.0.1:5448 · pnpm install --frozen-lockfile (CI_LOCAL_SKIP_INSTALL=1 skips) ·
 # format:check · turbo lint typecheck test build · pnpm audit (high) · then the e2e: a THROWAWAY SeaweedFS (s3) on 9100, a
 # fresh database matchima_e2e migrated and seeded, `pnpm dev` (web 3000, api 4000: the ports the Playwright config
-# uses), every spec file. Refuses to start when 5448, 3000, 4000 or 9100 is taken. Logs: $LOG_DIR (MATCHIMA_CI_LOG_DIR).
+# uses), every spec file · then the same with ลานสนทนา switched on (BOARD_ENABLED, off everywhere else): its own fresh
+# database, e2e-board/. Refuses to start when 5448, 3000, 4000 or 9100 is taken. Logs: $LOG_DIR (MATCHIMA_CI_LOG_DIR).
 #
 # Never 127.0.0.1:5432 (on the owner's workstation that port can be an ssh tunnel to production): the .env.example
 # DATABASE_URL lines are dropped and only the 5448 URLs are exported. The JWT values below are test-only.
@@ -33,6 +34,18 @@ trap cleanup EXIT
 trap 'echo; echo "interrupted"; exit 130' INT TERM
 
 port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
+
+# start_dev <log>: `pnpm dev` in the background until web and api answer. stop_dev: end it and wait for its two ports.
+start_dev() {
+  pnpm dev >"$LOG_DIR/$1" 2>&1 &
+  DEV_PID=$!
+  for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:3000/ && curl -s -o /dev/null http://127.0.0.1:4000/health/ready && break; sleep 1; done
+}
+stop_dev() {
+  kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; DEV_PID=""
+  for _ in $(seq 1 30); do port_busy 3000 || port_busy 4000 || return 0; sleep 1; done
+  return 1
+}
 
 # step <name> <command...>: run quietly into the log; on failure remember the step's name.
 step() {
@@ -88,11 +101,23 @@ step "createdb matchima_e2e" docker exec "$PG_CONTAINER" createdb -U matchima ma
 step "migrate + seed (s3)" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed"
 [ -z "$FAIL_STEP" ] || finish
 
-pnpm dev >"$LOG_DIR/matchima-dev.log" 2>&1 &
-DEV_PID=$!
-for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:3000/ && curl -s -o /dev/null http://127.0.0.1:4000/health/ready && break; sleep 1; done
+start_dev matchima-dev.log
 step "e2e (every spec file)" pnpm --filter @matchima/web e2e
-kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; DEV_PID=""
+stop_dev || { [ -n "$FAIL_STEP" ] || FAIL_STEP="pnpm dev did not stop"; }
+
+# ลานสนทนา (docs/PRD.md §15) is off in the run above, as it is in production. The same stack with the switch on, on a
+# database of its own. The limits are test values: the owner has not set the real ones (DECISIONS MO-11).
+if [ -z "$FAIL_STEP" ]; then
+  export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e_board" \
+    TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e_board" \
+    BOARD_ENABLED=true BOARD_IMAGE_MAX_COUNT=3 BOARD_IMAGE_MAX_MB=5 BOARD_AUDIO_MAX_MINUTES=5 BOARD_AUDIO_MAX_MB=8 \
+    BOARD_VIDEO_HOSTS=video.example.com BOARD_READER_DELAY_HOURS=48
+  step "createdb matchima_e2e_board" docker exec "$PG_CONTAINER" createdb -U matchima matchima_e2e_board &&
+  step "migrate + seed (board on)" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed" &&
+  start_dev matchima-dev-board.log &&
+  step "e2e:board (BOARD_ENABLED=true)" pnpm --filter @matchima/web e2e:board
+  [ -z "$DEV_PID" ] || stop_dev
+fi
 # The e2e rewrites docs/screenshots: put them back so the proof sees the clean commit (one pathspec per call: a path the
 # repo does not track, like next-env.d.ts here, would make git restore nothing at all).
 git -C "$DIR" checkout -q -- docs/screenshots 2>/dev/null
