@@ -23,6 +23,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 - Temple-scoped checks in `domain/permissions.ts` (abbot of *this* temple, steward of *this* temple, creator of *this* Need). Unit-tested.
 - Verifier session is server-side (revocable), separate JWT secret and audience; separate web cookie `sd_adm` (SameSite=Strict) and proxy `/bff-admin` that only forwards `admin/*`.
 - Role × endpoint matrix: `test/auth.e2e-spec.ts`.
+- ลานสนทนา (off by default): `BoardSwitchGuard` stands before every other guard, so with the switch off each board route is 404 for everyone. Reading is public, every write needs a signed-in member, and the queue needs the role `BOARD_MODERATOR`, which gives nothing on the giving side (and `VERIFIER` gives nothing here). Public answers hold no user id, no role, no number of อนุโมทนา and never say who reported. `test/board.e2e-spec.ts`.
 
 ### A02 Cryptographic failures
 - TLS terminates at Vercel / Railway; HSTS (2 years, preload) on web and api.
@@ -57,6 +58,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 - CSRF: double-submit cookie (`sd_csrf` + `x-sd-csrf` header) and Origin check on every non-GET through `/bff` and `/bff-admin`; admin cookie SameSite=Strict.
 - Uploads: real type sniffed from magic bytes (declared type/name ignored); images re-encoded with sharp (EXIF/GPS stripped, orientation applied, max 2400 px, 40 MP input cap). `sanitize.spec.ts`.
 - Duplicate slips: SHA-256 of the image (refused) and bank reference (review).
+- ลานสนทนา files: private bucket only (also a database rule), streamed by the api after a status check on every request, never through a signed URL in a page. Sound is recognised by its bytes (WebM, Ogg, M4A, MP3, WAV) and served with its own type and `nosniff`. The microphone is allowed only for our own pages and only while the board is on (`Permissions-Policy`).
 
 ### A09 Security logging and monitoring failures
 - AuditLog row for every state change and every Verifier action, written in the same transaction; read-only console with CSV export.
@@ -66,6 +68,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 
 ### A10 Server-side request forgery
 - The api only calls fixed hosts: LINE (`api.line.me`, `api-data.line.me`) and the configured S3/R2 endpoint. No user-supplied URL is ever fetched.
+- A video in ลานสนทนา is a link to a domain on the owner's list (https only). Nobody fetches or embeds it.
 
 ## Privacy (PDPA)
 - `/privacy` (placeholder text pending legal review): signed-in users can download their data (`GET /v1/me/data-export`, JSON, audited) and delete their account (`POST /v1/me/delete`, typed confirmation).
@@ -79,3 +82,4 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 4. Slip-reader provider not chosen; when chosen, review what slip data leaves our systems.
 5. Add dependency update automation (Renovate/Dependabot) so pins in `pnpm-workspace.yaml` get removed when parents are fixed.
 6. Malware scanning of uploaded PDFs is not done (images are re-encoded; PDFs are stored as-is in the private bucket and only opened by Verifiers).
+7. ลานสนทนา: sound files keep the tags written inside them (title, artist, sometimes a place), and files of deleted posts stay in the private bucket until the lawyer gives a period (MO-11-24, MO-11-26).

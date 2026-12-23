@@ -50,6 +50,7 @@ baseline run; no dependency changed.
 | arnon.online corpus | `CorpusConnector` (`apps/web/src/lib/corpus`) | **`ArnonCorpusConnector`** (read-only knowledge API, MO-4-1a) when `CORPUS_PROVIDER=arnon`; otherwise `FakeCorpusConnector`: bracketed names, paragraphs say "not scripture", source + edition on every text, `unavailable` when `FAKE_CORPUS_DOWN=1` or the path contains `unavailable` | contract with arnon.online not agreed; no scripture import (MO-4-1) |
 | Ask AI | `AskProvider` (`apps/web/src/lib/ask`) | `FakeAskProvider`: answers only questions containing "ตัวอย่าง" from the fake corpus, otherwise "no evidence" | provider not chosen (MO-6-1) |
 | Search | `SearchProvider` (`apps/web/src/lib/search`) | `FakeSearchProvider`: matches the fake corpus titles / sample paragraphs | index not chosen (MO-6-1) |
+| ลานสนทนา (PRD §15) | `BOARD_ENABLED` in both apps (`boardEnabled` in `packages/shared/src/board.ts`) | off by default and always off in preview: every board address is 404, nothing links to it, the api refuses. In production neither app starts with it on while a lawyer text is blank. LINE notices go through the fake notifier as before | lawyer's texts, file store and limits (MO-11) |
 | /support slip | `SupportReceiver` (`apps/web/src/lib/support.ts`) | `FakeSupportReceiver`: checks amount + file type/size, stores nothing | foundation account + who checks the slips (MO-8-3) |
 | LINE rich menus | outbox `richmenu.member` / `richmenu.sangha` → `Notifier.linkRichMenu` | `FakeNotifier` (in memory); `pnpm richmenu:deploy` only logs the plan without NOTIFIER=line + token | owner deploys (MO-8-1) |
 | Slip reader (existing) | `SlipVerifier` | `FakeSlipVerifier` (refuses in production since step 2) | provider not chosen (P11-4) |
@@ -73,6 +74,7 @@ baseline run; no dependency changed.
 - `/admin/courses` and `/admin/texts` are read-only: course text lives in `apps/web/src/lib/learning.ts` until a CMS is chosen (MO-7-1).
 - `/support` is off and its slip goes nowhere: the fake receiver keeps nothing, so turning `SUPPORT_ENABLED=true` in production fails on purpose until a real receiver (foundation review queue) is built (MO-8-3).
 - Rich menus are built but not on LINE; the member menu tiles "อ่านต่อ" / "เรียนต่อ" open the sections because bookmarks and progress are not stored (MO-8-2).
+- ลานสนทนา is built and switched off. Before it can open: the lawyer's six texts, the file store and its limits, the video domains, the hours before the reading room, and the first moderators (`docs/DEPLOY.md` §7, MO-11).
 - Legal pages are structure only, `[รอทนาย]` (MO-1-8).
 - Delete requests from `/me/account` are queued only; nobody processes them yet (no admin screen until step 7) and the older `/privacy` self-service anonymise still exists (MO-2-1 ⚑).
 - Consent text and version are placeholders (`v0-draft-2026-12`) until the lawyer's text (MO-2-2).
@@ -124,6 +126,7 @@ Matchima.org build: every page in `apps/web/e2e/site-routes.ts` is captured at 1
 `e2e/site-shell.spec.ts`, and the admin pages at 1440 by `e2e/admin-screens.spec.ts`, into `docs/screenshots/`.
 `support-*` and `support-done-*` (1440 / 820 / 390) were taken once with `SUPPORT_ENABLED=true` on the local dev
 server (the flag is off everywhere else).
+`board-*` (1440 / 1024 / 390) come from `e2e-board/screens.spec.ts` with `BOARD_ENABLED=true` on the local dev server.
 
 ### Earlier giving MVP
 

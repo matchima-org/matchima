@@ -156,6 +156,23 @@ under the same provider so user IDs match.
 - [ ] Slip reader provider chosen and wired (until then every slip in production would be read by the fake reader — **do not launch donations before this**)
 - [ ] Legal text for `/terms` and `/privacy` replaced (currently placeholders)
 
+## 7. Opening ลานสนทนา (only when the owner orders it)
+
+Built and switched off (`docs/PRD.md` §15, assumptions MO-11). In this order:
+
+1. The lawyer's six texts replace the blanks in `BOARD_TEXTS` (`packages/shared/src/board.ts`), and
+   `BOARD_CONSENT_VERSION` goes up. Until then both apps refuse to start in production with the board on.
+2. The owner chooses the file store (MO-9-3) and sets the `BOARD_*` limits below. A limit left empty hides that part.
+3. Deploy with migrations: `20261224100000_board_enum_values`, `20261224100100_board`. They only add.
+4. One admin account per moderator:
+   `ADMIN_PASSWORD='<at least 12 characters>' pnpm --filter @matchima/api admin:create -- --email person@org --name "ชื่อ" --role BOARD_MODERATOR`
+   (run it again with the other role for a person who is also a giving Verifier).
+5. `BOARD_ENABLED=true` for **both** api and web, then restart both. Pages read it on each request; no rebuild.
+6. Check: `/pativedha/board` answers 200, a plain-text thread shows at once, a thread with a picture waits in `/admin/board`.
+
+To close it again: `BOARD_ENABLED=false` for both and restart. Every board address answers 404 and nothing links to it;
+the threads stay in the database.
+
 ## Environment variables
 
 ### api (`apps/api`)
@@ -190,6 +207,11 @@ under the same provider so user IDs match.
 | `S3_PUBLIC_BASE_URL` | yes | `https://files.<domain>` or r2.dev URL | public bucket only |
 | `S3_FORCE_PATH_STYLE` | no | `true` | |
 | `SIGNED_URL_TTL_SECONDS` | no | `120` | private files, 30–900 |
+| `BOARD_ENABLED` | no | empty (off) | ลานสนทนา (PRD §15). Only `true` opens it; always off in preview. The api does not start with it on while a lawyer text is blank. Same value as in the web app |
+| `BOARD_IMAGE_MAX_COUNT` / `BOARD_IMAGE_MAX_MB` | no | **owner sets** | both needed, else no pictures. 1–20 / 1–10 |
+| `BOARD_AUDIO_MAX_MINUTES` / `BOARD_AUDIO_MAX_MB` | no | **owner sets** | both needed, else no sound. 1–180 / 1–10 |
+| `BOARD_VIDEO_HOSTS` | no | **owner sets** | comma list of domains; empty = no video links |
+| `BOARD_READER_DELAY_HOURS` | no | **owner sets** | empty = only approved threads reach the reading room. 0–8760 |
 | `POLICY_TEMPLE_FUND_ENABLED` | no | `false` | PRD D3 (open) |
 | `POLICY_EXPIRED` | no | `USE_FOR_SAME_PURPOSE` | PRD D4 (open, legal review) |
 | `POLICY_PLATFORM_FEE_BPS` | no | `0` | must be 0 (C5/D5) |
@@ -209,6 +231,7 @@ Only for the `admin:create` script: `ADMIN_PASSWORD` (set in the shell for one c
 | Variable | Required | Production value | Notes |
 |---|---|---|---|
 | `SITE_MODE` | no | `live` (`preview`, §T) | also a Docker build arg |
+| `BOARD_ENABLED` | no | empty (off) | ลานสนทนา, read when a page is asked for (no rebuild). Same value as in the api; the web app does not start with it on while a lawyer text is blank |
 | `API_URL` | yes | `https://api.<domain>` (Terra: `http://api:4000`) | server-side only |
 | `NEXT_PUBLIC_SITE_URL` | yes | `https://<domain>` | canonical URLs, OG images, sitemap |
 | `NEXT_PUBLIC_AUTH_MODE` | yes | `line` | `fake` is ignored in production builds |
