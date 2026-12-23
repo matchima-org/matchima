@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { adminApi, file } from '../e2e/helpers';
+import { adminApi, adminLoginUi, file } from '../e2e/helpers';
 import {
   decide,
   moderator,
@@ -179,4 +179,10 @@ test('a thread with media waits, is sent back, and shows after approval; the pos
   ]);
   expect(of.filter((x) => x.actorKind === 'MODERATOR')).toHaveLength(3);
   expect(JSON.stringify(of)).not.toContain(TITLE);
+
+  // and the page a Verifier reads the log on opens for these rows too, with the statuses in Thai
+  const verifier = await (await browser.newContext()).newPage();
+  await adminLoginUi(verifier, 'verifier-b@example.test');
+  expect((await verifier.goto('/admin/audit'))!.status()).toBe(200);
+  await expect(verifier.getByRole('table')).toContainText('เผยแพร่แล้ว → ถูกซ่อน');
 });

@@ -1,14 +1,10 @@
-import {
-  AUDIT_ACTOR_FILTERS,
-  AUDIT_ENTITY_FILTERS,
-  needStatusBadge,
-  type NeedStatus,
-} from '@matchima/shared';
+import { AUDIT_ACTOR_FILTERS, AUDIT_ENTITY_FILTERS } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminShell, Table } from '@/components/admin/shell';
 import { th } from '@/i18n/th';
 import { adminApi, requireAdmin } from '@/lib/admin';
+import { auditStatus } from '@/lib/audit-status';
 
 export const metadata: Metadata = { title: th.admin.audit.title };
 export const dynamic = 'force-dynamic';
@@ -35,18 +31,15 @@ const fmt = new Intl.DateTimeFormat('th-TH', {
   timeZone: 'Asia/Bangkok',
 });
 
-/** Status codes shown as the Thai status labels the rest of the site uses; unknown values stay as written. */
-const status = (v: string) => {
-  const l = needStatusBadge(v as NeedStatus).label;
-  return l && l !== v ? l : v;
-};
-
 /** Short detail line. Values are already minimised by the api (no documents, slips or health data in the log). */
 function detail(r: Row) {
   const parts: string[] = [];
   const b = r.before as { status?: string } | null;
   const a = r.after as Record<string, unknown> | null;
-  if (b?.status && a?.status) parts.push(`${status(b.status)} → ${status(String(a.status))}`);
+  if (b?.status && a?.status)
+    parts.push(
+      `${auditStatus(r.entityType, b.status)} → ${auditStatus(r.entityType, String(a.status))}`,
+    );
   else if (a) parts.push(JSON.stringify(a).slice(0, 80));
   const note = r.meta?.note;
   if (typeof note === 'string' && note) parts.push(note.slice(0, 80));
@@ -76,7 +69,7 @@ export default async function Audit({
   return (
     <AdminShell active="audit" me={me}>
       <form className="flex flex-wrap items-center justify-between gap-3" action="/admin/audit">
-        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <h1 className="text-[28px]">{t.title}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-[14px]">
             {t.actor}
@@ -113,7 +106,7 @@ export default async function Audit({
           </a>
         </div>
       </form>
-      <Table cols={t.cols}>
+      <Table cols={t.cols} small>
         {data.items.map((r) => (
           <tr key={r.id} className="border-b border-line align-top last:border-0">
             <td className="whitespace-nowrap px-3 py-2">{fmt.format(new Date(r.createdAt))}</td>
@@ -138,7 +131,7 @@ export default async function Audit({
         </span>
         {page < pages && <Link href={link(page + 1)}>{t.next}</Link>}
       </nav>
-      <p className="text-[13px] text-ink-muted">{t.footer}</p>
+      <p className="text-[12px] text-ink-muted">{t.footer}</p>
     </AdminShell>
   );
 }
