@@ -57,14 +57,16 @@ async function withSession(req: NextRequest) {
   if (path.startsWith('/pativedha/board/media/')) return NextResponse.next();
   const rt = req.cookies.get(REFRESH)?.value;
   if (req.cookies.get(ACCESS) || !rt) return NextResponse.next();
+  const from = req.headers.get('x-forwarded-for');
   const r = await fetch(`${API_URL}/v1/auth/refresh`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(from && { 'x-forwarded-for': from }) },
     body: JSON.stringify({ refreshToken: rt }),
   }).catch(() => null);
   if (!r?.ok) {
     const res = NextResponse.next();
-    res.cookies.delete(REFRESH);
+    // Signed out only when the api refuses the session; a busy or restarting api must not sign anyone out.
+    if (r && r.status < 500 && r.status !== 429) res.cookies.delete(REFRESH);
     return res;
   }
   const t = (await r.json()) as { accessToken: string; refreshToken: string };

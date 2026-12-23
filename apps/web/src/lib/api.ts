@@ -1,4 +1,5 @@
 import 'server-only';
+import { headers as requestHeaders } from 'next/headers';
 import { API_URL } from './env';
 import { accessToken, adminToken } from './session';
 
@@ -26,6 +27,9 @@ export async function api<T>(
     const tok = init.admin ? await adminToken() : await accessToken();
     if (tok) headers.set('authorization', `Bearer ${tok}`);
     else if (init.auth !== 'optional') throw new ApiError(401, 'UNAUTHENTICATED', 'กรุณาเข้าสู่ระบบ');
+    // The api limits requests per address. Without the visitor's own, everyone signed in would share this server's.
+    const from = (await requestHeaders()).get('x-forwarded-for');
+    if (from) headers.set('x-forwarded-for', from);
   }
   const res = await fetch(`${API_URL}/v1${path}`, {
     ...init,

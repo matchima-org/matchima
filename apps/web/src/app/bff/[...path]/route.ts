@@ -59,9 +59,10 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   let res = await forward(req, path, body, req.cookies.get(ACCESS)?.value);
   // Access token expired: refresh once with the refresh cookie, then retry.
   if (res.status === 401 && req.cookies.get(REFRESH)) {
+    const from = req.headers.get('x-forwarded-for');
     const r = await fetch(`${API_URL}/v1/auth/refresh`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(from && { 'x-forwarded-for': from }) },
       body: JSON.stringify({ refreshToken: req.cookies.get(REFRESH)!.value }),
       cache: 'no-store',
     });

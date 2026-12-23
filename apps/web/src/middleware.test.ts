@@ -110,6 +110,41 @@ describe('middleware', () => {
   });
 });
 
+describe('session renewal on a page load', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const visit = (answer: () => Promise<Response>) => {
+    const f = vi.fn((_url: string, _init?: RequestInit) => answer());
+    vi.stubGlobal('fetch', f);
+    return {
+      f,
+      go: () =>
+        middleware(
+          new NextRequest('http://localhost:3000/me', {
+            headers: { cookie: 'sd_rt=old', 'x-forwarded-for': '203.0.113.7' },
+          }),
+        ),
+    };
+  };
+  const refused = (status: number) => () => Promise.resolve(Response.json({}, { status }));
+
+  it('sends the visitor’s own address, and keeps the new session', async () => {
+    const v = visit(() => Promise.resolve(Response.json({ accessToken: 'a', refreshToken: 'b' })));
+    const r = await v.go();
+    expect(new Headers(v.f.mock.calls[0]?.[1]?.headers).get('x-forwarded-for')).toBe('203.0.113.7');
+    expect([r.cookies.get('sd_at')?.value, r.cookies.get('sd_rt')?.value]).toEqual(['a', 'b']);
+  });
+  it('ends the session when the api refuses it', async () => {
+    const r = await visit(refused(401)).go();
+    expect(r.cookies.get('sd_rt')?.value).toBe('');
+  });
+  it('signs nobody out while the api is busy, restarting or out of reach', async () => {
+    for (const answer of [refused(429), refused(503), () => Promise.reject(new Error('down'))]) {
+      const r = await visit(answer).go();
+      expect(r.cookies.get('sd_rt')).toBeUndefined();
+    }
+  });
+});
+
 describe('middleware and ลานสนทนา', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
