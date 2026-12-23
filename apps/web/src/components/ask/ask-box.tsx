@@ -738,11 +738,9 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
         >
           <NextStep label={t.quota.searchSelf[0]!} sub={t.quota.searchSelf[1]} />
         </Link>
-        {/* The phone board's sentence says "นับต่ออุปกรณ์และ IP"; no address is kept (MO-6-3),
-            so the box carries the desktop board's sentence. */}
         {visitor && (
           <p className="rounded-[14px] bg-surface-subtle px-[14px] py-3 text-[14px] text-ink-muted">
-            {t.quota.visitorCallout}
+            {t.quota.visitorNote}
           </p>
         )}
       </div>

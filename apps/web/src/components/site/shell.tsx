@@ -6,11 +6,13 @@ import { AskFab } from './ask-fab';
 import { BackBar } from './back-bar';
 import { SiteFooter } from './footer';
 import { SiteHeader } from './header';
+import { GivingTabs } from '../liff/liff-nav';
 import { BottomNav } from './nav-links';
 
 /**
  * Page frame for the whole Matchima.org site: one header, one footer, one bottom menu (work order step 1).
  * One route for every width (no /m/ URLs, no UA sniffing). Below 768px the 4 menus move to the bottom bar;
+ * the giving overview pages show the giving menu there instead (`tabs`), as their phone boards draw it;
  * giving detail pages may add a back bar under the header on small screens.
  */
 export async function Shell({
@@ -24,6 +26,7 @@ export async function Shell({
   sub,
   phoneHeader = true,
   backRow = true,
+  tabs,
 }: {
   children: React.ReactNode;
   back?: { href: string; title: string };
@@ -42,6 +45,11 @@ export async function Shell({
   phoneHeader?: boolean;
   /** false = `back` is only the phone title bar; no row under the header at 768–1023px (MC-Board-*-Pad). */
   backRow?: boolean;
+  /**
+   * 'giving' = below 768px the bottom bar is the giving menu, not the site's four menus, and the header keeps its
+   * sign-in button (UI-M-Home, UI-M-Needs, UI-M-About, UI-M-MyGiving; owner 2026-12-24, MO-12-3).
+   */
+  tabs?: 'giving';
 }) {
   const me = await currentUser();
   return (
@@ -53,7 +61,7 @@ export async function Shell({
         {site.skip}
       </a>
       <div className={cn('contents', !phoneHeader && 'max-md:hidden')}>
-        <SiteHeader next={next} bar={back} />
+        <SiteHeader next={next} bar={back} signInOnPhone={tabs === 'giving'} />
       </div>
       {sub}
       {back && backRow && <BackBar {...back} />}
@@ -71,7 +79,11 @@ export async function Shell({
       </main>
       {footer && <SiteFooter />}
       {fab && <AskFab />}
-      <BottomNav signedIn={!!me} showAccount={!isPreview()} />
+      {tabs === 'giving' ? (
+        <GivingTabs merit="/giving/needs" className="md:hidden" />
+      ) : (
+        <BottomNav signedIn={!!me} showAccount={!isPreview()} />
+      )}
     </div>
   );
 }

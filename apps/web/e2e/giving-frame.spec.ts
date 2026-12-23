@@ -25,6 +25,45 @@ for (const [path, current] of GIVING)
     await expect(page.getByTestId('site-footer')).toBeVisible();
   });
 
+/** UI-M-Home, UI-M-Needs, UI-M-About, UI-M-MyGiving: the tab each phone board marks (owner 2026-12-24, MO-12-3). */
+const PHONE_TABS = [
+  ['/giving', 'หน้าแรก', undefined],
+  ['/giving/needs', 'ทำบุญ', undefined],
+  ['/giving/transparency', 'ความโปร่งใส', undefined],
+  ['/me/giving', 'บุญของฉัน', 'seed-donor-1'],
+] as const;
+
+for (const [path, current, login] of PHONE_TABS)
+  test(`phone: ${path} has the giving bottom bar on "${current}" and no sub-menu row`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (login) await devLogin(page, login);
+    await page.goto(path);
+    const tabs = page.getByTestId('giving-tabs');
+    await expect(tabs).toBeVisible();
+    await expect(tabs.getByRole('link')).toHaveText(['หน้าแรก', 'ทำบุญ', 'บุญของฉัน', 'ความโปร่งใส']);
+    await expect(tabs.locator('[aria-current="page"]')).toHaveText(current);
+    await expect(tabs.getByRole('link', { name: 'ทำบุญ' })).toHaveAttribute('href', '/giving/needs');
+    await expect(page.getByTestId('bottom-nav')).toHaveCount(0);
+    if (path !== '/me/giving') await expect(page.getByTestId('giving-nav')).toBeHidden();
+    // the bottom bar has no sign-in item, so the header keeps the button (UI-M-Home)
+    if (!login)
+      await expect(
+        page.getByTestId('site-header').getByRole('link', { name: 'เข้าสู่ระบบ' }),
+      ).toBeVisible();
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await expect(tabs).toBeHidden();
+    if (path !== '/me/giving') await expect(page.getByTestId('giving-nav')).toBeVisible();
+  });
+
+test('phone: a giving detail page keeps the site bottom menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/giving/needs/seed-need-open-medical');
+  await expect(page.getByTestId('bottom-nav')).toBeVisible();
+  await expect(page.getByTestId('giving-tabs')).toHaveCount(0);
+});
+
 test('learning pages have no giving sub-menu', async ({ page }) => {
   await page.goto('/about');
   await expect(page.getByTestId('giving-nav')).toHaveCount(0);

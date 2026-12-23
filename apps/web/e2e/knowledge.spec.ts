@@ -56,6 +56,23 @@ test('/library document says it comes from arnon.online and shows source + editi
   expect((await page.goto('/library/notes/missing'))?.status()).toBe(404);
 });
 
+test('/knowledge/ref: the permanent reference of a text, its editions and a citation to copy (LibRef)', async ({
+  page,
+}) => {
+  await page.goto('/knowledge/ref/notes/n-1');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByTestId('ref-id')).toHaveText('arnon.in.th/id/notes/n-1');
+  await expect(page.getByRole('heading', { name: 'เปิดอ่านในฉบับ' })).toBeVisible();
+  // a document outside the Tipitaka opens on its library page
+  await expect(page.locator('main li a').first()).toHaveAttribute('href', '/library/notes/n-1');
+  await expect(page.getByTestId('ref-citation')).toContainText('arnon.in.th/id/notes/n-1');
+  await expect(page.getByRole('button', { name: 'คัดลอก' })).toBeVisible();
+  await expect(page.getByText('ตัวระบุนี้ไม่เปลี่ยน แม้หน้าเว็บจะย้ายหรือฉบับจะปรับ')).toBeVisible();
+  expect((await page.goto('/knowledge/ref/notes/missing'))?.status()).toBe(404);
+  await page.goto('/knowledge/ref/unavailable/n-1');
+  await expect(page.getByTestId('corpus-unavailable')).toBeVisible();
+});
+
 test('corpus down: friendly state with retry and a way back to หอไตร', async ({ page }) => {
   await page.goto('/library/unavailable/n-1');
   const s = page.getByTestId('corpus-unavailable');

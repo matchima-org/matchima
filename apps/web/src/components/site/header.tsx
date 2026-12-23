@@ -20,9 +20,12 @@ import { GivingLink, MeLink, TopNav } from './nav-links';
 export async function SiteHeader({
   next = '/',
   bar,
+  signInOnPhone = false,
 }: {
   next?: string;
   bar?: { href: string; title: string };
+  /** The giving overview pages: their bottom bar has no sign-in item, so the header keeps the button (UI-M-Home). */
+  signInOnPhone?: boolean;
 }) {
   const me = await currentUser();
   // SITE_MODE=preview: nobody can sign in, so the sign-in button is not shown
@@ -72,14 +75,16 @@ export async function SiteHeader({
         </Link>
         <GivingLink bar={Boolean(bar)} />
         {/* Below 414px the sign-in button is hidden (the bottom menu carries it); the signed-in state is the
-            40px initial circle (board MC-Onboard-M). */}
+            40px initial circle (board MC-Onboard-M). The giving overview pages keep it from 375px, as UI-M-Home
+            draws it at 390: their bottom bar is the giving menu, and บุญของฉัน there asks for sign-in anyway. */}
         {preview ? null : me ? (
           <MeLink initial={initial ?? ''} className={cn(bar && 'max-md:hidden')} />
         ) : (
           <Link
             href={login}
             className={cn(
-              'flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] max-[413px]:hidden text-[13px] font-bold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]',
+              'flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] text-[13px] font-bold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]',
+              signInOnPhone ? 'max-[374px]:hidden' : 'max-[413px]:hidden',
               bar && 'max-md:hidden',
             )}
           >

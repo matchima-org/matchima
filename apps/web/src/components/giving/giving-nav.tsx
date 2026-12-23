@@ -3,7 +3,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/cn';
 
-/** Giving sub-menu under the site header (boards MC-Give, UI-Web-*). One row; scrolls sideways on small screens. */
+/**
+ * Giving sub-menu under the site header (boards MC-Give, UI-Web-*), from 768px. Below that the phone boards draw no
+ * row: the bottom bar carries the section (UI-M-Home; owner 2026-12-24, MO-12-3).
+ */
 export const GIVING_NAV: [string, string][] = [
   ['ภาพรวม', '/giving'],
   ['รายการร่วมบุญ', '/giving/needs'],
@@ -22,7 +25,10 @@ export function GivingNav({ hideOnMobile = false }: { hideOnMobile?: boolean }) 
     <nav
       aria-label="ร่วมบุญ"
       data-testid="giving-nav"
-      className={cn('border-b border-line bg-surface', hideOnMobile && 'max-lg:hidden')}
+      className={cn(
+        'border-b border-line bg-surface max-md:hidden',
+        hideOnMobile && 'max-lg:hidden',
+      )}
     >
       <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 md:gap-3 md:px-10">
         <span className="mr-2 hidden whitespace-nowrap font-serif font-semibold text-brand-maroon md:inline">

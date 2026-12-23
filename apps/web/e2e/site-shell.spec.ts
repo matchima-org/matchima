@@ -13,6 +13,14 @@ const OUT = path.resolve(__dirname, '../../../docs/screenshots');
  * no banned words on any page users see; screenshots at three widths (docs/screenshots).
  */
 const ALL = [...SITE_ROUTES, ...DONOR_ROUTES.map((r) => ({ ...r }))];
+/** Pages whose phone board draws the giving bottom bar: หน้าแรก · ทำบุญ · บุญของฉัน · ความโปร่งใส. */
+const GIVING_TABS = new Set<string>([
+  '/giving',
+  '/giving/needs',
+  '/giving/temples',
+  '/giving/transparency',
+  '/me/giving',
+]);
 
 /**
  * Full-screen app pages whose boards draw no site footer (TipiTree, TipiVolMap, AskDeskHome; owner 2026-12-21,
@@ -97,9 +105,11 @@ for (const r of ALL) {
           expect(await cols.count()).toBe(12);
         }
         expect(findForbidden(await page.locator('body').innerText())).toEqual([]);
-        const bottomNav = page.getByTestId('bottom-nav');
+        // Below 768px the giving overview pages carry the giving menu in the bottom bar (UI-M-Home, MO-12-3)
+        const bottomNav = page.getByTestId(GIVING_TABS.has(r.path) ? 'giving-tabs' : 'bottom-nav');
         if (w.width < 768) await expect(bottomNav).toBeVisible();
         else await expect(bottomNav).toBeHidden();
+        if (GIVING_TABS.has(r.path)) await expect(page.getByTestId('bottom-nav')).toHaveCount(0);
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
         ).toBe(true);

@@ -23,6 +23,7 @@ export const SITE_ROUTES: { name: string; path: string; login?: string }[] = [
   { name: 'knowledge-dict', path: '/knowledge/dict' },
   { name: 'knowledge-sources', path: '/knowledge/sources' },
   { name: 'knowledge-source', path: '/knowledge/sources/main' },
+  { name: 'knowledge-ref', path: '/knowledge/ref/notes/n-1' },
   { name: 'library-doc', path: '/library/notes/n-1' },
   { name: 'library-down', path: '/library/unavailable/n-1' },
   // step 5 · ปริยัติ ปฏิบัติ ปฏิเวธ (templates, content blank)

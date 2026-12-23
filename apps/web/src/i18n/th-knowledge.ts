@@ -60,6 +60,13 @@ export const knowledge = {
     string
   >,
   vol: (n: string) => `เล่ม ${n}`,
+  /** /knowledge/ref (LibRef): wording as the board draws it. */
+  ref: {
+    label: 'อ้างอิงถาวร',
+    openIn: 'เปิดอ่านในฉบับ',
+    copyTitle: 'คัดลอกอ้างอิง',
+    note: 'ตัวระบุนี้ไม่เปลี่ยน แม้หน้าเว็บจะย้ายหรือฉบับจะปรับ',
+  },
   vols: (a: string, b: string) => `เล่ม ${a}–${b}`,
   tipitaka: 'พระไตรปิฎก',
   treeTitle: 'พระไตรปิฎก',

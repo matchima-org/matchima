@@ -46,7 +46,7 @@ export default async function Home({
   const noFilter = !f.category.length && !f.taxDeductible;
 
   return (
-    <Shell sub={<GivingNav />}>
+    <Shell sub={<GivingNav />} tabs="giving">
       {/* Hero — desktop */}
       <section className="hidden bg-brand-maroon text-brand-cream lg:block">
         <div className="wrap max-md:px-4 flex flex-wrap items-center gap-12 pb-24 pt-[88px]">

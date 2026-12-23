@@ -30,7 +30,7 @@ export default async function TemplesPage({
   const { q } = await searchParams;
   const rows = await api<Row[]>(`/temples${q ? `?q=${encodeURIComponent(q.slice(0, 80))}` : ''}`);
   return (
-    <Shell sub={<GivingNav />}>
+    <Shell sub={<GivingNav />} tabs="giving">
       <div className="wrap max-md:px-4 sm:max-w-tablet lg:max-w-page flex flex-col gap-5 pb-[72px] pt-4 lg:pt-10">
         <div className="flex flex-col gap-[6px]">
           <h1 className="text-[24px] lg:text-[36px]">{th.temple.listTitle}</h1>

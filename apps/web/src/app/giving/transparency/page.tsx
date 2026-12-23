@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 /** UI-Web-About / UI-M-About. */
 export default function AboutPage() {
   return (
-    <Shell sub={<GivingNav />}>
+    <Shell sub={<GivingNav />} tabs="giving">
       <section className="bg-brand-maroon text-brand-cream">
         <div className="mx-auto flex max-w-[948px] flex-col gap-4 px-5 py-8 lg:px-6 lg:py-[72px]">
           <span className="text-[13px] tracking-[0.08em] lg:text-[14px]">{th.about.eyebrow}</span>
