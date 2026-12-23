@@ -24,10 +24,13 @@ PG_CONTAINER="ci-local-matchima-pg-$$"
 PG_PORT=5448
 S3_CONTAINER="ci-local-matchima-s3-$$"
 DEV_PID=""
+DEV_SERVERS=""
 FAIL_STEP=""
 
 cleanup() {
   if [ -n "$DEV_PID" ]; then kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; fi
+  # shellcheck disable=SC2086  # a list of pids
+  [ -z "$DEV_SERVERS" ] || kill $DEV_SERVERS 2>/dev/null
   docker rm -fv "$PG_CONTAINER" "$S3_CONTAINER" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -36,14 +39,22 @@ trap 'echo; echo "interrupted"; exit 130' INT TERM
 port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
 # start_dev <log>: `pnpm dev` in the background until web and api answer. stop_dev: end it and wait for its two ports.
+# Both ports were free when the run began, so the two listeners are this run's own servers: their pids are kept, and
+# stop_dev ends them by pid if they are still there 10 seconds after `pnpm dev` was told to stop.
 start_dev() {
   pnpm dev >"$LOG_DIR/$1" 2>&1 &
   DEV_PID=$!
   for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:3000/ && curl -s -o /dev/null http://127.0.0.1:4000/health/ready && break; sleep 1; done
+  DEV_SERVERS=$(lsof -nP -t -iTCP:3000 -sTCP:LISTEN 2>/dev/null; lsof -nP -t -iTCP:4000 -sTCP:LISTEN 2>/dev/null)
 }
 stop_dev() {
   kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; DEV_PID=""
-  for _ in $(seq 1 30); do port_busy 3000 || port_busy 4000 || return 0; sleep 1; done
+  for i in $(seq 1 30); do
+    if ! port_busy 3000 && ! port_busy 4000; then DEV_SERVERS=""; return 0; fi
+    # shellcheck disable=SC2086  # a list of pids
+    if [ "$i" -eq 10 ] && [ -n "$DEV_SERVERS" ]; then kill $DEV_SERVERS 2>/dev/null; fi
+    sleep 1
+  done
   return 1
 }
 
