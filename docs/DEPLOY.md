@@ -204,7 +204,7 @@ the threads stay in the database.
 | `S3_REGION` | no | `auto` | |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | yes | R2 token | **secret** |
 | `S3_PUBLIC_BUCKET` / `S3_PRIVATE_BUCKET` | no | `matchima-public` / `matchima-private` | |
-| `S3_PUBLIC_BASE_URL` | yes | `https://files.<domain>` or r2.dev URL | public bucket only |
+| `S3_PUBLIC_BASE_URL` | yes | `https://files.<domain>` or r2.dev URL | public bucket only. Its host must also stand in `images.remotePatterns` (`apps/web/next.config.ts`, read when the web image is built): without it every page that shows a stored picture answers 500 |
 | `S3_FORCE_PATH_STYLE` | no | `true` | |
 | `SIGNED_URL_TTL_SECONDS` | no | `120` | private files, 30–900 |
 | `BOARD_ENABLED` | no | empty (off) | ลานสนทนา (PRD §15). Only `true` opens it; always off in preview. The api does not start with it on while a lawyer text is blank. Same value as in the web app |
