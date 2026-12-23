@@ -28,8 +28,11 @@ describe('SupportForm (MC-Support)', () => {
   it('board parts: QR slot is a blank, receipt box has the lawyer blank, no amount chips without amounts', () => {
     render(<SupportForm signedIn />);
     expect(screen.getByTestId('support-qr').textContent).toBe('[QR ของมูลนิธิ]');
+    // the blank is the board's own (MC-Support): terms and the tax right wait for the lawyer
     expect(
-      screen.getByRole('checkbox', { name: /ต้องการใบอนุโมทนาบัตร \[ถ้อยคำรอทนาย\]/ }),
+      screen.getByRole('checkbox', {
+        name: 'ต้องการใบอนุโมทนาบัตร [เงื่อนไขและสิทธิลดหย่อนภาษีรอทนายและกรมสรรพากรยืนยัน]',
+      }),
     ).toBeTruthy();
     // SUPPORT_AMOUNTS is empty until the foundation chooses (MO-8-5): no chip may do nothing
     expect(screen.queryByRole('button', { name: 'ระบุเอง' })).toBeNull();

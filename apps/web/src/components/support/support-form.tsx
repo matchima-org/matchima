@@ -22,7 +22,7 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
       <section
         role="status"
         data-testid="support-done"
-        className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-[14px] text-center lg:col-span-2"
+        className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 text-center md:gap-[14px] md:rounded-[18px] md:border md:border-line md:bg-surface md:p-8 lg:col-span-2"
       >
         <span
           aria-hidden="true"
@@ -30,9 +30,14 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
         >
           <IconCheck size={36} />
         </span>
-        <h2 className="text-[28px] md:text-[30px]">{t.done.title}</h2>
-        <p className="text-ink-muted">{t.done.body}</p>
-        <dl className="w-full rounded-[18px] border border-line bg-surface px-6 py-2 text-left">
+        <div className="flex flex-col gap-4 md:gap-0">
+          <h2 className="text-[26px] font-semibold leading-[1.35] md:text-[28px]">
+            {t.done.title}
+          </h2>
+          <p className="text-ink-muted">{t.done.body}</p>
+        </div>
+        {/* on a phone the three rows are the card; from 768px the whole receipt is one */}
+        <dl className="flex w-full flex-col gap-[14px] text-left max-md:rounded-[18px] max-md:border max-md:border-line max-md:bg-surface max-md:p-[18px]">
           {(
             [
               [t.done.to, FOUNDATION_ACCOUNT.name],
@@ -40,15 +45,15 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
               [t.done.status, t.done.waiting],
             ] as const
           ).map(([k, v]) => (
-            <div key={k} className="flex flex-col border-b border-line py-3 last:border-b-0">
-              <dt className="text-[16px] font-bold">{k}</dt>
+            <div key={k} className="flex flex-col border-b border-line py-3">
+              <dt className="text-[15px] font-bold">{k}</dt>
               <dd className="text-[14px] text-ink-muted">{v}</dd>
             </div>
           ))}
         </dl>
         <Link
           href="/"
-          className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface no-underline hover:text-surface"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface no-underline hover:text-surface md:mt-[6px]"
         >
           {t.done.home}
         </Link>
@@ -99,19 +104,19 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
       </section>
       <section className={box}>
         <h2 className={h2}>{t.step2}</h2>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-5">
           {/* The foundation's QR goes here when it gives its account (MO-8-3); nothing is drawn as a fake code */}
           <div
             data-testid="support-qr"
-            className="flex h-[200px] w-[200px] flex-none items-center justify-center rounded-md border border-line bg-ground p-3 text-center text-[14px] text-ink-muted"
+            className="flex h-[200px] w-[200px] flex-none items-center justify-center rounded-[12px] border border-line bg-ground p-3 text-center text-[14px] text-ink-muted"
           >
             {t.qr}
           </div>
-          <dl className="grid grid-cols-1 gap-y-1">
+          <dl className="grid grid-cols-1 gap-y-1 text-[15px]">
             <dt className="text-[13px] text-ink-muted">{t.accName}</dt>
-            <dd className="font-semibold">{FOUNDATION_ACCOUNT.name}</dd>
+            <dd className="font-bold">{FOUNDATION_ACCOUNT.name}</dd>
             <dt className="text-[13px] text-ink-muted">{t.accBank}</dt>
-            <dd className="font-semibold">
+            <dd className="font-bold">
               {FOUNDATION_ACCOUNT.bank} · {FOUNDATION_ACCOUNT.number}
             </dd>
           </dl>
@@ -121,8 +126,8 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
       <section className={box}>
         <h2 className={h2}>{t.step3}</h2>
         {signedIn ? (
-          <label className="flex min-h-[110px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-border p-4 text-center focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
-            <span className="font-semibold">{t.pick}</span>
+          <label className="flex min-h-[110px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-border p-4 text-center text-[15px] text-ink-muted focus-within:outline focus-within:outline-[3px] focus-within:outline-ink">
+            <span>{t.pick}</span>
             <input
               type="file"
               name="file"
@@ -141,11 +146,11 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
         )}
         {signedIn && <p className="text-[13px] text-ink-muted">{t.pickHint}</p>}
         {signedIn && (
-          <label className="flex items-start gap-3 text-[15px]">
+          <label className="flex min-h-touch items-start gap-3 text-[15px]">
             <input
               type="checkbox"
               name="receipt"
-              className="mt-1 h-5 w-5 flex-none accent-kasaya-deep"
+              className="mt-[2px] h-[22px] w-[22px] flex-none accent-kasaya-deep"
             />
             <span>
               {t.receipt} {t.receiptTerms}
@@ -160,13 +165,12 @@ export function SupportForm({ signedIn }: { signedIn: boolean }) {
         {signedIn && (
           <button
             disabled={pending}
-            className="min-h-[52px] rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface disabled:opacity-60"
+            className="min-h-[48px] rounded-full bg-kasaya-deep px-[22px] text-[16px] font-semibold text-surface disabled:opacity-60"
           >
             {pending ? t.sending : t.send}
           </button>
         )}
       </section>
-      {!signedIn && <p className="text-[13px] text-ink-muted">{t.tax}</p>}
     </form>
   );
 }

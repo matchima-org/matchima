@@ -16,13 +16,13 @@ export default async function Support() {
   const me = await currentUser();
   return (
     <Shell next="/support">
-      <div className="group mx-auto grid w-full max-w-[1200px] gap-4 px-5 pb-10 pt-6 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 lg:pb-14 lg:pt-10">
+      <div className="group mx-auto grid w-full max-w-[1200px] gap-4 px-4 pb-10 pt-5 has-[[data-testid=support-done]]:px-5 has-[[data-testid=support-done]]:pt-10 md:px-6 md:pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 lg:pb-14 lg:pt-10 lg:has-[[data-testid=support-done]]:pt-14">
         {/* After the slip is sent the board shows only the centred done card (MC-Support-Done) */}
         <div className="flex flex-col gap-4 group-has-[[data-testid=support-done]]:hidden lg:sticky lg:top-6 lg:self-start">
           <h1 className="text-[26px] font-semibold leading-[1.35] lg:text-[32px]">{t.title}</h1>
           <p className="text-[16px] leading-[1.7] text-ink-muted">{t.lead}</p>
           <p className="rounded-[12px] bg-sand px-[14px] py-3 text-[14px]">
-            {t.notGiving}{' '}
+            {t.notGiving[0]} <b>{t.notGiving[1]}</b> {t.notGiving[2]}{' '}
             <Link href="/giving/needs" className="font-semibold underline">
               {t.givingLink}
             </Link>{' '}

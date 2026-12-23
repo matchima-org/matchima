@@ -133,11 +133,11 @@ export function LoadingState({ label = site.states.loading }: { label?: string }
     <section
       aria-busy="true"
       aria-live="polite"
-      className="mx-auto my-10 flex w-full max-w-[860px] flex-col gap-4"
+      className="mx-auto my-5 flex w-full max-w-[860px] flex-col gap-[14px] md:my-10"
     >
       <b className="sr-only">{label}</b>
       <span className="block h-11 w-full animate-pulse rounded-[12px] bg-surface-subtle" />
-      <span className="block h-2 w-[210px] max-w-full animate-pulse rounded-full bg-surface-subtle" />
+      <span className="block h-[22px] w-[60%] animate-pulse rounded-[12px] bg-surface-subtle" />
       {['w-full', 'w-full', 'w-[85%]', 'w-full', 'w-[70%]'].map((w, i) => (
         <span key={i} className={`${bar} ${w}`} />
       ))}

@@ -711,14 +711,14 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
 
       <div className="flex flex-1 flex-col gap-3 p-5 md:hidden">
         <div className="flex flex-col gap-1">
-          <span className="text-[14px] text-ink-muted">
+          <span className="text-[13px] text-ink-muted">
             {t.quota.leftOf(thaiNum(s.left), thaiNum(s.limit))}
           </span>
           <div className="h-[6px] rounded-full bg-sand" />
         </div>
         <div className="flex-1" />
         <section className="flex flex-col gap-[6px] rounded-[16px] border border-kasaya/30 bg-sand/60 px-4 py-[14px]">
-          <h2 className="font-sans text-[18px] font-bold">{t.quota.usedUp}</h2>
+          <h2 className="font-sans text-[16px] font-bold">{t.quota.usedUp}</h2>
           <p className="text-[14px] text-ink-muted">
             {visitor ? t.quota.mobileLead : t.quota.member}
           </p>
@@ -738,6 +738,13 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
         >
           <NextStep label={t.quota.searchSelf[0]!} sub={t.quota.searchSelf[1]} />
         </Link>
+        {/* The phone board's sentence says "นับต่ออุปกรณ์และ IP"; no address is kept (MO-6-3),
+            so the box carries the desktop board's sentence. */}
+        {visitor && (
+          <p className="rounded-[14px] bg-surface-subtle px-[14px] py-3 text-[14px] text-ink-muted">
+            {t.quota.visitorCallout}
+          </p>
+        )}
       </div>
     </>
   );
@@ -793,7 +800,7 @@ function NextStep({ label, sub }: { label: string; sub?: string }) {
   return (
     <>
       <span className="flex min-w-0 flex-col">
-        <b className="text-[15px]">{label}</b>
+        <b className="text-[16px] md:text-[15px]">{label}</b>
         {sub && <span className="text-[14px] text-ink-muted">{sub}</span>}
       </span>
       <IconChevronRight size={18} className="flex-none" />

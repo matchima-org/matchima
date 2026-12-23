@@ -52,7 +52,8 @@ const PAGES: { name: string; path: string; h1: string | RegExp; h2: (string | Re
     name: 'parity-course',
     path: '/patipatti/course/sample',
     h1: '[ชื่อคอร์ส]',
-    h2: ['ตัวจับเวลา', 'ตารางฝึก', 'ที่มาในพระไตรปิฎก'],
+    // PatipattiCourseM: schedule, source, then the timer (beside them from 1024px, PatipattiCourse)
+    h2: ['ตารางฝึก', 'ที่มาในพระไตรปิฎก', 'ตัวจับเวลา'],
   },
   { name: 'parity-tree', path: '/knowledge/tipitaka', h1: 'พระไตรปิฎก', h2: ['พระวินัยปิฎก'] },
   {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { BoardPanel } from '@/components/knowledge/board-panel';
@@ -8,6 +9,8 @@ import { SourcePanel } from '@/components/knowledge/source-panel';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
 import { Shell } from '@/components/site/shell';
 import { LoadingState } from '@/components/site/states';
+import { IconBack } from '@/components/ui/icons';
+import { th } from '@/i18n/th';
 import { knowledge } from '@/i18n/th-knowledge';
 import { site } from '@/i18n/th-site';
 import { readerThreads } from '@/lib/board/api';
@@ -73,9 +76,24 @@ export default async function Reader({
     <Shell next={here} fab={false} phoneHeader={false}>
       <Suspense
         fallback={
-          <div className="wrap">
-            <LoadingState label={site.states.loadingText} />
-          </div>
+          <>
+            {/* the title bar the phone board draws; from 768px the site header is there */}
+            <div className="flex h-14 items-center gap-1 border-b border-line px-[6px] md:hidden">
+              <Link
+                href="/knowledge/tipitaka"
+                aria-label={th.back}
+                className="flex h-11 w-11 flex-none items-center justify-center text-ink"
+              >
+                <IconBack />
+              </Link>
+              <span className="min-w-0 truncate font-serif text-[19px] font-bold leading-[1.3]">
+                {r.value.title}
+              </span>
+            </div>
+            <div className="wrap">
+              <LoadingState label={site.states.loadingText} />
+            </div>
+          </>
         }
       >
         <Room doc={r.value} path={path} pali={pali} />
