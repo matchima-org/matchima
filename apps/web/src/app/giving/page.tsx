@@ -140,7 +140,7 @@ export default async function Home({
           </div>
           <Link
             href="/giving/needs"
-            className="inline-flex min-h-touch items-center text-[14px] font-semibold lg:hidden"
+            className="inline-flex min-h-touch items-center text-[14px] font-semibold underline lg:hidden"
           >
             {th.home.seeAllShort}
           </Link>
@@ -176,7 +176,11 @@ export default async function Home({
             {th.home.empty}
           </p>
         )}
-        <Button asChild variant="secondary" className="hidden self-center lg:inline-flex">
+        <Button
+          asChild
+          variant="secondary"
+          className="hidden self-center bg-transparent lg:inline-flex"
+        >
           <Link href="/giving/needs">{th.home.seeAll}</Link>
         </Button>
       </section>

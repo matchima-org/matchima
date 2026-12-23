@@ -13,45 +13,59 @@ export default function Methodology() {
       title={m.title}
       sub={m.sub}
       tocLabel={m.toc}
-      toc={[
-        ...m.items.map((i) => ({ id: i.id, label: i.title })),
-        { id: 'review', label: m.reviewTitle },
-      ]}
+      toc={m.items.map((i) => ({ id: i.id, label: i.title }))}
+      after={<Review />}
     >
       {m.items.map((i) => (
         <section key={i.id} id={i.id} className="flex flex-col gap-1">
-          <h2 className="font-serif text-[22px] font-bold text-surface md:text-[24px]">
+          <h2 className="font-serif text-[19px] font-bold text-ink md:text-[24px] md:text-surface">
             {i.title}
           </h2>
-          <p className="text-[18px] leading-[1.8]">{i.body}</p>
+          <p className="text-[16px] leading-[1.75] text-ink md:text-[18px] md:leading-[1.8] md:text-surface/[.82]">
+            {i.body}
+          </p>
         </section>
       ))}
-      <section id="review" className="flex flex-col gap-3">
-        <h2 className="font-serif text-[22px] font-bold text-surface md:text-[24px]">
+    </InfoPage>
+  );
+}
+
+/** การตรวจเนื้อหา: under the band, on the light page, with white rows (both boards). */
+function Review() {
+  return (
+    <section aria-labelledby="review" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-[6px]">
+        <h2 id="review" className="text-[24px]">
           {m.reviewTitle}
         </h2>
-        <p className="text-[18px] leading-[1.8]">{m.reviewSub}</p>
-        <div className="rounded-[12px] border-l-4 border-kasaya bg-maroon-card p-4">
-          <b>{m.principleTitle}</b>
-          <p className="mt-1">{m.principle}</p>
-        </div>
-        <ul className="flex flex-col gap-3">
-          {m.levels.map(([t, b]) => (
-            <li key={t} className="rounded-[12px] bg-maroon-card p-4">
-              <b className="text-surface">{t}</b>
-              <p className="text-[14px]">{b}</p>
-            </li>
-          ))}
-        </ul>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {m.roles.map(([t, b]) => (
-            <li key={t} className="rounded-[12px] bg-maroon-card p-4">
-              <b className="font-serif text-surface">{t}</b>
-              <p className="text-[14px]">{b}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </InfoPage>
+        <p className="text-[16px] text-ink-muted">{m.reviewSub}</p>
+      </div>
+      <div className="flex flex-col gap-[6px] rounded-[16px] border-l-4 border-kasaya-warm px-[22px] py-[18px]">
+        <b className="text-[16px]">{m.principleTitle}</b>
+        <p className="text-[16px]">{m.principle}</p>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {m.levels.map(([t, b]) => (
+          <li
+            key={t}
+            className="flex min-h-[64px] flex-col justify-center gap-[2px] rounded-[14px] border border-line bg-surface px-5 py-[14px]"
+          >
+            <b className="text-[16px]">{t}</b>
+            <span className="text-[14px] text-ink-muted">{b}</span>
+          </li>
+        ))}
+      </ul>
+      <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+        {m.roles.map(([t, b]) => (
+          <li
+            key={t}
+            className="flex min-w-0 flex-col gap-[10px] rounded-[20px] border border-line bg-surface px-7 py-6"
+          >
+            <b className="text-[18px]">{t}</b>
+            <span className="text-[15px] text-ink-muted">{b}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -23,13 +23,9 @@ export function LessonStages({
 }) {
   const [at, setAt] = useState(0);
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <div
-          role="tablist"
-          aria-label="ขั้นของบทเรียน"
-          className="flex gap-3 md:grid md:max-w-[88%] lg:max-w-[66%] md:grid-cols-4"
-        >
+    <div className="flex flex-col gap-8 md:gap-[72px]">
+      <div className="flex flex-col gap-2">
+        <div role="tablist" aria-label="ขั้นของบทเรียน" className="flex gap-3 md:gap-2">
           {stages.map((s, n) => (
             <button
               key={s}
@@ -39,7 +35,7 @@ export function LessonStages({
               aria-controls={`stage-panel-${n + 1}`}
               aria-selected={n === at}
               onClick={() => setAt(n)}
-              className="flex min-h-touch items-center gap-3 text-left text-[15px] font-bold text-ink-muted hover:text-ink aria-selected:text-ink"
+              className="flex min-h-touch min-w-0 items-center gap-[10px] text-left text-[15px] font-bold text-ink-muted hover:text-ink aria-selected:text-ink md:flex-1"
             >
               <span
                 aria-hidden="true"
@@ -58,7 +54,7 @@ export function LessonStages({
           {learn.pariyatti.stageOf(TH[at] ?? '', TH[stages.length - 1] ?? '', stages[at] ?? '')}
         </p>
       </div>
-      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid items-start gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-7">
         <div className="min-w-0">
           {panels.map((p, n) => (
             <div

@@ -117,13 +117,13 @@ export default async function Identities({
   return (
     <AdminShell active="identities" me={me}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <h1 className="text-[28px]">{t.title}</h1>
         <Tabs items={tabs} />
       </div>
       <div className="flex flex-wrap items-start gap-4">
         {tab === 'monks' && (
           <>
-            <Table cols={t.cols} className="min-w-0 flex-[2_1_360px]">
+            <Table cols={t.cols} small className="min-w-0 flex-[2_1_360px]">
               {ids.map((i) => (
                 <RowLink
                   key={i.id}
@@ -150,6 +150,7 @@ export default async function Identities({
         {tab === 'temples' && (
           <>
             <Table
+              small
               cols={['วัด', 'จังหวัด', 'ประเภท', 'ผู้ลงทะเบียน', 'รอมา']}
               className="min-w-0 flex-[2_1_360px]"
             >
@@ -175,6 +176,7 @@ export default async function Identities({
         {tab === 'receivers' && (
           <>
             <Table
+              small
               cols={['วัด', 'บัญชีใหม่', 'ผู้ขอ', 'ผู้ตรวจ', 'รอมา']}
               className="min-w-0 flex-[2_1_360px]"
             >
@@ -244,7 +246,7 @@ function IdentityPanel({ i, me }: { i?: Identity; me: AdminMe }) {
         disabled={mine ? t.youApproved : null}
         columns={2}
       />
-      <span className="text-[13px] text-ink-muted">{t.twoPerson}</span>
+      <span className="text-[12px] text-ink-muted">{t.twoPerson}</span>
     </Panel>
   );
 }
@@ -352,7 +354,7 @@ function ChangePanel({ c, me }: { c?: Change; me: AdminMe }) {
           ]}
         />
       )}
-      <span className="text-[13px] text-ink-muted">{t.needTwo}</span>
+      <span className="text-[12px] text-ink-muted">{t.needTwo}</span>
     </Panel>
   );
 }

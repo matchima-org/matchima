@@ -239,7 +239,7 @@ export function AttachZones({ a }: { a: Attachments }) {
   if (!shown) return null;
   const zone =
     'flex min-w-0 flex-col items-start gap-[6px] rounded-[14px] border-[1.5px] border-dashed border-line p-4 text-left text-[13px] text-ink-muted';
-  const title = 'text-[14px] text-ink md:text-[15px]';
+  const title = 'text-[15px] text-ink';
   const link =
     "relative underline after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] hover:text-ink";
   return (

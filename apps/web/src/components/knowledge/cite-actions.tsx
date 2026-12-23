@@ -2,10 +2,9 @@
 import { useState } from 'react';
 import { knowledge } from '@/i18n/th-knowledge';
 import { cn } from '@/lib/cn';
-import { IconCopy, IconLink } from './reader-icons';
+import { IconCopy } from './reader-icons';
 
 type Kind = 'cite' | 'link' | 'all';
-const ICON = { cite: IconCopy, link: IconLink, all: IconCopy } as const;
 
 /**
  * Copy buttons of the reading room (ReadDeskCite: คัดลอกอ้างอิง filled + คัดลอกลิงก์ outlined, 60px; ReadDesk*: the
@@ -23,7 +22,6 @@ export function CopyAction({
   className?: string;
 }) {
   const [done, setDone] = useState(false);
-  const Icon = ICON[kind];
   return (
     <button
       type="button"
@@ -43,7 +41,7 @@ export function CopyAction({
         className,
       )}
     >
-      <Icon size={20} />
+      <IconCopy size={20} />
       <span aria-live="polite">{done ? knowledge.reader.copied : label}</span>
     </button>
   );

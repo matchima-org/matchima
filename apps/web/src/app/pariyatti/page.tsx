@@ -81,7 +81,7 @@ export default function Pariyatti() {
               </span>
               <b className={cardTitle}>{tr.name}</b>
               <span className={cardSub}>{tr.forWhom}</span>
-              <span className="mt-auto border-t border-line pt-[10px] text-[14px] text-ink-muted">
+              <span className="mt-auto border-t border-line pt-[10px] text-[13px] text-ink-muted md:text-[14px]">
                 <b className="text-ink">{t.mainSubjects}</b>{' '}
                 {tr.levels[0]!.subjects.map((s) => s.name).join(' · ')}
               </span>

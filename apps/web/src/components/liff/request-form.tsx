@@ -112,7 +112,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
         {t.lead[4]}
       </Notice>
       <fieldset className="flex flex-col gap-[10px]">
-        <legend className="mb-[10px] text-[18px] font-semibold">{t.what}</legend>
+        <legend className="mb-[10px] text-[18px] font-bold">{t.what}</legend>
         <div className="grid grid-cols-3 gap-[10px]">
           {ICONS.map((Icon, i) => (
             <button
@@ -146,7 +146,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
           {t.kinds[OTHER]}
         </button>
       </fieldset>
-      <LField label={t.subject} className="text-[16px]">
+      <LField label={t.subject} className="text-[17px]">
         <LInput
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -156,7 +156,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
         />
       </LField>
       <div className="grid grid-cols-2 items-start gap-[10px]">
-        <LField label={t.amount} className="text-[16px]">
+        <LField label={t.amount} className="text-[17px]">
           <LInput
             inputMode="numeric"
             value={amount}
@@ -168,6 +168,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
         </LField>
         <Seg
           label={t.urgency}
+          legendClass="text-[17px] font-bold"
           options={
             [
               ['no', t.normal],
@@ -180,7 +181,7 @@ export function RequestForm({ templeId, edit }: { templeId: string; edit: Sangha
           round12
         />
       </div>
-      <LField label={t.detail} className="text-[16px]">
+      <LField label={t.detail} className="text-[17px]">
         <LTextarea
           rows={3}
           value={detail}

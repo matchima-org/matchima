@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SampleBanner } from '@/components/knowledge/unavailable';
-import { Hero } from '@/components/site/hero';
+import { Hero, heroBody } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { IconSearch } from '@/components/ui/icons';
 import { knowledge as t } from '@/i18n/th-knowledge';
@@ -29,11 +29,11 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
         eyebrow={t.dict.eyebrow}
         title={t.dict.title}
         lead={t.dict.lead}
-        chips={[{ label: t.dict.state }]}
+        chips={[{ label: t.dict.state, warm: true }]}
       >
         <form
           role="search"
-          className="mt-3 flex h-[60px] w-full items-center gap-[10px] rounded-full border-[1.5px] border-border bg-surface pl-[22px] pr-[6px] text-ink"
+          className="flex h-[60px] w-full items-center gap-[10px] rounded-full border-[1.5px] border-border bg-surface pl-[22px] pr-[6px] text-ink"
         >
           <IconSearch className="flex-none text-ink-muted" />
           <input
@@ -50,7 +50,7 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
           </button>
         </form>
       </Hero>
-      <div className="wrap flex flex-col gap-8 py-10">
+      <div className={heroBody}>
         {q && (
           <>
             <SampleBanner />
@@ -88,7 +88,7 @@ export default async function Dict({ searchParams }: { searchParams: Promise<{ q
         )}
         <aside
           role="status"
-          className="flex flex-col gap-[6px] rounded-lg border-l-4 border-kasaya-deep bg-sand px-[22px] py-[18px]"
+          className="flex flex-col gap-[6px] rounded-lg border-l-4 border-kasaya-warm bg-kasaya-warm/[.08] px-[22px] py-[18px]"
         >
           <b className="text-[15px]">{t.dict.notOpen}</b>
           <p className="text-[15px]">{t.dict.body}</p>

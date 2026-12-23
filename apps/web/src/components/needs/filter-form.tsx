@@ -23,7 +23,8 @@ export function FilterFields({
       {f.q && <input type="hidden" name="q" value={f.q} />}
       {f.sort !== 'deadline' && <input type="hidden" name="sort" value={f.sort} />}
       <fieldset className={`flex flex-col gap-1 ${card}`}>
-        <legend className="mb-1 text-[13px] text-ink-muted lg:text-[16px] lg:font-semibold lg:text-ink">
+        {/* float: a legend that is not floated is drawn on the border of the card, not in it */}
+        <legend className="float-left mb-1 w-full text-[13px] text-ink-muted lg:text-[16px] lg:font-bold lg:text-ink">
           {th.needs.type}
         </legend>
         {NEED_CATEGORIES.map((c) => (

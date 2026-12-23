@@ -1,9 +1,11 @@
 import Link from 'next/link';
-import { Hero } from '@/components/site/hero';
+import { Hero, heroBody } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { learn } from '@/i18n/th-learn';
 import { cn } from '@/lib/cn';
 import { isVisible } from '@/lib/visibility';
+
+export { NoteBar } from './note-bar';
 
 export const pillPrimary =
   'inline-flex min-h-touch items-center rounded-full bg-kasaya-deep px-6 font-semibold text-surface no-underline hover:text-surface';
@@ -15,7 +17,14 @@ export const pillPrimaryLg =
 export const pillGhostLg =
   'inline-flex min-h-[54px] items-center rounded-full border border-border bg-surface px-6 text-[15px] font-bold text-ink no-underline hover:text-ink';
 export const card =
-  'flex flex-col gap-[10px] rounded-[20px] border border-line bg-surface p-[24px_28px] text-ink no-underline hover:border-kasaya-deep hover:text-ink';
+  'flex flex-col gap-[10px] rounded-[20px] border border-line bg-surface p-5 text-ink no-underline hover:border-kasaya-deep hover:text-ink md:p-[24px_28px]';
+/** The same card on the phone boards that keep the desktop padding (PariyattiTrackM, PativedhaHomeM, HoTraiAtthaM). */
+export const cardWide = cn(card, 'p-[24px_28px]');
+/** List row (boards: 94px high, title 15px / 14px phone, second line 14px / 13px, 10px between rows). */
+export const listRow =
+  'flex min-h-[94px] items-center gap-4 rounded-[14px] border border-line bg-surface px-5 py-[14px] text-ink no-underline';
+export const rowTitle = 'text-[14px] md:text-[15px]';
+export const rowSub = 'text-[13px] text-ink-muted md:text-[14px]';
 /** Card title (boards: t-h3 span, sans 700, 18px phone / 19px). */
 export const cardTitle = 'font-sans text-[18px] font-bold leading-[1.45] md:text-[19px]';
 /** Small grey line under a card title (boards: t-sm, 14px phone / 15px). */
@@ -63,13 +72,13 @@ export function LearnPage({
   /** Plain layout: 38px title (PatipattiCourse). */
   big?: boolean;
   /** Plain layout with `aside`: heading and children share the left column, the aside sticks at the right
-   *  (PatipattiCourse). Below lg the aside comes last. */
+   *  (PatipattiCourse). Below lg the aside comes last (PatipattiCourseM). */
   flow?: boolean;
   /** Rendered after the grid, full width (flow layout). */
   footer?: React.ReactNode;
   /** Plain layout: one "‹ level · subject" link instead of the crumb trail (PariyattiLesson). */
   upLink?: { href: string; label: string };
-  /** Plain layout: short line at the right of the title (PariyattiLesson "นักธรรมตรี · อ่านได้ทุกคน"). */
+  /** Plain layout: short line at the right of a 24px title (PariyattiLesson "นักธรรมตรี · อ่านได้ทุกคน"). */
   meta?: string;
   actions?: React.ReactNode;
   chips?: { label: string; dashed?: boolean }[];
@@ -108,68 +117,88 @@ export function LearnPage({
           aside={aside}
           asideLabel={asideLabel}
         />
-        <div className="wrap flex flex-col gap-8 pb-10 pt-6 md:gap-14 md:pb-[72px] md:pt-10">
+        <div className={heroBody}>
           {children}
           {note}
         </div>
       </Shell>
     );
-  const header = (
-    <header className="flex flex-col gap-3">
-      {upLink ? (
-        <Link
-          href={upLink.href}
-          className="inline-flex min-h-8 items-center self-start text-[15px] font-semibold no-underline"
-        >
-          ‹ {upLink.label}
-        </Link>
-      ) : (
+  const heading = (
+    <h1
+      className={cn(
+        'min-w-0',
+        big
+          ? 'text-[26px] leading-[1.35] md:text-[38px] md:leading-[1.15]'
+          : meta
+            ? 'text-[21px] md:text-[24px]'
+            : 'text-[26px] md:text-[30px]',
+      )}
+    >
+      {title}
+    </h1>
+  );
+  const upRow = upLink && (
+    <Link
+      href={upLink.href}
+      className={cn(
+        'inline-flex items-center self-start text-[14px] no-underline md:text-[15px]',
+        meta ? 'min-h-8' : 'min-h-touch font-bold',
+      )}
+    >
+      ‹ {upLink.label}
+    </Link>
+  );
+  const header = meta ? (
+    // PariyattiLesson: "‹ level · subject" over a 24px title (21px phone), one short line centred at the right.
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex min-w-0 flex-col">
+        {upRow}
+        {heading}
+      </div>
+      <span className="text-[14px] text-ink-muted md:text-[15px]">{meta}</span>
+    </header>
+  ) : (
+    <header className={cn('flex flex-col', upLink ? 'gap-5' : 'gap-4')}>
+      {upRow || (
         <nav
           aria-label="ตำแหน่ง"
-          className="flex flex-wrap items-center gap-2 text-[15px] text-ink-muted"
+          className="flex flex-wrap items-center gap-2 text-[14px] text-ink-muted md:text-[15px]"
         >
           {crumbs.map(([c, href], i) => (
             <span key={c} className="inline-flex items-center gap-2">
-              {i > 0 && <span aria-hidden="true">›</span>}
+              {i > 0 && (
+                <span aria-hidden="true" className="text-[18px] leading-none">
+                  ›
+                </span>
+              )}
               {href ? (
-                <Link href={href} className="inline-flex min-h-8 items-center no-underline">
+                <Link
+                  href={href}
+                  className="inline-flex min-h-8 items-center text-ink-muted no-underline hover:text-ink"
+                >
                   {c}
                 </Link>
               ) : (
-                c
+                <span className={cn(i === crumbs.length - 1 && 'text-ink')}>{c}</span>
               )}
             </span>
           ))}
         </nav>
       )}
       {chip && (
-        <span className={cn(tagCream, 'self-start')} data-testid="header-chip">
+        <span className={cn(tagCream, 'self-start bg-kasaya/[.18]')} data-testid="header-chip">
           {chip}
         </span>
       )}
       {eyebrow && !chip && (
-        <span className="text-[14px] font-semibold text-kasaya-deep md:text-[15px]">{eyebrow}</span>
+        <span className="text-[14px] font-bold text-kasaya-deep md:text-[15px]">{eyebrow}</span>
       )}
-      <div className="flex items-baseline justify-between gap-x-4">
-        <h1
-          className={cn(
-            'min-w-0 flex-1',
-            big ? 'text-[26px] md:text-[38px]' : 'text-[26px] md:text-[30px]',
-          )}
-        >
-          {title}
-        </h1>
-        {meta && (
-          <span className="max-w-[45%] text-right text-[14px] text-ink-muted md:text-[15px]">
-            {meta}
-          </span>
-        )}
-      </div>
+      {heading}
       {lead && (
         <p
           className={cn(
-            'max-w-[720px] leading-[1.7] text-ink-muted',
-            big ? 'text-[16px] md:text-[19px]' : 'text-[17px]',
+            'max-w-[720px] leading-[1.7] text-ink-muted md:text-[19px]',
+            big ? 'text-[16px]' : 'text-[17px]',
           )}
         >
           {lead}
@@ -188,19 +217,19 @@ export function LearnPage({
       >
         {aside && flow ? (
           <>
-            {/* Reading order header → aside → body (PatipattiCourseM puts the timer first); from lg the aside
-                moves to the right column beside both. */}
+            {/* Reading order header → body → aside (PatipattiCourseM); from lg the aside moves to the right column
+                beside both. */}
             <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-5">
               <div className="flex min-w-0 flex-col gap-5 lg:col-start-1">{header}</div>
+              <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
+                {children}
+              </div>
               <aside
                 aria-label={asideLabel}
                 className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
               >
                 {aside}
               </aside>
-              <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
-                {children}
-              </div>
             </div>
             {footer}
           </>
@@ -223,7 +252,7 @@ export function LearnPage({
 export function HeroSteps({ title, steps }: { title: string; steps: [string, string][] }) {
   return (
     <>
-      <b className="text-[15px]">{title}</b>
+      <b className="text-[14px] text-kasaya-deep md:text-[15px] md:text-surface">{title}</b>
       <ol className="flex flex-col gap-3">
         {steps.map(([head, body], i) => (
           <li key={head} className="flex gap-3">
@@ -234,8 +263,10 @@ export function HeroSteps({ title, steps }: { title: string; steps: [string, str
               {'๑๒๓๔๕๖๗๘๙'[i]}
             </span>
             <span className="flex flex-col">
-              <b className="text-[15px]">{head}</b>
-              <span className="text-[14px] opacity-80">{body}</span>
+              <b className="text-[14px] md:text-[15px]">{head}</b>
+              <span className="text-[13px] text-ink-muted md:text-[14px] md:text-surface/[.82]">
+                {body}
+              </span>
             </span>
           </li>
         ))}
@@ -249,25 +280,31 @@ export function Section({
   title,
   lead,
   more,
+  small,
   children,
 }: {
   id: string;
   title: string;
   lead?: string;
+  /** Heading at 19px (18px phone): PatipattiCourse. */
+  small?: boolean;
   /** Link at the right of the heading (boards: "อ่านฉบับเต็ม ›"). `stack` puts it under the lead on phones. */
   more?: { href: string; label: string; stack?: boolean };
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
+    <section aria-labelledby={id} className={cn('flex flex-col', small ? 'gap-1' : 'gap-[18px]')}>
       <div
         className={cn(
-          'flex items-end justify-between gap-x-4 gap-y-1',
+          'flex items-baseline justify-between gap-x-4 gap-y-1',
           more?.stack && 'max-md:flex-col max-md:items-start',
         )}
       >
-        <div className="flex min-w-0 flex-col gap-2">
-          <h2 id={id} className="text-[21px] md:text-[24px]">
+        <div className="flex min-w-0 flex-col gap-[6px]">
+          <h2
+            id={id}
+            className={small ? 'text-[18px] md:text-[19px]' : 'text-[21px] md:text-[24px]'}
+          >
             {title}
           </h2>
           {lead && <p className="text-[14px] text-ink-muted md:text-[15px]">{lead}</p>}
@@ -286,7 +323,8 @@ export function Section({
   );
 }
 
-/** "ตัวบทที่อ้าง" box: blank until texts are imported; links to หอไตร. */
+/** "ตัวบทที่อ้าง" box: blank until texts are imported; links to หอไตร. With a label the quote has its own bar
+ *  (PariyattiLesson), without one it is plain (PatipattiStart, PatipattiWay). */
 export function CiteBox({
   link = learn.openReader,
   label,
@@ -296,14 +334,34 @@ export function CiteBox({
   label?: string;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-cream-soft bg-ground px-[26px] py-[22px]">
+    <div
+      className={cn(
+        'flex flex-col border border-cream-soft bg-ground py-[22px]',
+        label ? 'gap-[14px] rounded-[24px] px-6' : 'gap-[10px] rounded-[16px] px-[26px]',
+      )}
+    >
       {/* Drawn as the board's small orange label, kept as the section heading (h2) for the outline. */}
       {label && (
         <h2 className="font-sans text-[13px] font-bold leading-[1.5] text-kasaya-deep">{label}</h2>
       )}
-      <span className="border-l-4 border-kasaya pl-4 font-reading text-reader">{learn.blank}</span>
-      <span className="text-[14px] text-ink-muted md:text-[15px]">{learn.cite}</span>
-      <Link href="/knowledge" className="self-start text-[14px] font-bold underline md:text-[15px]">
+      <span
+        className={cn(
+          'leading-[1.7]',
+          label
+            ? 'border-l-4 border-brand-cream pl-4 text-[17px] md:text-[19px]'
+            : 'text-[16px] md:text-[18px]',
+        )}
+      >
+        {learn.blank}
+      </span>
+      <span className="text-[13px] text-ink-muted md:text-[14px]">{learn.cite}</span>
+      <Link
+        href="/knowledge"
+        className={cn(
+          'self-start underline',
+          label ? 'text-[14px] font-bold md:text-[15px]' : 'text-[13px] md:text-[14px]',
+        )}
+      >
         {link}
       </Link>
     </div>
@@ -325,7 +383,9 @@ export function BlankSteps({
       className={
         row
           ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,170px),1fr))] gap-3'
-          : 'flex flex-col gap-3'
+          : bare
+            ? 'flex flex-col gap-[18px]'
+            : 'flex flex-col gap-3'
       }
     >
       {Array.from({ length: n }, (_, i) => (
@@ -335,50 +395,33 @@ export function BlankSteps({
             row
               ? 'flex flex-col gap-3 rounded-lg border border-line bg-surface p-5'
               : bare
-                ? 'flex items-center gap-4 py-1'
+                ? 'flex items-start gap-4'
                 : 'flex gap-4 rounded-lg border border-line bg-surface p-4'
           }
         >
           <span
             aria-hidden="true"
             className={cn(
-              'flex shrink-0 items-center justify-center rounded-full bg-sand text-[15px] font-bold text-kasaya-deep',
-              bare ? 'h-11 w-11' : 'h-9 w-9',
+              'flex shrink-0 items-center justify-center rounded-full bg-sand font-bold text-kasaya-deep',
+              bare ? 'h-11 w-11 text-[16px]' : 'h-9 w-9 text-[15px]',
             )}
           >
             {'๑๒๓๔๕๖๗๘๙'[i]}
           </span>
-          <span className="flex flex-col">
+          <span className={cn('flex flex-col', bare && 'gap-1 pt-[6px]')}>
             <b className="text-[14px] md:text-[15px]">[หัวข้อขั้นที่ {'๑๒๓๔๕๖๗๘๙'[i]}]</b>
-            <span className="text-[13px] text-ink-muted md:text-[14px]">{learn.blank}</span>
+            <span
+              className={cn(
+                'text-ink-muted',
+                bare ? 'text-[14px] md:text-[15px]' : 'text-[13px] md:text-[14px]',
+              )}
+            >
+              {learn.blank}
+            </span>
           </span>
         </li>
       ))}
     </ol>
-  );
-}
-
-/** Accent-bar note (boards: "ข้อสอบเก่า" on PariyattiTrack and PariyattiLevel). */
-export function NoteBar({
-  title,
-  white = false,
-  children,
-}: {
-  title?: string;
-  /** White fill (PatipattiSafety notice); the other boards leave the page colour. */
-  white?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        'flex flex-col gap-1 rounded-lg border-l-4 border-kasaya-deep px-[22px] py-[18px] text-[14px] md:text-[15px]',
-        white ? 'bg-surface' : 'bg-ground',
-      )}
-    >
-      {title && <b>{title}</b>}
-      <p>{children}</p>
-    </div>
   );
 }
 
@@ -433,4 +476,4 @@ export const tag =
   'inline-flex min-h-7 items-center self-start rounded-full border border-line bg-surface-subtle px-[10px] text-[13px] font-bold text-ink-muted';
 /** Cream tag (boards: oneness-100 fill, e.g. "อ่านได้ทุกคน"). */
 export const tagCream =
-  'inline-flex min-h-7 items-center rounded-full bg-cream-soft px-[10px] text-[13px] font-bold text-kasaya-deep';
+  'inline-flex min-h-7 items-center rounded-full bg-sand px-[10px] text-[13px] font-bold text-kasaya-deep';

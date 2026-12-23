@@ -54,6 +54,11 @@ export const knowledge = {
       parts: 'ธัมมสังคณี · วิภังค์ · ธาตุกถา · ปุคคลบัญญัติ · กถาวัตถุ · ยมก · ปัฏฐาน',
     },
   } satisfies Record<Pitaka, { name: string; lead: string; parts: string }>,
+  /** Names under the shelf of 45 volumes on a phone (HoTraiHomeM). */
+  rulerShort: { vinaya: 'วินัย', sutta: 'สุตตันต', abhidhamma: 'อภิธรรม' } satisfies Record<
+    Pitaka,
+    string
+  >,
   vol: (n: string) => `เล่ม ${n}`,
   vols: (a: string, b: string) => `เล่ม ${a}–${b}`,
   tipitaka: 'พระไตรปิฎก',
@@ -199,6 +204,7 @@ export const knowledge = {
     read: 'เปิดอ่าน',
     readFirst: 'เปิดอ่านเรื่องแรก',
     ask: 'ถาม AI ในขอบเขตนี้',
+    hint: 'แตะชื่อเพื่อดูรายละเอียดทางขวา · แตะ › เพื่อกาง/หุบ · ปุ่ม “กางถึง” เปิดทั้งต้นไม้ถึงชั้นที่เลือก',
   },
   commentaryList: (name: string) => `${name}รายเล่ม`,
   editionsLink: 'ดูฉบับและสิทธิ์',

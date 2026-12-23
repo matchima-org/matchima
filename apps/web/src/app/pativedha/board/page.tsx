@@ -90,7 +90,12 @@ export default async function Board({
                 )}
               >
                 {x.label}
-                <span className="text-[14px] font-normal text-ink-muted max-md:hidden">
+                <span
+                  className={cn(
+                    'text-[14px] text-ink-muted max-md:hidden',
+                    on ? 'font-bold' : 'font-normal',
+                  )}
+                >
                   {thaiNum(x.n)}
                 </span>
               </Link>

@@ -75,7 +75,7 @@ export default async function EndorsePage({
       className="gap-[18px] px-[18px] pt-6 text-[18px]"
     >
       <span className="text-[15px] text-ink-muted">{t.asks(n.createdBy.displayName)}</span>
-      <h2 className="text-[28px] leading-[1.4]">{n.title}</h2>
+      <h2 className="text-[28px] font-semibold leading-[1.4]">{n.title}</h2>
       <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface p-[18px] text-[18px]">
         <div className="flex justify-between gap-3">
           <span className="text-ink-muted">{t.amount}</span>

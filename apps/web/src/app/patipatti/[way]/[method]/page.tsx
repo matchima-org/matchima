@@ -9,6 +9,9 @@ import {
   PillLinks,
   pillPrimaryLg,
   Section,
+  listRow,
+  rowSub,
+  rowTitle,
 } from '@/components/learn/learn-page';
 import { Hotlines, SafeBar } from '@/components/learn/hotlines';
 import { learn } from '@/i18n/th-learn';
@@ -53,14 +56,11 @@ export default async function WayPage({ params }: P) {
           <CiteBox />
         </Section>
         <Section id="caution" title={t.cautionTitle}>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-[10px]">
             {[1, 2, 3].map((n) => (
-              <li
-                key={n}
-                className="flex flex-col gap-1 rounded-[14px] border border-line bg-surface px-5 py-[14px]"
-              >
-                <b className="text-[15px]">{t.cautionItem(L.thaiNumber(n))}</b>
-                <span className="text-[14px] text-ink-muted">{t.caution}</span>
+              <li key={n} className={`${listRow} flex-col items-start justify-center gap-[2px]`}>
+                <b className={rowTitle}>{t.cautionItem(L.thaiNumber(n))}</b>
+                <span className={rowSub}>{t.caution}</span>
               </li>
             ))}
           </ul>
@@ -79,7 +79,7 @@ export default async function WayPage({ params }: P) {
           )}
         />
       </Section>
-      <SafeBar />
+      <SafeBar soft />
       <Hotlines />
     </LearnPage>
   );

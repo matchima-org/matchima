@@ -7,7 +7,9 @@ import { site } from '@/i18n/th-site';
 import { cn } from '@/lib/cn';
 import { thaiNum } from '@/lib/thai-num';
 import { Hotlines } from '../learn/hotlines';
+import { NoteBar } from '../learn/note-bar';
 import { IconChevronRight, IconClose, IconLibrary, IconSparkle } from '../ui/icons';
+import { Mark } from '../ui/logo';
 import { IconArrowUp, IconBan, IconChevronDown, IconPencil, IconSidebar } from './icons';
 
 type Result = NonNullable<AskState['result']>;
@@ -166,8 +168,10 @@ function AskApp({
               href="/"
               className="flex min-h-touch flex-1 items-center gap-2 text-ink no-underline hover:text-ink"
             >
-              <span aria-hidden className="h-[11px] w-[11px] rounded-full bg-kasaya" />
-              <b className="text-[18px]">{t.brand}</b>
+              <Mark size={30} className="flex-none" />
+              <b className="whitespace-nowrap font-serif text-[21px] font-semibold leading-none">
+                {t.brand}
+              </b>
             </Link>
             <button
               type="button"
@@ -303,11 +307,11 @@ function AskApp({
           ) : (
             <main
               className={cn(
-                'flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pt-6 md:[justify-content:safe_center] md:pb-16',
+                'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-6 md:gap-6 md:[justify-content:safe_center] md:pb-16',
                 padX,
               )}
             >
-              <div className="flex w-full flex-col items-center gap-6 max-md:mt-auto max-md:pb-4 md:contents">
+              <div className="flex w-full flex-col items-center gap-4 max-md:mt-auto md:contents">
                 <div className="flex flex-col items-center gap-2 text-center md:order-1">
                   <IconSparkle size={36} className="text-kasaya-deep md:hidden" />
                   <h1 className="font-serif text-[24px] font-bold md:text-[clamp(24px,2.4vw,32px)]">
@@ -317,16 +321,16 @@ function AskApp({
                 </div>
                 <ul
                   aria-label={t.examples}
-                  className="mx-auto grid w-full max-w-[760px] grid-cols-2 gap-[10px] md:order-3 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]"
+                  className="mx-auto grid w-full max-w-[760px] grid-cols-2 gap-2 md:gap-[10px] md:order-3 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]"
                 >
                   {t.exampleList.map(([q, cat]) => (
                     <li key={q}>
                       <Link
                         href={`/ai?q=${encodeURIComponent(q)}`}
-                        className="flex h-full flex-col gap-[2px] rounded-[14px] border border-line bg-surface px-3 py-3 text-ink no-underline hover:border-kasaya-deep hover:text-ink md:rounded-[16px] md:px-4 md:py-[14px]"
+                        className="flex h-full flex-col gap-[2px] rounded-[14px] border border-line bg-surface px-[14px] py-3 text-ink no-underline hover:border-kasaya-deep hover:text-ink md:rounded-[16px] md:px-4 md:py-[14px]"
                       >
-                        <b className="text-[15px]">{q}</b>
-                        <span className="text-[14px] text-ink-muted">{cat}</span>
+                        <b className="text-[14px] leading-[1.5] md:text-[15px]">{q}</b>
+                        <span className="text-[13px] text-ink-muted md:text-[14px]">{cat}</span>
                       </Link>
                     </li>
                   ))}
@@ -649,7 +653,7 @@ function Standalone({
 }
 
 const bigBtn =
-  'inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[16px] font-semibold no-underline';
+  'inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[15px] font-bold no-underline';
 
 /** AskDeskQuota (desktop document page) · OnlineAskQuota (mobile card). */
 function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: string }) {
@@ -657,9 +661,9 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
   const visitor = !s.member;
   return (
     <>
-      <div className="mx-auto hidden w-full max-w-content flex-1 flex-col gap-14 px-[clamp(20px,3vw,40px)] pb-[72px] pt-10 md:flex">
+      <div className="wrap hidden flex-1 flex-col gap-14 pb-[72px] pt-10 md:flex">
         <section aria-labelledby="quota-h" className="flex flex-col gap-4">
-          <span className="text-[14px] font-semibold text-kasaya-deep">{t.title}</span>
+          <span className="text-[15px] font-bold text-kasaya-deep">{t.title}</span>
           <h1 id="quota-h" className="max-w-[20em] font-serif text-[30px] font-bold">
             {t.quota.title(thaiNum(s.limit))}
           </h1>
@@ -685,9 +689,7 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
         </section>
         {visitor && (
           <>
-            <aside className="rounded-[16px] border-l-4 border-kasaya bg-sand px-[22px] py-[18px]">
-              <p className="text-[15px]">{t.quota.visitorCallout}</p>
-            </aside>
+            <NoteBar>{t.quota.visitorCallout}</NoteBar>
             <section className="flex flex-col gap-[18px]">
               <h2 className="font-serif text-[24px] font-bold">{t.quota.still}</h2>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
@@ -697,7 +699,7 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
                     href={href}
                     className="flex min-w-0 flex-col gap-[10px] rounded-[20px] border border-line bg-surface px-7 py-6 text-ink no-underline hover:border-kasaya-deep hover:text-ink"
                   >
-                    <span className="font-serif text-[19px] font-bold">{title}</span>
+                    <span className="text-[19px] font-bold">{title}</span>
                     <span className="text-[15px] text-ink-muted">{sub}</span>
                   </Link>
                 ))}
@@ -744,7 +746,7 @@ function QuotaPage({ s, canSignIn, q }: { s: AskState; canSignIn: boolean; q: st
 /** RefuseDesktop: the first answer is "no evidence", so the page says so on its own. */
 function RefusePage({ q, onNew }: { q: string; onNew: () => void }) {
   return (
-    <div className="mx-auto w-full max-w-content flex-1 px-[clamp(20px,3vw,40px)] pb-[72px] pt-14">
+    <div className="wrap flex-1 pb-[72px] pt-14">
       <div className="grid grid-cols-[minmax(0,760px)_360px] items-start justify-between gap-12 max-lg:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-col gap-[10px]">
@@ -754,7 +756,7 @@ function RefusePage({ q, onNew }: { q: string; onNew: () => void }) {
           <p className="rounded-[14px] border border-l-4 border-line border-l-kasaya-warm bg-surface px-4 py-[14px] text-[15px]">
             {t.noEvidence.body}
           </p>
-          <h2 className="font-serif text-[19px] font-bold">{t.noEvidence.tryTitle}</h2>
+          <h2 className="font-sans text-[19px] font-bold">{t.noEvidence.tryTitle}</h2>
           <ul className="flex flex-col gap-[10px]">
             <li>
               <Link href="/ai" onClick={onNew} className={nextStep}>
@@ -791,7 +793,7 @@ function NextStep({ label, sub }: { label: string; sub?: string }) {
   return (
     <>
       <span className="flex min-w-0 flex-col">
-        <b>{label}</b>
+        <b className="text-[15px]">{label}</b>
         {sub && <span className="text-[14px] text-ink-muted">{sub}</span>}
       </span>
       <IconChevronRight size={18} className="flex-none" />

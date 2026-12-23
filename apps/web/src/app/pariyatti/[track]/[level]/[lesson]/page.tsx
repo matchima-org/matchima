@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CiteBox, LearnPage, pillPrimary } from '@/components/learn/learn-page';
+import { CiteBox, LearnPage, pillPrimary, rowSub, rowTitle } from '@/components/learn/learn-page';
 import { LessonStages } from '@/components/learn/lesson-stages';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
@@ -30,20 +30,20 @@ export default async function LessonPage({ params }: P) {
     <section
       key={s}
       aria-labelledby={`stage-${n + 1}`}
-      className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5 md:px-7 md:py-6"
+      className="flex flex-col gap-[14px] rounded-[24px] border border-line bg-surface px-7 py-6"
     >
       {n === 0 && (
-        <span className="text-[14px] font-semibold text-kasaya-deep">
+        <span className="text-[13px] font-bold text-kasaya-deep">
           {t.stage(L.thaiNumber(1), s)}
         </span>
       )}
-      <h2 id={`stage-${n + 1}`} className="scroll-mt-24 text-[22px] md:text-[24px]">
+      <h2 id={`stage-${n + 1}`} className="scroll-mt-24 text-[21px] md:text-[24px]">
         {n === 0 ? lesson.title : t.stage(L.thaiNumber(n + 1), s)}
       </h2>
-      <p className="text-[17px] leading-[1.8]">{learn.blank}</p>
+      <p className="text-[16px] leading-[1.7] md:text-[18px]">{learn.blank}</p>
       {n === 2 && member && (
         <div className="flex flex-col items-start gap-3 rounded-[16px] border border-dashed border-kasaya-deep p-4">
-          <span className="text-[14px] font-semibold text-kasaya-deep">{t.debateTag}</span>
+          <span className="text-[13px] font-bold text-kasaya-deep">{t.debateTag}</span>
           <p className="text-[15px]">{t.debateLogin}</p>
           <Link
             href={`/login?next=${encodeURIComponent(`${base}/${p.lesson}`)}`}
@@ -90,11 +90,11 @@ export default async function LessonPage({ params }: P) {
         {next && (
           <Link
             href={`${base}/${subject.id}-${next.id}`}
-            className="flex items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+            className="flex min-h-[94px] items-center justify-between gap-3 rounded-lg border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
           >
             <span className="flex min-w-0 flex-col">
-              <span className="text-[13px] text-ink-muted">{t.next}</span>
-              <b>
+              <span className={rowSub}>{t.next}</span>
+              <b className={rowTitle}>
                 {t.lessonNo(L.thaiNumber(Number(next.id)))} · {next.title}
               </b>
             </span>

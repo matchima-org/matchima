@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  card,
+  cardWide,
   cardTitle,
   LearnPage,
   NoteBar,
@@ -34,7 +34,7 @@ export default async function TrackPage({ params }: P) {
       <Section id="levels" title={t.levelsTitle} lead={t.levelsLead}>
         <div className="grid gap-4 md:grid-cols-3">
           {tr.levels.map((l, i) => (
-            <Link key={l.id} href={`/pariyatti/${tr.id}/${l.id}`} className={card}>
+            <Link key={l.id} href={`/pariyatti/${tr.id}/${l.id}`} className={cardWide}>
               <span className={tag}>{t.levelNo(L.thaiNumber(i + 1))}</span>
               <b className={cardTitle}>{l.name}</b>
               <ul className="list-disc pl-[22px] text-[14px] text-ink-muted md:text-[15px]">

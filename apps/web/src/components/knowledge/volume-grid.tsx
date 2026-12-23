@@ -39,7 +39,9 @@ export function VolumeGrid({ pitaka, volumes }: { pitaka: Pitaka; volumes: Volum
                 pitaka === 'abhidhamma' && 'max-sm:bg-sand',
               )}
             >
-              <b className="text-[16px] text-kasaya-deep sm:text-[13px]">{thaiNum(v.n)}</b>
+              <b className="text-[16px] text-kasaya-deep sm:min-w-[26px] sm:text-[15px]">
+                {thaiNum(v.n)}
+              </b>
               <span className="hidden text-[15px] text-ink sm:inline">{v.title}</span>
             </button>
           </li>

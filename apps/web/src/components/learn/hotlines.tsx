@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cn } from '@/lib/cn';
 import { learn } from '@/i18n/th-learn';
 import { IconPhone } from '../ui/icons';
 
@@ -16,7 +17,7 @@ export function Hotlines({ compact, strip }: { compact?: boolean; strip?: boolea
           >
             <IconPhone />
             <b className="text-[15px]">{num}</b>
-            <span className="text-[14px] md:text-[15px]">
+            <span className="text-[13px] text-ink-muted md:text-[14px]">
               {label} · {when}
             </span>
           </a>
@@ -54,15 +55,23 @@ export function Hotlines({ compact, strip }: { compact?: boolean; strip?: boolea
   );
 }
 
-/** "ฝึกอย่างปลอดภัย" bar (PatipattiHome, PatipattiWay). The advice text is blank until a qualified reviewer writes it. */
-export function SafeBar() {
+/**
+ * "ฝึกอย่างปลอดภัย" bar. The advice text is blank until a qualified reviewer writes it. `soft`: the pale edge of the
+ * pages below the practice home (PatipattiStart, PatipattiWay, PativedhaHome); PatipattiHome has the strong one.
+ */
+export function SafeBar({ soft }: { soft?: boolean }) {
   const t = learn.patipatti;
   return (
-    <div className="flex flex-col gap-1 rounded-lg border-l-4 border-kasaya-deep bg-surface px-6 py-5 text-[14px] md:text-[15px]">
+    <div
+      className={cn(
+        'flex flex-col gap-1 rounded-lg border-l-4 bg-surface text-[14px] md:text-[15px]',
+        soft ? 'border-brand-cream px-[22px] py-[18px]' : 'border-kasaya-warm px-6 py-5',
+      )}
+    >
       <b>{t.safeTitle}</b>
       <p>
         {t.caution}{' '}
-        <Link href="/patipatti/safety" className="font-semibold underline">
+        <Link href="/patipatti/safety" className="underline">
           {t.safeCta}
         </Link>
       </p>

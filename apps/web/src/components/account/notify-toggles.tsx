@@ -18,7 +18,7 @@ export function NotifyToggles({
   variant?: 'welcome' | 'account';
 }) {
   return (
-    <ul className="flex flex-col">
+    <ul className="flex flex-col gap-[14px]">
       {KEYS.map((k) => {
         const [title, sub] = (variant === 'account' ? account.notifyAccount : account.notify)[k];
         return (

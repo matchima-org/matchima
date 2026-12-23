@@ -78,7 +78,7 @@ export function BoardPanel({ doc, path, view }: { doc: Doc; path: string; view: 
           className={`${pill} border-transparent bg-[var(--r-act)] text-[color:var(--r-onact)] hover:text-[color:var(--r-onact)]`}
         />
       </div>
-      <p className={`leading-[1.65] ${muted}`}>
+      <p className={`text-[13px] leading-[1.65] ${muted}`}>
         {t.rule(view.readerDelayHours === null ? null : wait(view.readerDelayHours))}
       </p>
     </div>

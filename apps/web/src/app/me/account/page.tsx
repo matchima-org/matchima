@@ -26,20 +26,19 @@ export default async function Account() {
   const sangha = isSangha(a.roles);
   return (
     <Shell next="/me/account">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pb-14 pt-8 md:px-6">
-        <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{account.me.title}</h1>
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-14 pt-8 md:gap-6 md:px-6">
+        <h1 className="text-[26px] font-semibold leading-[1.35] md:text-[30px]">
+          {account.me.title}
+        </h1>
         <MeTabs board={boardEnabled()} />
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-2">
           <ProfileCard a={a} />
           <NotifyCard a={a} />
           <section
             aria-labelledby="roles"
             className="flex flex-col gap-[14px] rounded-[18px] border border-line bg-surface p-6"
           >
-            <h2
-              id="roles"
-              className="font-serif text-[22px] font-bold leading-[1.4] md:text-[20px]"
-            >
+            <h2 id="roles" className="text-[20px] font-semibold leading-[1.4]">
               {t.rolesTitle}
             </h2>
             <div className={rowCls}>

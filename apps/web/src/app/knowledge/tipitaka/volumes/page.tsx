@@ -6,7 +6,7 @@ import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Pitaka } from '@/lib/corpus';
 import { PITAKA_VOLUMES } from '@/lib/corpus/fake';
 import { VolumeGrid } from '@/components/knowledge/volume-grid';
-import { VolumeSpines } from '@/components/knowledge/volume-spines';
+import { VolumeChart } from '@/components/knowledge/volume-spines';
 import { thaiNum } from '@/lib/thai-num';
 
 export const metadata: Metadata = { title: t.volumesMapTitle };
@@ -40,13 +40,16 @@ export default async function Volumes() {
           aria-label="ตำแหน่ง"
           className="wrap hidden flex-none items-center gap-2 py-3 text-[15px] text-ink-muted md:flex"
         >
-          <Link href="/knowledge" className="inline-flex min-h-8 items-center no-underline">
+          <Link
+            href="/knowledge"
+            className="inline-flex min-h-8 items-center text-ink-muted no-underline hover:text-ink"
+          >
             {t.title}
           </Link>
           <span aria-hidden="true">›</span>
           <Link
             href="/knowledge/tipitaka"
-            className="inline-flex min-h-8 items-center no-underline"
+            className="inline-flex min-h-8 items-center text-ink-muted no-underline hover:text-ink"
           >
             {t.tipitaka}
           </Link>
@@ -71,7 +74,7 @@ export default async function Volumes() {
             </div>
             <nav
               aria-label={t.treeTitle}
-              className="inline-flex flex-none gap-1 rounded-[12px] bg-surface/10 p-1 text-[15px] font-bold"
+              className="inline-flex flex-none gap-1 rounded-[12px] bg-surface/[.12] p-1 text-[15px] font-bold"
             >
               <Link
                 href="/knowledge/tipitaka"
@@ -81,7 +84,7 @@ export default async function Volumes() {
               </Link>
               <span
                 aria-current="page"
-                className="flex min-h-10 items-center rounded-[9px] bg-maroon-card px-4 text-surface"
+                className="flex min-h-10 items-center rounded-[9px] bg-surface/[.16] px-4 text-surface"
               >
                 {t.explorer.tabVolumes}
               </span>
@@ -94,14 +97,14 @@ export default async function Volumes() {
           <p aria-hidden="true" className="font-serif text-[26px] font-bold leading-[1.35]">
             {t.volumesListTitle}
           </p>
-          <p className="text-[16px] text-ink-muted">
+          <p className="text-[17px] leading-[1.7] text-ink-muted">
             {main ? `${main.name} · ${t.volumesListLead}` : t.volumesListLead}
           </p>
         </header>
         <div className="wrap flex flex-col gap-6 py-6 md:py-8">
           <SampleBanner />
-          <div className="hidden rounded-lg border border-line bg-surface p-5 md:block">
-            <VolumeSpines volumes={r.value} href={(n) => `#v${n}`} />
+          <div className="hidden md:block">
+            <VolumeChart volumes={r.value} href={(n) => `#v${n}`} />
           </div>
           {PITAKAS.map((p) => {
             const [a, b] = PITAKA_VOLUMES[p];
@@ -109,10 +112,10 @@ export default async function Volumes() {
               <section key={p} aria-labelledby={`v-${p}`} className="flex flex-col gap-3">
                 <h2
                   id={`v-${p}`}
-                  className="flex flex-col gap-1 text-[21px] font-bold sm:flex-row sm:items-baseline sm:gap-2"
+                  className="flex flex-col gap-1 text-[21px] font-bold sm:flex-row sm:items-baseline sm:gap-2 md:text-[19px]"
                 >
                   {t.pitaka[p].name}
-                  <span className="font-sans text-[14px] font-normal text-ink-muted">
+                  <span className="font-sans text-[14px] font-normal text-ink-muted md:font-serif md:text-[15px]">
                     {t.vols(thaiNum(a), thaiNum(b))}
                   </span>
                 </h2>

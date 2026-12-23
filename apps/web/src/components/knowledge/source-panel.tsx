@@ -86,7 +86,7 @@ export function SourcePanel({
             {doc.volume ? `${e.name} ${knowledge.vol(thaiNum(doc.volume))}. ` : ''}
             {t.retrieved(date)}
           </span>
-          <code className="break-all font-mono text-[13px] leading-[1.8]">
+          <code className="break-all text-[13px] leading-[1.8]">
             {doc.permalink.replace(/^https:\/\//, '')}
           </code>
         </div>

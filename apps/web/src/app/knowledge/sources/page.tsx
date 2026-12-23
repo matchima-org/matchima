@@ -62,6 +62,7 @@ export default async function Sources() {
           crumbs={[[t.title, '/knowledge'], [t.sources.title]]}
           title={t.sources.title}
           titleAs="p"
+          tight
           lead={t.sources.heroLead}
         >
           <p className="rounded-lg border-l-4 border-kasaya bg-surface/10 px-[22px] py-[18px] text-[15px]">

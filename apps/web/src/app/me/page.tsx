@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 const card =
-  'flex min-h-[64px] w-full items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-5 py-[14px] text-left text-ink no-underline hover:text-ink';
+  'flex min-h-[94px] w-full items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-5 py-[14px] text-left text-ink no-underline hover:text-ink';
 
 /**
  * /me (boards OnlineMeDesktop · OnlineMeDesktopPad · OnlineMe): avatar + name band, then "บัญชีและข้อมูล" as separate
@@ -51,7 +51,7 @@ export default async function Me() {
         <div className="wrap flex flex-col max-md:pt-6 md:flex-row md:items-center md:gap-4 md:py-10">
           <span
             aria-hidden
-            className="relative z-10 flex h-16 w-16 flex-none items-center justify-center rounded-full bg-cream-soft text-[21px] font-bold text-kasaya-deep max-md:-mb-2"
+            className="relative z-10 flex h-16 w-16 flex-none items-center justify-center rounded-full bg-sand text-[21px] font-bold text-kasaya-deep max-md:-mb-2 md:bg-surface/[.12] md:text-surface"
           >
             {Array.from(a.displayName)[0]}
           </span>
@@ -60,7 +60,7 @@ export default async function Me() {
             <h1 className="font-serif text-[26px] font-bold leading-[1.35] text-surface md:text-[30px]">
               {a.displayName}
             </h1>
-            <span className="text-[14px] text-surface/80">{t.lineNote}</span>
+            <span className="text-[14px] text-surface/[.82] md:text-[15px]">{t.lineNote}</span>
           </div>
         </div>
       </section>
@@ -73,8 +73,8 @@ export default async function Me() {
             <li key={href}>
               <Link href={href} className={card}>
                 <span className="flex min-w-0 flex-col gap-[2px]">
-                  <b className="text-[15px]">{title}</b>
-                  <span className="text-[14px] text-ink-muted">{sub}</span>
+                  <b className="text-[14px] md:text-[15px]">{title}</b>
+                  <span className="text-[13px] text-ink-muted md:text-[14px]">{sub}</span>
                 </span>
                 <IconChevronRight size={18} className="flex-none" />
               </Link>
@@ -83,8 +83,8 @@ export default async function Me() {
           <li>
             <div className={card}>
               <span className="flex min-w-0 flex-col gap-[2px]">
-                <b className="text-[15px]">{t.lang[0]}</b>
-                <span className="text-[14px] text-ink-muted">{t.lang[1]}</span>
+                <b className="text-[14px] md:text-[15px]">{t.lang[0]}</b>
+                <span className="text-[13px] text-ink-muted md:text-[14px]">{t.lang[1]}</span>
               </span>
             </div>
           </li>
@@ -92,7 +92,7 @@ export default async function Me() {
             <form action="/auth/logout" method="post">
               <input type="hidden" name="csrf" value={csrf} />
               <button className={card}>
-                <b className="text-[15px]">{t.logout}</b>
+                <b className="text-[14px] md:text-[15px]">{t.logout}</b>
               </button>
             </form>
           </li>

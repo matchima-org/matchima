@@ -104,7 +104,7 @@ export default function Patipatti() {
           </a>
           {L.COURSES.map((c) => (
             <Link key={c.id} href={`/patipatti/course/${c.id}`} className={card}>
-              <span className={`${tagCream} self-start`}>{t.course}</span>
+              <span className={tag}>{t.course}</span>
               <b className={cardTitle}>{c.title}</b>
               <span className={cardSub}>
                 {L.thaiNumber(c.days)} วัน · {learn.blank}

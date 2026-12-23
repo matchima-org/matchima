@@ -169,19 +169,21 @@ export function StatTiles({
 }
 
 /**
- * Admin table. Default (UI-A*): 15px, header surface-subtle with bold ink, radius 14. `dense` (MC-Admin-*): 14px cells,
- * header 12px muted semibold, rows separated by a top border. `stack`: below 1280px each row is a block of its own and
+ * Admin table. Default (UI-A1): 15px, header surface-subtle with bold ink, radius 14; `small` (UI-A2 … A5): the same at
+ * 14px. `dense` (MC-Admin-*): 14px cells, header 12px muted semibold, rows separated by a top border. `stack`: below 1280px each row is a block of its own and
  * the cells place themselves in it, for a table that shares its width with a card or stands on a phone.
  */
 export function Table({
   cols,
   children,
+  small = false,
   dense = false,
   stack = false,
   className,
 }: {
   cols: readonly string[];
   children: React.ReactNode;
+  small?: boolean;
   dense?: boolean;
   stack?: boolean;
   className?: string;
@@ -191,7 +193,7 @@ export function Table({
       <table
         className={cn(
           'w-full border-collapse text-left',
-          dense ? 'text-[14px]' : 'text-[15px]',
+          dense || small ? 'text-[14px]' : 'text-[15px]',
           stack && 'max-xl:block',
         )}
       >

@@ -63,7 +63,7 @@ export function ReportDialog({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger className={cn(s.btnGhostSm, 'ml-auto')}>{t.thread.report}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 flex bg-maroon-deep/45 max-md:items-end md:items-start md:justify-center md:overflow-y-auto md:px-5 md:py-[120px]">
+        <Dialog.Overlay className="fixed inset-0 z-50 flex bg-[rgba(30,20,22,.45)] max-md:items-end md:items-start md:justify-center md:overflow-y-auto md:px-5 md:py-[120px]">
           <Dialog.Content className="flex w-full flex-col gap-[14px] bg-surface p-6 text-[15px] shadow-[0_20px_60px_rgba(30,20,22,.25)] focus:outline-none max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-[20px] max-md:pb-[calc(24px+env(safe-area-inset-bottom))] md:max-w-[568px] md:rounded-[20px]">
             <div className="flex items-center justify-between gap-3">
               <Dialog.Title className="text-[21px] md:text-[24px]">{t.report.title}</Dialog.Title>
@@ -88,7 +88,7 @@ export function ReportDialog({
                   <label
                     key={r}
                     className={cn(
-                      'flex min-h-[46px] cursor-pointer items-center gap-[10px] rounded-[12px] border px-[14px] py-1 text-[14px] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink md:text-[15px]',
+                      'flex min-h-[46px] cursor-pointer items-center gap-[10px] rounded-[12px] border px-[14px] py-1 text-[15px] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink',
                       reason === r ? 'border-kasaya bg-ground' : 'border-line',
                     )}
                   >

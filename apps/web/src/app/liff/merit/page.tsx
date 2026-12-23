@@ -41,7 +41,7 @@ export default async function MeritPage({
   const t = th.liff.merit;
   return (
     <LiffFrame nav={<LiffNav />} className="gap-[18px] py-5">
-      <h1 className="text-[24px]">{t.title}</h1>
+      <h1 className="text-[24px] font-semibold">{t.title}</h1>
       <div className="grid grid-cols-2 gap-3">
         {NEED_CATEGORIES.map((c) => (
           <Link
@@ -66,7 +66,7 @@ export default async function MeritPage({
       </div>
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[19px]">{t.cats[cat][0]}</h2>
+          <h2 className="text-[19px] font-semibold">{t.cats[cat][0]}</h2>
           <span className="text-[13px] text-ink-muted">{t.byUrgency}</span>
         </div>
         {list.items.length ? (

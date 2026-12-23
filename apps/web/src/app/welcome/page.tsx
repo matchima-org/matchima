@@ -30,7 +30,7 @@ export default async function Welcome({
   return (
     <Shell next="/welcome">
       <div className="mx-auto my-0 flex w-full max-w-[560px] flex-col gap-[14px] px-4 pb-8 pt-[22px] md:my-14 md:rounded-[18px] md:border md:border-line md:bg-surface md:p-8">
-        <h1 className="text-[26px] leading-[1.35]">{t.title}</h1>
+        <h1 className="text-[26px] font-semibold leading-[1.35]">{t.title}</h1>
         <p className="text-[15px] text-ink-muted">{t.sub}</p>
         <WelcomeForm name={a.displayName} notify={a.notify} consentVersion={consent} />
       </div>

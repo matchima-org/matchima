@@ -42,7 +42,7 @@ export default async function Overdue() {
   return (
     <AdminShell active="overdue" me={me}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <h1 className="text-[28px]">{t.title}</h1>
         <p className="text-[14px] text-ink-muted">{t.rule(DEFAULT_POLICY.proofDueDays)}</p>
       </div>
       <div className="grid grid-cols-3 gap-4">
@@ -62,7 +62,7 @@ export default async function Overdue() {
           <span className={cap}>{t.escalated(DEFAULT_POLICY.proofEscalationDays)[1]}</span>
         </div>
       </div>
-      <Table cols={t.cols}>
+      <Table cols={t.cols} small>
         {rows.length === 0 && (
           <tr>
             <td colSpan={7} className="px-3 py-6 text-center text-ink-muted">
@@ -98,7 +98,7 @@ export default async function Overdue() {
           );
         })}
       </Table>
-      <p className="text-[13px] text-ink-muted">{t.footer}</p>
+      <p className="text-[12px] text-ink-muted">{t.footer}</p>
     </AdminShell>
   );
 }

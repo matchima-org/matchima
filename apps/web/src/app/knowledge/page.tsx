@@ -30,10 +30,10 @@ export default async function Knowledge() {
         data-testid="hero"
         className="md:bg-maroon-deep md:bg-[radial-gradient(38%_140%_at_62%_0%,rgba(255,255,255,.07),rgba(255,255,255,0))] md:text-surface"
       >
-        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 pb-10 md:grid-cols-2 md:gap-12 md:py-10">
-          <div className="flex flex-col gap-4 bg-maroon-deep py-8 text-surface shadow-[0_0_0_100vmax] shadow-maroon-deep [clip-path:inset(0_-100vmax)] md:bg-transparent md:py-0 md:shadow-none md:[clip-path:none]">
-            <span className="text-[15px] font-bold">{t.eyebrow}</span>
-            <h1 className="text-[26px] leading-[1.35] text-surface md:text-[34px] lg:text-[38px]">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-6 pb-6 md:grid-cols-2 md:gap-12 md:py-10">
+          <div className="flex flex-col gap-3 bg-maroon-deep py-6 text-surface shadow-[0_0_0_100vmax] shadow-maroon-deep [clip-path:inset(0_-100vmax)] md:bg-transparent md:py-0 md:shadow-none md:[clip-path:none]">
+            <span className="text-[14px] font-bold leading-[1.45] md:text-[15px]">{t.eyebrow}</span>
+            <h1 className="text-[26px] leading-[1.35] text-surface md:text-[38px] md:leading-[1.15]">
               {t.title}
             </h1>
             <p className="max-w-[684px] text-[16px] leading-[1.7] text-surface/[.82] md:text-[19px]">
@@ -46,7 +46,7 @@ export default async function Knowledge() {
             </div>
           </div>
           <form action="/search" className="flex flex-col gap-[14px]" role="search">
-            <h2 className="text-[21px] font-bold text-ink md:text-[19px] md:text-surface">
+            <h2 className="text-[18px] font-bold text-ink md:text-[19px] md:text-surface">
               {t.searchTitle}
             </h2>
             <p className="text-[14px] text-ink-muted md:text-[15px] md:text-surface/[.82]">
@@ -74,7 +74,7 @@ export default async function Knowledge() {
           </form>
         </div>
       </section>
-      <div className="wrap flex flex-col gap-14 py-10 lg:gap-[72px] lg:py-14">
+      <div className="wrap flex flex-col gap-10 py-10 md:gap-[72px] md:py-[72px]">
         <SampleBanner />
         <section aria-labelledby="pitaka" className="flex flex-col gap-[18px]">
           <SectionHead
@@ -104,6 +104,7 @@ export default async function Knowledge() {
           <section aria-labelledby="vols" className="flex flex-col gap-6">
             <SectionHead
               id="vols"
+              small
               title={t.volumesTitle}
               lead={t.volumesLead}
               href="/knowledge/tipitaka"
@@ -120,7 +121,7 @@ export default async function Knowledge() {
             href="/knowledge/sources"
             link={t.allSources}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4">
             {eds.ok &&
               eds.value.map((e) => (
                 <Link
@@ -169,10 +170,10 @@ export default async function Knowledge() {
           </div>
         </section>
         <section className="flex flex-col items-start justify-between gap-3 rounded-lg border border-dashed border-kasaya-deep bg-surface px-6 py-5 md:flex-row md:items-center">
-          <p className="text-[15px]">{t.askBand}</p>
+          <p className="text-[14px] md:text-[15px]">{t.askBand}</p>
           <Link
             href="/ai"
-            className="inline-flex min-h-touch shrink-0 items-center rounded-full bg-kasaya-deep px-6 text-[15px] font-bold text-surface no-underline hover:text-surface"
+            className="inline-flex min-h-touch shrink-0 items-center rounded-full bg-kasaya-deep px-6 text-[14px] font-bold md:text-[15px] text-surface no-underline hover:text-surface"
           >
             {t.askCta}
           </Link>

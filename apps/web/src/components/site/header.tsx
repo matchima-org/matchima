@@ -6,7 +6,7 @@ import { Mark } from '../ui/logo';
 import { th } from '@/i18n/th';
 import { cn } from '@/lib/cn';
 import { IconBack, IconSearch } from '../ui/icons';
-import { TopNav } from './nav-links';
+import { GivingLink, MeLink, TopNav } from './nav-links';
 
 /**
  * One header for every page (work order step 1, board OnlineHomeV3 / V3M / V3Pad):
@@ -70,36 +70,16 @@ export async function SiteHeader({
         >
           <IconSearch size={20} />
         </Link>
-        <Link
-          href="/giving"
-          className="flex h-10 items-center whitespace-nowrap rounded-full px-[10px] text-[13px] font-semibold text-kasaya-deep no-underline shadow-[inset_0_0_0_1.5px_var(--kasaya-deep)] hover:text-kasaya-deep md:h-11 md:px-[18px] md:text-[15px]"
-        >
-          {site.nav.giving}
-        </Link>
+        <GivingLink bar={Boolean(bar)} />
         {/* Below 414px the sign-in button is hidden (the bottom menu carries it); the signed-in state is the
             40px initial circle (board MC-Onboard-M). */}
         {preview ? null : me ? (
-          <Link
-            href="/me"
-            className={cn(
-              'flex h-10 items-center gap-[6px] whitespace-nowrap rounded-full border border-kasaya-warm bg-sand p-[3px] text-[15px] font-bold text-ink no-underline hover:text-ink md:h-11 md:py-0 md:pl-[14px] md:pr-[6px]',
-              bar && 'max-md:hidden',
-            )}
-          >
-            {/* The text is the link's name at every width (only drawn from md; phones show the initial). */}
-            <span className="sr-only md:not-sr-only">{site.nav.me}</span>
-            <span
-              aria-hidden
-              className="flex h-[32px] w-[32px] flex-none items-center justify-center rounded-full bg-cream-soft text-[14px] text-kasaya-deep max-md:h-[32px] max-md:w-[32px]"
-            >
-              {initial}
-            </span>
-          </Link>
+          <MeLink initial={initial ?? ''} className={cn(bar && 'max-md:hidden')} />
         ) : (
           <Link
             href={login}
             className={cn(
-              'flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] max-[413px]:hidden text-[13px] font-semibold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]',
+              'flex h-10 items-center whitespace-nowrap rounded-full bg-kasaya-deep px-[10px] max-[413px]:hidden text-[13px] font-bold text-surface no-underline hover:text-surface md:h-11 md:px-5 md:text-[15px]',
               bar && 'max-md:hidden',
             )}
           >

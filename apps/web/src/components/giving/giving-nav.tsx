@@ -25,7 +25,7 @@ export function GivingNav({ hideOnMobile = false }: { hideOnMobile?: boolean }) 
       className={cn('border-b border-line bg-surface', hideOnMobile && 'max-lg:hidden')}
     >
       <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 md:gap-3 md:px-10">
-        <span className="mr-2 hidden whitespace-nowrap font-semibold text-ink md:inline">
+        <span className="mr-2 hidden whitespace-nowrap font-serif font-semibold text-brand-maroon md:inline">
           ร่วมบุญ
         </span>
         {GIVING_NAV.map(([label, href]) => (
@@ -45,7 +45,7 @@ export function GivingNav({ hideOnMobile = false }: { hideOnMobile?: boolean }) 
         ))}
         <Link
           href={GIVING_SANGHA[1]}
-          className="ml-auto flex min-h-touch items-center whitespace-nowrap px-2 text-[14px] font-semibold underline"
+          className="ml-auto flex min-h-touch items-center whitespace-nowrap px-2 text-[14px] underline md:-mr-2"
         >
           {GIVING_SANGHA[0]}
         </Link>

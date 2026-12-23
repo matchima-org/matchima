@@ -74,6 +74,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
           crumbs={[[t.title, '/knowledge'], [t.sources.title, '/knowledge/sources'], [e.name]]}
           title={e.name}
           titleAs="p"
+          tight
           lead={sub || undefined}
         >
           <dl className="mt-2 grid max-w-[640px] grid-cols-3 gap-3">

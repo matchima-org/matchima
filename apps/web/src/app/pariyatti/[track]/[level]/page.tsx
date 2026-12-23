@@ -7,7 +7,10 @@ import {
   NoteBar,
   PillLinks,
   Section,
-  tagCream,
+  tag,
+  listRow,
+  rowSub,
+  rowTitle,
 } from '@/components/learn/learn-page';
 import { learn } from '@/i18n/th-learn';
 import * as L from '@/lib/learning';
@@ -49,22 +52,20 @@ export default async function LevelPage({ params, searchParams }: P & S) {
         lead={learn.blank}
         more={{ href: `${base}/${subject.id}-1`, label: t.start, stack: true }}
       >
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-[10px]">
           {subject.lessons.map((l) => (
             <li key={l.id}>
               <Link
                 href={`${base}/${subject.id}-${l.id}`}
-                className="flex min-h-[72px] items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+                className={`${listRow} justify-between hover:border-kasaya-deep hover:text-ink`}
               >
-                <span className="flex min-w-0 flex-col">
-                  <b className="text-[15px]">
+                <span className="flex min-w-0 flex-col gap-[2px]">
+                  <b className={rowTitle}>
                     {t.lessonNo(L.thaiNumber(Number(l.id)))} · {l.title}
                   </b>
-                  <span className="text-[14px] text-ink-muted">{learn.blank}</span>
+                  <span className={rowSub}>{learn.blank}</span>
                 </span>
-                <span className={`${tagCream} flex-none self-center`}>
-                  {learn.patipatti.readAll}
-                </span>
+                <span className={`${tag} flex-none self-center`}>{learn.patipatti.readAll}</span>
               </Link>
             </li>
           ))}

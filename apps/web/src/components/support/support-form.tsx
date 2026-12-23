@@ -8,7 +8,7 @@ import { FOUNDATION_ACCOUNT, SUPPORT_AMOUNTS } from '@/lib/support-account';
 import { IconCheck } from '../ui/icons';
 
 const box = 'flex flex-col gap-[14px] rounded-[18px] border border-line bg-surface p-6';
-const h2 = 'font-serif text-[20px] font-bold leading-[1.4]';
+const h2 = 'font-serif text-[20px] font-semibold leading-[1.4]';
 
 /** MC-Support: amount → transfer to the foundation (blank account) → slip; then MC-Support-Done. */
 export function SupportForm({ signedIn }: { signedIn: boolean }) {

@@ -271,7 +271,7 @@ export function ReaderApp({
         onClick={() => toggle(v.id)}
         className={cn(cls, on && 'bg-[var(--r-subtle)] text-[color:var(--r-act)]')}
       >
-        <v.Icon size={24} />
+        <v.Icon size={short ? 22 : 24} />
         <span>{short ? v.short : v.label}</span>
       </button>
     );
@@ -461,7 +461,7 @@ export function ReaderApp({
         )}
         <div className="relative flex min-w-0 flex-1 flex-col">
           {/* Tool bar (sticky at the top: phones have no site header here, OnlineRead; the desktop header is not sticky) */}
-          <div className={cn('sticky top-0 z-30 border-b', c.surface, c.line)}>
+          <div className={cn('sticky top-0 z-30 border-b', c.canvas, c.line)}>
             <div className="flex h-14 items-center gap-1 pl-1 pr-2 md:hidden">
               <Link
                 href={backHref}
@@ -502,7 +502,7 @@ export function ReaderApp({
                   aria-expanded
                   aria-label={t.tocHide}
                   className={cn(
-                    'absolute -left-[22px] top-4 z-10 hidden h-11 w-11 items-center justify-center rounded-full border text-[18px] shadow-[0_2px_8px_rgba(17,15,13,.08)] xl:flex',
+                    'absolute -left-[22px] top-4 z-10 hidden h-11 w-11 items-center justify-center rounded-full border text-[16px] shadow-[0_2px_8px_rgba(17,15,13,.08)] xl:flex',
                     c.surface,
                     c.line,
                   )}
@@ -551,7 +551,7 @@ export function ReaderApp({
             <div
               className={cn(
                 'flex h-14 items-center gap-2 border-b px-3 md:hidden',
-                c.surface,
+                c.canvas,
                 c.line,
               )}
             >
@@ -666,6 +666,7 @@ export function ReaderApp({
                             'inline-flex h-9 items-center rounded-full px-3 text-[14px] font-bold md:h-[38px] md:px-[14px]',
                             c.subtle,
                             c.accent,
+                            'max-md:text-[color:var(--r-ink)]',
                           )}
                         >
                           {t.para(p.n)}
@@ -739,7 +740,7 @@ export function ReaderApp({
               aria-label={panelTitle}
               className={cn(
                 'fixed inset-x-0 bottom-0 z-[44] flex max-h-[86dvh] flex-col gap-[18px] overflow-y-auto rounded-t-[20px] px-5 pb-6 pt-2 shadow-[0_-8px_24px_rgba(17,15,13,.18)]',
-                'md:inset-x-auto md:right-[84px] md:top-[var(--hg)] md:h-[calc(100dvh_-_var(--hg))] md:max-h-none md:w-[410px] md:rounded-none md:border-l md:px-8 md:py-[26px] md:shadow-[-8px_0_24px_rgba(17,15,13,.12)] lg:w-[480px]',
+                'md:inset-x-auto md:right-[84px] md:top-[var(--hg)] md:h-[calc(100dvh_-_var(--hg))] md:max-h-none md:w-[480px] md:rounded-none md:border-l md:px-8 md:py-[26px] md:shadow-[-8px_0_24px_rgba(17,15,13,.12)]',
                 'xl:sticky xl:inset-auto xl:top-0 xl:w-[528px] xl:flex-none xl:self-start xl:shadow-none',
                 c.canvas,
                 c.ink,
@@ -752,7 +753,7 @@ export function ReaderApp({
                 className="mx-auto h-1 w-10 flex-none rounded-full bg-[var(--r-strong)] md:hidden"
               />
               <div className="flex flex-none items-center justify-between gap-3 max-md:pl-0 max-md:pr-0">
-                <h2 className="font-sans text-[18px] font-bold md:text-[19px]">{panelTitle}</h2>
+                <h2 className="text-[18px] font-bold md:text-[19px]">{panelTitle}</h2>
                 <button
                   type="button"
                   aria-label={tool === 'cite' ? t.toolClose : t.close}
@@ -792,7 +793,11 @@ export function ReaderApp({
 
       <Link
         href="/ai"
-        className="fixed bottom-6 right-[100px] z-[46] hidden h-14 items-center gap-2 rounded-full bg-[var(--r-act)] px-[22px] text-[16px] font-bold leading-none text-[color:var(--r-onact)] no-underline shadow-[0_6px_20px_rgba(17,15,13,.22)] hover:text-[color:var(--r-onact)] md:inline-flex"
+        className={cn(
+          'fixed bottom-6 right-[100px] z-[46] hidden h-14 items-center gap-2 rounded-full bg-[var(--r-act)] px-[22px] text-[16px] font-bold leading-none text-[color:var(--r-onact)] no-underline shadow-[0_6px_20px_rgba(17,15,13,.22)] hover:text-[color:var(--r-onact)] md:inline-flex',
+          // left of the tool rail; with a panel open beside the text the rail is further in (ReadDesk*)
+          tool && tool !== 'toc' && 'xl:right-7',
+        )}
       >
         <IconSparkle size={22} />
         {t.tools.ai}
@@ -1293,15 +1298,16 @@ function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>)
       'flex h-14 items-center justify-center gap-2 rounded-[10px] px-1 text-[15px] font-bold',
       on ? c.on : c.off,
     );
-  const legend = 'mb-2 mt-[6px] text-[15px] font-bold';
+  const legend = 'mb-2 text-[14px] font-bold md:mb-[18px]';
+  const field = 'm-0 mt-2 border-0 p-0 first:mt-0 md:mt-[6px] md:first:mt-[6px]';
   const dot: Record<Prefs['theme'], string> = {
     light: 'border border-[color:var(--r-strong)] bg-surface',
     paper: 'border border-[color:var(--r-strong)] bg-sand',
     dark: 'bg-ink',
   };
   return (
-    <div className="flex flex-col gap-5">
-      <fieldset className="m-0 border-0 p-0">
+    <div className="flex flex-col gap-[10px] md:gap-[18px]">
+      <fieldset className={field}>
         <legend className={legend}>{t.sizeLabel}</legend>
         <div className="flex items-center gap-[10px]">
           <span aria-hidden="true" className="text-[14px]">
@@ -1326,7 +1332,7 @@ function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>)
           </span>
         </div>
       </fieldset>
-      <fieldset className="m-0 border-0 p-0">
+      <fieldset className={field}>
         <legend className={legend}>{t.leading}</legend>
         <div className="grid grid-cols-3 gap-[10px]">
           {(['tight', 'normal', 'loose'] as const).map((k) => (
@@ -1342,7 +1348,7 @@ function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>)
           ))}
         </div>
       </fieldset>
-      <fieldset className="m-0 border-0 p-0">
+      <fieldset className={field}>
         <legend className={legend}>{t.measure}</legend>
         <div className="grid grid-cols-2 gap-[10px]">
           <button
@@ -1363,7 +1369,7 @@ function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>)
           </button>
         </div>
       </fieldset>
-      <fieldset className="m-0 border-0 p-0">
+      <fieldset className={field}>
         <legend className={legend}>{t.background}</legend>
         <div className="grid grid-cols-3 gap-[10px]">
           {(['light', 'paper', 'dark'] as const).map((k) => (
@@ -1396,7 +1402,7 @@ function TypeBody({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>)
           <span className="h-[26px] w-[26px] rounded-full bg-surface" />
         </button>
       </div>
-      <p className="m-0 text-[15px] leading-[1.9] text-[color:var(--r-muted)]">{t.remember}</p>
+      <p className="m-0 text-[14px] leading-[1.9] text-[color:var(--r-muted)]">{t.remember}</p>
     </div>
   );
 }

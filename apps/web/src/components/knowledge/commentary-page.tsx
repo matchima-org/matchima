@@ -1,8 +1,17 @@
 import Link from 'next/link';
 import { SectionHead } from '@/components/knowledge/section-head';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
-import { card, cardSub, cardTitle, tag } from '@/components/learn/learn-page';
-import { Hero } from '@/components/site/hero';
+import {
+  NoteBar,
+  cardWide,
+  cardSub,
+  cardTitle,
+  listRow,
+  rowSub,
+  rowTitle,
+  tag,
+} from '@/components/learn/learn-page';
+import { Hero, heroBody } from '@/components/site/hero';
 import { Shell } from '@/components/site/shell';
 import { knowledge as t } from '@/i18n/th-knowledge';
 import { corpus, type Commentary } from '@/lib/corpus';
@@ -45,12 +54,10 @@ export async function CommentaryPage({ current }: { current: Commentary }) {
         title={t.commentaryTitle}
         lead={t.commentaryLead}
       />
-      <div className="wrap flex flex-col gap-12 py-10 lg:gap-16">
+      <div className={heroBody}>
         <div className="flex flex-col gap-4">
           <SampleBanner />
-          <p className="border-l-4 border-kasaya-deep py-1 pl-4 text-[15px]">
-            {t.commentaryRights}
-          </p>
+          <NoteBar>{t.commentaryRights}</NoteBar>
         </div>
         <section aria-labelledby="types" className="flex flex-col gap-[18px]">
           <SectionHead id="types" title={t.commentaryTypes} />
@@ -62,14 +69,12 @@ export async function CommentaryPage({ current }: { current: Commentary }) {
                   key={g.kind}
                   href={`?type=${g.kind}#${g.kind}`}
                   aria-current={g.kind === current ? 'page' : undefined}
-                  className={card}
+                  className={cardWide}
                 >
                   <span
                     className={cn(
                       'inline-flex min-h-7 items-center self-start rounded-full px-[10px] text-[13px] font-bold',
-                      open
-                        ? 'bg-sand text-kasaya-deep'
-                        : 'border border-dashed border-kasaya-deep text-kasaya-deep',
+                      open ? 'bg-sand text-kasaya-deep' : 'bg-kasaya-deep/[.16] text-ink',
                     )}
                   >
                     {open ? t.commentaryOpen : t.commentaryPending}
@@ -86,7 +91,7 @@ export async function CommentaryPage({ current }: { current: Commentary }) {
             key={g.kind}
             id={g.kind}
             aria-labelledby={`${g.kind}-h`}
-            className="flex scroll-mt-24 flex-col gap-4"
+            className="flex scroll-mt-24 flex-col gap-[18px]"
           >
             <SectionHead
               id={`${g.kind}-h`}
@@ -103,23 +108,18 @@ export async function CommentaryPage({ current }: { current: Commentary }) {
                 {t.commentaryEmpty}
               </p>
             ) : (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-[10px]">
                 {g.items.map((c) => (
-                  <li
-                    key={c.id}
-                    className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface px-5 py-4"
-                  >
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <b className="text-[16px]">{c.title}</b>
-                      <span className="text-[13px] text-ink-muted">
+                  <li key={c.id} className={cn(listRow, 'justify-between')}>
+                    <div className="flex min-w-0 flex-col gap-[2px]">
+                      <b className={rowTitle}>{c.title}</b>
+                      <span className={rowSub}>
                         {[c.explains, c.source.edition.name, c.source.edition.publisher]
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
                     </div>
-                    <span className="inline-flex min-h-7 flex-none items-center rounded-full bg-sand px-[10px] text-[13px] font-bold text-kasaya-deep">
-                      {t.commentaryTied}
-                    </span>
+                    <span className={cn(tag, 'flex-none self-center')}>{t.commentaryTied}</span>
                   </li>
                 ))}
               </ul>
@@ -129,7 +129,7 @@ export async function CommentaryPage({ current }: { current: Commentary }) {
         <section aria-labelledby="linked" className="flex flex-col gap-[18px]">
           <SectionHead id="linked" title={t.linkedTitle} />
           {example ? (
-            <Link href="/knowledge/tipitaka" className={card}>
+            <Link href="/knowledge/tipitaka" className={cardWide}>
               <span className={tag}>{t.linkedExample}</span>
               <b className="text-[18px]">
                 {example.title} · {example.explains}

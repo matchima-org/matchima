@@ -2,7 +2,7 @@ import { boardEnabled } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  card,
+  cardWide,
   cardSub,
   cardTitle,
   LearnPage,
@@ -58,7 +58,7 @@ export default function Pativedha() {
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
           {t.topics.map((x) => (
             <li key={x} className="flex">
-              <Link href="/search" className={`${card} w-full`}>
+              <Link href="/search" className={`${cardWide} w-full`}>
                 <span className={tag}>{t.search}</span>
                 <span className={cardTitle}>{x}</span>
                 <span className={cardSub}>{learn.blank}</span>
@@ -67,12 +67,12 @@ export default function Pativedha() {
           ))}
         </ul>
       </Section>
-      <Link href="/ai" className={`${card}`}>
+      <Link href="/ai" className={cardWide}>
         <span className={cardTitle}>{t.askTitle}</span>
         <span className={cardSub}>{t.ask}</span>
       </Link>
       {boardEnabled() && <BoardCard />}
-      <SafeBar />
+      <SafeBar soft />
       <Hotlines compact />
     </LearnPage>
   );

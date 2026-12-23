@@ -2,9 +2,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { site } from '@/i18n/th-site';
+import { cn } from '@/lib/cn';
 import { IconSparkle } from '../ui/icons';
 
-/** Floating "ถาม AI" button (boards OnlineHomeV3*, OnlineStatesDesktop). Not on the AI page itself or in giving. */
+/** Floating "ถาม AI" button (OnlineHomeV3*; one size on every other board: PariyattiHome, HoTraiAtthaM, MC-Board …). Not on the AI page itself or in giving. */
 export function AskFab() {
   const path = usePathname() ?? '/';
   if (path.startsWith('/ai') || path.startsWith('/giving') || path.startsWith('/me/giving'))
@@ -12,7 +13,12 @@ export function AskFab() {
   return (
     <Link
       href="/ai"
-      className="fixed bottom-[84px] right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-kasaya-deep px-4 text-[14px] font-bold text-surface lg:text-[17px] no-underline shadow-[0_10px_28px_rgba(5,49,36,.35)] hover:text-surface md:bottom-6 md:right-6 md:min-h-[52px] md:px-5"
+      className={cn(
+        'fixed right-4 z-30 inline-flex h-12 items-center rounded-full bg-kasaya-deep px-4 font-bold leading-none text-surface no-underline hover:text-surface md:bottom-6',
+        path === '/'
+          ? 'bottom-[84px] gap-2 text-[16px] shadow-[0_10px_28px_rgba(5,49,36,.35)] md:right-6 md:h-[52px] md:px-5 md:text-[17px]'
+          : 'bottom-20 gap-[6px] text-[14px] shadow-[0_6px_20px_rgba(17,15,13,.22)] md:right-[clamp(16px,3vw,28px)] md:h-14 md:gap-2 md:px-[22px] md:text-[16px]',
+      )}
     >
       <IconSparkle size={20} />
       {site.nav.ask}

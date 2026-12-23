@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { LearnPage, NoteBar, Section } from '@/components/learn/learn-page';
+import { LearnPage, NoteBar, Section, listRow, rowTitle } from '@/components/learn/learn-page';
 import { Hotlines } from '@/components/learn/hotlines';
 import { learn } from '@/i18n/th-learn';
 
 const s = learn.safety;
 export const metadata: Metadata = { title: s.title };
 
-const item =
-  'flex min-h-16 items-center rounded-[14px] border border-line bg-surface px-5 py-[14px] text-[15px] font-bold';
+const item = `${listRow} ${rowTitle} font-bold`;
 
 /**
  * /patipatti/safety (PatipattiSafety · M). Hotlines are real (work order §3). The symptom list and advice text

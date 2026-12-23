@@ -71,7 +71,7 @@ export function RegisterForm() {
 
   if (done) return <Notice tone="ok">{t.sent}</Notice>;
   const section = 'flex flex-col gap-3';
-  const h2 = 'font-sans text-[18px]';
+  const h2 = 'font-sans text-[18px] font-semibold';
   return (
     <form className="flex flex-1 flex-col gap-6" onSubmit={(e) => (e.preventDefault(), send())}>
       <Notice>{t.lead}</Notice>

@@ -24,7 +24,7 @@ export default async function Texts() {
             <tr key={e.id} className="border-t border-line first:border-0">
               <td className="px-3 py-3">
                 <b>{e.name}</b>
-                <span className="block text-[13px] text-ink-muted">
+                <span className="block text-[14px] text-ink-muted">
                   {[e.publisher, e.year].filter(Boolean).join(' · ')}
                 </span>
               </td>

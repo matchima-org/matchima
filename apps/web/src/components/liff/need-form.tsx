@@ -125,7 +125,7 @@ export function NeedForm({
           />
         </LField>
       </div>
-      <LField label={t.reason}>
+      <LField label={t.reason} className="text-[16px]">
         <LTextarea
           rows={3}
           value={reason}

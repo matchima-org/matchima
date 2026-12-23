@@ -5,7 +5,7 @@ import { th } from '@/i18n/th';
 import { adminBff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
 
-const btn = 'min-h-touch rounded-lg px-4 text-[15px] disabled:opacity-50';
+const btn = 'min-h-touch rounded-lg px-4 text-[14px] disabled:opacity-50';
 const primary = cn(btn, 'bg-kasaya-deep font-semibold text-surface');
 const secondary = cn(btn, 'border border-border bg-surface text-ink');
 const danger = cn(btn, 'border border-alert bg-surface text-alert');
@@ -124,7 +124,7 @@ export function ChecklistDecision({
       <fieldset className={cn('grid gap-2', columns === 2 ? 'grid-cols-2' : 'grid-cols-1')}>
         <legend className="sr-only">checklist</legend>
         {checklist.map(([k, label]) => (
-          <label key={k} className="flex min-h-[28px] items-center gap-2 text-[15px]">
+          <label key={k} className="flex min-h-[28px] items-center gap-2 text-[14px]">
             <input
               type="checkbox"
               className="h-[18px] w-[18px] accent-kasaya-deep"
@@ -135,7 +135,7 @@ export function ChecklistDecision({
           </label>
         ))}
       </fieldset>
-      <label className="flex flex-col gap-1 text-[14px] font-semibold">
+      <label className="flex flex-col gap-1 text-[14px]">
         {noteLabel}
         <textarea
           rows={2}
@@ -199,7 +199,7 @@ export function NoteActions({
   const { busy, error, run } = useAction(after);
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex flex-col gap-1 text-[14px] font-semibold">
+      <label className="flex flex-col gap-1 text-[14px]">
         {noteLabel}
         <textarea
           rows={2}

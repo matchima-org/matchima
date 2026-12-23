@@ -154,7 +154,7 @@ export function TreeExplorer({
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
       <section
         aria-label={t.treeTitle}
-        className="flex min-w-0 flex-none flex-col bg-surface lg:min-h-0 lg:w-[420px] lg:border-r lg:border-line"
+        className="flex min-w-0 flex-none flex-col md:bg-surface lg:min-h-0 lg:w-[420px] lg:border-r lg:border-line"
       >
         <div className="flex-none px-4 pb-1 pt-4">{head}</div>
         <div className="flex flex-none flex-col gap-[10px] border-b border-line px-[14px] py-3">
@@ -199,7 +199,7 @@ export function TreeExplorer({
             aria-label={t.explorer.depth}
             className="flex flex-wrap items-center gap-2 text-[14px]"
           >
-            <span className="text-ink-muted">{t.explorer.depth}</span>
+            <span className="text-[13px] text-ink-muted md:text-[14px]">{t.explorer.depth}</span>
             <div className="inline-flex gap-[2px] rounded-[10px] bg-surface-subtle p-[3px]">
               {t.explorer.levels.map((label, i) => (
                 <button
@@ -269,9 +269,9 @@ export function TreeExplorer({
         {p && (
           <>
             {p.trail.length > 0 && (
-              <p className="text-[14px] text-ink-muted">{p.trail.join(' › ')}</p>
+              <p className="text-[15px] text-ink-muted">{p.trail.join(' › ')}</p>
             )}
-            <span className="inline-flex min-h-7 items-center self-start rounded-full bg-sand px-[10px] text-[13px] font-bold text-kasaya-deep">
+            <span className="inline-flex min-h-7 items-center self-start rounded-full bg-kasaya/[.22] px-3 text-[14px] font-bold text-kasaya-deep">
               {p.node.id === p.root.pitaka
                 ? t.explorer.kindPitaka
                 : p.node.path
@@ -282,20 +282,20 @@ export function TreeExplorer({
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {p.node.count && (
                 <div className={tile}>
-                  <dt className="text-[13px] text-ink-muted">{t.explorer.size}</dt>
-                  <dd className="text-[18px] font-bold">{p.node.count}</dd>
+                  <dt className="text-[14px] text-ink-muted">{t.explorer.size}</dt>
+                  <dd className="text-[15px] font-bold">{p.node.count}</dd>
                 </div>
               )}
               <div className={tile}>
-                <dt className="text-[13px] text-ink-muted">{t.explorer.position}</dt>
-                <dd className="text-[18px] font-bold">
+                <dt className="text-[14px] text-ink-muted">{t.explorer.position}</dt>
+                <dd className="text-[15px] font-bold">
                   {p.node.id === p.root.pitaka ? p.root.range : `${p.root.name} · ${p.root.range}`}
                 </dd>
               </div>
               {!p.node.path && (
                 <div className={tile}>
-                  <dt className="text-[13px] text-ink-muted">{t.explorer.inside}</dt>
-                  <dd className="text-[18px] font-bold">{t.explorer.texts(thaiNum(texts))}</dd>
+                  <dt className="text-[14px] text-ink-muted">{t.explorer.inside}</dt>
+                  <dd className="text-[15px] font-bold">{t.explorer.texts(thaiNum(texts))}</dd>
                 </div>
               )}
             </dl>
@@ -303,19 +303,22 @@ export function TreeExplorer({
               {leaf && (
                 <Link
                   href={`/knowledge/tipitaka/${leaf}`}
-                  className="inline-flex min-h-[52px] items-center rounded-[14px] bg-kasaya-deep px-6 text-[16px] font-bold text-surface no-underline hover:text-surface"
+                  className="inline-flex min-h-[52px] items-center rounded-[14px] bg-kasaya-deep px-6 text-[15px] font-bold text-surface no-underline hover:text-surface"
                 >
                   {p.node.path ? t.explorer.read : t.explorer.readFirst}
                 </Link>
               )}
               <Link
                 href={`/ai?q=${encodeURIComponent(p.node.label)}`}
-                className="inline-flex min-h-[52px] items-center gap-2 rounded-[14px] border-[1.5px] border-border bg-surface px-5 text-[16px] font-bold text-ink no-underline hover:text-ink"
+                className="inline-flex min-h-[52px] items-center gap-2 rounded-[14px] border-[1.5px] border-border bg-ground px-5 text-[15px] font-bold text-ink no-underline hover:text-ink"
               >
                 <IconSparkle size={20} className="text-kasaya-deep" />
                 {t.explorer.ask}
               </Link>
             </div>
+            <p className="hidden text-[14px] leading-[1.6] text-ink-muted lg:block">
+              {t.explorer.hint}
+            </p>
           </>
         )}
       </section>

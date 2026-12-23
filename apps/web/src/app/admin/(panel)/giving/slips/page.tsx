@@ -32,7 +32,7 @@ export default async function Slips({
   return (
     <AdminShell active="slips" me={me}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <h1 className="text-[28px]">{t.title}</h1>
         <Tabs
           pills
           items={(Object.keys(t.tabs) as Tab[]).map((k) => ({
@@ -47,7 +47,7 @@ export default async function Slips({
         {t.leadParts.map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part))}
       </p>
       <div className="flex flex-wrap items-start gap-4">
-        <Table cols={t.cols} className="min-w-0 flex-[3_1_520px]">
+        <Table cols={t.cols} small className="min-w-0 flex-[3_1_520px]">
           {rows.length === 0 && (
             <tr>
               <td colSpan={5} className="px-3 py-6 text-center text-ink-muted">
@@ -72,7 +72,7 @@ export default async function Slips({
         {s ? (
           <Panel title={`${issues(s)} · ${s.needTitle}`} className="min-w-0 flex-[2_1_320px]">
             <DocButton slipId={s.id} label={t.image} isPrivate />
-            <dl className="grid grid-cols-2 gap-[6px] text-[14px]">
+            <dl className="grid grid-cols-2 gap-[6px] text-[13px]">
               <div className="contents">
                 <dt className="text-ink-muted">{t.receiver}</dt>
                 <dd>
@@ -85,7 +85,7 @@ export default async function Slips({
               </div>
               <div className="contents">
                 <dt className="text-ink-muted">{t.onSlip}</dt>
-                <dd className="font-semibold">
+                <dd className="font-bold">
                   {s.slipSatang === null ? '—' : `${baht(s.slipSatang)} บาท`}
                 </dd>
               </div>
@@ -128,7 +128,7 @@ export default async function Slips({
                 ]}
               />
             )}
-            <span className="text-[13px] text-ink-muted">{t.immutable}</span>
+            <span className="text-[12px] text-ink-muted">{t.immutable}</span>
           </Panel>
         ) : (
           <p className="min-w-0 flex-[2_1_320px] rounded-lg border border-dashed border-line p-6 text-center text-ink-muted">

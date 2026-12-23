@@ -33,7 +33,7 @@ export default async function CoursePage({ params }: P) {
       asideLabel={t.timer}
       aside={
         <div className="flex flex-col gap-[14px] rounded-[24px] border border-line bg-surface p-6">
-          <h2 id="timer" className="font-sans text-[15px] font-semibold">
+          <h2 id="timer" className="font-sans text-[14px] font-bold md:text-[15px]">
             {t.timer}
           </h2>
           <MeditationTimer options={[10, 20, 30]} initial={20} thai allowCustom={false} boxed />
@@ -65,7 +65,7 @@ export default async function CoursePage({ params }: P) {
         <>
           <p className="rounded-[12px] bg-surface-subtle px-[14px] py-[10px] text-[13px] text-ink-muted md:text-[14px]">
             {t.noEval} ·{' '}
-            <Link href="/patipatti/safety" className="font-semibold underline">
+            <Link href="/patipatti/safety" className="underline">
               {learn.safety.title}
             </Link>
           </p>
@@ -73,7 +73,7 @@ export default async function CoursePage({ params }: P) {
         </>
       }
     >
-      <Section id="schedule" title={t.courseSchedule}>
+      <Section id="schedule" title={t.courseSchedule} small>
         <ol className="flex flex-col">
           {Array.from({ length: c.days }, (_, i) => (
             <li key={i} className="flex items-start gap-[14px] border-b border-line py-[14px]">
@@ -88,7 +88,7 @@ export default async function CoursePage({ params }: P) {
           ))}
         </ol>
       </Section>
-      <Section id="course-source" title={t.courseSource}>
+      <Section id="course-source" title={t.courseSource} small>
         <Link
           href="/knowledge"
           className="self-start text-[14px] font-bold underline md:text-[15px]"

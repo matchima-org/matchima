@@ -85,7 +85,13 @@ export function FilePick({
         )}
         {camera && <IconCameraBoard size={22} className="shrink-0 text-kasaya-deep" />}
         <span className={cn('flex min-w-0 max-w-full flex-col', row ? 'flex-1' : 'items-center')}>
-          <b className={cn(!row && !camera && 'flex items-center gap-2', camera && 'font-normal')}>
+          <b
+            className={cn(
+              !row && !camera && 'flex items-center gap-2 font-semibold',
+              row && 'text-[16px]',
+              camera && 'font-normal',
+            )}
+          >
             {!row && !camera && <IconUploadBoard size={20} className="shrink-0 text-kasaya-deep" />}
             {title}
           </b>

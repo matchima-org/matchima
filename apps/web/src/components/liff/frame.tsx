@@ -32,7 +32,7 @@ export function LiffFrame({
               <IconBack />
             </Link>
           )}
-          <h1 className={cn('text-[17px] font-semibold', !back && 'px-2')}>{title}</h1>
+          <h1 className={cn('font-sans text-[17px] font-bold', !back && 'px-2')}>{title}</h1>
         </header>
       )}
       <main id="main" className={cn('flex flex-1 flex-col gap-4 px-4 py-4', className)}>

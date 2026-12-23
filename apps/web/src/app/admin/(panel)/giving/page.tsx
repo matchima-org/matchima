@@ -101,7 +101,7 @@ export default async function Queue({
   return (
     <AdminShell active="queue" me={me}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-semibold">{t.title}</h1>
+        <h1 className="text-[28px]">{t.title}</h1>
         <form role="search" className="flex items-center gap-2 text-[14px]">
           {tab === 'proofs' && <input type="hidden" name="tab" value="proofs" />}
           <label htmlFor="queue-q">{t.search}</label>
@@ -270,7 +270,7 @@ function ReviewPanel({ n }: { n: Review }) {
           ))}
         </div>
       )}
-      <span className="text-[13px] text-ink-muted">{t.audited}</span>
+      <span className="text-[12px] text-ink-muted">{t.audited}</span>
     </Panel>
   );
 }

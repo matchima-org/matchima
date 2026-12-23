@@ -30,27 +30,28 @@ export default async function Library({
   const e = doc.source.edition;
   return (
     <Shell next={here} back={{ href: '/knowledge', title: t.libraryBar }}>
-      <div className="mx-auto grid w-full max-w-[1152px] gap-8 px-6 py-8 lg:grid-cols-[minmax(0,760px)_380px] lg:gap-10 lg:py-10">
-        <article className="flex min-w-0 flex-col gap-5">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-4 p-4 md:gap-8 md:px-6 md:py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+        <article className="flex min-w-0 flex-col gap-[14px]">
           <nav aria-label="ตำแหน่ง" className="text-[14px] text-ink-muted">
             {[...doc.crumbs, doc.title].join(' › ')}
           </nav>
-          <h1 className="font-sans text-[28px] font-semibold leading-[1.35]">{doc.title}</h1>
+          <h1 className="text-[28px] font-semibold leading-[1.35]">{doc.title}</h1>
           <p
             data-testid="external-note"
-            className="rounded-[12px] border border-sand bg-sand px-4 py-3 text-[14px]"
+            className="flex items-center gap-[10px] rounded-[12px] border border-brand-cream bg-sand px-[14px] py-[10px] text-[14px]"
           >
-            <b>{t.reader.externalLabel}</b> {t.reader.external}
+            <b className="whitespace-nowrap">{t.reader.externalLabel}</b>
+            <span>{t.reader.external}</span>
           </p>
           <SampleBanner />
-          <div className="flex flex-col gap-4 text-[16px] leading-[1.8]">
+          <div className="flex flex-col gap-3 font-reading text-[24px] leading-[1.8]">
             {doc.paragraphs.map((p, i) => (
               <p key={p.n || i} id={p.n ? `p${p.n}` : undefined}>
                 {p.text}
               </p>
             ))}
           </div>
-          <p className="text-[14px] text-ink-muted">
+          <p className="text-[13px] text-ink-muted">
             {t.reader.libraryCaption(doc.title, e.name, e.license)}
           </p>
         </article>

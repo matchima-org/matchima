@@ -42,7 +42,7 @@ export function NotFoundState() {
       className="mx-auto my-12 flex w-full max-w-[560px] flex-col items-center gap-3 text-center lg:my-20"
     >
       <IconXCircle size={34} className="text-kasaya-deep" />
-      <h1 className="font-sans text-[24px] font-bold md:text-[26px]">{s.title}</h1>
+      <h1 className="text-[24px] font-bold md:text-[26px]">{s.title}</h1>
       <p className="text-ink-muted">{s.body}</p>
       <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Link
@@ -81,8 +81,8 @@ export function RefNotFoundState() {
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-4-4M8 11h6" />
       </svg>
-      <h1 className="font-sans text-[22px] font-bold">{s.title}</h1>
-      <p className="text-[15px] text-ink-muted">{s.body}</p>
+      <h1 className="text-[24px] font-bold">{s.title}</h1>
+      <p className="text-[16px] text-ink-muted">{s.body}</p>
       <div className="mt-4 flex w-full flex-col gap-3">
         <Link
           href="/search"

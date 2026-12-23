@@ -120,12 +120,13 @@ export function MeditationTimer({
 
   const chip = (on: boolean) =>
     cn(
-      'min-h-touch rounded-full border px-4 text-[15px] font-semibold',
+      'min-h-touch rounded-full border text-[14px] md:text-[15px]',
+      boxed ? 'px-[14px]' : 'px-[18px] font-bold',
       on
         ? 'border-kasaya-deep bg-kasaya-deep text-surface'
         : cn(
             'border-border bg-surface text-ink',
-            onDark && 'md:border-surface/40 md:bg-surface/10 md:text-surface',
+            onDark && 'md:border-surface/40 md:bg-surface/[.16] md:text-surface',
           ),
     );
   const chips = (
@@ -163,8 +164,8 @@ export function MeditationTimer({
       type="button"
       onClick={toggle}
       className={cn(
-        'min-h-touch rounded-full bg-kasaya-deep px-5 font-semibold text-surface',
-        wide && !started ? 'w-full' : 'self-start',
+        'min-h-touch rounded-full bg-kasaya-deep px-5 text-[14px] font-bold text-surface md:text-[15px]',
+        wide && !started ? 'min-h-12 w-full' : 'self-start',
         onDark && 'md:bg-brand-cream md:text-maroon-raised',
       )}
     >
@@ -186,8 +187,8 @@ export function MeditationTimer({
       aria-live="off"
       className={cn(
         'font-sans tabular-nums',
-        compact ? 'min-w-[96px] text-[32px] font-semibold' : 'font-semibold',
-        !compact && !boxed && 'text-[44px] leading-tight',
+        compact && 'min-w-[96px] text-[32px] font-semibold',
+        !compact && !boxed && 'text-[30px] font-bold leading-[1.15] md:text-[38px]',
         !compact &&
           boxed &&
           'flex min-h-[120px] items-center justify-center rounded-[18px] bg-ground text-[45px] font-bold tracking-[.02em]',
@@ -218,12 +219,14 @@ export function MeditationTimer({
       </div>
     );
   const note = bell && (
-    <span className={cn('text-[14px]', onDark ? 'md:opacity-80' : 'text-ink-muted')}>
+    <span
+      className={cn('text-[13px] text-ink-muted md:text-[14px]', onDark && 'md:text-surface/[.82]')}
+    >
       {t.bellNote}
     </span>
   );
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-[14px]">
       {clock}
       {chips}
       {custom && (
@@ -242,12 +245,13 @@ export function MeditationTimer({
           />
         </label>
       )}
+      {/* The bell line stands between the minutes and the button (PatipattiHome). */}
+      {note}
       <div className="flex flex-wrap items-center gap-3">
         {startButton}
         {reset}
         {status}
       </div>
-      {note}
     </div>
   );
 }

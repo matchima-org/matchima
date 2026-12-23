@@ -9,7 +9,7 @@ import { NotifyToggles } from './notify-toggles';
 
 const t = account.acc;
 const card = 'flex flex-col gap-[14px] rounded-[18px] border border-line bg-surface p-6';
-const h2 = 'font-serif text-[22px] font-bold leading-[1.4] md:text-[20px]';
+const h2 = 'font-serif text-[20px] font-semibold leading-[1.4]';
 /** Board row: bold 15px label over a muted 14px value, the action as an underlined brown link on the right. */
 export const rowCls = 'flex items-center gap-3 border-b border-line py-3';
 const linkBase =

@@ -42,7 +42,7 @@ export default function Start() {
           <CiteBox />
         </Section>
       </div>
-      <SafeBar />
+      <SafeBar soft />
       <Hotlines />
     </LearnPage>
   );
