@@ -223,3 +223,15 @@
 | `ReadDeskBoard.dc.html` | ห้องอ่าน · แผงกระทู้ที่อ้างข้อนี้ (เปิดจากแผงอ้างอิง) · เดสก์ท็อป | 1440 |
 | `ReadDeskBoardPad.dc.html` | ห้องอ่าน · แผงกระทู้ที่อ้างข้อนี้ · iPad | 820 |
 | `ReadMobBoard.dc.html` | ห้องอ่าน · กระทู้ที่อ้างข้อนี้ · มือถือ | 390 |
+| `MC-Live.dc.html` | /pativedha/live · ห้องสนทนาสด · รายการและตาราง · เดสก์ท็อป | 1440 |
+| `MC-Live-M.dc.html` | /pativedha/live · ห้องสนทนาสด · มือถือ | 390 |
+| `MC-Live-Pad.dc.html` | /pativedha/live · ห้องสนทนาสด · iPad | 820 |
+| `MC-Live-Room.dc.html` | /pativedha/live/[id] · ในห้อง (ผู้ฟัง) · เดสก์ท็อป | 1440 |
+| `MC-Live-Room-M.dc.html` | /pativedha/live/[id] · ในห้อง (ผู้ฟัง) · มือถือ | 390 |
+| `MC-Live-Room-Pad.dc.html` | /pativedha/live/[id] · ในห้อง · iPad | 820 |
+| `MC-Live-Join.dc.html` | /pativedha/live/[id] · ก่อนขึ้นพูด · เดสก์ท็อป | 1440 |
+| `MC-Live-Join-M.dc.html` | /pativedha/live/[id] · ก่อนขึ้นพูด · มือถือ | 390 |
+| `MC-Live-Host.dc.html` | /pativedha/live/[id] · ในห้อง (ผู้ดูแลห้อง) · เดสก์ท็อป | 1440 |
+| `MC-Live-Host-M.dc.html` | /pativedha/live/[id] · ในห้อง (ผู้ดูแลห้อง) · มือถือ | 390 |
+| `MC-Live-Ended-M.dc.html` | /pativedha/live/[id] · ห้องจบแล้ว · มือถือ | 390 |
+| `MC-Admin-Live.dc.html` | Admin · ห้องสนทนาสด · ตารางห้องและผู้ดูแลห้อง | 1280 |
