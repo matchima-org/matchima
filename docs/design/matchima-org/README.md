@@ -202,3 +202,24 @@
 | `MC-Admin-Members.dc.html` | Admin · สมาชิกและคำขอข้อมูล | 1280 |
 | `MC-Onboard.dc.html` | /welcome · ตั้งค่าครั้งแรกหลังสมัคร · เดสก์ท็อป | 1440 |
 | `MC-Support-Done.dc.html` | /support · ส่งสลิปแล้ว · เดสก์ท็อป | 1440 |
+| `MC-Board.dc.html` | /pativedha/board · ลานสนทนา · รายการกระทู้ · เดสก์ท็อป | 1440 |
+| `MC-Board-M.dc.html` | /pativedha/board · ลานสนทนา · มือถือ | 390 |
+| `MC-Board-Pad.dc.html` | /pativedha/board · ลานสนทนา · iPad | 820 |
+| `MC-Board-Thread.dc.html` | /pativedha/board/t/[id] · กระทู้ (สมาชิก) · รูป เสียง ลิงก์วิดีโอ แท็กพระสูตร · เดสก์ท็อป | 1440 |
+| `MC-Board-Thread-M.dc.html` | /pativedha/board/t/[id] · กระทู้ (สมาชิก) · มือถือ | 390 |
+| `MC-Board-Thread-Pad.dc.html` | /pativedha/board/t/[id] · กระทู้ · iPad | 820 |
+| `MC-Board-Thread-Guest.dc.html` | /pativedha/board/t/[id] · กระทู้ · ผู้เยี่ยมชม · เดสก์ท็อป | 1440 |
+| `MC-Board-Thread-Guest-M.dc.html` | /pativedha/board/t/[id] · กระทู้ · ผู้เยี่ยมชม · มือถือ | 390 |
+| `MC-Board-New.dc.html` | /pativedha/board/new · ตั้งกระทู้ · เดสก์ท็อป | 1440 |
+| `MC-Board-New-M.dc.html` | /pativedha/board/new · ตั้งกระทู้ · มือถือ | 390 |
+| `MC-Board-New-Pad.dc.html` | /pativedha/board/new · ตั้งกระทู้ · iPad | 820 |
+| `MC-Board-Report.dc.html` | กระทู้ · หน้าต่างแจ้งตรวจสอบ · เดสก์ท็อป | 1440 |
+| `MC-Board-Report-M.dc.html` | กระทู้ · แจ้งตรวจสอบ · มือถือ | 390 |
+| `MC-Board-Mine.dc.html` | /me/board · กระทู้ของฉัน · สถานะการตรวจ · เดสก์ท็อป | 1440 |
+| `MC-Board-Mine-M.dc.html` | /me/board · กระทู้ของฉัน · มือถือ | 390 |
+| `MC-Board-Notif.dc.html` | /me/board · แจ้งเตือนจากลานสนทนา · เดสก์ท็อป | 1440 |
+| `MC-Board-Notif-M.dc.html` | /me/board · แจ้งเตือน · มือถือ | 390 |
+| `MC-Admin-Board.dc.html` | Admin · ลานสนทนา · คิวตรวจ | 1280 |
+| `ReadDeskBoard.dc.html` | ห้องอ่าน · แผงกระทู้ที่อ้างข้อนี้ (เปิดจากแผงอ้างอิง) · เดสก์ท็อป | 1440 |
+| `ReadDeskBoardPad.dc.html` | ห้องอ่าน · แผงกระทู้ที่อ้างข้อนี้ · iPad | 820 |
+| `ReadMobBoard.dc.html` | ห้องอ่าน · กระทู้ที่อ้างข้อนี้ · มือถือ | 390 |
