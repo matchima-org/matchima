@@ -156,6 +156,31 @@ describe('append-only tables (AO)', () => {
     ).rejects.toThrow(/append-only/);
     await expect(prisma.$executeRawUnsafe('TRUNCATE "AuditLog"')).rejects.toThrow(/append-only/);
   });
+  it('BoardDecision refuses UPDATE/DELETE/TRUNCATE', async () => {
+    const w = await makeWorld(prisma);
+    const post = await prisma.boardPost.create({
+      data: { kind: 'THREAD', authorId: w.donor, body: 'x' },
+    });
+    const d = await prisma.boardDecision.create({
+      data: {
+        postId: post.id,
+        moderatorId: w.verifierA,
+        decision: 'HIDE',
+        version: 1,
+        fromStatus: 'PUBLISHED',
+        toStatus: 'HIDDEN',
+      },
+    });
+    await expect(
+      prisma.boardDecision.update({ where: { id: d.id }, data: { note: 'y' } }),
+    ).rejects.toThrow(/append-only/);
+    await expect(prisma.boardDecision.delete({ where: { id: d.id } })).rejects.toThrow(
+      /append-only/,
+    );
+    await expect(prisma.$executeRawUnsafe('TRUNCATE "BoardDecision" CASCADE')).rejects.toThrow(
+      /append-only/,
+    );
+  });
 });
 
 describe('database CHECK constraints', () => {
@@ -189,6 +214,39 @@ describe('database CHECK constraints', () => {
         },
       }),
     ).rejects.toThrow(/receiver_promptpay_juristic/);
+  });
+  it('ลานสนทนา: files stay private, a video is only a link, a sent thread has room and title', async () => {
+    const w = await makeWorld(prisma);
+    const base = { kind: 'THREAD' as const, authorId: w.donor, body: 'x' };
+    await expect(
+      prisma.document.create({
+        data: {
+          purpose: 'BOARD_IMAGE',
+          sensitivity: 'NORMAL',
+          bucket: 'PUBLIC',
+          key: uid('k'),
+          mimeType: 'image/png',
+          sizeBytes: 1,
+          sha256: 'x',
+          ownerId: w.donor,
+        },
+      }),
+    ).rejects.toThrow(/document_board_is_private/);
+    for (const url of [null, 'http://video.example.com/1'])
+      await expect(
+        prisma.boardMedia.create({
+          data: { kind: 'VIDEO_LINK', ownerId: w.donor, url, host: 'video.example.com' },
+        }),
+      ).rejects.toThrow(/board_media_shape/);
+    await expect(
+      prisma.boardPost.create({ data: { ...base, status: 'PENDING_REVIEW' } }),
+    ).rejects.toThrow(/board_thread_complete/);
+    await expect(
+      prisma.boardPost.create({ data: { ...base, status: 'PUBLISHED', room: 'TEXT', title: 'x' } }),
+    ).rejects.toThrow(/board_published_has_time/);
+    await expect(prisma.boardPost.create({ data: { ...base, kind: 'REPLY' } })).rejects.toThrow(
+      /board_post_shape/,
+    );
   });
   it('C6: health and identity documents cannot be stored in the public bucket', async () => {
     const w = await makeWorld(prisma);

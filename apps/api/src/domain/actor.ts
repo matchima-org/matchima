@@ -11,6 +11,8 @@ export interface Membership {
 export type Actor =
   | { kind: 'USER'; userId: string; memberships: Membership[] }
   | { kind: 'VERIFIER'; userId: string }
+  /** Checks ลานสนทนา only. A separate kind, so no giving rule that asks for a Verifier ever accepts a moderator. */
+  | { kind: 'MODERATOR'; userId: string }
   | { kind: 'SYSTEM' };
 
 export const SYSTEM: Actor = { kind: 'SYSTEM' };
@@ -27,5 +29,6 @@ export function actorId(actor: Actor): string | null {
 export function actorRoleLabel(actor: Actor, templeId?: string): string {
   if (actor.kind === 'SYSTEM') return 'SYSTEM';
   if (actor.kind === 'VERIFIER') return 'VERIFIER';
+  if (actor.kind === 'MODERATOR') return 'BOARD_MODERATOR';
   return (templeId && activePosition(actor, templeId)) || 'DONOR';
 }

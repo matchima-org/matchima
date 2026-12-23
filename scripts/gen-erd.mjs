@@ -11,7 +11,13 @@ const models = [...src.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)].map(([, name,
 }));
 const modelNames = new Set(models.map((m) => m.name));
 const enums = new Set([...src.matchAll(/^enum (\w+)/gm)].map((m) => m[1]));
-const APPEND_ONLY = new Set(['Donation', 'Proof', 'AuditLog', 'VerificationDecision']);
+const APPEND_ONLY = new Set([
+  'Donation',
+  'Proof',
+  'AuditLog',
+  'VerificationDecision',
+  'BoardDecision',
+]);
 
 const lines = ['erDiagram'];
 const rels = [];

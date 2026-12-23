@@ -36,12 +36,19 @@ export class ActorService {
     };
   }
 
-  async isVerifier(userId: string): Promise<boolean> {
+  private async holds(userId: string, role: 'VERIFIER' | 'BOARD_MODERATOR'): Promise<boolean> {
     return (
-      (await this.prisma.roleAssignment.count({
-        where: { userId, role: 'VERIFIER', revokedAt: null },
-      })) > 0
+      (await this.prisma.roleAssignment.count({ where: { userId, role, revokedAt: null } })) > 0
     );
+  }
+
+  isVerifier(userId: string): Promise<boolean> {
+    return this.holds(userId, 'VERIFIER');
+  }
+
+  /** Checks ลานสนทนา. Separate from the Verifier role: neither implies the other. */
+  isBoardModerator(userId: string): Promise<boolean> {
+    return this.holds(userId, 'BOARD_MODERATOR');
   }
 
   async sessionUser(userId: string) {

@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { DEFAULT_POLICY, EXPIRED_POLICIES, SITE_MODES, type PolicyConfig } from '@matchima/shared';
+import {
+  blankBoardTexts,
+  BoardNotReadyError,
+  DEFAULT_POLICY,
+  EXPIRED_POLICIES,
+  SITE_MODES,
+  type PolicyConfig,
+} from '@matchima/shared';
 
 const bool = (d: boolean) =>
   z
@@ -7,6 +14,16 @@ const bool = (d: boolean) =>
     .optional()
     // `FLAG=` (empty, as copied from .env.example) means "use the default"
     .transform((v) => (v === undefined || v === '' ? d : v === 'true' || v === '1'));
+
+/** A limit the owner has not set yet stays undefined; it never becomes 0 or a built-in number. */
+const optionalInt = (min: number, max: number, why?: string) =>
+  z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.coerce.number().int().min(min).max(max, why).optional(),
+  );
+/** nginx, the web proxy and the upload parser all stop at 10-11 MB (bootstrap.ts MAX_UPLOAD_BYTES). */
+const UPLOAD_CAP = 'uploads stop at 10 MB (nginx, web proxy, api); raise those first';
+const HOST = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 const EnvSchema = z
   .object({
@@ -73,9 +90,41 @@ const EnvSchema = z
     RICHMENU_VISITOR_ID: z.string().optional(),
     RICHMENU_MEMBER_ID: z.string().optional(),
     RICHMENU_SANGHA_ID: z.string().optional(),
+    /** ลานสนทนา: exactly "true" opens it, same rule as the web (shared boardEnabled). Preview forces it off. */
+    BOARD_ENABLED: z
+      .enum(['true', 'false', ''])
+      .optional()
+      .transform((v) => v === 'true'),
+    /** Owner's limits. Unset = that part of the form is hidden and refused. */
+    BOARD_IMAGE_MAX_COUNT: optionalInt(1, 20),
+    BOARD_IMAGE_MAX_MB: optionalInt(1, 10, UPLOAD_CAP),
+    BOARD_AUDIO_MAX_MINUTES: optionalInt(1, 180),
+    BOARD_AUDIO_MAX_MB: optionalInt(1, 10, UPLOAD_CAP),
+    /** Comma-separated domains whose links are accepted (subdomains included). Empty = the video part is hidden. */
+    BOARD_VIDEO_HOSTS: z
+      .string()
+      .default('')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((h) => h.trim().toLowerCase())
+          .filter(Boolean),
+      )
+      .refine((l) => l.every((h) => HOST.test(h)), 'domains only, e.g. video.example.com'),
+    /** Unset = only threads a moderator approved show in the reading room. */
+    BOARD_READER_DELAY_HOURS: optionalInt(0, 24 * 365),
   })
   .superRefine((e, ctx) => {
     const preview = e.SITE_MODE === 'preview';
+    if (e.NODE_ENV === 'production' && e.BOARD_ENABLED && !preview) {
+      const blanks = blankBoardTexts();
+      if (blanks.length)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['BOARD_ENABLED'],
+          message: new BoardNotReadyError(blanks).message,
+        });
+    }
     if (e.AUTH_PROVIDER === 'disabled' && !preview)
       ctx.addIssue({
         code: 'custom',

@@ -1,6 +1,7 @@
 import {
   type CanActivate,
   type ExecutionContext,
+  Inject,
   Injectable,
   SetMetadata,
   applyDecorators,
@@ -9,6 +10,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import type { MemberPosition } from '@matchima/shared';
+import { BOARD, type BoardConfig } from '../../config/board';
 import type { AuthedRequest } from '../../common/request';
 import { DomainError } from '../../domain/errors';
 import { ActorService } from './actor.service';
@@ -73,6 +75,44 @@ export class AdminGuard implements CanActivate {
   }
 }
 
+/** Moderator of ลานสนทนา: the same admin sign-in, a different role. Opens the board queue and nothing else. */
+@Injectable()
+export class BoardModeratorGuard implements CanActivate {
+  constructor(
+    private readonly tokens: TokenService,
+    private readonly actors: ActorService,
+  ) {}
+  async canActivate(ctx: ExecutionContext) {
+    const req = ctx.switchToHttp().getRequest<AuthedRequest>();
+    const token = bearer(req);
+    if (!token) throw new DomainError('UNAUTHENTICATED', 'กรุณาเข้าสู่ระบบผู้ตรวจ');
+    const claims = await this.tokens.verify(token, 'admin');
+    if (!(await this.actors.isBoardModerator(claims.sub)))
+      throw new DomainError('FORBIDDEN', 'เฉพาะผู้ตรวจลานสนทนา');
+    req.actor = { kind: 'MODERATOR', userId: claims.sub };
+    req.sessionId = claims.sid;
+    return true;
+  }
+}
+
+/** Anyone with a team role (who am I, sign out): a Verifier, or a board moderator while the board is on. */
+@Injectable()
+export class StaffGuard implements CanActivate {
+  constructor(
+    private readonly verifier: AdminGuard,
+    private readonly moderator: BoardModeratorGuard,
+    @Inject(BOARD) private readonly board: BoardConfig,
+  ) {}
+  async canActivate(ctx: ExecutionContext) {
+    try {
+      return await this.verifier.canActivate(ctx);
+    } catch (e) {
+      if (!this.board.enabled || !(e instanceof DomainError) || e.code !== 'FORBIDDEN') throw e;
+      return this.moderator.canActivate(ctx);
+    }
+  }
+}
+
 export const SANGHA_POSITIONS = 'sangha:positions';
 
 /**
@@ -107,3 +147,4 @@ export const Sangha = (...positions: MemberPosition[]) =>
     ApiBearerAuth('user'),
   );
 export const Admin = () => applyDecorators(UseGuards(AdminGuard), ApiBearerAuth('admin'));
+export const Staff = () => applyDecorators(UseGuards(StaffGuard), ApiBearerAuth('admin'));

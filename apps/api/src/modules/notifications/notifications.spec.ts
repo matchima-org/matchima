@@ -34,6 +34,10 @@ const ALL: NotificationPayload[] = [
   { template: 'need.closed.donor', ...base },
   { template: 'need.closed.sangha', ...base },
   { template: 'identity.approved', templeName: 'วัดป่าสันติธรรม' },
+  { template: 'board.notice', kind: 'APPROVED', post: 'THREAD', temporary: false },
+  { template: 'board.notice', kind: 'CHANGES_REQUESTED', post: 'REPLY', temporary: false },
+  { template: 'board.notice', kind: 'HIDDEN', post: 'THREAD', temporary: true },
+  { template: 'board.notice', kind: 'REPLY', post: 'THREAD', temporary: false },
 ];
 
 describe('LINE templates (Thai, wording rules)', () => {
@@ -73,6 +77,14 @@ describe('LINE templates (Thai, wording rules)', () => {
     expect(
       render({ template: 'need.funded.sangha', ...base, proofDays: 30, material: false }, links),
     ).not.toContain('รูปการส่งมอบ');
+  });
+
+  it('board messages are a fixed sentence and a link to /me/board: no title, reason or name', () => {
+    expect(
+      render({ template: 'board.notice', kind: 'HIDDEN', post: 'REPLY', temporary: true }, links),
+    ).toBe(
+      'ลานสนทนา: คำตอบของคุณถูกซ่อนระหว่างตรวจสอบ\nเปิดดู: https://example.test/me/board?tab=notices',
+    );
   });
 
   it('rich menu link is not a text message', () => {

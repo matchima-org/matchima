@@ -64,4 +64,25 @@ export const PURPOSE_RULES: Record<
     bucket: 'PRIVATE',
     types: ['image/jpeg', 'image/png', 'image/webp'],
   },
+  // ลานสนทนา: nothing personal by nature, but shown only after a check, so never in the public bucket.
+  BOARD_IMAGE: {
+    sensitivity: 'NORMAL',
+    bucket: 'PRIVATE',
+    types: ['image/jpeg', 'image/png', 'image/webp'],
+  },
+  BOARD_AUDIO: {
+    sensitivity: 'NORMAL',
+    bucket: 'PRIVATE',
+    types: ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav'],
+  },
 };
+
+/** Files of ลานสนทนา go through the board module only (its switch, limits and checks). */
+export const isBoardPurpose = (p: DocumentPurpose) => p === 'BOARD_IMAGE' || p === 'BOARD_AUDIO';
+
+export const wrongTypeMessage = (p: DocumentPurpose) =>
+  p === 'BOARD_AUDIO'
+    ? 'รองรับเฉพาะไฟล์เสียง (MP3, M4A, WAV, OGG, WEBM)'
+    : p === 'BOARD_IMAGE'
+      ? 'รองรับเฉพาะไฟล์รูป (JPG, PNG, WEBP)'
+      : 'รองรับเฉพาะไฟล์รูป (JPG, PNG, WEBP) หรือ PDF';

@@ -25,6 +25,13 @@ describe('shared enums mirror Prisma enums', () => {
     ['EndorsementDecision', S.ENDORSEMENT_DECISIONS, $Enums.EndorsementDecision],
     ['RequestStatus', S.REQUEST_STATUSES, $Enums.RequestStatus],
     ['ReportTarget', S.REPORT_TARGETS, $Enums.ReportTarget],
+    ['BoardRoom', S.BOARD_ROOMS, $Enums.BoardRoom],
+    ['BoardPostKind', S.BOARD_POST_KINDS, $Enums.BoardPostKind],
+    ['BoardPostStatus', S.BOARD_POST_STATUSES, $Enums.BoardPostStatus],
+    ['BoardMediaKind', S.BOARD_MEDIA_KINDS, $Enums.BoardMediaKind],
+    ['BoardReportReason', S.BOARD_REPORT_REASONS, $Enums.BoardReportReason],
+    ['BoardDecisionKind', S.BOARD_DECISION_KINDS, $Enums.BoardDecisionKind],
+    ['BoardNoticeKind', S.BOARD_NOTICE_KINDS, $Enums.BoardNoticeKind],
   ];
   it.each(pairs)('%s', (_name, shared, prisma) => {
     expect([...shared].sort()).toEqual(Object.values(prisma).sort());

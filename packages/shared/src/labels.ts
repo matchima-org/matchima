@@ -1,4 +1,8 @@
 import type {
+  BoardNoticeKind,
+  BoardPostKind,
+  BoardReportReason,
+  BoardRoom,
   NeedCategory,
   NeedStatus,
   NeedType,
@@ -88,3 +92,39 @@ export const SLIP_ISSUE_LABEL: Record<SlipIssue, string> = {
 export const TAX_BADGE = 'ลดหย่อนภาษีได้';
 export const TAX_BADGE_LONG = 'ลดหย่อนภาษีได้ (e-Donation)';
 export const DISCLAIMER = 'Matchima ไม่ใช่หน่วยงานของรัฐ และไม่ใช่องค์กรของคณะสงฆ์';
+
+/** ลานสนทนา: words of the boards (MC-Board*, MC-Admin-Board). */
+export const BOARD_ROOM_LABEL: Record<BoardRoom, string> = {
+  PRACTICE: 'ถามเรื่องการปฏิบัติ',
+  EXPERIENCE: 'เล่าประสบการณ์การฝึก',
+  TEXT: 'สนทนาตัวบท',
+  MEDIA: 'สื่อธรรม',
+};
+export const BOARD_REPORT_REASON_LABEL: Record<BoardReportReason, string> = {
+  ATTAINMENT_CLAIM: 'อ้างหรือรับรองการบรรลุธรรม',
+  HEALTH_ADVICE: 'ให้คำแนะนำด้านสุขภาพหรือวินิจฉัยอาการ',
+  MEDIA_RIGHTS: 'สื่อไม่มีสิทธิ์เผยแพร่ หรือมีบุคคลอื่นที่ไม่ยินยอม',
+  TEACHER_OR_SECT: 'ชวนเข้าสำนัก เปรียบเทียบ หรือกล่าวหาครูและสำนัก',
+  OTHER: 'อื่น ๆ',
+};
+
+/** One sentence per notice, the same on /me/board and on LINE (MC-Board-Notif). No title, reason or name in it. */
+export function boardNoticeText(
+  kind: BoardNoticeKind,
+  post: BoardPostKind,
+  temporary = false,
+): string {
+  const it = post === 'THREAD' ? 'กระทู้' : 'คำตอบ';
+  switch (kind) {
+    case 'APPROVED':
+      return `${it}ของคุณผ่านการตรวจและเผยแพร่แล้ว`;
+    case 'CHANGES_REQUESTED':
+      return `ผู้ตรวจขอให้แก้${it}`;
+    case 'HIDDEN':
+      return `${it}ของคุณถูกซ่อน${temporary ? 'ระหว่างตรวจสอบ' : ''}`;
+    case 'REPLY':
+      return 'มีคำตอบใหม่ในกระทู้ของคุณ';
+    case 'ANUMODANA':
+      return `มีคนอนุโมทนา${it}ของคุณ`;
+  }
+}

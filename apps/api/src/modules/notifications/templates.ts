@@ -1,4 +1,9 @@
-import { formatBaht } from '@matchima/shared';
+import {
+  boardNoticeText,
+  formatBaht,
+  type BoardNoticeKind,
+  type BoardPostKind,
+} from '@matchima/shared';
 
 /**
  * LINE message copy (Thai). Wording rules (docs/design-system/README.md):
@@ -6,6 +11,7 @@ import { formatBaht } from '@matchima/shared';
  * - messages to monks/abbots never say "ขอเงิน" / "ขอบริจาค"; money always goes เข้าบัญชีวัด (or the partner foundation)
  * - no tax claims here (C7 is shown on the Need page only when the receiver is e-Donation enrolled)
  * - no health details: only the public title of a Need
+ * - ลานสนทนา: fixed text only (no title, no reason, no names); the member reads the rest on the site
  */
 export interface Links {
   web: string;
@@ -47,6 +53,12 @@ export type NotificationPayload =
   | { template: 'need.closed.donor'; needId: string; title: string }
   | { template: 'need.closed.sangha'; needId: string; title: string }
   | { template: 'identity.approved'; templeName: string }
+  | {
+      template: 'board.notice';
+      kind: Exclude<BoardNoticeKind, 'ANUMODANA'>;
+      post: BoardPostKind;
+      temporary: boolean;
+    }
   | { template: 'richmenu.sangha' }
   | { template: 'richmenu.member' };
 
@@ -104,6 +116,8 @@ export function render(p: NotificationPayload, l: Links): string | null {
       return `รายการ ${q(p.title)} ปิดเรียบร้อยแล้วครับ ทีมตรวจสอบยืนยันหลักฐานแล้ว และแจ้งผู้ร่วมบุญทุกท่านแล้ว`;
     case 'identity.approved':
       return `ยืนยันตัวตนกับ ${p.templeName} เรียบร้อยแล้วครับ\nเมนูใน LINE จะเปลี่ยนเป็นเมนูของวัด\nเปิดดู: ${l.liff}`;
+    case 'board.notice':
+      return `ลานสนทนา: ${boardNoticeText(p.kind, p.post, p.temporary)}\nเปิดดู: ${l.web}/me/board?tab=notices`;
     case 'richmenu.sangha':
     case 'richmenu.member':
       return null;

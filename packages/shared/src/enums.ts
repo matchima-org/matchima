@@ -1,7 +1,11 @@
 /** Single source of truth for domain enums. Prisma enums mirror these names exactly (checked by a test in apps/api). */
 const e = <const T extends readonly string[]>(...values: T) => values;
 
-export const ROLES = e('DONOR', 'MONK', 'STEWARD', 'ABBOT', 'VERIFIER');
+/**
+ * BOARD_MODERATOR (owner 2026-12-24): checks ลานสนทนา only. Separate from VERIFIER (giving): neither role implies the
+ * other, one person may hold both.
+ */
+export const ROLES = e('DONOR', 'MONK', 'STEWARD', 'ABBOT', 'VERIFIER', 'BOARD_MODERATOR');
 export type Role = (typeof ROLES)[number];
 export const SANGHA_ROLES: readonly Role[] = ['MONK', 'STEWARD', 'ABBOT'];
 
@@ -87,6 +91,8 @@ export const DOCUMENT_PURPOSES = e(
   'SLIP',
   'PROOF_RECEIPT',
   'PROOF_PHOTO',
+  'BOARD_IMAGE',
+  'BOARD_AUDIO',
 );
 export type DocumentPurpose = (typeof DOCUMENT_PURPOSES)[number];
 
@@ -108,3 +114,48 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 /** D4 (open): what happens to money when a Need expires underfunded. */
 export const EXPIRED_POLICIES = e('USE_FOR_SAME_PURPOSE', 'HOLD_FOR_REVIEW');
 export type ExpiredPolicy = (typeof EXPIRED_POLICIES)[number];
+
+// ---- ลานสนทนา (owner 2026-12-24, docs/PRD.md §15) ----------------------------------------------------------------
+
+/** The four rooms are fixed by the owner. */
+export const BOARD_ROOMS = e('PRACTICE', 'EXPERIENCE', 'TEXT', 'MEDIA');
+export type BoardRoom = (typeof BOARD_ROOMS)[number];
+
+export const BOARD_POST_KINDS = e('THREAD', 'REPLY');
+export type BoardPostKind = (typeof BOARD_POST_KINDS)[number];
+
+/** Changed only by the board state machine in the api. HIDDEN with an open report = hidden while the team checks. */
+export const BOARD_POST_STATUSES = e(
+  'DRAFT',
+  'PENDING_REVIEW',
+  'PUBLISHED',
+  'CHANGES_REQUESTED',
+  'HIDDEN',
+  'DELETED',
+);
+export type BoardPostStatus = (typeof BOARD_POST_STATUSES)[number];
+
+/** Video is a link only: no video file is ever uploaded. */
+export const BOARD_MEDIA_KINDS = e('IMAGE', 'AUDIO', 'VIDEO_LINK');
+export type BoardMediaKind = (typeof BOARD_MEDIA_KINDS)[number];
+
+export const BOARD_REPORT_REASONS = e(
+  'ATTAINMENT_CLAIM',
+  'HEALTH_ADVICE',
+  'MEDIA_RIGHTS',
+  'TEACHER_OR_SECT',
+  'OTHER',
+);
+export type BoardReportReason = (typeof BOARD_REPORT_REASONS)[number];
+
+export const BOARD_DECISION_KINDS = e('APPROVE', 'REQUEST_CHANGES', 'HIDE');
+export type BoardDecisionKind = (typeof BOARD_DECISION_KINDS)[number];
+
+export const BOARD_NOTICE_KINDS = e(
+  'APPROVED',
+  'CHANGES_REQUESTED',
+  'HIDDEN',
+  'REPLY',
+  'ANUMODANA',
+);
+export type BoardNoticeKind = (typeof BOARD_NOTICE_KINDS)[number];

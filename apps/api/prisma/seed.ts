@@ -6,6 +6,7 @@
 import { PrismaClient, type NeedStatus, type Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { seedBoard } from './seed-board';
 
 const prisma = new PrismaClient();
 const T = '[ตัวอย่าง]';
@@ -1006,7 +1007,15 @@ async function main() {
   );
 }
 
+/** ลานสนทนา is off by default, and so is its sample data. */
+async function board() {
+  if (process.env.BOARD_ENABLED !== 'true') return;
+  const passwordHash = await bcrypt.hash(DEV_ADMIN_PASSWORD, 10);
+  await seedBoard(prisma, { passwordHash, totpSecret: DEV_TOTP_SECRET });
+}
+
 main()
+  .then(board)
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

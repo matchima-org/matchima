@@ -4,7 +4,7 @@
 //  - C2: a Receiver belongs to exactly one Temple or one Foundation (CHECK constraint in raw SQL). There is no field for a person's account.
 //  - C5: no wallet, balance, payout or gateway tables. Donations are records of transfers made directly to the receiver.
 //  - C6: IDENTITY/HEALTH documents are always in the PRIVATE bucket (CHECK constraint in raw SQL).
-//  - AO: Donation, Proof, AuditLog, VerificationDecision are append-only (triggers in raw SQL). Corrections are new rows.
+//  - AO: Donation, Proof, AuditLog, VerificationDecision, BoardDecision are append-only (triggers in raw SQL). Corrections are new rows.
 
 generator client {
   provider = "prisma-client-js"
@@ -21,6 +21,8 @@ enum Role {
   STEWARD
   ABBOT
   VERIFIER
+  /// Checks ลานสนทนา only (owner 2026-12-24). Grants nothing in giving.
+  BOARD_MODERATOR
 }
 
 enum UserStatus {
@@ -136,6 +138,8 @@ enum DocumentPurpose {
   SLIP
   PROOF_RECEIPT
   PROOF_PHOTO
+  BOARD_IMAGE
+  BOARD_AUDIO
 }
 
 enum DecisionTarget {
@@ -187,6 +191,8 @@ enum ActorKind {
   USER
   VERIFIER
   SYSTEM
+  /// Moderator of ลานสนทนา. Never counts as a Verifier.
+  MODERATOR
 }
 
 enum PdpaKind {
@@ -230,6 +236,14 @@ model User {
   receiverReqs  ReceiverChangeRequest[] @relation("RcrRequester")
   approvalsOne  ReceiverChangeRequest[] @relation("RcrFirst")
   approvalsTwo  ReceiverChangeRequest[] @relation("RcrSecond")
+
+  boardPosts     BoardPost[]
+  boardMedia     BoardMedia[]
+  boardAnumodana BoardAnumodana[]
+  boardSaves     BoardSave[]
+  boardReports   BoardReport[]
+  boardDecisions BoardDecision[]
+  boardNotices   BoardNotice[]
 }
 
 /// A user may hold several roles. Sangha roles are scoped to one temple and granted only after approval.
@@ -611,11 +625,12 @@ model Document {
   templeId    String?
   createdAt   DateTime            @default(now())
 
-  owner  User    @relation(fields: [ownerId], references: [id])
-  need   Need?   @relation(fields: [needId], references: [id])
-  temple Temple? @relation(fields: [templeId], references: [id])
+  owner  User        @relation(fields: [ownerId], references: [id])
+  need   Need?       @relation(fields: [needId], references: [id])
+  temple Temple?     @relation(fields: [templeId], references: [id])
   slip   Slip?
   proofs Proof[]
+  board  BoardMedia?
 
   @@index([needId])
   @@index([ownerId])
@@ -720,6 +735,8 @@ model UserSettings {
   notifyLessons       Boolean   @default(false)
   notifyGivingReports Boolean   @default(true)
   notifyNews          Boolean   @default(false)
+  /// LINE messages from ลานสนทนา: only when the member turns them on (owner decision 11).
+  notifyBoard         Boolean   @default(false)
   locale              String    @default("th")
   onboardedAt         DateTime?
   updatedAt           DateTime  @updatedAt
@@ -745,4 +762,242 @@ model Consent {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId])
+}
+
+// ---- ลานสนทนา (owner 2026-12-24, docs/PRD.md §15) --------------------------------------------------------------
+// Behind BOARD_ENABLED (off by default). Files are always in the PRIVATE bucket and are streamed by the api after a
+// status check, so hiding or deleting a post takes effect at once.
+
+enum BoardRoom {
+  PRACTICE
+  EXPERIENCE
+  TEXT
+  MEDIA
+}
+
+enum BoardPostKind {
+  THREAD
+  REPLY
+}
+
+enum BoardPostStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  CHANGES_REQUESTED
+  HIDDEN
+  DELETED
+}
+
+enum BoardMediaKind {
+  IMAGE
+  AUDIO
+  VIDEO_LINK
+}
+
+enum BoardReportReason {
+  ATTAINMENT_CLAIM
+  HEALTH_ADVICE
+  MEDIA_RIGHTS
+  TEACHER_OR_SECT
+  OTHER
+}
+
+enum BoardDecisionKind {
+  APPROVE
+  REQUEST_CHANGES
+  HIDE
+}
+
+enum BoardNoticeKind {
+  APPROVED
+  CHANGES_REQUESTED
+  HIDDEN
+  REPLY
+  ANUMODANA
+}
+
+/// A thread or a reply. `status` changes only through src/domain/board-state-machine.ts.
+/// HIDDEN with an open report = hidden while the team checks; HIDDEN without one = hidden for good.
+model BoardPost {
+  id              String          @id @default(cuid())
+  kind            BoardPostKind
+  status          BoardPostStatus @default(DRAFT)
+  authorId        String
+  /// THREAD only.
+  room            BoardRoom?
+  title           String?
+  body            String
+  /// REPLY only: the thread it answers.
+  threadId        String?
+  /// Goes up with every change of the content. A moderator decides on the version they saw.
+  version         Int             @default(1)
+  /// Version of the rules and consent texts the member ticked, and when.
+  consentVersion  String?
+  rulesAcceptedAt DateTime?
+  mediaConsentAt  DateTime?
+  submittedAt     DateTime?
+  publishedAt     DateTime?
+  /// THREAD: its own time, or its latest published reply. Lists are ordered by this and nothing else.
+  lastActivityAt  DateTime?
+  /// A moderator approved the present content (also what lets a thread into the reading room at once).
+  approvedAt      DateTime?
+  /// First time anyone reported it. Stays set: a reported thread never enters the reading room by waiting.
+  reportedAt      DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  author       User             @relation(fields: [authorId], references: [id])
+  thread       BoardPost?       @relation("BoardReplies", fields: [threadId], references: [id])
+  replies      BoardPost[]      @relation("BoardReplies")
+  media        BoardMedia[]
+  tags         BoardSuttaTag[]
+  anumodana    BoardAnumodana[]
+  saves        BoardSave[]
+  reports      BoardReport[]
+  decisions    BoardDecision[]
+  notices      BoardNotice[]    @relation("NoticePost")
+  replyNotices BoardNotice[]    @relation("NoticeReply")
+
+  @@index([kind, status, lastActivityAt])
+  @@index([kind, status, room, lastActivityAt])
+  @@index([threadId, status, publishedAt])
+  @@index([authorId, kind, createdAt])
+  @@index([status, submittedAt])
+}
+
+/// A file or a video link of a post. postId is empty between the upload and the first save of the form.
+model BoardMedia {
+  id          String         @id @default(cuid())
+  kind        BoardMediaKind
+  ownerId     String
+  postId      String?
+  position    Int            @default(0)
+  /// IMAGE and AUDIO.
+  documentId  String?        @unique
+  /// VIDEO_LINK: an https link on an allowed host (BOARD_VIDEO_HOSTS). Never fetched by the server.
+  url         String?
+  host        String?
+  /// Typed by the poster: picture or video caption.
+  caption     String?
+  /// AUDIO: name shown, text typed by the poster, length measured in the browser.
+  name        String?
+  transcript  String?
+  durationSec Int?
+  createdAt   DateTime       @default(now())
+  deletedAt   DateTime?
+
+  owner    User       @relation(fields: [ownerId], references: [id])
+  post     BoardPost? @relation(fields: [postId], references: [id])
+  document Document?  @relation(fields: [documentId], references: [id])
+
+  @@index([postId])
+  @@index([ownerId, createdAt])
+}
+
+/// A @ tag that stands in the text of a post. Rebuilt from the text at every save.
+model BoardSuttaTag {
+  id          String @id @default(cuid())
+  postId      String
+  position    Int    @default(0)
+  /// Text after the @ in the body.
+  label       String
+  /// Reading room path, edition and item: /knowledge/tipitaka/<path>?ed=<edition>#p<n>
+  path        String
+  edition     String
+  n           Int?
+  title       String
+  ref         String
+  pitaka      String
+  editionName String
+
+  post BoardPost @relation(fields: [postId], references: [id])
+
+  @@unique([postId, label])
+  @@index([path])
+}
+
+/// One member's anumodana on one post. It is never counted for anyone (owner decision 8).
+model BoardAnumodana {
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post BoardPost @relation(fields: [postId], references: [id])
+  user User      @relation(fields: [userId], references: [id])
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model BoardSave {
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post BoardPost @relation(fields: [postId], references: [id])
+  user User      @relation(fields: [userId], references: [id])
+
+  @@id([postId, userId])
+  @@index([userId, createdAt])
+}
+
+/// The reporter is stored here only: never shown to the poster or to moderators, and not written to the AuditLog.
+model BoardReport {
+  id         String            @id @default(cuid())
+  postId     String
+  reporterId String
+  reason     BoardReportReason
+  detail     String?
+  createdAt  DateTime          @default(now())
+  closedAt   DateTime?
+
+  post     BoardPost @relation(fields: [postId], references: [id])
+  reporter User      @relation(fields: [reporterId], references: [id])
+
+  @@index([postId, closedAt])
+  @@index([reporterId])
+}
+
+/// Append-only (AO). Every decision of a moderator.
+model BoardDecision {
+  id          String            @id @default(cuid())
+  postId      String
+  moderatorId String
+  decision    BoardDecisionKind
+  /// Reason sent to the poster.
+  note        String?
+  /// HIDE while a report is open: hidden only until the check is finished.
+  temporary   Boolean           @default(false)
+  version     Int
+  fromStatus  BoardPostStatus
+  toStatus    BoardPostStatus
+  createdAt   DateTime          @default(now())
+
+  post      BoardPost     @relation(fields: [postId], references: [id])
+  moderator User          @relation(fields: [moderatorId], references: [id])
+  notices   BoardNotice[]
+
+  @@index([postId, createdAt])
+}
+
+/// Shown at /me/board. Results of a check are always written here; LINE is extra and opt-in.
+model BoardNotice {
+  id         String          @id @default(cuid())
+  userId     String
+  kind       BoardNoticeKind
+  postId     String
+  replyId    String?
+  decisionId String?
+  createdAt  DateTime        @default(now())
+  readAt     DateTime?
+
+  user     User           @relation(fields: [userId], references: [id])
+  post     BoardPost      @relation("NoticePost", fields: [postId], references: [id])
+  reply    BoardPost?     @relation("NoticeReply", fields: [replyId], references: [id])
+  decision BoardDecision? @relation(fields: [decisionId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }

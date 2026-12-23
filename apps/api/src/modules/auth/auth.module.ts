@@ -10,7 +10,14 @@ import {
   LineAuthProvider,
 } from './auth-provider';
 import { AuthController } from './auth.controller';
-import { AdminGuard, OptionalUserGuard, SanghaGuard, UserGuard } from './guards';
+import {
+  AdminGuard,
+  BoardModeratorGuard,
+  OptionalUserGuard,
+  SanghaGuard,
+  StaffGuard,
+  UserGuard,
+} from './guards';
 import { TokenService } from './token.service';
 
 @Global()
@@ -23,6 +30,8 @@ import { TokenService } from './token.service';
     UserGuard,
     OptionalUserGuard,
     AdminGuard,
+    BoardModeratorGuard,
+    StaffGuard,
     SanghaGuard,
     {
       provide: AUTH_PROVIDER,
@@ -44,6 +53,8 @@ import { TokenService } from './token.service';
     UserGuard,
     OptionalUserGuard,
     AdminGuard,
+    BoardModeratorGuard,
+    StaffGuard,
     SanghaGuard,
     AUTH_PROVIDER,
   ],

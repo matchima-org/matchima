@@ -10,9 +10,13 @@ import type { Actor } from '../../domain/actor';
 import { DomainError } from '../../domain/errors';
 import { Authed } from '../auth/guards';
 import { DocumentsService } from './documents.service';
+import { isBoardPurpose } from './purposes';
 
-/** Slips are uploaded through POST /needs/:id/slips, not here. */
-const UPLOADABLE = DOCUMENT_PURPOSES.filter((p) => p !== 'SLIP') as [string, ...string[]];
+/** Slips are uploaded through POST /needs/:id/slips and board files through POST /board/media, not here. */
+const UPLOADABLE = DOCUMENT_PURPOSES.filter((p) => p !== 'SLIP' && !isBoardPurpose(p)) as [
+  string,
+  ...string[],
+];
 const Fields = z.object({
   purpose: z.enum(
     UPLOADABLE as [(typeof DOCUMENT_PURPOSES)[number], ...(typeof DOCUMENT_PURPOSES)[number][]],

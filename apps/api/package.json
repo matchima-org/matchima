@@ -6,7 +6,7 @@
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "dev": "prisma generate && nest start --watch",
     "start": "node dist/main.js",
-    "lint": "eslint --no-error-on-unmatched-pattern src test prisma/seed.ts scripts",
+    "lint": "eslint --no-error-on-unmatched-pattern src test prisma/seed.ts prisma/seed-board.ts scripts",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "jest --runInBand --coverage",
     "test:unit": "jest --selectProjects unit",

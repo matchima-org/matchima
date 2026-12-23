@@ -11,7 +11,7 @@ import type { Actor } from '../../domain/actor';
 import { DomainError } from '../../domain/errors';
 import { canViewPrivateDocuments } from '../../domain/permissions';
 import { EXT, isImage, sniff, type SniffedType } from './file-sniff';
-import { PURPOSE_RULES } from './purposes';
+import { isBoardPurpose, PURPOSE_RULES, wrongTypeMessage } from './purposes';
 import { STORAGE, type StorageDriver } from './storage.service';
 
 export const MAX_IMAGE_PIXELS = 40_000_000;
@@ -47,7 +47,7 @@ export class DocumentsService {
     const rule = PURPOSE_RULES[purpose];
     const detected = sniff(raw);
     if (!detected || !rule.types.includes(detected))
-      throw new DomainError('VALIDATION', 'รองรับเฉพาะไฟล์รูป (JPG, PNG, WEBP) หรือ PDF');
+      throw new DomainError('VALIDATION', wrongTypeMessage(purpose));
     let body = raw;
     let type = detected;
     if (isImage(detected)) {
@@ -81,12 +81,18 @@ export class DocumentsService {
     return doc.bucket === 'PUBLIC' ? this.storage.publicUrl(doc.key) : null;
   }
 
+  /** The bytes, for a caller that has already checked who may see them (board media). */
+  read(doc: Pick<Document, 'bucket' | 'key'>): Promise<Buffer | null> {
+    return this.storage.get(doc.bucket, doc.key);
+  }
+
   /** Private documents are Verifier-only (C6). Every view is written to the AuditLog. */
   async signedUrlForVerifier(actor: Actor, documentId: string) {
     if (!canViewPrivateDocuments(actor))
       throw new DomainError('FORBIDDEN', 'เอกสารนี้เห็นเฉพาะทีมตรวจ');
     const doc = await this.prisma.document.findUnique({ where: { id: documentId } });
-    if (!doc) throw new DomainError('NOT_FOUND', 'ไม่พบเอกสาร');
+    // Board files are the board moderators' work, not the giving Verifiers'.
+    if (!doc || isBoardPurpose(doc.purpose)) throw new DomainError('NOT_FOUND', 'ไม่พบเอกสาร');
     const url =
       doc.bucket === 'PUBLIC'
         ? this.storage.publicUrl(doc.key)

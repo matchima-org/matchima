@@ -63,3 +63,10 @@ export function assertCanApproveMember(
 export function canViewPrivateDocuments(actor: Actor): boolean {
   return actor.kind === 'VERIFIER';
 }
+
+/** ลานสนทนา: decisions are for board moderators only. A giving Verifier needs the board role as well. */
+export function assertBoardModerator(
+  actor: Actor,
+): asserts actor is Extract<Actor, { kind: 'MODERATOR' }> {
+  if (actor.kind !== 'MODERATOR') deny('เฉพาะผู้ตรวจลานสนทนา');
+}

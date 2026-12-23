@@ -2,7 +2,7 @@
 
 Generated from `apps/api/prisma/schema.prisma` by `pnpm erd`. Do not edit by hand.
 
-Append-only (UPDATE/DELETE/TRUNCATE blocked by triggers): `Donation`, `Proof`, `AuditLog`, `VerificationDecision`.
+Append-only (UPDATE/DELETE/TRUNCATE blocked by triggers): `Donation`, `Proof`, `AuditLog`, `VerificationDecision`, `BoardDecision`.
 Money columns are integer satang. A `Receiver` belongs to exactly one `Temple` or `Foundation` (CHECK constraint, C2). There is no wallet, balance or payout table (C5).
 
 ```mermaid
@@ -15,6 +15,7 @@ erDiagram
     String passwordHash
     String totpSecret
     UserStatus status
+    String roleIntent
     DateTime createdAt
     DateTime updatedAt
   }
@@ -101,6 +102,7 @@ erDiagram
     Boolean eDonationEnrolled
     String eDonationUnitNo
     String passbookDocumentId
+    String bankQrPayload
     DateTime verifiedAt
     DateTime createdAt
   }
@@ -311,6 +313,115 @@ erDiagram
     DateTime completedAt
     DateTime createdAt
   }
+  UserSettings {
+    String userId PK
+    Boolean notifyLessons
+    Boolean notifyGivingReports
+    Boolean notifyNews
+    Boolean notifyBoard
+    String locale
+    DateTime onboardedAt
+    DateTime updatedAt
+  }
+  Consent {
+    String id PK
+    String userId
+    ConsentKind kind
+    String version
+    DateTime acceptedAt
+  }
+  BoardPost {
+    String id PK
+    BoardPostKind kind
+    BoardPostStatus status
+    String authorId
+    BoardRoom room
+    String title
+    String body
+    String threadId
+    Int version
+    String consentVersion
+    DateTime rulesAcceptedAt
+    DateTime mediaConsentAt
+    DateTime submittedAt
+    DateTime publishedAt
+    DateTime lastActivityAt
+    DateTime approvedAt
+    DateTime reportedAt
+    DateTime deletedAt
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  BoardMedia {
+    String id PK
+    BoardMediaKind kind
+    String ownerId
+    String postId
+    Int position
+    String documentId UK
+    String url
+    String host
+    String caption
+    String name
+    String transcript
+    Int durationSec
+    DateTime createdAt
+    DateTime deletedAt
+  }
+  BoardSuttaTag {
+    String id PK
+    String postId
+    Int position
+    String label
+    String path
+    String edition
+    Int n
+    String title
+    String ref
+    String pitaka
+    String editionName
+  }
+  BoardAnumodana {
+    String postId
+    String userId
+    DateTime createdAt
+  }
+  BoardSave {
+    String postId
+    String userId
+    DateTime createdAt
+  }
+  BoardReport {
+    String id PK
+    String postId
+    String reporterId
+    BoardReportReason reason
+    String detail
+    DateTime createdAt
+    DateTime closedAt
+  }
+  BoardDecision {
+    String id PK
+    String postId
+    String moderatorId
+    BoardDecisionKind decision
+    String note
+    Boolean temporary
+    Int version
+    BoardPostStatus fromStatus
+    BoardPostStatus toStatus
+    DateTime createdAt
+  }
+  BoardNotice {
+    String id PK
+    String userId
+    BoardNoticeKind kind
+    String postId
+    String replyId
+    String decisionId
+    DateTime createdAt
+    DateTime readAt
+  }
   User ||--o{ RoleAssignment : "user"
   Temple ||--o{ RoleAssignment : "temple"
   User ||--o{ RoleAssignment : "grantedBy"
@@ -358,4 +469,24 @@ erDiagram
   Temple ||--o{ TempleFollow : "temple"
   Need ||--o{ NeedFollowUp : "need"
   User ||--o{ PdpaRequest : "user"
+  User ||--o{ UserSettings : "user"
+  User ||--o{ Consent : "user"
+  User ||--o{ BoardPost : "author"
+  BoardPost ||--o{ BoardPost : "thread"
+  User ||--o{ BoardMedia : "owner"
+  BoardPost ||--o{ BoardMedia : "post"
+  Document ||--o{ BoardMedia : "document"
+  BoardPost ||--o{ BoardSuttaTag : "post"
+  BoardPost ||--o{ BoardAnumodana : "post"
+  User ||--o{ BoardAnumodana : "user"
+  BoardPost ||--o{ BoardSave : "post"
+  User ||--o{ BoardSave : "user"
+  BoardPost ||--o{ BoardReport : "post"
+  User ||--o{ BoardReport : "reporter"
+  BoardPost ||--o{ BoardDecision : "post"
+  User ||--o{ BoardDecision : "moderator"
+  User ||--o{ BoardNotice : "user"
+  BoardPost ||--o{ BoardNotice : "post"
+  BoardPost ||--o{ BoardNotice : "reply"
+  BoardDecision ||--o{ BoardNotice : "decision"
 ```

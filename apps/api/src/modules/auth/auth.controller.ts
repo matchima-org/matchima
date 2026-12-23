@@ -5,6 +5,7 @@ import { AdminLoginBody, DevLoginBody, LiffLoginBody, RefreshBody } from '@match
 import bcrypt from 'bcryptjs';
 import { authenticator } from 'otplib';
 import { z } from 'zod';
+import { BOARD, type BoardConfig } from '../../config/board';
 import { ENV } from '../../config/config.module';
 import type { Env } from '../../config/env';
 import { AuditService } from '../../common/audit.service';
@@ -15,7 +16,7 @@ import type { Actor } from '../../domain/actor';
 import { DomainError } from '../../domain/errors';
 import { ActorService } from './actor.service';
 import { AUTH_PROVIDER, type AuthProvider } from './auth-provider';
-import { Admin, Authed } from './guards';
+import { Authed, Staff } from './guards';
 import { TokenService } from './token.service';
 
 const RoleIntentBody = z.object({ intent: z.enum(['LAY', 'SANGHA']) });
@@ -30,6 +31,7 @@ export class AuthController {
     private readonly audit: AuditService,
     @Inject(AUTH_PROVIDER) private readonly provider: AuthProvider,
     @Inject(ENV) private readonly env: Env,
+    @Inject(BOARD) private readonly board: BoardConfig,
   ) {}
 
   /** LIFF / LINE Login: verify the LINE ID token, upsert the user (always a Donor), issue our own JWT. */
@@ -124,7 +126,10 @@ export class AuthController {
     return this.actors.sessionUser(userId);
   }
 
-  /** Verifier login: email + password + TOTP (2FA). Separate session audience. */
+  /**
+   * Team login: email + password + TOTP (2FA). Separate session audience. A board moderator without the Verifier role
+   * gets in only while ลานสนทนา is on, and only to its queue.
+   */
   @Post('admin/auth/login')
   @HttpCode(200)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
@@ -139,11 +144,13 @@ export class AuthController {
     );
     if (!user || !ok || !user.totpSecret || user.status !== 'ACTIVE') throw fail();
     if (!authenticator.check(body.totp, user.totpSecret)) throw fail();
-    if (!(await this.actors.isVerifier(user.id))) throw fail();
+    const verifier = await this.actors.isVerifier(user.id);
+    if (!verifier && !(this.board.enabled && (await this.actors.isBoardModerator(user.id))))
+      throw fail();
     const t = await this.tokens.issueAdmin(user.id);
     await this.prisma.$transaction((tx) =>
       this.audit.record(tx, {
-        actor: { kind: 'VERIFIER', userId: user.id },
+        actor: { kind: verifier ? 'VERIFIER' : 'MODERATOR', userId: user.id },
         action: 'admin.login',
         entityType: 'User',
         entityId: user.id,
@@ -154,17 +161,28 @@ export class AuthController {
 
   @Post('admin/auth/logout')
   @HttpCode(204)
-  @Admin()
+  @Staff()
   async adminLogout(@Req() req: AuthedRequest) {
     if (req.sessionId) await this.tokens.revoke(req.sessionId);
   }
 
+  /** Who is signed in to the back office, and which of the two team roles they hold (the menu follows the roles). */
   @Get('admin/me')
-  @Admin()
+  @Staff()
   async adminMe(@CurrentActor() actor: Actor) {
     const u = await this.prisma.user.findUniqueOrThrow({
       where: { id: (actor as { userId: string }).userId },
+      include: {
+        roles: {
+          where: {
+            revokedAt: null,
+            role: { in: this.board.enabled ? ['VERIFIER', 'BOARD_MODERATOR'] : ['VERIFIER'] },
+          },
+          select: { role: true },
+          orderBy: { role: 'asc' },
+        },
+      },
     });
-    return { id: u.id, displayName: u.displayName };
+    return { id: u.id, displayName: u.displayName, roles: u.roles };
   }
 }
