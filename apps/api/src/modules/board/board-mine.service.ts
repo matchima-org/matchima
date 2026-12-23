@@ -185,8 +185,6 @@ function item(p: ItemRow, me: string): BoardMineItem {
     at: postTime(p),
     hasMedia: p.media.length > 0,
     reviewNote: sentBack ? (p.decisions[0]?.note ?? null) : null,
-    open: p.thread
-      ? p.thread.status === 'PUBLISHED' || (p.thread.authorId === me && p.thread.status !== 'DRAFT')
-      : p.status !== 'DRAFT',
+    open: !p.thread || p.thread.status === 'PUBLISHED' || p.thread.authorId === me,
   };
 }

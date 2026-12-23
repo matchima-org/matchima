@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Doc, Paragraph, Pitaka, TreeNode } from '@/lib/corpus';
+import { board as boardText } from '@/i18n/th-board';
 import { knowledge } from '@/i18n/th-knowledge';
 import { cn } from '@/lib/cn';
 import { thaiNum } from '@/lib/thai-num';
@@ -16,11 +17,13 @@ import {
 } from '@/components/ui/icons';
 import { IconInfo, IconLink, IconMenu, IconUpDown, GlyphAa } from './reader-icons';
 import { CopyAction } from './cite-actions';
+import { OpenBoardPanel } from './reader-board';
 import { filterTree, TreeList } from './tree-list';
 
 const t = knowledge.reader;
 const x = knowledge.explorer;
-type Tool = 'search' | 'dict' | 'marks' | 'cite' | 'type' | 'ai' | 'toc';
+/** `board` has no button of its own: it opens from the อ้างอิง panel (ReadDeskBoard). */
+type Tool = 'search' | 'dict' | 'marks' | 'cite' | 'type' | 'ai' | 'toc' | 'board';
 const SIZES = [18, 20, 22, 24, 26, 28, 32] as const;
 const LEADING = { tight: 1.6, normal: 1.8, loose: 2 } as const;
 type Prefs = {
@@ -117,6 +120,7 @@ export function ReaderApp({
   backHref,
   cite,
   citeSheet,
+  boardPanel,
   banner,
   canSignIn,
   pali,
@@ -133,6 +137,8 @@ export function ReaderApp({
   cite: React.ReactNode;
   /** The อ้างอิง panel (server-rendered). */
   citeSheet: React.ReactNode;
+  /** "กระทู้ที่อ้างข้อนี้" (server-rendered), when ลานสนทนา has threads on this text. */
+  boardPanel?: React.ReactNode;
   /** Sample-data notice (only while the fake corpus is used). */
   banner?: React.ReactNode;
   canSignIn: boolean;
@@ -183,6 +189,17 @@ export function ReaderApp({
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  // An @ tag of ลานสนทนา opens the text at its item (#p๙). The text streams in after the page has settled, so the
+  // browser's own jump finds nothing: jump once the text is here, after the saved type size has been applied.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!/^p[๐-๙]+$/.test(id)) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -243,19 +260,22 @@ export function ReaderApp({
     { id: 'type', label: t.tools.type, short: t.tools.type, Icon: GlyphAa },
     { id: 'ai', label: t.tools.ai, short: t.tools.ai, Icon: IconSparkle },
   ];
-  const toolButton = (v: (typeof TOOLS)[number], cls: string, short: boolean) => (
-    <button
-      key={v.id}
-      type="button"
-      aria-pressed={tool === v.id}
-      aria-controls={tool === v.id ? 'reader-panel' : undefined}
-      onClick={() => toggle(v.id)}
-      className={cn(cls, tool === v.id && 'bg-[var(--r-subtle)] text-[color:var(--r-act)]')}
-    >
-      <v.Icon size={24} />
-      <span>{short ? v.short : v.label}</span>
-    </button>
-  );
+  const toolButton = (v: (typeof TOOLS)[number], cls: string, short: boolean) => {
+    const on = tool === v.id || (v.id === 'cite' && tool === 'board');
+    return (
+      <button
+        key={v.id}
+        type="button"
+        aria-pressed={on}
+        aria-controls={on ? 'reader-panel' : undefined}
+        onClick={() => toggle(v.id)}
+        className={cn(cls, on && 'bg-[var(--r-subtle)] text-[color:var(--r-act)]')}
+      >
+        <v.Icon size={24} />
+        <span>{short ? v.short : v.label}</span>
+      </button>
+    );
+  };
 
   const field =
     'flex items-center gap-3 rounded-full border-[1.5px] bg-[var(--r-surface)] pl-[22px] pr-[6px] text-[16px] border-[color:var(--r-strong)] focus-within:border-[color:var(--r-edge)] focus-within:shadow-[0_0_0_3px_var(--r-sel)]';
@@ -381,7 +401,13 @@ export function ReaderApp({
           </div>
         );
       case 'cite':
-        return <>{citeSheet}</>;
+        return (
+          <OpenBoardPanel.Provider value={() => setTool('board')}>
+            {citeSheet}
+          </OpenBoardPanel.Provider>
+        );
+      case 'board':
+        return <>{boardPanel}</>;
       case 'type':
         return <TypeBody prefs={prefs} change={change} />;
       case 'ai':
@@ -390,7 +416,8 @@ export function ReaderApp({
         return null;
     }
   })();
-  const panelTitle = tool && tool !== 'toc' ? t.panel[tool] : t.toc;
+  const panelTitle =
+    tool === 'board' ? boardText.reader.title : tool && tool !== 'toc' ? t.panel[tool] : t.toc;
   const first = doc.paragraphs.find((p) => p.n)?.n;
   const last = [...doc.paragraphs].reverse().find((p) => p.n)?.n;
   const range = first ? (first === last ? t.para(first) : t.paraRange(first, last!)) : '';

@@ -159,12 +159,14 @@ export default async function Queue({
               href={`/admin/giving?${keep}id=${r.id}`}
               selected={r.id === selectedId}
             >
-              <td className="px-3 py-2 font-semibold">{r.title}</td>
-              <td className="px-3 py-2">{r.temple.name}</td>
-              <td className="px-3 py-2">{NEED_CATEGORY_LABEL[r.category]}</td>
-              <td className="px-3 py-2">{r.type === 'SERVICE' ? '–' : baht(r.targetSatang)}</td>
-              <td className="px-3 py-2">{t.endorsed}</td>
-              <td className="px-3 py-2">{r.endorsedAt ? th.admin.ago(r.endorsedAt) : '–'}</td>
+              <td className="px-3 py-[10px] font-semibold">{r.title}</td>
+              <td className="px-3 py-[10px]">{r.temple.name}</td>
+              <td className="px-3 py-[10px]">{NEED_CATEGORY_LABEL[r.category]}</td>
+              <td className="px-3 py-[10px]">
+                {r.type === 'SERVICE' ? '–' : baht(r.targetSatang)}
+              </td>
+              <td className="px-3 py-[10px]">{t.endorsed}</td>
+              <td className="px-3 py-[10px]">{r.endorsedAt ? th.admin.ago(r.endorsedAt) : '–'}</td>
             </RowLink>
           ))}
         </Table>

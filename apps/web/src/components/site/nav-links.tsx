@@ -14,10 +14,15 @@ export const MAIN_NAV = [
 ] as const;
 
 const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+/** The menu the page belongs to. กระทู้ของฉัน (/me/board) is part of ปฏิเวธ (MC-Board-Mine, MC-Board-Notif). */
+const usePlace = () => {
+  const path = usePathname() ?? '/';
+  return isActive(path, '/me/board') ? '/pativedha/board' : path;
+};
 
 /** Desktop / iPad top menu (≥ 768px). */
 export function TopNav() {
-  const path = usePathname() ?? '/';
+  const path = usePlace();
   return (
     <nav
       aria-label={site.nav.label}
@@ -56,7 +61,7 @@ export function BottomNav({
   signedIn: boolean;
   showAccount?: boolean;
 }) {
-  const path = usePathname() ?? '/';
+  const path = usePlace();
   const account = signedIn
     ? { href: '/me', label: site.nav.me, Icon: IconUser }
     : { href: '/login', label: site.nav.login, Icon: IconLogin };

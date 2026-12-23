@@ -30,7 +30,7 @@ export default async function LessonPage({ params }: P) {
     <section
       key={s}
       aria-labelledby={`stage-${n + 1}`}
-      className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-5 md:px-7 md:py-6"
+      className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5 md:px-7 md:py-6"
     >
       {n === 0 && (
         <span className="text-[14px] font-semibold text-kasaya-deep">
@@ -90,7 +90,7 @@ export default async function LessonPage({ params }: P) {
         {next && (
           <Link
             href={`${base}/${subject.id}-${next.id}`}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
+            className="flex items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-[14px] text-ink no-underline hover:border-kasaya-deep hover:text-ink"
           >
             <span className="flex min-w-0 flex-col">
               <span className="text-[13px] text-ink-muted">{t.next}</span>

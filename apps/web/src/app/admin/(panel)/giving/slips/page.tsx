@@ -61,11 +61,11 @@ export default async function Slips({
               href={`/admin/giving/slips?tab=${tab}&id=${r.id}`}
               selected={r.id === selectedId}
             >
-              <td className="px-3 py-2">{thaiDate(r.createdAt)}</td>
-              <td className="px-3 py-2 font-semibold">{r.needTitle}</td>
-              <td className="px-3 py-2">{baht(r.claimedSatang)}</td>
-              <td className="px-3 py-2">{r.slipSatang === null ? '—' : baht(r.slipSatang)}</td>
-              <td className="px-3 py-2">{issues(r)}</td>
+              <td className="px-3 py-[10px]">{thaiDate(r.createdAt)}</td>
+              <td className="px-3 py-[10px] font-semibold">{r.needTitle}</td>
+              <td className="px-3 py-[10px]">{baht(r.claimedSatang)}</td>
+              <td className="px-3 py-[10px]">{r.slipSatang === null ? '—' : baht(r.slipSatang)}</td>
+              <td className="px-3 py-[10px]">{issues(r)}</td>
             </RowLink>
           ))}
         </Table>

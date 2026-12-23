@@ -290,7 +290,8 @@ export interface BoardHiddenReply {
 export type BoardReplyView = (BoardPostView & { hidden: false }) | BoardHiddenReply;
 
 export interface BoardThreadView extends BoardPostView {
-  room: BoardRoom;
+  /** null (and an empty title) only in the author's own draft. */
+  room: BoardRoom | null;
   title: string;
   saved: boolean;
   replies: Page<BoardReplyView>;
@@ -330,7 +331,7 @@ export interface BoardMineItem {
   hasMedia: boolean;
   /** The moderator's words for the last decision that sent it back or hid it. */
   reviewNote: string | null;
-  /** Opens for its author. */
+  /** False when the thread it stands in is hidden from this member. */
   open: boolean;
 }
 export interface BoardNoticeView {

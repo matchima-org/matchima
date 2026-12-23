@@ -1,4 +1,5 @@
 import {
+  boardEnabled,
   DEFAULT_POLICY,
   SLIP_STATUS_LABEL,
   needStatusBadge,
@@ -116,7 +117,7 @@ export default async function MyGiving({
     <Shell next="/me/giving" back={{ href: '/me', title: th.tabs.mine }}>
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 md:px-6 lg:py-10">
         <h1 className="text-[26px] font-semibold leading-[1.35] lg:text-[30px]">{th.mine.me}</h1>
-        <MeTabs />
+        <MeTabs board={boardEnabled()} />
         <div className="grid grid-cols-2 gap-3 max-md:rounded-lg max-md:bg-maroon-deep max-md:p-4 max-md:text-brand-cream md:grid-cols-3 md:gap-4">
           {stats.map(([label, value], n) => (
             <div

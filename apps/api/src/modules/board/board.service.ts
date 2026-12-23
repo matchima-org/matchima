@@ -3,6 +3,7 @@ import type { BoardPost, Prisma } from '@prisma/client';
 import {
   BOARD_CONSENT_VERSION,
   BOARD_ROOMS,
+  tagsInBody,
   type BoardConfigView,
   type BoardEditView,
   type BoardList,
@@ -71,11 +72,14 @@ export class BoardService {
   async list(q: BoardListQuery, viewer: Actor | null): Promise<BoardList> {
     const me = viewer?.kind === 'USER' ? viewer.userId : null;
     const live = { deletedAt: null };
-    const where: Prisma.BoardPostWhereInput = {
+    const threads: Prisma.BoardPostWhereInput = {
       kind: 'THREAD',
       ...(me
         ? { OR: [{ status: 'PUBLISHED' }, { status: 'PENDING_REVIEW', authorId: me }] }
         : { status: 'PUBLISHED' }),
+    };
+    const where: Prisma.BoardPostWhereInput = {
+      ...threads,
       ...(q.room && { room: q.room }),
       ...(q.filter === 'image' && { media: { some: { ...live, kind: 'IMAGE' } } }),
       ...(q.filter === 'audio' && { media: { some: { ...live, kind: 'AUDIO' } } }),
@@ -98,7 +102,7 @@ export class BoardService {
       this.prisma.boardPost.count({ where }),
       this.prisma.boardPost.groupBy({
         by: ['room'],
-        where: { kind: 'THREAD', status: 'PUBLISHED' },
+        where: threads,
         _count: { _all: true },
       }),
     ]);
@@ -112,15 +116,14 @@ export class BoardService {
     };
   }
 
-  /** A public thread for everyone; a thread that is not public only for its author (never a draft: that is a form). */
+  /** A public thread for everyone; one that is not public (draft, waiting, sent back, hidden) only for its author. */
   async thread(id: string, page: number, viewer: Actor | null): Promise<BoardThreadView> {
     const me = viewer?.kind === 'USER' ? viewer.userId : null;
     const t = await this.prisma.boardPost.findUnique({
       where: { id },
       include: { author: { select: { displayName: true } }, media: LIVE_MEDIA, tags: IN_ORDER },
     });
-    if (!t || t.kind !== 'THREAD' || t.status === 'DELETED' || t.status === 'DRAFT')
-      throw notFound();
+    if (!t || t.kind !== 'THREAD' || t.status === 'DELETED') throw notFound();
     if (t.status !== 'PUBLISHED' && t.authorId !== me) throw notFound();
 
     const seen: Prisma.BoardPostWhereInput = {
@@ -141,12 +144,14 @@ export class BoardService {
         take: REPLIES_PER_PAGE,
       }),
       this.prisma.boardPost.count({ where: seen }),
-      this.prisma.boardPost.findMany({
-        where: { kind: 'THREAD', status: 'PUBLISHED', room: t.room, id: { not: id } },
-        orderBy: [{ lastActivityAt: 'desc' }, { id: 'desc' }],
-        take: 3,
-        select: { id: true, title: true },
-      }),
+      t.room // a draft may not have its room yet
+        ? this.prisma.boardPost.findMany({
+            where: { kind: 'THREAD', status: 'PUBLISHED', room: t.room, id: { not: id } },
+            orderBy: [{ lastActivityAt: 'desc' }, { id: 'desc' }],
+            take: 3,
+            select: { id: true, title: true },
+          })
+        : [],
     ]);
     const mine = await this.myMarks(me, [id, ...replies.map((r) => r.id)]);
     const view = (p: (typeof replies)[number]) => ({
@@ -163,7 +168,7 @@ export class BoardService {
     });
     return {
       ...view(t),
-      room: t.room!,
+      room: t.room,
       title: t.title ?? '',
       saved: mine.saved,
       replies: {
@@ -250,9 +255,7 @@ export class BoardService {
     v: { body: string; tags: BoardTagInput[]; media: BoardMediaInput[] },
   ) {
     await tx.boardSuttaTag.deleteMany({ where: { postId } });
-    const tags = v.tags
-      .map((t) => ({ ...t, postId, position: v.body.indexOf(`@${t.label}`) }))
-      .filter((t) => t.position >= 0);
+    const tags = tagsInBody(v.body, v.tags).map((t, position) => ({ ...t, postId, position }));
     if (tags.length) await tx.boardSuttaTag.createMany({ data: tags });
     await this.media.attach(tx, postId, ownerId, v.media);
   }

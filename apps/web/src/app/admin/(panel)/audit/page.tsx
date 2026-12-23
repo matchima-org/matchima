@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 type Row = {
   id: string;
   createdAt: string;
-  actorKind: 'USER' | 'VERIFIER' | 'SYSTEM';
+  actorKind: 'USER' | 'VERIFIER' | 'MODERATOR' | 'SYSTEM';
   actorName: string | null;
   actorRole: string | null;
   action: string;

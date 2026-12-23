@@ -130,17 +130,17 @@ export default async function Identities({
                   href={`/admin/giving/identity?id=${i.id}`}
                   selected={i.id === sel}
                 >
-                  <td className="px-3 py-2 font-semibold">{i.chaya ?? i.formerName}</td>
-                  <td className="px-3 py-2">{i.temple.name}</td>
-                  <td className="px-3 py-2">{pos[i.position]}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-[10px] font-semibold">{i.chaya ?? i.formerName}</td>
+                  <td className="px-3 py-[10px]">{i.temple.name}</td>
+                  <td className="px-3 py-[10px]">{pos[i.position]}</td>
+                  <td className="px-3 py-[10px]">
                     {i.position === 'ABBOT'
                       ? t.callTemple
                       : i.status === 'ENDORSED'
                         ? t.abbotEndorsed
                         : t.waitAbbot}
                   </td>
-                  <td className="px-3 py-2">{th.admin.ago(i.createdAt)}</td>
+                  <td className="px-3 py-[10px]">{th.admin.ago(i.createdAt)}</td>
                 </RowLink>
               ))}
             </Table>
@@ -159,13 +159,13 @@ export default async function Identities({
                   href={`/admin/giving/identity?tab=temples&id=${x.id}`}
                   selected={x.id === sel}
                 >
-                  <td className="px-3 py-2 font-semibold">{x.name}</td>
-                  <td className="px-3 py-2">{x.province}</td>
-                  <td className="px-3 py-2">{TEMPLE_KIND_LABEL[x.kind]}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-[10px] font-semibold">{x.name}</td>
+                  <td className="px-3 py-[10px]">{x.province}</td>
+                  <td className="px-3 py-[10px]">{TEMPLE_KIND_LABEL[x.kind]}</td>
+                  <td className="px-3 py-[10px]">
                     {x.members.map((m) => `${m.user.displayName} (${pos[m.position]})`).join(', ')}
                   </td>
-                  <td className="px-3 py-2">{th.admin.ago(x.createdAt)}</td>
+                  <td className="px-3 py-[10px]">{th.admin.ago(x.createdAt)}</td>
                 </RowLink>
               ))}
             </Table>
@@ -184,13 +184,13 @@ export default async function Identities({
                   href={`/admin/giving/identity?tab=receivers&id=${c.id}`}
                   selected={c.id === sel}
                 >
-                  <td className="px-3 py-2 font-semibold">{c.temple.name}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-[10px] font-semibold">{c.temple.name}</td>
+                  <td className="px-3 py-[10px]">
                     {c.proposedReceiver.accountName} ···{c.proposedReceiver.accountNumber.slice(-4)}
                   </td>
-                  <td className="px-3 py-2">{c.requestedBy.displayName}</td>
-                  <td className="px-3 py-2">{c.firstApprover ? '1/2' : '0/2'}</td>
-                  <td className="px-3 py-2">{th.admin.ago(c.createdAt)}</td>
+                  <td className="px-3 py-[10px]">{c.requestedBy.displayName}</td>
+                  <td className="px-3 py-[10px]">{c.firstApprover ? '1/2' : '0/2'}</td>
+                  <td className="px-3 py-[10px]">{th.admin.ago(c.createdAt)}</td>
                 </RowLink>
               ))}
             </Table>

@@ -1,4 +1,5 @@
 import { findForbidden } from '../forbidden-words';
+import { closest, sameName } from './names';
 import { permalink } from './types';
 import type {
   Commentary,
@@ -9,6 +10,8 @@ import type {
   Fetched,
   Pitaka,
   SourceInfo,
+  TextHit,
+  TextQuery,
   TreeNode,
   Volume,
 } from './types';
@@ -72,7 +75,8 @@ interface ApiNode {
   parent: string | null;
   children: string[];
   leaf: boolean;
-  summary?: { units?: number };
+  /** `firstItem`–`lastItem`: the item numbers (ข้อ) a text covers in the royal edition. */
+  summary?: { units?: number; firstItem?: number | null; lastItem?: number | null };
 }
 interface ApiDoc {
   node: ApiNode;
@@ -338,6 +342,7 @@ export class ArnonCorpusConnector implements CorpusConnector {
     const i = sibs.findIndex((c) => c.ref === ref);
     const at = (c?: ApiNode) =>
       c && { path: `${pitaka}/${volRef}/${c.ref}`, title: c.labels.th ?? c.ref };
+    doc.path = `${pitaka}/${volRef}/${ref}`;
     doc.prev = i > 0 ? at(sibs[i - 1]) : undefined;
     doc.next = i >= 0 ? at(sibs[i + 1]) : undefined;
     return { ok: true, value: doc };
@@ -366,6 +371,58 @@ export class ArnonCorpusConnector implements CorpusConnector {
   async commentaries(_kind: Commentary): Promise<Fetched<CommentaryItem[]>> {
     const r = await this.rawEditions();
     return r.ok ? { ok: true, value: [] } : r;
+  }
+
+  /**
+   * Texts of the royal edition (the one the reader opens) by name, or by volume and item. A name is looked up in the
+   * names of all texts: three tree answers, which the API lets us keep for a day. A number needs its volume only.
+   */
+  async find(q: TextQuery, limit: number): Promise<Fetched<TextHit[]>> {
+    const eds = await this.rawEditions();
+    if (!eds.ok) return { ok: false, reason: 'unavailable' };
+    const edition = eds.value[PRIMARY];
+    if (!edition?.canShipText) return { ok: true, value: [] };
+    const hit = (n: ApiNode, item?: number | null): TextHit => {
+      const volume = Number(TEXT_REF.exec(n.ref)![1]);
+      return {
+        path: readerPathOf(n.ref)!,
+        edition: { id: PRIMARY, name: edition.label },
+        title: n.labels.th ?? n.ref,
+        pitaka: pitakaOfVolume(volume)!,
+        volume,
+        item: item ?? n.summary?.firstItem ?? null,
+      };
+    };
+    const texts = (nodes: ApiNode[]) => nodes.filter((n) => readerPathOf(n.ref));
+
+    if ('volume' in q) {
+      if (!pitakaOfVolume(q.volume)) return { ok: true, value: [] };
+      const vol = await this.node(`luang-b${q.volume}`);
+      if (!vol.ok) return vol.reason === 'not_found' ? { ok: true, value: [] } : vol;
+      const { item } = q;
+      const found = texts(vol.value.children).filter((n) => {
+        const { firstItem: a, lastItem: b } = n.summary ?? {};
+        return item === null || (!!a && !!b && a <= item && item <= b);
+      });
+      return { ok: true, value: found.slice(0, limit).map((n) => hit(n, item)) };
+    }
+
+    const term = sameName(q.name);
+    if (!term) return { ok: true, value: [] };
+    const trees = await Promise.all(
+      Object.values(PITAKA_ROOT).map((root) =>
+        this.api.get<{ nodes: ApiNode[] }>(`/v2/${COLLECTION}/tree?parent=${root}&depth=2`),
+      ),
+    );
+    const nodes: ApiNode[] = [];
+    for (const t of trees) {
+      if (!t.ok) return { ok: false, reason: 'unavailable' };
+      nodes.push(...texts(t.value.nodes));
+    }
+    return {
+      ok: true,
+      value: closest(nodes, (n) => n.labels.th ?? '', term, limit).map((n) => hit(n)),
+    };
   }
 
   /** Search for the search provider: lexical, not cached (the API sends no-store). */

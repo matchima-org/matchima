@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { BoardPanel } from '@/components/knowledge/board-panel';
 import { ReaderApp } from '@/components/knowledge/reader-app';
+import { BoardPanelLink } from '@/components/knowledge/reader-board';
 import { SourcePanel } from '@/components/knowledge/source-panel';
 import { CorpusUnavailable, SampleBanner } from '@/components/knowledge/unavailable';
 import { Shell } from '@/components/site/shell';
 import { LoadingState } from '@/components/site/states';
 import { knowledge } from '@/i18n/th-knowledge';
 import { site } from '@/i18n/th-site';
+import { readerThreads } from '@/lib/board/api';
 import { corpus, type Doc, type Paragraph, type Pitaka, type TreeNode } from '@/lib/corpus';
 import { isPreview } from '@/lib/site-mode';
 
@@ -87,9 +90,11 @@ async function Room({ doc, path, pali }: { doc: Doc; path: string[]; pali?: Para
   const pitaka = path[0] as Pitaka;
   const pitakaName = knowledge.pitaka[pitaka]?.name;
   // Contents of all three pitakas (the chips filter them); the reader's own pitaka opens at its volume.
-  const trees = await Promise.all(
-    PITAKAS.map((p) => corpus().tree(p, p === pitaka ? path[1] : undefined)),
-  );
+  const textPath = doc.path ?? path.join('/');
+  const [trees, threads] = await Promise.all([
+    Promise.all(PITAKAS.map((p) => corpus().tree(p, p === pitaka ? path[1] : undefined))),
+    readerThreads(textPath),
+  ]);
   const roots: TreeNode[] = PITAKAS.flatMap((p, i) => {
     const t = trees[i];
     return t?.ok
@@ -110,7 +115,15 @@ async function Room({ doc, path, pali }: { doc: Doc; path: string[]; pali?: Para
       crumbs={crumbs}
       backHref="/knowledge/tipitaka"
       cite={<SourcePanel doc={doc} />}
-      citeSheet={<SourcePanel doc={doc} variant="sheet" trail={crumbs.slice(1)} />}
+      citeSheet={
+        <SourcePanel
+          doc={doc}
+          variant="sheet"
+          trail={crumbs.slice(1)}
+          board={threads && <BoardPanelLink total={threads.total} />}
+        />
+      }
+      boardPanel={threads && <BoardPanel doc={doc} path={textPath} view={threads} />}
       banner={<SampleBanner />}
       canSignIn={!isPreview()}
       pali={pali}

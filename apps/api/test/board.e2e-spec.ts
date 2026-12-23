@@ -294,6 +294,29 @@ describe('ลานสนทนา, switch on', () => {
   };
 
   describe('criterion 2: what shows when', () => {
+    it('counts per room what the same person sees in the list: their own waiting thread, nobody else’s', async () => {
+      const rooms = async (as?: keyof typeof id) => {
+        const get = (room?: string) =>
+          t
+            .http()
+            .get('/v1/board/threads')
+            .query(room ? { room } : {})
+            .set(as ? bearer(tok[as]) : {})
+            .expect(200);
+        const { body } = await get('MEDIA');
+        const all = await get();
+        const counts = body.rooms as Record<string, number>;
+        expect(body.total).toBe(counts.MEDIA);
+        expect(all.body.total).toBe(Object.values(counts).reduce((a, n) => a + n, 0));
+        return counts.MEDIA!;
+      };
+      const [own, others, guests] = [await rooms('author'), await rooms('other'), await rooms()];
+      expect((await post({ room: 'MEDIA', media: [video] })).status).toBe('PENDING_REVIEW');
+      expect(await rooms('author')).toBe(own + 1);
+      expect(await rooms('other')).toBe(others);
+      expect(await rooms()).toBe(guests);
+    });
+
     it('a text thread and a text reply show at once, to everyone', async () => {
       const path = newPath();
       const x = await post({ body: `[ข้อความ] @${tag(path).label} [ข้อความ]`, tags: [tag(path)] });
@@ -509,10 +532,23 @@ describe('ลานสนทนา, switch on', () => {
       expect((await decide(y.body.id, 'APPROVE', undefined, 'moderator2')).status).toBe(200);
     });
 
-    it("drafts are nobody else's, not even the moderators'", async () => {
+    it('a draft opens for its author and for nobody else, not even the moderators', async () => {
       const x = await post({ submit: false, room: null, title: '', consent: undefined });
       expect(x.status).toBe('DRAFT');
-      for (const as of [undefined, 'other', 'author'] as const) await thread(x.id, as).expect(404);
+      for (const as of [undefined, 'other'] as const) await thread(x.id, as).expect(404);
+      const own = await thread(x.id, 'author').expect(200);
+      expect(own.body).toMatchObject({
+        status: 'DRAFT',
+        mine: true,
+        room: null,
+        title: '',
+        sameRoom: [],
+      });
+      const mine = await t.http().get('/v1/me/board').set(bearer(tok.author)).expect(200);
+      expect(mine.body.items.items.find((i: { id: string }) => i.id === x.id)).toMatchObject({
+        status: 'DRAFT',
+        open: true,
+      });
       await t.http().get(`/v1/admin/board/posts/${x.id}`).set(bearer(tok.moderator)).expect(404);
       await t.http().get(`/v1/board/posts/${x.id}/edit`).set(bearer(tok.other)).expect(404);
       const sent = await t
@@ -625,6 +661,16 @@ describe('ลานสนทนา, switch on', () => {
       await reply(y.id, { body: `@${tag(a, 1).label}`, tags: [tag(a, 1)] });
       // a reply's tag belongs to the reply: it brings the thread into neither list nor panel
       expect(await list(a)).toEqual([x.id]);
+    });
+
+    it('a label that only begins like another one does not count as standing in the text', async () => {
+      const path = newPath();
+      const x = await post({
+        body: `[ข้อความ] @${tag(path, 12).label} [ข้อความ]`, // …๙/12 holds "…๙/1"
+        tags: [tag(path, 1), tag(path, 12)],
+      });
+      const seen = await thread(x.id).expect(200);
+      expect((seen.body.tags as BoardTagInput[]).map((q) => q.n)).toEqual([12]);
     });
 
     it('the panel follows decision 10 exactly as the domain rule says', async () => {

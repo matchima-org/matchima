@@ -10,7 +10,7 @@ import { IconList } from './reader-icons';
 const t = knowledge.reader;
 
 /** "ข้อ ๑–๙๐" of a text, from its numbered paragraphs only. */
-function paraRange(doc: Doc) {
+export function paraRange(doc: Doc) {
   const first = doc.paragraphs.find((p) => p.n)?.n;
   const last = [...doc.paragraphs].reverse().find((p) => p.n)?.n;
   if (!first) return '';
@@ -47,10 +47,13 @@ export function SourcePanel({
   doc,
   variant = 'card',
   trail,
+  board,
 }: {
   doc: Doc;
   variant?: 'card' | 'sheet';
   trail?: string[];
+  /** `sheet`: the row that opens "กระทู้ที่อ้างข้อนี้", when ลานสนทนา has any. */
+  board?: React.ReactNode;
 }) {
   const e = doc.source.edition;
   const range = paraRange(doc);
@@ -99,6 +102,7 @@ export function SourcePanel({
             </div>
           ))}
         </dl>
+        {board}
         {others.length > 0 && (
           <>
             <span className={label}>{t.otherEditions}</span>

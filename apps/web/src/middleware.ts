@@ -1,3 +1,4 @@
+import { boardEnabled } from '@matchima/shared';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
   closedInPreview,
@@ -35,15 +36,25 @@ export function previewGate(req: NextRequest): NextResponse {
   return res;
 }
 
+export async function middleware(req: NextRequest) {
+  const res = isPreview() ? previewGate(req) : await withSession(req);
+  // next.config.ts closes the microphone for the whole site. ลานสนทนา records sound in the browser, so while it is on
+  // our own pages may ask for it (every page: a click from any of them can lead to the form without a new document).
+  if (boardEnabled())
+    res.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)');
+  return res;
+}
+
 /**
  * Silent session refresh for page loads: the access cookie lives 15 min, the refresh cookie 30 days.
  * When only the refresh cookie is left, rotate it here so server components see a valid access token.
  */
-export async function middleware(req: NextRequest) {
-  if (isPreview()) return previewGate(req);
+async function withSession(req: NextRequest) {
   // the proxies and auth routes handle their own cookies (outside the refresh below, as before preview mode)
   const path = req.nextUrl.pathname;
   if (path.startsWith('/bff/') || path.startsWith('/auth/')) return NextResponse.next();
+  // Pictures of a thread load at the same time, and a refresh cookie works once: using it twice signs the member out.
+  if (path.startsWith('/pativedha/board/media/')) return NextResponse.next();
   const rt = req.cookies.get(REFRESH)?.value;
   if (req.cookies.get(ACCESS) || !rt) return NextResponse.next();
   const r = await fetch(`${API_URL}/v1/auth/refresh`, {

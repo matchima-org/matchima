@@ -12,6 +12,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} https://static.line-scdn.net`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:" + (dev ? ' http://localhost:9100' : ''),
+  // blob: = a sound just recorded on the form of ลานสนทนา, before it is sent
+  "media-src 'self' blob:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.line.me https://*.line-scdn.net https://*.line-apps.com" +
     (dev ? ' ws:' : ''),

@@ -23,6 +23,7 @@ export async function Shell({
   footer = true,
   sub,
   phoneHeader = true,
+  backRow = true,
 }: {
   children: React.ReactNode;
   back?: { href: string; title: string };
@@ -39,6 +40,8 @@ export async function Shell({
   sub?: React.ReactNode;
   /** false = no site header below 768px: the page draws its own bar (reading room, OnlineRead). */
   phoneHeader?: boolean;
+  /** false = `back` is only the phone title bar; no row under the header at 768–1023px (MC-Board-*-Pad). */
+  backRow?: boolean;
 }) {
   const me = await currentUser();
   return (
@@ -53,7 +56,7 @@ export async function Shell({
         <SiteHeader next={next} bar={back} />
       </div>
       {sub}
-      {back && <BackBar {...back} />}
+      {back && backRow && <BackBar {...back} />}
       <main
         id="main"
         className={cn(

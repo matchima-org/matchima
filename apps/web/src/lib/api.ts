@@ -12,17 +12,20 @@ export class ApiError extends Error {
   }
 }
 
-/** Server-side call to the api. Public reads are cached briefly; authenticated reads never are. */
+/**
+ * Server-side call to the api. Public reads are cached briefly; reads for one visitor never are. `auth: 'optional'`
+ * sends the session when there is one (pages everyone may read, where a member sees more).
+ */
 export async function api<T>(
   path: string,
-  init: RequestInit & { auth?: boolean; admin?: boolean; revalidate?: number } = {},
+  init: RequestInit & { auth?: boolean | 'optional'; admin?: boolean; revalidate?: number } = {},
 ): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('accept', 'application/json');
   if (init.auth || init.admin) {
     const tok = init.admin ? await adminToken() : await accessToken();
-    if (!tok) throw new ApiError(401, 'UNAUTHENTICATED', 'กรุณาเข้าสู่ระบบ');
-    headers.set('authorization', `Bearer ${tok}`);
+    if (tok) headers.set('authorization', `Bearer ${tok}`);
+    else if (init.auth !== 'optional') throw new ApiError(401, 'UNAUTHENTICATED', 'กรุณาเข้าสู่ระบบ');
   }
   const res = await fetch(`${API_URL}/v1${path}`, {
     ...init,

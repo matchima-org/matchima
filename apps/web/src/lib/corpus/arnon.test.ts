@@ -319,6 +319,83 @@ describe('ArnonCorpusConnector (read-only knowledge API, MO-4-1a)', () => {
   });
 });
 
+describe('find(): the texts an @ tag can name (ลานสนทนา)', () => {
+  const RANGE = (firstItem: number, lastItem: number) => ({ summary: { firstItem, lastItem } });
+  const VOLUME_1 = {
+    nodes: [
+      node('luang-b1', 'เล่ม ๑ · มหาวิภังค์ ภาค ๑', 'luang-vinaya', ['luang-b1-1', 'luang-b1-2']),
+      node('luang-b1-1', 'เวรัญชกัณฑ์', 'luang-b1', [], RANGE(1, 9)),
+      node('luang-b1-2', 'ปฐมปาราชิกสิกขาบท', 'luang-b1', [], RANGE(10, 25)),
+    ],
+  };
+  const EMPTY = { nodes: [] };
+  /** Answers for the tree with depth=2: divisions, volumes and texts in one list, as the API sends them. */
+  const finder = (over: Record<string, () => Response> = {}) => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn((input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      const path = url.pathname.replace('/knowledge-api', '');
+      const parent = url.searchParams.get('parent') ?? '';
+      calls.push(`${parent}${url.searchParams.get('depth') ?? ''}`);
+      if (over[parent]) return Promise.resolve(over[parent]());
+      const body =
+        path === '/v2/religion/editions'
+          ? EDITIONS
+          : parent === 'luang-b1' || parent === 'luang-vinaya'
+            ? VOLUME_1
+            : EMPTY;
+      return Promise.resolve(Response.json(body));
+    }) as unknown as typeof fetch;
+    return { c: new ArnonCorpusConnector(BASE, { fetch: fetchImpl }), calls };
+  };
+  const paths = (r: Awaited<ReturnType<ArnonCorpusConnector['find']>>) =>
+    r.ok ? r.value.map((x) => [x.path, x.volume, x.item]) : r.reason;
+
+  it('by name, in the edition the reading room opens, at the first item of the text', async () => {
+    const { c } = finder();
+    expect(await c.find({ name: 'ปาราชิก' }, 8)).toEqual({
+      ok: true,
+      value: [
+        {
+          path: 'vinaya/luang-b1/luang-b1-2',
+          edition: { id: 'th-chabab-luang', name: 'พระไตรปิฎกภาษาไทย ฉบับหลวง' },
+          title: 'ปฐมปาราชิกสิกขาบท',
+          pitaka: 'vinaya',
+          volume: 1,
+          item: 10,
+        },
+      ],
+    });
+    // a volume is not a text: "มหาวิภังค์" names a whole volume and opens nothing
+    expect(paths(await c.find({ name: 'มหาวิภังค์' }, 8))).toEqual([]);
+    expect(paths(await c.find({ name: ' . ' }, 8))).toEqual([]);
+  });
+  it('by volume and item: the text that holds the item, or every text of the volume', async () => {
+    const { c } = finder();
+    expect(paths(await c.find({ volume: 1, item: 12 }, 8))).toEqual([
+      ['vinaya/luang-b1/luang-b1-2', 1, 12],
+    ]);
+    expect(paths(await c.find({ volume: 1, item: null }, 8))).toEqual([
+      ['vinaya/luang-b1/luang-b1-1', 1, 1],
+      ['vinaya/luang-b1/luang-b1-2', 1, 10],
+    ]);
+    expect(paths(await c.find({ volume: 1, item: null }, 1))).toHaveLength(1);
+    expect(paths(await c.find({ volume: 1, item: 99 }, 8))).toEqual([]);
+    expect(paths(await c.find({ volume: 46, item: 1 }, 8))).toEqual([]);
+  });
+  it('offers nothing from an edition that may not be shown, and says when the API is away', async () => {
+    const closed = {
+      ...EDITIONS,
+      editions: { 'th-chabab-luang': ed('ฉบับหลวง', { canShipText: false }) },
+    };
+    const { c, calls } = finder({ '': () => Response.json(closed) });
+    expect(paths(await c.find({ name: 'ปาราชิก' }, 8))).toEqual([]);
+    expect(calls).toEqual(['']); // the names are not even asked for
+    const down = finder({ 'luang-sutta': () => new Response('', { status: 503 }) }).c;
+    expect(paths(await down.find({ name: 'ปาราชิก' }, 8))).toBe('unavailable');
+  });
+});
+
 describe('ArnonSearchProvider', () => {
   it('keeps shippable royal-edition hits that open in the reader, and never caches', async () => {
     const { c, calls } = api();

@@ -1,4 +1,4 @@
-import type { AccountView } from '@matchima/shared';
+import { type AccountView, boardEnabled } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -7,6 +7,7 @@ import { LogoutButton } from '@/components/account/logout-button';
 import { MeTabs } from '@/components/account/me-tabs';
 import { Shell } from '@/components/site/shell';
 import { account } from '@/i18n/th-account';
+import { isSangha } from '@/lib/account-roles';
 import { api, ApiError } from '@/lib/api';
 
 const t = account.acc;
@@ -22,12 +23,12 @@ export default async function Account() {
     if (e instanceof ApiError && e.status === 401) redirect('/login?next=%2Fme%2Faccount');
     throw e;
   }
-  const sangha = a.roles.some((r) => r !== 'DONOR' && r !== 'VERIFIER');
+  const sangha = isSangha(a.roles);
   return (
     <Shell next="/me/account">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pb-14 pt-8 md:px-6">
         <h1 className="text-[26px] leading-[1.35] md:text-[30px]">{account.me.title}</h1>
-        <MeTabs />
+        <MeTabs board={boardEnabled()} />
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <ProfileCard a={a} />
           <NotifyCard a={a} />

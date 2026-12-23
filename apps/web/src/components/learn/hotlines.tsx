@@ -58,7 +58,7 @@ export function Hotlines({ compact, strip }: { compact?: boolean; strip?: boolea
 export function SafeBar() {
   const t = learn.patipatti;
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border-l-4 border-kasaya-deep bg-surface px-6 py-5 text-[14px] md:text-[15px]">
+    <div className="flex flex-col gap-1 rounded-lg border-l-4 border-kasaya-deep bg-surface px-6 py-5 text-[14px] md:text-[15px]">
       <b>{t.safeTitle}</b>
       <p>
         {t.caution}{' '}

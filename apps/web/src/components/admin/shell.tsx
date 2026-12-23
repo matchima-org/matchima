@@ -6,42 +6,48 @@ import { cn } from '@/lib/cn';
 import { CSRF } from '@/lib/session';
 import { Mark } from '../ui/logo';
 
-import { ADMIN_NAV, type AdminKey } from './nav';
+import { adminNav, type AdminKey } from './nav';
 
 /**
  * One /admin frame (UI-A1…A5, MC-Admin-*): maroon sidebar grouped by เรียนธรรม · ร่วมบุญ · ระบบ, then content.
- * Desktop only (≥ 1024px); smaller screens get a notice instead of the console.
+ * Desktop only (≥ 1024px); smaller screens get a notice instead of the console. A page that is laid out for phones too
+ * (`small`) shows there under a bar without the menu, whose other pages would only answer with that notice.
  */
-const MC_KEYS: AdminKey[] = ['texts', 'courses', 'ai', 'members'];
+const MC_KEYS: AdminKey[] = ['texts', 'courses', 'ai', 'board', 'members'];
 
 export async function AdminShell({
   active,
   me,
+  small = false,
   children,
 }: {
   active: AdminKey;
-  me: { displayName: string; roles?: { role: string }[] };
+  me: { displayName: string; roles: { role: string }[] };
+  small?: boolean;
   children: React.ReactNode;
 }) {
   const csrf = (await cookies()).get(CSRF)?.value ?? '';
+  const roles = me.roles.map((r) => r.role);
   return (
     <>
-      <p className="flex min-h-dvh items-center justify-center p-6 text-center text-[18px] font-semibold lg:hidden">
-        {th.admin.desktopOnly}
-      </p>
-      <div className="hidden min-h-dvh lg:flex">
+      {!small && (
+        <p className="flex min-h-dvh items-center justify-center p-6 text-center text-[18px] font-semibold lg:hidden">
+          {th.admin.desktopOnly}
+        </p>
+      )}
+      <div className={cn('min-h-dvh lg:flex', small ? 'flex flex-col lg:flex-row' : 'hidden')}>
         <nav
           aria-label="เมนูผู้ตรวจ"
           data-testid="admin-nav"
-          className="flex w-[240px] shrink-0 flex-col gap-1 bg-brand-maroon p-[14px] text-brand-cream"
+          className="flex shrink-0 justify-between bg-brand-maroon px-4 py-[6px] text-cream-soft lg:w-[240px] lg:flex-col lg:justify-start lg:px-[14px] lg:py-[18px]"
         >
-          <div className="mb-3 flex items-center gap-2 px-1 py-2">
+          <div className="flex items-center gap-[10px] lg:mb-[6px]">
             <Mark size={30} />
-            <b className="text-[17px] text-cream-soft">{th.admin.console}</b>
+            <b className="font-serif text-[17px] font-semibold text-ground">{th.admin.console}</b>
           </div>
-          {ADMIN_NAV.map((g) => (
-            <div key={g.group} className="flex flex-col gap-1">
-              <h2 className="mt-3 px-0 font-sans text-[12px] font-normal tracking-[.06em] text-brand-cream opacity-70">
+          {adminNav(roles).map((g) => (
+            <div key={g.group} className="hidden flex-col lg:flex">
+              <h2 className="mb-1 mt-[14px] font-sans text-[12px] font-normal leading-[1.65] tracking-[.06em] opacity-70">
                 {g.group}
               </h2>
               {g.items.map(([href, label, key]) => (
@@ -53,7 +59,7 @@ export async function AdminShell({
                     'flex min-h-[40px] items-center rounded-[10px] px-3 text-[14px] font-normal no-underline',
                     active === key
                       ? 'bg-brand-cream font-semibold text-brand-maroon hover:text-brand-maroon'
-                      : 'text-cream-soft hover:bg-white/10 hover:text-cream-soft',
+                      : 'text-cream-soft hover:bg-surface/10 hover:text-cream-soft',
                   )}
                 >
                   {label}
@@ -61,12 +67,10 @@ export async function AdminShell({
               ))}
             </div>
           ))}
-          <div className="mt-auto flex flex-col gap-2 border-t border-white/20 pt-3 text-[14px]">
-            <span className="flex flex-col">
-              <b className="font-semibold">{me.displayName}</b>
-              {me.roles?.some((r) => r.role === 'VERIFIER') && (
-                <span className="text-[13px] text-cream-soft/80">{th.admin.team}</span>
-              )}
+          <div className="flex flex-col text-[12px] lg:mt-auto lg:pt-3">
+            <span className="hidden break-words text-cream-soft/80 lg:block">
+              {me.displayName} ·{' '}
+              {roles.includes('VERIFIER') ? th.admin.team : th.admin.audit.roles.BOARD_MODERATOR}
             </span>
             <form action="/auth/admin-logout" method="post">
               <input type="hidden" name="csrf" value={csrf} />
@@ -77,9 +81,9 @@ export async function AdminShell({
         <main
           id="main"
           className={cn(
-            'flex min-w-0 flex-1 flex-col gap-5 bg-ground py-6',
+            'flex min-w-0 flex-1 flex-col gap-4 bg-ground py-6',
             // Boards: UI-A* 24px, MC-Admin-* 24px 28px
-            MC_KEYS.includes(active) ? 'px-7' : 'px-6',
+            MC_KEYS.includes(active) ? 'max-lg:px-4 lg:px-7' : 'px-6',
           )}
         >
           {children}
@@ -166,33 +170,40 @@ export function StatTiles({
 
 /**
  * Admin table. Default (UI-A*): 15px, header surface-subtle with bold ink, radius 14. `dense` (MC-Admin-*): 14px cells,
- * header 12px muted semibold, rows separated by a top border.
+ * header 12px muted semibold, rows separated by a top border. `stack`: below 1280px each row is a block of its own and
+ * the cells place themselves in it, for a table that shares its width with a card or stands on a phone.
  */
 export function Table({
   cols,
   children,
   dense = false,
+  stack = false,
   className,
 }: {
   cols: readonly string[];
   children: React.ReactNode;
   dense?: boolean;
+  stack?: boolean;
   className?: string;
 }) {
   return (
     <div className={cn('overflow-x-auto rounded-[14px] border border-line bg-surface', className)}>
       <table
-        className={cn('w-full border-collapse text-left', dense ? 'text-[14px]' : 'text-[15px]')}
+        className={cn(
+          'w-full border-collapse text-left',
+          dense ? 'text-[14px]' : 'text-[15px]',
+          stack && 'max-xl:block',
+        )}
       >
-        <thead>
-          <tr className="bg-surface-subtle">
+        <thead className={cn(stack && 'max-xl:hidden')}>
+          <tr className="border-b border-line bg-surface-subtle">
             {cols.map((c, i) => (
               <th
                 key={i}
                 scope="col"
                 className={cn(
-                  'px-3',
-                  dense ? 'py-[10px] text-[12px] font-semibold text-ink-muted' : 'py-3 font-bold',
+                  'px-3 py-[10px]',
+                  dense ? 'text-[12px] font-semibold text-ink-muted' : 'font-bold',
                 )}
               >
                 {c}
@@ -200,7 +211,7 @@ export function Table({
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody className={cn(stack && 'max-xl:block')}>{children}</tbody>
       </table>
     </div>
   );
@@ -213,10 +224,15 @@ export function Table({
 export function RowLink({
   href,
   selected,
+  tone = 'line',
+  className,
   children,
 }: {
   href: string;
   selected?: boolean;
+  /** Colour of the selected row: MC-Admin-Board draws it lighter than UI-A*. */
+  tone?: 'line' | 'ground';
+  className?: string;
   children: React.ReactNode;
 }) {
   const cells = Children.toArray(children);
@@ -225,7 +241,8 @@ export function RowLink({
     <tr
       className={cn(
         'relative border-t border-line first:border-0 hover:bg-surface-subtle',
-        selected && 'bg-line hover:bg-line',
+        selected && (tone === 'ground' ? 'bg-ground hover:bg-ground' : 'bg-line hover:bg-line'),
+        className,
       )}
     >
       {isValidElement<{ children?: React.ReactNode }>(first)
@@ -292,8 +309,8 @@ export function Panel({
 /** Page title of the MC-Admin-* boards: 24px/600 with the muted line right under it. */
 export function AdminHeader({ title, sub }: { title: string; sub?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h1 className="text-[24px] font-semibold">{title}</h1>
+    <div className="flex flex-col">
+      <h1 className="text-[24px] font-semibold leading-[1.35]">{title}</h1>
       {sub && <p className="text-[14px] text-ink-muted">{sub}</p>}
     </div>
   );

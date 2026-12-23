@@ -185,6 +185,15 @@ export const admin = {
     footer:
       'บันทึกแบบเพิ่มอย่างเดียว ไม่มีปุ่มแก้หรือลบ ทั้งในหน้าจอและในฐานข้อมูล · การเปลี่ยนบัญชีรับเงินต้องผ่านผู้ตรวจ 2 คน',
     actions: {
+      'board.submit': 'ส่งข้อเขียนในลานสนทนา',
+      'board.clear_media': 'นำสื่อออกจากข้อเขียนที่รอตรวจ',
+      'board.approve': 'อนุมัติข้อเขียนในลานสนทนา',
+      'board.request_changes': 'ขอให้แก้ข้อเขียนในลานสนทนา',
+      'board.hide': 'ซ่อนข้อเขียนในลานสนทนา',
+      'board.delete': 'ลบข้อเขียนของตนเอง',
+      'board.report': 'แจ้งตรวจสอบข้อเขียนในลานสนทนา',
+      'board.media.delete': 'ลบสื่อของตนเอง',
+      'board.line': 'เปิดหรือปิดแจ้งเตือนลานสนทนาทาง LINE',
       'need.create': 'สร้าง Need',
       'need.submit': 'ส่งให้เจ้าอาวาส',
       'need.endorse': 'รับรอง Need',
@@ -267,6 +276,7 @@ export const admin = {
       PdpaRequest: 'คำขอข้อมูลส่วนบุคคล',
       NotificationOutbox: 'การแจ้งเตือน',
       AuditLog: 'Audit Log',
+      BoardPost: 'ลานสนทนา',
     } as Record<string, string>,
     roles: {
       VERIFIER: 'ผู้ตรวจ',
@@ -274,6 +284,7 @@ export const admin = {
       STEWARD: 'ไวยาวัจกร',
       MONK: 'พระ',
       DONOR: 'ผู้ร่วมบุญ',
+      BOARD_MODERATOR: 'ผู้ตรวจลานสนทนา',
     } as Record<string, string>,
     prev: 'ก่อนหน้า',
     next: 'ถัดไป',

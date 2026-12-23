@@ -2,14 +2,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { account } from '@/i18n/th-account';
+import { board as boardText } from '@/i18n/th-board';
+import { mineHref } from '@/lib/board/text';
 import { cn } from '@/lib/cn';
 
-/** ของฉัน · บุญของฉัน · บัญชี (board MC-Account side menu; tabs on small screens). */
-export function MeTabs() {
+/**
+ * ของฉัน · บุญของฉัน · บัญชี (board MC-Account side menu; tabs on small screens). `board` = ลานสนทนา is on
+ * (BOARD_ENABLED, known to the server only): กระทู้ของฉัน comes before บัญชี.
+ */
+export function MeTabs({ board }: { board: boolean }) {
   const path = usePathname();
+  const tabs = [...account.acc.tabs];
+  if (board) tabs.splice(-1, 0, [boardText.account[0], mineHref('threads')]);
   return (
     <nav aria-label={account.me.title} className="flex gap-7 overflow-x-auto border-b border-line">
-      {account.acc.tabs.map(([label, href]) => {
+      {tabs.map(([label, href]) => {
         const active = path === href;
         return (
           <Link

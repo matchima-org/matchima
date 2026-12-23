@@ -49,6 +49,38 @@ export function checkVideoLink(
   return { url: u.toString(), host: host.replace(/^(www|m)\./, '') };
 }
 
+const DIGIT = /[0-9๐-๙]/;
+
+/**
+ * The text of a post cut into plain text and @ tags. A tag stands as "@" + its label; the longest label wins and a digit
+ * right after it means another reference ("… ๙/๑" is not in "… ๙/๑๐").
+ */
+export function splitBoardBody<T extends { label: string }>(
+  body: string,
+  tags: readonly T[],
+): (string | T)[] {
+  const longestFirst = [...tags].sort((a, b) => b.label.length - a.label.length);
+  const out: (string | T)[] = [];
+  let from = 0;
+  for (let at = body.indexOf('@'); at >= 0; at = body.indexOf('@', at + 1)) {
+    const tag = longestFirst.find(
+      (t) => body.startsWith(t.label, at + 1) && !DIGIT.test(body.charAt(at + 1 + t.label.length)),
+    );
+    if (!tag) continue;
+    if (at > from) out.push(body.slice(from, at));
+    out.push(tag);
+    from = at + 1 + tag.label.length;
+    at = from - 1;
+  }
+  if (from < body.length) out.push(body.slice(from));
+  return out;
+}
+
+/** The tags that stand in the text, each once, in the order of the text. A label that was edited away has no tag. */
+export const tagsInBody = <T extends { label: string }>(body: string, tags: readonly T[]): T[] => [
+  ...new Set(splitBoardBody(body, tags).filter((p): p is T => typeof p !== 'string')),
+];
+
 /** Version of the board rules and consent a member accepted. Bump when the lawyer's texts replace the blanks. */
 export const BOARD_CONSENT_VERSION = 'v0-draft-2026-12';
 

@@ -1,4 +1,5 @@
 import { assertContentFakeAllowed } from '@matchima/shared';
+import { closest, sameName } from './names';
 import {
   permalink,
   type Commentary,
@@ -9,6 +10,8 @@ import {
   type Fetched,
   type Pitaka,
   type SourceInfo,
+  type TextHit,
+  type TextQuery,
   type TreeNode,
   type Volume,
 } from './types';
@@ -57,6 +60,8 @@ const thaiDigits = (n: number) => String(n).replace(/\d/g, (d) => '๐๑๒๓�
 
 const GROUPS = 2;
 const LEAVES = 3;
+/** Numbered paragraphs in every sample text. */
+const ITEMS = 4;
 
 export class FakeCorpusConnector implements CorpusConnector {
   readonly name = 'fake';
@@ -133,7 +138,7 @@ export class FakeCorpusConnector implements CorpusConnector {
       ref,
       title,
       crumbs,
-      paragraphs: Array.from({ length: 4 }, (_, i) => ({
+      paragraphs: Array.from({ length: ITEMS }, (_, i) => ({
         n: thaiDigits(i + 1),
         text: `[${SAMPLE_NOTE}] ย่อหน้าที่ ${thaiDigits(i + 1)} ใช้ดูขนาดตัวอักษร ระยะบรรทัด เลขข้อ และการตัดคำภาษาไทยในห้องอ่าน เนื้อหาจริงจะมาจากคลังเมื่อได้รับอนุมัติให้นำเข้าแล้วเท่านั้น`,
       })),
@@ -164,6 +169,7 @@ export class FakeCorpusConnector implements CorpusConnector {
       ok: true,
       value: {
         ...doc,
+        path,
         volume: PITAKA_VOLUMES[pitaka][0],
         editions: EDITIONS.map(({ id, name, language }) => ({ id, name, language })),
         prev: li > 1 ? at(li - 1) : undefined,
@@ -195,6 +201,39 @@ export class FakeCorpusConnector implements CorpusConnector {
         explains: `[อธิบายเล่ม / เรื่องในพระไตรปิฎก]`,
         source: this.source(),
       })),
+    };
+  }
+
+  /** Every sample text stands in the first volume of its pitaka and has items ๑–๔, in both sample editions. */
+  async find(q: TextQuery, limit: number): Promise<Fetched<TextHit[]>> {
+    const name = 'name' in q ? sameName(q.name) : '';
+    const g = this.guard(name);
+    if (g) return g;
+    const all: TextHit[] = [];
+    for (const pitaka of Object.keys(PITAKA_VOLUMES) as Pitaka[]) {
+      const t = await this.tree(pitaka);
+      if (!t.ok) return t;
+      for (const leaf of t.value.flatMap((n) => n.children ?? []))
+        for (const { id, name: edition } of EDITIONS)
+          all.push({
+            path: leaf.path!,
+            edition: { id, name: edition },
+            title: leaf.label,
+            pitaka,
+            volume: PITAKA_VOLUMES[pitaka][0],
+            item: 1,
+          });
+    }
+    if (!('volume' in q))
+      return { ok: true, value: name ? closest(all, (x) => x.title, name, limit) : [] };
+    const { volume, item } = q;
+    if (item !== null && (item < 1 || item > ITEMS)) return { ok: true, value: [] };
+    return {
+      ok: true,
+      value: all
+        .filter((x) => x.volume === volume)
+        .slice(0, limit)
+        .map((x) => ({ ...x, item: item ?? 1 })),
     };
   }
 }

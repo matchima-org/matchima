@@ -74,8 +74,8 @@ export default async function Overdue() {
           const f = r.followUps[0];
           return (
             <tr key={r.id} className="border-b border-line align-top last:border-0">
-              <td className="px-3 py-2">{r.temple.name}</td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-[10px]">{r.temple.name}</td>
+              <td className="px-3 py-[10px]">
                 <Link
                   href={`/admin/giving?id=${r.id}`}
                   className="text-ink no-underline hover:underline"
@@ -83,15 +83,15 @@ export default async function Overdue() {
                   {r.title}
                 </Link>
               </td>
-              <td className="px-3 py-2">{r.dueAt ? thaiDate(r.dueAt) : '–'}</td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-[10px]">{r.dueAt ? thaiDate(r.dueAt) : '–'}</td>
+              <td className="px-3 py-[10px]">
                 {r.kind === 'soon' ? t.left(r.daysLeft ?? 0) : t.over(r.daysOverdue ?? 0)}
               </td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-[10px]">
                 {f ? `${t.channel[f.channel]} · ${thaiDate(f.createdAt)}` : t.auto}
               </td>
-              <td className="px-3 py-2">{t.status[r.kind]}</td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-[10px]">{t.status[r.kind]}</td>
+              <td className="px-3 py-[10px]">
                 <FollowUpForm needId={r.id} />
               </td>
             </tr>

@@ -50,6 +50,28 @@ describe('FakeCorpusConnector', () => {
     expect(await c.editions()).toEqual({ ok: false, reason: 'unavailable' });
   });
 
+  it('finds sample texts by name, or by volume and item, for the @ tags of ลานสนทนา', async () => {
+    const byName = await c.find({ name: 'ตัวอย่าง ๑.๒' }, 3);
+    if (!byName.ok) throw new Error('expected hits');
+    expect(byName.value).toHaveLength(3);
+    for (const x of byName.value) expect(x.title).toBe('[เรื่องตัวอย่าง ๑.๒]');
+    const item = await c.find({ volume: 9, item: 2 }, 50);
+    if (!item.ok) throw new Error('expected hits');
+    // every hit opens in the reading room, in that edition, at that item
+    for (const x of item.value) {
+      const d = await c.read(x.path, x.edition.id);
+      expect(d.ok && d.value.source.edition.id).toBe(x.edition.id);
+      expect(d.ok && d.value.volume).toBe(9);
+      expect(d.ok && d.value.paragraphs.some((p) => p.n === '๒')).toBe(true);
+    }
+    expect(await c.find({ volume: 46, item: 1 }, 8)).toEqual({ ok: true, value: [] });
+    expect(await c.find({ name: '  ' }, 8)).toEqual({ ok: true, value: [] });
+    expect(await new FakeCorpusConnector({ down: true }).find({ name: 'x' }, 8)).toEqual({
+      ok: false,
+      reason: 'unavailable',
+    });
+  });
+
   it('refuses to run in production', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     await expect(c.volumes()).rejects.toBeInstanceOf(FakeInProductionError);

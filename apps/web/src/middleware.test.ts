@@ -109,3 +109,52 @@ describe('middleware', () => {
     expect(w.status).toBe(200);
   });
 });
+
+describe('middleware and ลานสนทนา', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  const ask = (path: string, init?: { method?: string; cookie?: string }) =>
+    middleware(
+      new NextRequest(new URL(path, 'http://localhost:3000'), {
+        method: init?.method,
+        headers: init?.cookie ? { cookie: init.cookie } : {},
+      }),
+    );
+  const rewritten = (r: Response) => r.headers.get('x-middleware-rewrite');
+
+  it('leaves the microphone closed while the board is off, and opens it to our own pages while it is on', async () => {
+    expect((await ask('/pativedha/board/new')).headers.get('permissions-policy')).toBeNull();
+    vi.stubEnv('BOARD_ENABLED', 'true');
+    expect((await ask('/pativedha/board/new')).headers.get('permissions-policy')).toBe(
+      'camera=(), microphone=(self), geolocation=(self)',
+    );
+    vi.stubEnv('SITE_MODE', 'preview');
+    expect((await ask('/pativedha/board/new')).headers.get('permissions-policy')).toBeNull();
+  });
+
+  it('preview: the board’s pages answer 404 by themselves, the rest of /me and /admin stays closed', async () => {
+    vi.stubEnv('SITE_MODE', 'preview');
+    for (const p of ['/pativedha/board', '/me/board', '/admin/board'])
+      expect(rewritten(await ask(p)), p).toBeNull();
+    for (const p of ['/me', '/me/giving', '/admin', '/admin/giving', '/me/boards'])
+      expect(rewritten(await ask(p)), p).toContain('/preview-closed');
+    const w = await ask('/bff/board/threads', { method: 'POST' });
+    expect([w.status, ((await w.json()) as { code: string }).code]).toEqual([
+      403,
+      'PREVIEW_READ_ONLY',
+    ]);
+  });
+
+  it('never renews a session for a picture or a sound: a refresh cookie works once', async () => {
+    const renew = vi.fn(() =>
+      Promise.resolve(Response.json({ accessToken: 'a', refreshToken: 'b' })),
+    );
+    vi.stubGlobal('fetch', renew);
+    await ask('/pativedha/board/media/m1', { cookie: 'sd_rt=old' });
+    expect(renew).not.toHaveBeenCalled();
+    await ask('/pativedha/board', { cookie: 'sd_rt=old' });
+    expect(renew).toHaveBeenCalledTimes(1);
+  });
+});

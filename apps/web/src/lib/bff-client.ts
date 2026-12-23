@@ -1,9 +1,9 @@
 'use client';
 /** Browser → /bff/* (same origin). Sends the CSRF double-submit header; never sees the api tokens. */
 const CSRF_COOKIE = 'sd_csrf';
-const CSRF_HEADER = 'x-sd-csrf';
+export const CSRF_HEADER = 'x-sd-csrf';
 
-function csrf(): string {
+export function csrf(): string {
   const m = document.cookie.match(new RegExp(`(?:^|; )${CSRF_COOKIE}=([^;]*)`));
   return m ? decodeURIComponent(m[1] ?? '') : '';
 }

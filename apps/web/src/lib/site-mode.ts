@@ -30,6 +30,8 @@ const startsWithSegment = (path: string, prefix: string) =>
   path === prefix || path.startsWith(`${prefix}/`);
 
 export function closedInPreview(pathname: string): boolean {
+  // ลานสนทนา is always off in preview and its pages answer 404 by themselves, like /pativedha/board.
+  if (['/me/board', '/admin/board'].some((p) => startsWithSegment(pathname, p))) return false;
   if (CLOSED_PREFIXES.some((p) => startsWithSegment(pathname, p))) return true;
   // the give flow (QR + slip upload) of any Need
   return /^\/giving\/needs\/[^/]+\/give(\/|$)/.test(pathname);

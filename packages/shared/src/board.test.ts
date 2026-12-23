@@ -17,6 +17,8 @@ import {
   BOARD_ROOM_LABEL,
   BOARD_ROOMS,
   BOARD_SORTS,
+  splitBoardBody,
+  tagsInBody,
 } from './index';
 
 const filled = Object.fromEntries(Object.keys(BOARD_TEXTS).map((k) => [k, 'ถ้อยคำที่อนุมัติแล้ว']));
@@ -199,5 +201,30 @@ describe('tags, reports and decisions', () => {
     expect(p({ decision: 'REQUEST_CHANGES', version: 1, note: ' ' })).toBe(false);
     expect(p({ decision: 'HIDE', version: 1, note: '[เหตุผล]' })).toBe(true);
     expect(p({ decision: 'APPROVE' })).toBe(false);
+  });
+});
+
+describe('@ tags in the text', () => {
+  const tag = (label: string) => ({ label });
+  const one = tag('[ชื่อพระสูตร] ๙/๑');
+  const ten = tag('[ชื่อพระสูตร] ๙/๑๐');
+
+  it('cuts the text at every tag and keeps the rest as it was typed', () => {
+    const body = `[ข้อความ] @${one.label} [ข้อความ]\n@${one.label}`;
+    expect(splitBoardBody(body, [one])).toEqual(['[ข้อความ] ', one, ' [ข้อความ]\n', one]);
+    expect(splitBoardBody('[ข้อความ] name@example.test', [one])).toEqual([
+      '[ข้อความ] name@example.test',
+    ]);
+    expect(splitBoardBody('', [one])).toEqual([]);
+  });
+  it('a longer reference is never read as a shorter one', () => {
+    expect(splitBoardBody(`@${ten.label}`, [one, ten])).toEqual([ten]);
+    expect(splitBoardBody(`@${ten.label}`, [one])).toEqual([`@${ten.label}`]);
+  });
+  it('lists the tags that still stand in the text, once each, in text order', () => {
+    expect(tagsInBody(`@${ten.label} @${one.label} @${ten.label}`, [one, ten])).toEqual([ten, one]);
+    expect(tagsInBody('[ข้อความ]', [one, ten])).toEqual([]);
+    // editing the label away takes the tag with it
+    expect(tagsInBody('@[ชื่อพระสูตร] ๙/', [one])).toEqual([]);
   });
 });

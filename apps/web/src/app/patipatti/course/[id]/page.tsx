@@ -32,7 +32,7 @@ export default async function CoursePage({ params }: P) {
       lead={learn.blank}
       asideLabel={t.timer}
       aside={
-        <div className="flex flex-col gap-[14px] rounded-3xl border border-line bg-surface p-6">
+        <div className="flex flex-col gap-[14px] rounded-[24px] border border-line bg-surface p-6">
           <h2 id="timer" className="font-sans text-[15px] font-semibold">
             {t.timer}
           </h2>
@@ -63,7 +63,7 @@ export default async function CoursePage({ params }: P) {
       }
       footer={
         <>
-          <p className="rounded-xl bg-surface-subtle px-[14px] py-[10px] text-[13px] text-ink-muted md:text-[14px]">
+          <p className="rounded-[12px] bg-surface-subtle px-[14px] py-[10px] text-[13px] text-ink-muted md:text-[14px]">
             {t.noEval} ·{' '}
             <Link href="/patipatti/safety" className="font-semibold underline">
               {learn.safety.title}

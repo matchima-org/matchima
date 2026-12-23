@@ -56,6 +56,8 @@ export interface Paragraph {
 export interface Doc {
   corpus: string;
   ref: string;
+  /** Its own reader path. Set by read(): a volume path opens the volume's first text, and this is that text's path. */
+  path?: string;
   title: string;
   crumbs: string[];
   volume?: number;
@@ -75,6 +77,21 @@ export interface CommentaryItem {
   source: SourceInfo;
 }
 
+/** What someone typed after "@": a name, or a volume and an item ("๙/๑", "9-1", "เล่ม ๙ ข้อ ๑"). */
+export type TextQuery = { name: string } | { volume: number; item: number | null };
+
+/** One text in one edition that the reading room opens, as an @ tag names it. */
+export interface TextHit {
+  /** Reader path under /knowledge/tipitaka/. */
+  path: string;
+  edition: Pick<Edition, 'id' | 'name'>;
+  title: string;
+  pitaka: Pitaka;
+  volume: number;
+  /** The item asked for, or the first item of the text; null when the text has no item numbers. */
+  item: number | null;
+}
+
 /** A fetch either works, finds nothing, or the corpus cannot be reached right now. */
 export type Fetched<T> =
   { ok: true; value: T } | { ok: false; reason: 'not_found' | 'unavailable' };
@@ -91,4 +108,6 @@ export interface CorpusConnector {
   /** Any other document in the arnon.online store (/library/[corpus]/[ref]). */
   document(corpus: string, ref: string): Promise<Fetched<Doc>>;
   commentaries(kind: Commentary): Promise<Fetched<CommentaryItem[]>>;
+  /** Texts by name or by volume and item, only in the editions the reading room opens (@ tags of ลานสนทนา). */
+  find(q: TextQuery, limit: number): Promise<Fetched<TextHit[]>>;
 }

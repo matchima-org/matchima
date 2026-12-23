@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { withCheckedTags, writesTags } from '@/lib/board/write-check';
 import { API_URL } from '@/lib/env';
 import { ACCESS, CSRF, CSRF_HEADER, REFRESH, setSession } from '@/lib/session';
 
@@ -44,9 +45,17 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
       return NextResponse.json({ code: 'VALIDATION', message: 'ไฟล์ใหญ่เกิน 10 MB' }, { status: 413 });
   }
   // Read the body once so it can be replayed after a token refresh.
-  const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await req.arrayBuffer();
+  let body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await req.arrayBuffer();
   if (body && body.byteLength > MAX_BODY)
     return NextResponse.json({ code: 'VALIDATION', message: 'ไฟล์ใหญ่เกิน 10 MB' }, { status: 413 });
+  if (body && writesTags(req.method, path)) {
+    const checked = await withCheckedTags(body);
+    if ('refusal' in checked) {
+      const { status, code, message } = checked.refusal;
+      return NextResponse.json({ code, message }, { status });
+    }
+    body = checked.body;
+  }
   let res = await forward(req, path, body, req.cookies.get(ACCESS)?.value);
   // Access token expired: refresh once with the refresh cookie, then retry.
   if (res.status === 401 && req.cookies.get(REFRESH)) {

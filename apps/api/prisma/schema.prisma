@@ -881,7 +881,7 @@ model BoardMedia {
   host        String?
   /// Typed by the poster: picture or video caption.
   caption     String?
-  /// AUDIO: name shown, text typed by the poster, length measured in the browser.
+  /// AUDIO: name shown, text typed by the poster, length read from the file (the recorder's clock if it does not say).
   name        String?
   transcript  String?
   durationSec Int?

@@ -34,7 +34,7 @@ export default async function Stats() {
                 <b>{t.rows[k][0]}</b>
                 <span className="block text-[13px] text-ink-muted">{t.rows[k][1]}</span>
               </th>
-              <td className="px-3 py-2">
+              <td className="px-3 py-[10px]">
                 {v.percent === null ? (
                   <span className="text-ink-muted">{t.noData}</span>
                 ) : (
@@ -43,8 +43,8 @@ export default async function Stats() {
                   </Badge>
                 )}
               </td>
-              <td className="px-3 py-2">≥ {v.target}%</td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-[10px]">≥ {v.target}%</td>
+              <td className="px-3 py-[10px]">
                 {v.numerator} / {v.denominator}
               </td>
             </tr>
@@ -62,8 +62,8 @@ export default async function Stats() {
         )}
         {r.timeToFund.map((c) => (
           <tr key={c.category} className="border-b border-line last:border-0">
-            <td className="px-3 py-2">{NEED_CATEGORY_LABEL[c.category]}</td>
-            <td className="px-3 py-2">
+            <td className="px-3 py-[10px]">{NEED_CATEGORY_LABEL[c.category]}</td>
+            <td className="px-3 py-[10px]">
               {c.targetDays !== null ? (
                 <Badge tone={c.medianDays <= c.targetDays ? 'info' : 'neutral'}>
                   {c.medianDays} · {c.medianDays <= c.targetDays ? t.met : t.below}
@@ -72,8 +72,8 @@ export default async function Stats() {
                 c.medianDays
               )}
             </td>
-            <td className="px-3 py-2">{c.targetDays !== null ? `≤ ${c.targetDays}` : '–'}</td>
-            <td className="px-3 py-2">{c.count}</td>
+            <td className="px-3 py-[10px]">{c.targetDays !== null ? `≤ ${c.targetDays}` : '–'}</td>
+            <td className="px-3 py-[10px]">{c.count}</td>
           </tr>
         ))}
       </Table>

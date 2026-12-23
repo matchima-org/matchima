@@ -296,7 +296,7 @@ export function CiteBox({
   label?: string;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-cream-soft bg-ground px-[26px] py-[22px]">
+    <div className="flex flex-col gap-2 rounded-lg border border-cream-soft bg-ground px-[26px] py-[22px]">
       {/* Drawn as the board's small orange label, kept as the section heading (h2) for the outline. */}
       {label && (
         <h2 className="font-sans text-[13px] font-bold leading-[1.5] text-kasaya-deep">{label}</h2>
@@ -372,7 +372,7 @@ export function NoteBar({
   return (
     <div
       className={cn(
-        'flex flex-col gap-1 rounded-2xl border-l-4 border-kasaya-deep px-[22px] py-[18px] text-[14px] md:text-[15px]',
+        'flex flex-col gap-1 rounded-lg border-l-4 border-kasaya-deep px-[22px] py-[18px] text-[14px] md:text-[15px]',
         white ? 'bg-surface' : 'bg-ground',
       )}
     >

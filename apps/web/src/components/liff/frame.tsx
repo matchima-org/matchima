@@ -27,7 +27,7 @@ export function LiffFrame({
             <Link
               href={back}
               aria-label={th.back}
-              className="flex h-touch w-touch items-center justify-center text-ink"
+              className="flex h-11 w-11 items-center justify-center text-ink"
             >
               <IconBack />
             </Link>

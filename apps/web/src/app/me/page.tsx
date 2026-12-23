@@ -1,11 +1,14 @@
-import type { AccountView } from '@matchima/shared';
+import { type AccountView, boardEnabled } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Shell } from '@/components/site/shell';
 import { IconChevronRight } from '@/components/ui/icons';
 import { account } from '@/i18n/th-account';
+import { board } from '@/i18n/th-board';
+import { isSangha } from '@/lib/account-roles';
 import { api, ApiError } from '@/lib/api';
+import { mineHref } from '@/lib/board/text';
 import { csrfToken } from '@/lib/csrf';
 
 const t = account.me;
@@ -30,12 +33,14 @@ export default async function Me() {
     throw e;
   }
   const csrf = await csrfToken();
-  const sangha = a.roles.some((r) => r !== 'DONOR' && r !== 'VERIFIER');
   const rows: [readonly [string, string], string][] = [
     [t.giving, '/me/giving'],
+    ...(boardEnabled()
+      ? ([[board.account, mineHref('threads')]] as [readonly [string, string], string][])
+      : []),
     [t.account, '/me/account'],
     [t.data, '/me/account#data'],
-    ...(sangha ? ([[t.sangha, '/liff']] as [readonly [string, string], string][]) : []),
+    ...(isSangha(a.roles) ? ([[t.sangha, '/liff']] as [readonly [string, string], string][]) : []),
   ];
   return (
     <Shell next="/me">
