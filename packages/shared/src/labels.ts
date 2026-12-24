@@ -3,6 +3,7 @@ import type {
   BoardPostKind,
   BoardReportReason,
   BoardRoom,
+  LiveReportReason,
   NeedCategory,
   NeedStatus,
   NeedType,
@@ -108,6 +109,23 @@ export const BOARD_REPORT_REASON_LABEL: Record<BoardReportReason, string> = {
   OTHER: 'อื่น ๆ',
 };
 
+/** ห้องสนทนาสด: the reasons follow the short rules of the room (MC-Live "กติกาห้องสนทนาสด"). */
+export const LIVE_REPORT_REASON_LABEL: Record<LiveReportReason, string> = {
+  ATTAINMENT_CLAIM: 'อ้างหรือรับรองการบรรลุธรรม',
+  HEALTH_ADVICE: 'ให้คำแนะนำด้านสุขภาพหรือวินิจฉัยอาการ',
+  RECORDING: 'บันทึกเสียงหรือเผยแพร่เสียงของผู้อื่นจากห้อง',
+  TEACHER_OR_SECT: 'ชวนเข้าสำนัก เปรียบเทียบ หรือกล่าวหาครูและสำนัก',
+  OTHER: 'อื่น ๆ',
+};
+/** MC-Admin-Live, column สถานะ. BLOCKED = a scheduled room none of whose hosts still holds the role. */
+export const LIVE_ADMIN_STATUS_LABEL = {
+  LIVE: 'กำลังสด',
+  SCHEDULED: 'กำหนดไว้',
+  BLOCKED: 'เปิดไม่ได้',
+  ENDED: 'จบแล้ว',
+} as const;
+export type LiveAdminStatus = keyof typeof LIVE_ADMIN_STATUS_LABEL;
+
 /** One sentence per notice, the same on /me/board and on LINE (MC-Board-Notif). No title, reason or name in it. */
 export function boardNoticeText(
   kind: BoardNoticeKind,
@@ -128,3 +146,6 @@ export function boardNoticeText(
       return `มีคนอนุโมทนา${it}ของคุณ`;
   }
 }
+
+/** The letter in the circle beside a name: the first letter of ชื่อที่แสดง. */
+export const initial = (name: string) => Array.from(name.match(/\p{L}/u)?.[0] ?? name)[0] ?? '';

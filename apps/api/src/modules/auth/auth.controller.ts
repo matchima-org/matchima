@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import { authenticator } from 'otplib';
 import { z } from 'zod';
 import { BOARD, type BoardConfig } from '../../config/board';
+import { LIVE, type LiveConfig } from '../../config/live';
 import { ENV } from '../../config/config.module';
 import type { Env } from '../../config/env';
 import { AuditService } from '../../common/audit.service';
@@ -32,7 +33,13 @@ export class AuthController {
     @Inject(AUTH_PROVIDER) private readonly provider: AuthProvider,
     @Inject(ENV) private readonly env: Env,
     @Inject(BOARD) private readonly board: BoardConfig,
+    @Inject(LIVE) private readonly live: LiveConfig,
   ) {}
+
+  /** The role BOARD_MODERATOR counts for something only while one of its two parts of the site is open. */
+  private get moderated() {
+    return this.board.enabled || this.live.enabled;
+  }
 
   /** LIFF / LINE Login: verify the LINE ID token, upsert the user (always a Donor), issue our own JWT. */
   @Post('auth/liff')
@@ -128,7 +135,7 @@ export class AuthController {
 
   /**
    * Team login: email + password + TOTP (2FA). Separate session audience. A board moderator without the Verifier role
-   * gets in only while ลานสนทนา is on, and only to its queue.
+   * gets in only while ลานสนทนา or ห้องสนทนาสด is on, and only to their pages.
    */
   @Post('admin/auth/login')
   @HttpCode(200)
@@ -145,7 +152,7 @@ export class AuthController {
     if (!user || !ok || !user.totpSecret || user.status !== 'ACTIVE') throw fail();
     if (!authenticator.check(body.totp, user.totpSecret)) throw fail();
     const verifier = await this.actors.isVerifier(user.id);
-    if (!verifier && !(this.board.enabled && (await this.actors.isBoardModerator(user.id))))
+    if (!verifier && !(this.moderated && (await this.actors.isBoardModerator(user.id))))
       throw fail();
     const t = await this.tokens.issueAdmin(user.id);
     await this.prisma.$transaction((tx) =>
@@ -176,7 +183,7 @@ export class AuthController {
         roles: {
           where: {
             revokedAt: null,
-            role: { in: this.board.enabled ? ['VERIFIER', 'BOARD_MODERATOR'] : ['VERIFIER'] },
+            role: { in: this.moderated ? ['VERIFIER', 'BOARD_MODERATOR'] : ['VERIFIER'] },
           },
           select: { role: true },
           orderBy: { role: 'asc' },

@@ -1,0 +1,15 @@
+# The open source LiveKit server for development and tests on this computer only (compose.dev.yml, profile "live").
+# Not a production config: docs/DEPLOY.md §8 lists what a real one needs. The key is a test value everybody can read.
+port: 55880
+rtc:
+  tcp_port: 55881
+  udp_port: 55882
+  use_external_ip: false
+  node_ip: 127.0.0.1
+room:
+  # Only the api makes rooms: nobody brings a closed one back by coming in.
+  auto_create: false
+keys:
+  devkey: local-only-0123456789abcdef0123456789abcdef
+logging:
+  level: warn

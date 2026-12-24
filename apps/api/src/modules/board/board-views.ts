@@ -37,7 +37,9 @@ export const mediaView = (
   host: m.host,
 });
 
-export const tagView = (t: Prisma.BoardSuttaTagGetPayload<object>): BoardTagView => ({
+/** Tags of a post and tags of a live room hold the same facts. */
+type TagRow = Omit<Prisma.BoardSuttaTagGetPayload<object>, 'id' | 'postId' | 'position'>;
+export const tagView = (t: TagRow): BoardTagView => ({
   label: t.label,
   path: t.path,
   edition: t.edition,

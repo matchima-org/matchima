@@ -19,6 +19,7 @@ import { PublicModule } from './modules/public/public.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { AccountModule } from './modules/account/account.module';
 import { BoardModule } from './modules/board/board.module';
+import { LiveModule } from './modules/live/live.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
@@ -45,6 +46,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     PrivacyModule,
     AccountModule,
     BoardModule,
+    LiveModule,
   ],
   controllers: [HealthController],
   providers: [

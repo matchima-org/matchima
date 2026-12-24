@@ -23,6 +23,7 @@ enum Role {
   VERIFIER
   /// Checks ลานสนทนา only (owner 2026-12-24). Grants nothing in giving.
   BOARD_MODERATOR
+  LIVE_HOST
 }
 
 enum UserStatus {
@@ -244,6 +245,14 @@ model User {
   boardReports   BoardReport[]
   boardDecisions BoardDecision[]
   boardNotices   BoardNotice[]
+
+  liveRooms     LiveRoom[]
+  liveInvites   LiveInvite[]
+  livePeople    LivePerson[]
+  liveReports   LiveReport[]   @relation("LiveReporter")
+  liveReported  LiveReport[]   @relation("LiveTarget")
+  liveAcks      LiveReport[]   @relation("LiveAck")
+  liveReminders LiveReminder[]
 }
 
 /// A user may hold several roles. Sangha roles are scoped to one temple and granted only after approval.
@@ -1000,4 +1009,158 @@ model BoardNotice {
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+}
+
+// ---- ห้องสนทนาสด (owner 2026-12-24, docs/PRD.md §16) ---------------------------------------------------------------
+// Live sound only. Nothing that is said is stored anywhere, in any form.
+
+enum LiveRoomStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+}
+
+enum LiveEndReason {
+  HOST_CLOSED
+  HOST_ABSENT
+  NOT_OPENED
+}
+
+enum LiveSeat {
+  HOST
+  SPEAKER
+  LISTENER
+}
+
+enum LiveReportReason {
+  ATTAINMENT_CLAIM
+  HEALTH_ADVICE
+  RECORDING
+  TEACHER_OR_SECT
+  OTHER
+}
+
+/// One room. Its status changes only in LiveLifecycleService (state machine + AuditLog in one transaction).
+model LiveRoom {
+  id          String         @id @default(cuid())
+  title       String
+  room        BoardRoom
+  startsAt    DateTime
+  status      LiveRoomStatus @default(SCHEDULED)
+  openedAt    DateTime?
+  endedAt     DateTime?
+  endReason   LiveEndReason?
+  /// Since when no host has been in the room. null while one is there.
+  hostGoneAt  DateTime?
+  /// How many people came in to listen, counted when the room ends. Who they were is not kept.
+  listeners   Int            @default(0)
+  createdById String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  createdBy User           @relation(fields: [createdById], references: [id])
+  invites   LiveInvite[]
+  tags      LiveSuttaTag[]
+  people    LivePerson[]
+  reports   LiveReport[]
+  reminders LiveReminder[]
+
+  @@index([status, startsAt])
+}
+
+/// Who hosts a room (seat HOST) and who was invited to speak in it (seat SPEAKER).
+model LiveInvite {
+  roomId   String
+  userId   String
+  seat     LiveSeat
+  position Int      @default(0)
+
+  room LiveRoom @relation(fields: [roomId], references: [id])
+  user User     @relation(fields: [userId], references: [id])
+
+  @@id([roomId, userId])
+  @@index([userId])
+}
+
+/// @ tags of a room, the same facts as BoardSuttaTag.
+model LiveSuttaTag {
+  id          String @id @default(cuid())
+  roomId      String
+  position    Int    @default(0)
+  label       String
+  path        String
+  edition     String
+  n           Int?
+  title       String
+  ref         String
+  pitaka      String
+  editionName String
+
+  room LiveRoom @relation(fields: [roomId], references: [id])
+
+  @@unique([roomId, label])
+  @@index([path])
+}
+
+/// Someone who came into a room. `id` is their name at the sound provider: made for this one room, never the account.
+/// When the room ends, the rows of people who only listened are deleted.
+model LivePerson {
+  id             String    @id @default(cuid())
+  roomId         String
+  userId         String
+  seat           LiveSeat  @default(LISTENER)
+  /// In the room right now, as the sound provider last said.
+  present        Boolean   @default(false)
+  seenAt         DateTime?
+  micOn          Boolean   @default(false)
+  handAt         DateTime?
+  /// The three lines of MC-Live-Join, confirmed in this room before speaking.
+  confirmedAt    DateTime?
+  consentVersion String?
+  /// เชิญออกจากห้อง: no way back into this room.
+  removedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  room LiveRoom @relation(fields: [roomId], references: [id])
+  user User     @relation(fields: [userId], references: [id])
+
+  @@unique([roomId, userId])
+  @@index([roomId, present])
+  @@index([userId])
+}
+
+/// แจ้งผู้ดูแลห้อง. Who reported is shown to nobody.
+model LiveReport {
+  id         String           @id @default(cuid())
+  roomId     String
+  reporterId String
+  targetId   String
+  reason     LiveReportReason
+  createdAt  DateTime         @default(now())
+  ackAt      DateTime?
+  ackById    String?
+
+  room     LiveRoom @relation(fields: [roomId], references: [id])
+  reporter User     @relation("LiveReporter", fields: [reporterId], references: [id])
+  target   User     @relation("LiveTarget", fields: [targetId], references: [id])
+  ackBy    User?    @relation("LiveAck", fields: [ackById], references: [id])
+
+  @@index([roomId, ackAt])
+  @@index([ackAt, createdAt])
+  @@index([reporterId])
+}
+
+/// เตือนฉันเมื่อเปิดห้อง. The row itself is the notice on the web; `line` = also through the outbox, the member's choice.
+model LiveReminder {
+  roomId    String
+  userId    String
+  line      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  room LiveRoom @relation(fields: [roomId], references: [id])
+  user User     @relation(fields: [userId], references: [id])
+
+  @@id([roomId, userId])
+  @@index([userId])
 }

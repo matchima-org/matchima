@@ -7,6 +7,7 @@ import { PrismaClient, type NeedStatus, type Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { seedBoard } from './seed-board';
+import { seedLive } from './seed-live';
 
 const prisma = new PrismaClient();
 const T = '[ตัวอย่าง]';
@@ -1007,15 +1008,18 @@ async function main() {
   );
 }
 
-/** ลานสนทนา is off by default, and so is its sample data. */
-async function board() {
-  if (process.env.BOARD_ENABLED !== 'true') return;
+/** ลานสนทนา and ห้องสนทนาสด, each only when its switch is on. */
+async function pativedha() {
+  const { BOARD_ENABLED, LIVE_ENABLED } = process.env;
+  if (BOARD_ENABLED !== 'true' && LIVE_ENABLED !== 'true') return;
   const passwordHash = await bcrypt.hash(DEV_ADMIN_PASSWORD, 10);
-  await seedBoard(prisma, { passwordHash, totpSecret: DEV_TOTP_SECRET });
+  const admin = { passwordHash, totpSecret: DEV_TOTP_SECRET };
+  if (BOARD_ENABLED === 'true') await seedBoard(prisma, admin);
+  if (LIVE_ENABLED === 'true') await seedLive(prisma, admin);
 }
 
 main()
-  .then(board)
+  .then(pativedha)
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

@@ -3,6 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import type { Prisma } from '@prisma/client';
 import { BOARD, type BoardConfig } from '../../config/board';
 import { ENV } from '../../config/config.module';
+import { LIVE, type LiveConfig } from '../../config/live';
 import type { Env } from '../../config/env';
 import { PrismaService, type Tx } from '../../common/prisma.service';
 import { CLOCK, type Clock } from '../../domain/clock';
@@ -40,6 +41,7 @@ export class OutboxService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
     @Inject(BOARD) private readonly board: BoardConfig,
+    @Inject(LIVE) private readonly live: LiveConfig,
   ) {
     this.links = { web: env.WEB_ORIGIN.replace(/\/$/, ''), liff: env.LIFF_URL.replace(/\/$/, '') };
   }
@@ -124,6 +126,8 @@ export class OutboxService {
     // Queued before the owner closed the board: its link would answer 404.
     if (payload.template === 'board.notice' && !this.board.enabled)
       throw new PermanentNotifyError('board is off');
+    if (payload.template === 'live.opened' && !this.live.enabled)
+      throw new PermanentNotifyError('live rooms are off');
     if (payload.template === 'richmenu.sangha' || payload.template === 'richmenu.member') {
       const sangha = payload.template === 'richmenu.sangha';
       const id = sangha ? this.env.RICHMENU_SANGHA_ID : this.env.RICHMENU_MEMBER_ID;

@@ -1,4 +1,3 @@
-import { RequestMethod } from '@nestjs/common';
 import { BOARD_REPORT_REASONS, type BoardMediaInput, type BoardTagInput } from '@matchima/shared';
 import sharp from 'sharp';
 import { FakeClock } from '../src/domain/clock';
@@ -13,6 +12,7 @@ import { OutboxService } from '../src/modules/notifications/outbox.service';
 import { createTestApp, type TestApp } from './app';
 import { makeWorld, uid } from './factory';
 import { mp4File, wavFile } from './sound-files';
+import { bearer, routesOf, withEnv } from './switch';
 
 /**
  * ลานสนทนา (owner 2026-12-24, docs/PRD.md §15). Numbers in the titles are the pass criteria of the work order.
@@ -28,36 +28,10 @@ const BOARD_ENV = {
   BOARD_READER_DELAY_HOURS: '48',
 };
 const HOUR = 3600_000;
-const bearer = (t: string) => ({ authorization: `Bearer ${t}` });
 const CONSENT = { ownMedia: true, noOthers: true, rules: true };
 
-async function withEnv<T>(env: Record<string, string>, fn: () => Promise<T>): Promise<T> {
-  const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
-  Object.assign(process.env, env);
-  try {
-    return await fn();
-  } finally {
-    for (const [k, v] of Object.entries(before))
-      if (v === undefined) delete process.env[k];
-      else process.env[k] = v;
-  }
-}
-
-/** Every route of the three board controllers, read from the code so a new one cannot be forgotten here. */
-const ROUTES = [BoardController, BoardMineController, BoardAdminController].flatMap((ctrl) => {
-  const prefix = Reflect.getMetadata('path', ctrl) as string;
-  const proto = ctrl.prototype as unknown as Record<string, object>;
-  return Object.getOwnPropertyNames(proto)
-    .filter((n) => n !== 'constructor' && Reflect.hasMetadata('path', proto[n]!))
-    .map((n) => {
-      const path = (Reflect.getMetadata('path', proto[n]!) as string).replace(/^\/$/, '');
-      const method = RequestMethod[Reflect.getMetadata('method', proto[n]!) as number]!;
-      return {
-        method: method.toLowerCase() as 'get' | 'post' | 'patch' | 'delete',
-        url: `/v1/${prefix}${path && `/${path}`}`.replace(':id', 'some-id'),
-      };
-    });
-});
+/** Every route of the three board controllers. */
+const ROUTES = routesOf([BoardController, BoardMineController, BoardAdminController]);
 const PUBLIC_READS = [
   '/v1/board/config',
   '/v1/board/threads',

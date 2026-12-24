@@ -12,6 +12,7 @@ import {
  * - no tax claims here (C7 is shown on the Need page only when the receiver is e-Donation enrolled)
  * - no health details: only the public title of a Need
  * - ลานสนทนา: fixed text only (no title, no reason, no names); the member reads the rest on the site
+ * - ห้องสนทนาสด: the room's public title, which the team wrote; no names
  */
 export interface Links {
   web: string;
@@ -59,6 +60,7 @@ export type NotificationPayload =
       post: BoardPostKind;
       temporary: boolean;
     }
+  | { template: 'live.opened'; roomId: string; title: string }
   | { template: 'richmenu.sangha' }
   | { template: 'richmenu.member' };
 
@@ -118,6 +120,8 @@ export function render(p: NotificationPayload, l: Links): string | null {
       return `ยืนยันตัวตนกับ ${p.templeName} เรียบร้อยแล้วครับ\nเมนูใน LINE จะเปลี่ยนเป็นเมนูของวัด\nเปิดดู: ${l.liff}`;
     case 'board.notice':
       return `ลานสนทนา: ${boardNoticeText(p.kind, p.post, p.temporary)}\nเปิดดู: ${l.web}/me/board?tab=notices`;
+    case 'live.opened':
+      return `ห้องสนทนาสดที่คุณขอให้เตือนเปิดแล้ว ${q(p.title)}\nเข้าฟัง: ${l.web}/pativedha/live/${p.roomId}`;
     case 'richmenu.sangha':
     case 'richmenu.member':
       return null;

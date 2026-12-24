@@ -10,7 +10,8 @@ export type DomainErrorCode =
   | 'OVER_TARGET'
   | 'TWO_PERSON_REQUIRED'
   | 'DUPLICATE_SLIP'
-  | 'UNAUTHENTICATED';
+  | 'UNAUTHENTICATED'
+  | 'UNAVAILABLE';
 
 export class DomainError extends Error {
   constructor(

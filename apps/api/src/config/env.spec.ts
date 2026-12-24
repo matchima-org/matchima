@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { boardConfigFromEnv } from './board';
 import { loadEnv, policyFromEnv } from './env';
+import { liveConfigFromEnv } from './live';
 
 const base = {
   DATABASE_URL: 'postgresql://x',
@@ -157,6 +158,85 @@ describe('env', () => {
       expect(() => board({ BOARD_VIDEO_HOSTS: 'https://example.org/' })).toThrow(
         /BOARD_VIDEO_HOSTS/,
       );
+    });
+  });
+  describe('ห้องสนทนาสด (LIVE_ENABLED)', () => {
+    const on = { LIVE_ENABLED: 'true', LIVE_AUDIO_PROVIDER: 'fake', LIVE_HOST_GRACE_SECONDS: '60' };
+    const kit = {
+      ...on,
+      LIVE_AUDIO_PROVIDER: 'livekit',
+      LIVEKIT_URL: 'ws://localhost:55880',
+      LIVEKIT_API_KEY: 'devkey',
+      LIVEKIT_API_SECRET: 'local',
+    };
+    const live = (v: Record<string, string>) => liveConfigFromEnv(loadEnv({ ...base, ...v }));
+
+    it('is off by default, when empty, for every value but "true", and always in preview', () => {
+      const off: Record<string, string>[] = [
+        {},
+        { LIVE_ENABLED: '' },
+        { ...on, LIVE_ENABLED: 'false' },
+      ];
+      for (const v of off) expect(live(v).enabled).toBe(false);
+      expect(live(on).enabled).toBe(true);
+      expect(() => live({ LIVE_ENABLED: '1' })).toThrow(/LIVE_ENABLED/);
+      const preview = { SITE_MODE: 'preview', JOBS_ENABLED: 'false' };
+      expect(live({ ...on, ...preview }).enabled).toBe(false);
+      // … where nothing about it has to be set either
+      expect(live({ LIVE_ENABLED: 'true', ...preview }).enabled).toBe(false);
+    });
+    it('has no built-in provider and no built-in number: both are asked for', () => {
+      expect(() => live({ LIVE_ENABLED: 'true' })).toThrow(/LIVE_AUDIO_PROVIDER/);
+      expect(() => live({ ...on, LIVE_HOST_GRACE_SECONDS: '' })).toThrow(/LIVE_HOST_GRACE_SECONDS/);
+      expect(() => live({ ...on, LIVE_HOST_GRACE_SECONDS: '0' })).toThrow(
+        /LIVE_HOST_GRACE_SECONDS/,
+      );
+      expect(() => live({ ...on, LIVE_AUDIO_PROVIDER: 'other' })).toThrow(/LIVE_AUDIO_PROVIDER/);
+    });
+    it('LiveKit needs its address and both keys', () => {
+      expect(live(kit)).toEqual({
+        enabled: true,
+        provider: 'livekit',
+        url: { ws: 'ws://localhost:55880', http: 'http://localhost:55880' },
+        key: 'devkey',
+        secret: 'local',
+        graceSeconds: 60,
+      });
+      for (const k of ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'])
+        expect(() => live({ ...kit, [k]: '' })).toThrow(new RegExp(k));
+      expect(() => live({ ...kit, LIVEKIT_URL: 'http://localhost:55880/x' })).toThrow(
+        /LIVEKIT_URL/,
+      );
+    });
+    it('refuses to start in production half ready, and never prints a key', () => {
+      const prod = {
+        ...base,
+        NODE_ENV: 'production',
+        AUTH_PROVIDER: 'line',
+        LINE_LOGIN_CHANNEL_ID: '1',
+        NOTIFIER: 'line',
+        LINE_CHANNEL_ACCESS_TOKEN: 'x',
+        SLIP_VERIFIER: 'fake',
+        STORAGE_DRIVER: 's3',
+      };
+      const problem = (v: Record<string, string>) => {
+        try {
+          loadEnv({ ...prod, ...v });
+        } catch (e) {
+          return (e as Error).message;
+        }
+        return '';
+      };
+      expect(problem(on)).toMatch(/LIVE_ENABLED.*blank.*LIVE_AUDIO_PROVIDER must be livekit/s);
+      const short = problem({
+        ...kit,
+        LIVEKIT_API_KEY: 'k-visible',
+        LIVEKIT_API_SECRET: 's-visible',
+      });
+      expect(short).toMatch(/wss:\/\/.*shorter than 32/s);
+      expect(short).not.toContain('visible');
+      expect(problem({ ...on, JOBS_ENABLED: 'false' })).toMatch(/JOBS_ENABLED must be true/);
+      expect(problem({})).not.toMatch(/LIVE_/);
     });
   });
   it('requires escalation after due date', () => {

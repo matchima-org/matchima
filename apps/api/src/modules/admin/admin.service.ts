@@ -674,7 +674,7 @@ export class AdminService {
         : q.actor === 'SYSTEM'
           ? { actorKind: 'SYSTEM' }
           : q.actor === 'TEMPLE'
-            ? { actorKind: 'USER', actorRole: { not: 'ผู้ร่วมบุญ' } }
+            ? { actorKind: 'USER', actorRole: { notIn: ['DONOR', 'LIVE_HOST'] } }
             : {}),
       ...(entity ? { entityType: { in: entity } } : {}),
       ...(q.q
@@ -710,7 +710,7 @@ export class AdminService {
     const ids = (type: string) => [
       ...new Set(rows.filter((r) => r.entityType === type).map((r) => r.entityId)),
     ];
-    const [users, needs, temples] = await Promise.all([
+    const [users, needs, temples, rooms] = await Promise.all([
       this.prisma.user.findMany({
         where: {
           id: {
@@ -730,11 +730,16 @@ export class AdminService {
         where: { id: { in: ids('Temple') } },
         select: { id: true, name: true },
       }),
+      this.prisma.liveRoom.findMany({
+        where: { id: { in: ids('LiveRoom') } },
+        select: { id: true, title: true },
+      }),
     ]);
     const name = new Map<string, string>([
       ...users.map((u) => [u.id, u.displayName] as const),
       ...needs.map((n) => [n.id, n.title] as const),
       ...temples.map((t) => [t.id, t.name] as const),
+      ...rooms.map((r) => [r.id, r.title] as const),
     ]);
     return rows.map((r) => ({
       ...r,

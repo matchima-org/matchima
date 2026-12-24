@@ -25,6 +25,15 @@ services:
     volumes:
       - s3data:/data
       - ./scripts/s3-local.json:/etc/seaweedfs/s3.json:ro
+  # Sound of ห้องสนทนาสด (docs/PRD.md §16): the open source server, no account. Only when LIVE_ENABLED=true:
+  # docker compose -f compose.dev.yml --profile live up -d
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    profiles: ['live']
+    command: --config /etc/livekit.yaml
+    ports: ['127.0.0.1:55880:55880', '127.0.0.1:55881:55881', '127.0.0.1:55882:55882/udp']
+    volumes:
+      - ./scripts/livekit-local.yaml:/etc/livekit.yaml:ro
 volumes:
   pgdata:
   s3data:

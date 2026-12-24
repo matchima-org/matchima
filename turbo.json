@@ -6,7 +6,9 @@
     "ADMIN_JWT_SECRET",
     "STORAGE_DRIVER",
     "API_URL",
-    "BOARD_*"
+    "BOARD_*",
+    "LIVE_*",
+    "LIVEKIT_*"
   ],
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"] },

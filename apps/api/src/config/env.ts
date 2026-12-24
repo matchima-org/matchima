@@ -4,6 +4,11 @@ import {
   BoardNotReadyError,
   DEFAULT_POLICY,
   EXPIRED_POLICIES,
+  LIVE_AUDIO_PROVIDERS,
+  LIVE_TEXTS,
+  LiveNotReadyError,
+  liveProblems,
+  liveSocketOrigin,
   SITE_MODES,
   type PolicyConfig,
 } from '@matchima/shared';
@@ -113,6 +118,22 @@ const EnvSchema = z
       .refine((l) => l.every((h) => HOST.test(h)), 'domains only, e.g. video.example.com'),
     /** Unset = only threads a moderator approved show in the reading room. */
     BOARD_READER_DELAY_HOURS: optionalInt(0, 24 * 365),
+    /** ห้องสนทนาสด: exactly "true" opens it, same rule as the web (shared liveEnabled). Preview forces it off. */
+    LIVE_ENABLED: z
+      .enum(['true', 'false', ''])
+      .optional()
+      .transform((v) => v === 'true'),
+    /** Who carries the sound. No default: the owner chose LiveKit. `fake` = no sound at all, tests only. */
+    LIVE_AUDIO_PROVIDER: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.enum(LIVE_AUDIO_PROVIDERS).optional(),
+    ),
+    /** ws(s) address browsers open; this api calls the same host over http(s). The two keys never leave this api. */
+    LIVEKIT_URL: z.string().optional(),
+    LIVEKIT_API_KEY: z.string().optional(),
+    LIVEKIT_API_SECRET: z.string().optional(),
+    /** A room closes by itself after this long without a host. The owner's number: none is built in. */
+    LIVE_HOST_GRACE_SECONDS: optionalInt(5, 3600),
   })
   .superRefine((e, ctx) => {
     const preview = e.SITE_MODE === 'preview';
@@ -124,6 +145,39 @@ const EnvSchema = z
           path: ['BOARD_ENABLED'],
           message: new BoardNotReadyError(blanks).message,
         });
+    }
+    if (e.LIVE_ENABLED && !preview) {
+      const issue = (key: string, message: string) =>
+        ctx.addIssue({ code: 'custom', path: [key], message });
+      if (e.NODE_ENV === 'production') {
+        const missing = liveProblems(
+          {
+            LIVE_AUDIO_PROVIDER: e.LIVE_AUDIO_PROVIDER,
+            LIVEKIT_URL: e.LIVEKIT_URL,
+            LIVEKIT_API_KEY: e.LIVEKIT_API_KEY,
+            LIVEKIT_API_SECRET: e.LIVEKIT_API_SECRET,
+            LIVE_HOST_GRACE_SECONDS: e.LIVE_HOST_GRACE_SECONDS?.toString(),
+          },
+          LIVE_TEXTS,
+          'api',
+        );
+        if (!e.JOBS_ENABLED) missing.push('JOBS_ENABLED must be true: rooms close by themselves');
+        if (missing.length) issue('LIVE_ENABLED', new LiveNotReadyError(missing).message);
+      } else {
+        if (!e.LIVE_AUDIO_PROVIDER)
+          issue('LIVE_AUDIO_PROVIDER', 'livekit or fake; required while LIVE_ENABLED=true');
+        if (e.LIVE_HOST_GRACE_SECONDS === undefined)
+          issue(
+            'LIVE_HOST_GRACE_SECONDS',
+            'required while LIVE_ENABLED=true; no number is built in',
+          );
+        if (e.LIVE_AUDIO_PROVIDER === 'livekit') {
+          if (!liveSocketOrigin(e.LIVEKIT_URL))
+            issue('LIVEKIT_URL', 'ws://host:port or wss://host, nothing after the host');
+          for (const k of ['LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'] as const)
+            if (!e[k]) issue(k, 'required when LIVE_AUDIO_PROVIDER=livekit');
+        }
+      }
     }
     if (e.AUTH_PROVIDER === 'disabled' && !preview)
       ctx.addIssue({

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { MemberPosition, Role } from '@matchima/shared';
-import { PrismaService } from '../../common/prisma.service';
+import { PrismaService, type Tx } from '../../common/prisma.service';
 import type { Actor } from '../../domain/actor';
 
 export const roleForPosition = (p: MemberPosition): Role =>
@@ -36,7 +36,7 @@ export class ActorService {
     };
   }
 
-  private async holds(userId: string, role: 'VERIFIER' | 'BOARD_MODERATOR'): Promise<boolean> {
+  private async holds(userId: string, role: Role): Promise<boolean> {
     return (
       (await this.prisma.roleAssignment.count({ where: { userId, role, revokedAt: null } })) > 0
     );
@@ -49,6 +49,24 @@ export class ActorService {
   /** Checks ลานสนทนา. Separate from the Verifier role: neither implies the other. */
   isBoardModerator(userId: string): Promise<boolean> {
     return this.holds(userId, 'BOARD_MODERATOR');
+  }
+
+  /**
+   * Which of these members are ผู้ดูแลห้อง now. Read from the database on every action in a live room, never from a
+   * token: a role taken back in /admin counts at once (owner decision 1).
+   */
+  async liveHosts(db: Tx, userIds: string[]): Promise<Set<string>> {
+    if (!userIds.length) return new Set();
+    const rows = await db.roleAssignment.findMany({
+      where: {
+        userId: { in: [...new Set(userIds)] },
+        role: 'LIVE_HOST',
+        revokedAt: null,
+        user: { status: 'ACTIVE' },
+      },
+      select: { userId: true },
+    });
+    return new Set(rows.map((r) => r.userId));
   }
 
   async sessionUser(userId: string) {

@@ -11,6 +11,7 @@ import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import type { MemberPosition } from '@matchima/shared';
 import { BOARD, type BoardConfig } from '../../config/board';
+import { LIVE, type LiveConfig } from '../../config/live';
 import type { AuthedRequest } from '../../common/request';
 import { DomainError } from '../../domain/errors';
 import { ActorService } from './actor.service';
@@ -75,7 +76,7 @@ export class AdminGuard implements CanActivate {
   }
 }
 
-/** Moderator of ลานสนทนา: the same admin sign-in, a different role. Opens the board queue and nothing else. */
+/** Moderator of ลานสนทนา: the same admin sign-in, a different role. Opens the board queue and /admin/live, no more. */
 @Injectable()
 export class BoardModeratorGuard implements CanActivate {
   constructor(
@@ -95,19 +96,21 @@ export class BoardModeratorGuard implements CanActivate {
   }
 }
 
-/** Anyone with a team role (who am I, sign out): a Verifier, or a board moderator while the board is on. */
+/** Anyone with a team role (who am I, sign out): a Verifier, or a moderator while there is something to moderate. */
 @Injectable()
 export class StaffGuard implements CanActivate {
   constructor(
     private readonly verifier: AdminGuard,
     private readonly moderator: BoardModeratorGuard,
     @Inject(BOARD) private readonly board: BoardConfig,
+    @Inject(LIVE) private readonly live: LiveConfig,
   ) {}
   async canActivate(ctx: ExecutionContext) {
     try {
       return await this.verifier.canActivate(ctx);
     } catch (e) {
-      if (!this.board.enabled || !(e instanceof DomainError) || e.code !== 'FORBIDDEN') throw e;
+      if (!(this.board.enabled || this.live.enabled)) throw e;
+      if (!(e instanceof DomainError) || e.code !== 'FORBIDDEN') throw e;
       return this.moderator.canActivate(ctx);
     }
   }

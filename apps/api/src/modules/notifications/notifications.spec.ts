@@ -38,6 +38,7 @@ const ALL: NotificationPayload[] = [
   { template: 'board.notice', kind: 'CHANGES_REQUESTED', post: 'REPLY', temporary: false },
   { template: 'board.notice', kind: 'HIDDEN', post: 'THREAD', temporary: true },
   { template: 'board.notice', kind: 'REPLY', post: 'THREAD', temporary: false },
+  { template: 'live.opened', roomId: 'room-1', title: '[หัวข้อห้อง]' },
 ];
 
 describe('LINE templates (Thai, wording rules)', () => {
@@ -84,6 +85,12 @@ describe('LINE templates (Thai, wording rules)', () => {
       render({ template: 'board.notice', kind: 'HIDDEN', post: 'REPLY', temporary: true }, links),
     ).toBe(
       'ลานสนทนา: คำตอบของคุณถูกซ่อนระหว่างตรวจสอบ\nเปิดดู: https://example.test/me/board?tab=notices',
+    );
+  });
+
+  it('a live room message names the room and links to it, nothing else', () => {
+    expect(render({ template: 'live.opened', roomId: 'room-1', title: '[หัวข้อห้อง]' }, links)).toBe(
+      'ห้องสนทนาสดที่คุณขอให้เตือนเปิดแล้ว “[หัวข้อห้อง]”\nเข้าฟัง: https://example.test/pativedha/live/room-1',
     );
   });
 

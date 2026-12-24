@@ -86,11 +86,62 @@ export class PrivacyService {
         notifications: { select: { template: true, status: true, createdAt: true, sentAt: true } },
       },
     });
-    const board = await this.boardData(id);
+    const [board, live] = await Promise.all([this.boardData(id), this.liveData(id)]);
     await this.prisma.$transaction((tx) =>
       this.audit.record(tx, { actor, action: 'pdpa.export', entityType: 'User', entityId: id }),
     );
-    return { exportedAt: this.clock.now().toISOString(), user: u, ...(board && { board }) };
+    return {
+      exportedAt: this.clock.now().toISOString(),
+      user: u,
+      ...(board && { board }),
+      ...(live && { live }),
+    };
+  }
+
+  /** What is kept about the member from ห้องสนทนาสด, or null. There is no sound: none was ever recorded. */
+  private async liveData(id: string) {
+    const room = { select: { id: true, title: true, startsAt: true } };
+    const [invited, rooms, reports, reminders] = await Promise.all([
+      this.prisma.liveInvite.findMany({
+        where: { userId: id },
+        select: { seat: true, room },
+      }),
+      this.prisma.livePerson.findMany({
+        where: { userId: id },
+        select: {
+          seat: true,
+          createdAt: true,
+          confirmedAt: true,
+          consentVersion: true,
+          removedAt: true,
+          room,
+        },
+      }),
+      this.prisma.liveReport.findMany({
+        where: { reporterId: id },
+        select: { roomId: true, reason: true, createdAt: true },
+      }),
+      this.prisma.liveReminder.findMany({
+        where: { userId: id },
+        select: { line: true, createdAt: true, sentAt: true, room },
+      }),
+    ]);
+    const all = { invited, rooms, reports, reminders };
+    return Object.values(all).some((x) => x.length > 0) ? all : null;
+  }
+
+  /**
+   * Out of every live room, off every schedule. The confirmations given before speaking stay, like the consents of
+   * MO-2-1; the sweep sends the member out of a room that is open.
+   */
+  private async leaveLive(tx: Tx, id: string, now: Date) {
+    await tx.liveReminder.deleteMany({ where: { userId: id } });
+    await tx.liveInvite.deleteMany({ where: { userId: id } });
+    await tx.livePerson.deleteMany({ where: { userId: id, confirmedAt: null } });
+    await tx.livePerson.updateMany({
+      where: { userId: id, room: { status: { not: 'ENDED' } } },
+      data: { removedAt: now, present: false, micOn: false, handAt: null, seat: 'LISTENER' },
+    });
   }
 
   /** Everything the member left in ลานสนทนา, or null when there is nothing (the key is then absent). */
@@ -200,6 +251,7 @@ export class PrivacyService {
       });
       await tx.templeFollow.deleteMany({ where: { userId: id } });
       await this.leaveBoard(tx, id, now);
+      await this.leaveLive(tx, id, now);
       await tx.notificationOutbox.updateMany({
         where: { userId: id, status: { in: ['PENDING', 'FAILED'] } },
         data: { status: 'DEAD', lastError: 'user anonymised' },

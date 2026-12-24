@@ -4,8 +4,18 @@ const e = <const T extends readonly string[]>(...values: T) => values;
 /**
  * BOARD_MODERATOR (owner 2026-12-24): checks ลานสนทนา only. Separate from VERIFIER (giving): neither role implies the
  * other, one person may hold both.
+ * LIVE_HOST (owner 2026-12-24): ผู้ดูแลห้อง of ห้องสนทนาสด. A member's role, given and taken back in /admin; it opens
+ * nothing in /admin and nothing in giving.
  */
-export const ROLES = e('DONOR', 'MONK', 'STEWARD', 'ABBOT', 'VERIFIER', 'BOARD_MODERATOR');
+export const ROLES = e(
+  'DONOR',
+  'MONK',
+  'STEWARD',
+  'ABBOT',
+  'VERIFIER',
+  'BOARD_MODERATOR',
+  'LIVE_HOST',
+);
 export type Role = (typeof ROLES)[number];
 export const SANGHA_ROLES: readonly Role[] = ['MONK', 'STEWARD', 'ABBOT'];
 
@@ -159,3 +169,34 @@ export const BOARD_NOTICE_KINDS = e(
   'ANUMODANA',
 );
 export type BoardNoticeKind = (typeof BOARD_NOTICE_KINDS)[number];
+
+// ---- ห้องสนทนาสด (owner 2026-12-24, docs/PRD.md §16) --------------------------------------------------------------
+
+/** Changed only by the live room state machine in the api. */
+export const LIVE_ROOM_STATUSES = e('SCHEDULED', 'LIVE', 'ENDED');
+export type LiveRoomStatus = (typeof LIVE_ROOM_STATUSES)[number];
+
+/**
+ * HOST_CLOSED = a ผู้ดูแลห้อง closed it. HOST_ABSENT = none was in the room for longer than LIVE_HOST_GRACE_SECONDS.
+ * NOT_OPENED = nobody opened it long after its time: it leaves the schedule without ever having been live.
+ */
+export const LIVE_END_REASONS = e('HOST_CLOSED', 'HOST_ABSENT', 'NOT_OPENED');
+export type LiveEndReason = (typeof LIVE_END_REASONS)[number];
+
+/** Where someone is in a room. Only HOST and SPEAKER may send sound, and only while the provider says so too. */
+export const LIVE_SEATS = e('HOST', 'SPEAKER', 'LISTENER');
+export type LiveSeat = (typeof LIVE_SEATS)[number];
+
+/** What a listener may tell the ผู้ดูแลห้อง: the short rules of the room, one reason each. */
+export const LIVE_REPORT_REASONS = e(
+  'ATTAINMENT_CLAIM',
+  'HEALTH_ADVICE',
+  'RECORDING',
+  'TEACHER_OR_SECT',
+  'OTHER',
+);
+export type LiveReportReason = (typeof LIVE_REPORT_REASONS)[number];
+
+/** `fake` is for tests and local pages without sound; it refuses to run in production. */
+export const LIVE_AUDIO_PROVIDERS = e('livekit', 'fake');
+export type LiveAudioProviderName = (typeof LIVE_AUDIO_PROVIDERS)[number];

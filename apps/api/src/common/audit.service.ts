@@ -1,5 +1,6 @@
 import { Global, Injectable, Module } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import type { Role } from '@matchima/shared';
 import { actorId, actorRoleLabel, type Actor } from '../domain/actor';
 import type { Tx } from './prisma.service';
 
@@ -31,6 +32,8 @@ export interface AuditEntry {
   entityType: string;
   entityId: string;
   templeId?: string;
+  /** Role to write when the actor's kind does not say it (ผู้ดูแลห้อง is a member's role). */
+  role?: Role;
   before?: unknown;
   after?: unknown;
   meta?: unknown;
@@ -44,7 +47,7 @@ export class AuditService {
       data: {
         actorKind: e.actor.kind,
         actorId: actorId(e.actor),
-        actorRole: actorRoleLabel(e.actor, e.templeId),
+        actorRole: e.role ?? actorRoleLabel(e.actor, e.templeId),
         action: e.action,
         entityType: e.entityType,
         entityId: e.entityId,
