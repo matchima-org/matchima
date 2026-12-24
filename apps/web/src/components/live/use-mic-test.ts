@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { micMissing } from '@/lib/live/sound';
 
 export type MicState = 'idle' | 'asking' | 'on' | 'denied' | 'none';
 /** Loud enough to be a voice and not the hum of a room, of 1. */
@@ -36,11 +37,12 @@ export function useMicTest() {
       const mine = turn.current;
       setState('asking');
       setHeard(false);
+      let release = () => undefined as void;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: id ? { deviceId: { exact: id } } : true,
         });
-        const release = () => stream.getTracks().forEach((x) => x.stop());
+        release = () => stream.getTracks().forEach((x) => x.stop());
         // closed or pressed again while the browser was still asking
         if (mine !== turn.current) return release();
         const ctx = new AudioContext();
@@ -65,7 +67,7 @@ export function useMicTest() {
         setTested(true);
         setDevice(stream.getAudioTracks()[0]?.getSettings().deviceId ?? id);
         // names of the microphones are known only once one of them may be used
-        const all = await navigator.mediaDevices.enumerateDevices();
+        const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
         if (mine !== turn.current) return;
         setDevices(
           all
@@ -73,9 +75,8 @@ export function useMicTest() {
             .map((x) => ({ id: x.deviceId, label: x.label })),
         );
       } catch (e) {
-        if (mine !== turn.current) return;
-        const name = (e as { name?: string } | null)?.name;
-        setState(name === 'NotFoundError' || name === 'OverconstrainedError' ? 'none' : 'denied');
+        release();
+        if (mine === turn.current) setState(micMissing(e) ? 'none' : 'denied');
       }
     },
     [stop],

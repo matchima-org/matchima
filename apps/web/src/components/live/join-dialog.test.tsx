@@ -113,6 +113,21 @@ describe('ก่อนขึ้นพูด', () => {
     );
   });
 
+  it('lets the microphone go when it cannot be listened to', async () => {
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          throw new Error('too many');
+        }
+      },
+    );
+    draw();
+    fireEvent.click(button(t.join.test));
+    await waitFor(() => expect(alert()).toBe(t.join.denied));
+    expect(stopped).toHaveBeenCalledTimes(1);
+  });
+
   it('lets the microphone go when the window closes, also while the browser still asks', async () => {
     const { rerender, unmount } = draw();
     await test();

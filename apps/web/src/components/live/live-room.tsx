@@ -190,38 +190,27 @@ function Inside({
     </div>
   );
 
-  if (host && !isOut)
-    return (
-      <>
-        <Crumbs items={crumbs(`${room.title} · ${t.hostRoom.view}`)} />
-        <div className={l.hostGrid}>
-          {main}
-          <aside className={s.col} aria-label={t.hostRoom.view}>
-            {state?.host && me && (
-              <HostPanels
-                view={state.host}
-                stage={stage}
-                me={me.id}
-                mics={sound.mics}
-                act={r.host}
-                acknowledge={r.acknowledge}
-              />
-            )}
-            {/* the host boards draw neither; the owner wants both on every page (decision 13) */}
-            {parts.note}
-            {parts.help}
-          </aside>
-        </div>
-      </>
-    );
+  // One shape for both views: when a room changes hands, the bar with its messages and the focus stays as it is.
+  const hosting = host && !isOut;
   return (
     <>
-      <Crumbs items={crumbs(room.title)} />
-      {parts.note}
-      <div className={s.grid2}>
+      <Crumbs items={crumbs(hosting ? `${room.title} · ${t.hostRoom.view}` : room.title)} />
+      {!hosting && parts.note}
+      <div className={hosting ? l.hostGrid : s.grid2}>
         {main}
-        <aside className={s.col} aria-label={t.rulesTitle}>
-          {parts.rules}
+        <aside className={s.col} aria-label={hosting ? t.hostRoom.view : t.rulesTitle}>
+          {hosting && state?.host && me && (
+            <HostPanels
+              view={state.host}
+              stage={stage}
+              me={me.id}
+              mics={sound.mics}
+              act={r.host}
+              acknowledge={r.acknowledge}
+            />
+          )}
+          {/* the host boards draw neither note nor hotlines; the owner wants both on every page (decision 13) */}
+          {hosting ? parts.note : parts.rules}
           {parts.help}
         </aside>
       </div>

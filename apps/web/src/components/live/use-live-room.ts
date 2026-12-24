@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { live as t } from '@/i18n/th-live';
 import { bff, BffError } from '@/lib/bff-client';
-import { canListen, RoomSound, SILENCE, type SoundNow } from '@/lib/live/sound';
+import { canListen, micMissing, RoomSound, SILENCE, type SoundNow } from '@/lib/live/sound';
 import { onStage } from '@/lib/live/text';
 
 /** How often the room is asked for again. A host sees raised hands sooner; what changes the sound asks at once. */
@@ -19,11 +19,32 @@ const EVERY_MS = { host: 3_000, other: 5_000 };
 const SPREAD_MS = 400;
 /** After this a question counts as lost; the next one is not kept waiting behind it. */
 const ANSWER_MS = 15_000;
+/** A host who has just come in can be a moment ahead of the sound server's own list, which the api goes by. */
+const OPEN_TRIES = 4;
+const OPEN_AGAIN_MS = 500;
 
 export type Out = 'removed' | 'elsewhere' | 'lost' | 'signedOut' | 'unsupported';
 export type Visit = { at: 'joining' } | { at: 'in' } | { at: 'out'; why: Out; message: string };
 
 const words = (e: unknown) => (e instanceof BffError ? e.message : t.errors.generic);
+
+type Me = NonNullable<LiveStateView['me']>;
+/**
+ * What the member reads when an answer differs from the one before it. `lowered`: they took their hand down themselves.
+ * `broke`: the connection was gone in between, which costs the stage and the raised hand without any host's doing.
+ */
+function changed(was: Me, me: Me, lowered: boolean, broke: boolean): string | null {
+  if (was.seat !== me.seat) {
+    if (me.seat === 'SPEAKER') return t.status.allowed;
+    if (me.seat === 'HOST') return t.status.handed;
+    if (was.seat === 'HOST') return t.status.gave;
+    return broke ? t.status.cut : t.status.down;
+  }
+  if (was.hand === me.hand) return null;
+  if (me.hand) return t.status.raised;
+  if (lowered) return null;
+  return broke ? t.status.cut : t.status.declined;
+}
 
 /**
  * Being in one live room: comes in, asks the api who is where, plays the stage, and says why it ended. The api decides
@@ -39,20 +60,29 @@ export function useLiveRoom(id: string, opening: boolean) {
   const [round, setRound] = useState(0);
   const sound = useRef<RoomSound | null>(null);
   const last = useRef<LiveStateView | null>(null);
-  /** The hand went down by the member's own press, so its going down says nothing about the host. */
+  /** The hand goes down by the member's own press, so its going down says nothing about the host. */
   const lowered = useRef(false);
+  /** The room has been open. Whoever comes in again only comes in. */
+  const opened = useRef(!opening);
   const ask = useRef<() => Promise<void>>(() => Promise.resolve());
 
   /** One request at a time: a session is renewed by the first that finds it expired, and a renewal works only once. */
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const call = useCallback(
     <T>(path: string, init?: Parameters<typeof bff>[1]): Promise<T> => {
-      const mine = queue.current.then(() =>
-        bff<T>(`/live/rooms/${encodeURIComponent(id)}${path}`, {
-          ...init,
-          signal: AbortSignal.timeout(ANSWER_MS),
-        }),
-      );
+      const mine = queue.current.then(async () => {
+        // not AbortSignal.timeout: Safari has it from 16 on, and older iPhones stay on 15
+        const late = new AbortController();
+        const timer = setTimeout(() => late.abort(), ANSWER_MS);
+        try {
+          return await bff<T>(`/live/rooms/${encodeURIComponent(id)}${path}`, {
+            ...init,
+            signal: late.signal,
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+      });
       queue.current = mine.catch(() => undefined);
       return mine;
     },
@@ -62,6 +92,9 @@ export function useLiveRoom(id: string, opening: boolean) {
   useEffect(() => {
     let over = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    /** The connection is gone right now, and has been gone since the last answer. */
+    let weak = false;
+    let broke = false;
     const end = (why: Out, message: string) => {
       if (over) return;
       over = true;
@@ -89,22 +122,13 @@ export function useLiveRoom(id: string, opening: boolean) {
     const take = (s: LiveStateView) => {
       if (over) return;
       if (s.status !== 'LIVE') return ended();
+      opened.current = true;
       const was = last.current?.me;
-      const me = s.me;
-      if (was && me) {
-        if (was.seat !== me.seat)
-          setNotice(
-            me.seat === 'SPEAKER'
-              ? t.status.allowed
-              : me.seat === 'HOST'
-                ? t.status.handed
-                : was.seat === 'HOST'
-                  ? t.status.gave
-                  : t.status.down,
-          );
-        else if (was.hand && !me.hand && !lowered.current) setNotice(t.status.declined);
-      }
-      lowered.current = false;
+      const text = was && s.me && changed(was, s.me, lowered.current, broke);
+      if (text) setNotice(text);
+      // an answer that was on its way when they pressed still shows the hand
+      if (!s.me?.hand) lowered.current = false;
+      broke = weak;
       last.current = s;
       setState(s);
       sound.current?.hear(new Set(s.people.filter(onStage).map((p) => p.id)));
@@ -137,7 +161,12 @@ export function useLiveRoom(id: string, opening: boolean) {
       last.current = null;
       if (!canListen()) return end('unsupported', t.unsupported.title);
       const s = new RoomSound({
-        change: (n) => !over && setNow(n),
+        change: (n) => {
+          if (over) return;
+          weak = n.reconnecting;
+          broke ||= weak;
+          setNow(n);
+        },
         news: soon,
         muted: () => !over && setNotice(t.status.muted),
         end: (why) =>
@@ -155,13 +184,20 @@ export function useLiveRoom(id: string, opening: boolean) {
         if (over) return;
         if (!pass.url) return end('lost', t.out.lost);
         await s.join(pass.url, pass.token);
-        if (over) return;
-        if (opening)
-          await call('/open', { method: 'POST' }).catch((e: unknown) => {
-            // the other host of this room was faster
-            if (!(e instanceof BffError && e.status === 409)) throw e;
-          });
-        take(await call<LiveStateView>('/state'));
+        let start: LiveStateView;
+        for (let tries = 1; ; tries += 1) {
+          if (over) return;
+          if (!opened.current)
+            await call('/open', { method: 'POST' }).catch((e: unknown) => {
+              // the other host of this room was faster, or the sound server does not list this one yet
+              if (!(e instanceof BffError && e.status === 409)) throw e;
+            });
+          start = await call<LiveStateView>('/state');
+          if (start.status !== 'SCHEDULED') break;
+          if (tries === OPEN_TRIES) return end('lost', t.out.lost);
+          await new Promise((r) => setTimeout(r, OPEN_AGAIN_MS));
+        }
+        take(start);
         if (over) return;
         setVisit({ at: 'in' });
         plan();
@@ -180,25 +216,30 @@ export function useLiveRoom(id: string, opening: boolean) {
   }, [id, opening, round, call, router]);
 
   /** What was pressed and has no answer yet. A second press of the same is the same press. */
-  const pressed = useRef(new Set<string>());
+  const pressed = useRef(new Map<string, Promise<boolean>>());
   /** Something the member pressed: tells them when it did not work, and shows at once what it changed. */
   const act = useCallback(
-    async (path: string, json: unknown): Promise<boolean> => {
+    (path: string, json: unknown): Promise<boolean> => {
       const what = path + JSON.stringify(json);
-      if (pressed.current.has(what)) return false;
-      pressed.current.add(what);
-      setError('');
-      setNotice('');
-      try {
-        await call(path, { json });
-        return true;
-      } catch (e) {
-        setError(words(e));
-        return false;
-      } finally {
-        await ask.current();
-        pressed.current.delete(what);
-      }
+      const same = pressed.current.get(what);
+      if (same) return same;
+      const work = async () => {
+        setError('');
+        setNotice('');
+        try {
+          await call(path, { json });
+          return true;
+        } catch (e) {
+          setError(words(e));
+          return false;
+        } finally {
+          await ask.current();
+          pressed.current.delete(what);
+        }
+      };
+      const mine = work();
+      pressed.current.set(what, mine);
+      return mine;
     },
     [call],
   );
@@ -218,17 +259,14 @@ export function useLiveRoom(id: string, opening: boolean) {
     /** Said until the member is inside. */
     waiting: opening ? t.status.opening : t.status.joining,
     again: () => setRound((n) => n + 1),
-    leave: () => sound.current?.leave(),
     play: () => sound.current?.play(),
     /** `first`: with the three lines of MC-Live-Join, asked once in each room. */
-    raise: async (first: boolean) => {
-      const ok = await act('/hand', { up: true, ...(first && { confirm }) });
-      if (ok) setNotice(t.status.raised);
-      return ok;
-    },
-    lower: () => {
+    raise: (first: boolean) => act('/hand', { up: true, ...(first && { confirm }) }),
+    lower: async () => {
       lowered.current = true;
-      return act('/hand', { up: false });
+      const ok = await act('/hand', { up: false });
+      if (!ok) lowered.current = false;
+      return ok;
     },
     /** A host does not raise a hand; they confirm the same lines before their microphone works. */
     confirmHost: () => act('/hand', { up: false, confirm }),
@@ -239,7 +277,13 @@ export function useLiveRoom(id: string, opening: boolean) {
         await sound.current?.mic(on, deviceId);
       } catch (e) {
         // the browser says why it gives no microphone; anything else is ours
-        setError(e instanceof DOMException ? t.join.denied : t.errors.generic);
+        setError(
+          !(e instanceof DOMException)
+            ? t.errors.generic
+            : micMissing(e)
+              ? t.join.none
+              : t.join.denied,
+        );
       }
     },
     report: async (input: LiveReportInput) => {

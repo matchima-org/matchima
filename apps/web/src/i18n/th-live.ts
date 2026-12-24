@@ -82,10 +82,13 @@ export const live = {
     raised: 'ยกมือแล้ว รอผู้ดูแลห้อง',
     declined: 'ผู้ดูแลห้องยังไม่ให้ขึ้นพูดตอนนี้',
     allowed: 'ผู้ดูแลห้องให้คุณขึ้นพูดแล้ว เปิดไมค์ได้เมื่อพร้อม',
-    muted: 'ผู้ดูแลห้องปิดไมค์ของคุณ',
+    /** By a host, or by a headset that was unplugged: true of both. */
+    muted: 'ไมค์ของคุณถูกปิดแล้ว',
     down: 'ผู้ดูแลห้องเชิญคุณลงจากเวทีแล้ว',
+    cut: 'สัญญาณขาดช่วง ถ้าต้องการพูดให้ยกมืออีกครั้ง',
     handed: 'คุณเป็นผู้ดูแลห้องนี้แล้ว',
-    gave: 'ส่งต่อห้องให้ผู้ดูแลอีกคนแล้ว',
+    /** After handing over, or when the team has taken the role back. */
+    gave: 'คุณเป็นผู้ฟังในห้องนี้แล้ว',
     reported: 'แจ้งผู้ดูแลห้องแล้ว',
   },
   sound: {
@@ -310,6 +313,7 @@ export const live = {
     'live.handover': 'ส่งต่อห้อง',
     'live.report': 'ผู้ฟังแจ้ง',
     'live.report_ack': 'รับทราบรายการแจ้ง',
+    'live.line': 'เปิดหรือปิดแจ้งเตือนห้องสนทนาสดทาง LINE',
     'live.host.appoint': 'แต่งตั้งผู้ดูแลห้อง',
     'live.host.revoke': 'ถอนผู้ดูแลห้อง',
   } as Record<string, string>,

@@ -35,7 +35,7 @@ export interface SoundEvents {
   change(now: SoundNow): void;
   /** Something the api knows more about: a voice of someone who is not on the known stage, or a new right to speak. */
   news(): void;
-  /** The microphone was turned off, and not by the member. */
+  /** The microphone was turned off, and not by the member: by a host, or because the machine gave it up. */
   muted(): void;
   end(why: SoundEnd): void;
 }
@@ -215,6 +215,9 @@ export const canListen = () =>
   'addTransceiver' in RTCPeerConnection.prototype &&
   typeof WebSocket !== 'undefined';
 export const hasMicrophone = () => !!globalThis.navigator?.mediaDevices?.getUserMedia;
+/** Of a refusal of the browser: there is no microphone, rather than one that may not be used. */
+export const micMissing = (e: unknown) =>
+  ['NotFoundError', 'OverconstrainedError'].includes((e as { name?: string } | null)?.name ?? '');
 
 /** The browser inside the LINE app: LINE opens an address with this parameter in the browser of the machine instead. */
 export const inLine = (agent: string) => /\bLine\//i.test(agent);

@@ -99,7 +99,7 @@ test('2 · a room from opening to closing: listen, raise a hand, speak, be muted
 
   // muted by the host: silence for everyone, and the speaker is told; they may turn it on again themselves
   await host.getByRole('button', { name: `ปิดไมค์: ${name('ก')}` }).click();
-  await expect(a.getByText('ผู้ดูแลห้องปิดไมค์ของคุณ')).toBeVisible();
+  await expect(a.getByText('ไมค์ของคุณถูกปิดแล้ว')).toBeVisible();
   await expect(mic(a)).toHaveText('ไมค์ของฉัน ปิดอยู่');
   await hearsNothing(b);
   await mic(a).click();
@@ -333,7 +333,7 @@ test('two hosts: hand the room over, mute everyone, bring a speaker down, refuse
   await expect(mic(a)).toHaveText('ไมค์ของฉัน เปิดอยู่');
   await hears(one);
   await one.getByRole('button', { name: 'ปิดไมค์ทุกคน' }).click();
-  await expect(a.getByText('ผู้ดูแลห้องปิดไมค์ของคุณ')).toBeVisible();
+  await expect(a.getByText('ไมค์ของคุณถูกปิดแล้ว')).toBeVisible();
   await hearsNothing(one);
   await one.getByRole('button', { name: `เชิญลงจากเวที: ${name('ก')}` }).click();
   await expect(a.getByText('ผู้ดูแลห้องเชิญคุณลงจากเวทีแล้ว')).toBeVisible();
@@ -345,7 +345,7 @@ test('two hosts: hand the room over, mute everyone, bring a speaker down, refuse
   const d = one.getByRole('dialog', { name: 'ส่งต่อให้ผู้ดูแลอีกคน' });
   await d.getByRole('radio', { name: HOST }).check();
   await d.getByRole('button', { name: 'ส่งต่อ', exact: true }).click();
-  await expect(one.getByText('ส่งต่อห้องให้ผู้ดูแลอีกคนแล้ว')).toBeVisible();
+  await expect(one.getByText('คุณเป็นผู้ฟังในห้องนี้แล้ว')).toBeVisible();
   await expect(one.getByTestId('hands')).toHaveCount(0);
   await expect(one.getByRole('button', { name: 'ยกมือขอพูด' })).toBeVisible();
   await expect(two.getByTestId('hands')).toBeVisible();

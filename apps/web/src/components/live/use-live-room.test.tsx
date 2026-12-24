@@ -40,6 +40,7 @@ vi.mock('@/lib/live/sound', async (orig) => ({
 }));
 
 import { BffError } from '@/lib/bff-client';
+import { SILENCE } from '@/lib/live/sound';
 import { useLiveRoom } from './use-live-room';
 
 const events = () => sound.events as SoundEvents;
@@ -63,9 +64,12 @@ describe('useLiveRoom', () => {
   let most: number;
   /** Refusals of single calls, by what they ask. */
   let refuse: Record<string, Error>;
+  /** Questions a change sets off leave at once instead of a moment later. */
+  let spread: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.useFakeTimers();
+    spread = vi.spyOn(Math, 'random').mockReturnValue(0);
     answer = state();
     asked = [];
     refuse = {};
@@ -86,6 +90,7 @@ describe('useLiveRoom', () => {
   });
   afterEach(() => {
     cleanup();
+    spread.mockRestore();
     vi.clearAllMocks();
     vi.useRealTimers();
   });
@@ -123,6 +128,45 @@ describe('useLiveRoom', () => {
     expect(h.result.current.visit).toEqual({ at: 'in' });
   });
 
+  describe('a host the sound server does not list yet', () => {
+    beforeEach(() => {
+      refuse.open = new BffError(409, 'INVALID_TRANSITION', 'ผู้ดูแลห้องต้องเข้าห้องก่อน');
+      answer = state({ status: 'SCHEDULED', people: [], me: null });
+    });
+
+    it('opens the room a moment later', async () => {
+      const h = await enter(true);
+      expect(h.result.current.visit).toEqual({ at: 'joining' });
+      refuse = {};
+      answer = state();
+      await pass(600);
+      expect(asked).toEqual(['join', 'open', 'state', 'open', 'state']);
+      expect(h.result.current.visit).toEqual({ at: 'in' });
+    });
+
+    it('is told when the room does not open, and may try again', async () => {
+      const h = await enter(true);
+      await pass(3_000);
+      expect(h.result.current.visit).toEqual({ at: 'out', why: 'lost', message: t.out.lost });
+      expect(refresh).not.toHaveBeenCalled();
+      refuse = {};
+      answer = state();
+      act(() => h.result.current.again());
+      await pass(200);
+      expect(h.result.current.visit).toEqual({ at: 'in' });
+    });
+  });
+
+  it('opens a room once: whoever comes in again only comes in', async () => {
+    const h = await enter(true);
+    act(() => events().end('lost'));
+    await pass(100);
+    act(() => h.result.current.again());
+    await pass(200);
+    expect(h.result.current.visit).toEqual({ at: 'in' });
+    expect(asked.filter((x) => x === 'open')).toHaveLength(1);
+  });
+
   it('never sends two requests at once: a session is renewed by one of them and lost by two', async () => {
     const h = await enter();
     await act(async () => {
@@ -138,8 +182,19 @@ describe('useLiveRoom', () => {
     expect(most).toBe(1);
   });
 
+  it('takes a second press of the same for the same press', async () => {
+    const h = await enter();
+    await act(async () => {
+      const both = [h.result.current.raise(false), h.result.current.raise(false)];
+      await vi.advanceTimersByTimeAsync(200);
+      expect(await Promise.all(both)).toEqual([true, true]);
+    });
+    expect(asked.filter((x) => x === 'hand')).toHaveLength(1);
+  });
+
   it('sends the three lines with the first hand only', async () => {
     const h = await enter();
+    answer = state({}, { hand: true });
     const raise = async (first: boolean) => {
       await act(async () => {
         const p = h.result.current.raise(first);
@@ -170,7 +225,7 @@ describe('useLiveRoom', () => {
       await pass(5_100);
       return h.result.current.notice;
     };
-    expect(await see({ hand: true })).toBe('');
+    expect(await see({ hand: true })).toBe(t.status.raised);
     expect(await see({ hand: false })).toBe(t.status.declined);
     expect(await see({ seat: 'SPEAKER' })).toBe(t.status.allowed);
     expect(await see({ seat: 'LISTENER' })).toBe(t.status.down);
@@ -191,6 +246,69 @@ describe('useLiveRoom', () => {
       await p;
     });
     expect(h.result.current.notice).toBe('');
+  });
+
+  it('nor when an earlier answer was still on its way', async () => {
+    const h = await enter();
+    answer = state({}, { hand: true });
+    await pass(5_100);
+    asked = [];
+    act(() => events().news());
+    await pass(5);
+    expect(asked).toEqual(['state']);
+    await act(async () => {
+      const p = h.result.current.lower();
+      await vi.advanceTimersByTimeAsync(20);
+      answer = state();
+      await vi.advanceTimersByTimeAsync(200);
+      await p;
+    });
+    expect(asked).toEqual(['state', 'hand', 'state']);
+    expect(h.result.current.notice).toBe('');
+  });
+
+  it('nor for what a broken connection did', async () => {
+    const h = await enter();
+    const see = async (me: object = {}) => {
+      answer = state({}, me);
+      await pass(5_100);
+      return h.result.current.notice;
+    };
+    for (const was of [{ seat: 'SPEAKER' }, { hand: true }]) {
+      await see(was);
+      act(() => events().change({ ...SILENCE, reconnecting: true }));
+      // the api has not noticed yet
+      await see(was);
+      act(() => events().change(SILENCE));
+      expect(await see()).toBe(t.status.cut);
+    }
+    // the next time it is the host again
+    await see({ seat: 'SPEAKER' });
+    expect(await see()).toBe(t.status.down);
+  });
+
+  it.each([
+    ['NotFoundError', t.join.none],
+    ['NotAllowedError', t.join.denied],
+    [null, t.errors.generic],
+  ])('says why a microphone does not turn on: %s', async (name, text) => {
+    const h = await enter();
+    sound.mic.mockRejectedValueOnce(name ? new DOMException('', name) : new Error('no right'));
+    await act(() => h.result.current.mic(true, 'usb'));
+    expect(h.result.current.error).toBe(text);
+  });
+
+  it('gives up on a question that gets no answer', async () => {
+    bff.mockImplementationOnce(
+      (_path: string, init: { signal: AbortSignal }) =>
+        new Promise((_, no) =>
+          init.signal.addEventListener('abort', () => no(new TypeError('gave up'))),
+        ),
+    );
+    const h = await enter();
+    expect(h.result.current.visit).toEqual({ at: 'joining' });
+    await pass(15_000);
+    expect(h.result.current.visit).toMatchObject({ at: 'out', why: 'lost' });
   });
 
   it('shows why a press did not work, and what stands there now', async () => {

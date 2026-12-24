@@ -62,7 +62,6 @@ const host = { graceSeconds: 60, hands: [], reports: [], others: [] };
 const yes = () => Promise.resolve(true);
 const did = {
   again: vi.fn(),
-  leave: vi.fn(),
   play: vi.fn(() => Promise.resolve()),
   raise: vi.fn((_first: boolean) => yes()),
   lower: vi.fn(yes),
@@ -212,6 +211,18 @@ describe('LiveRoom', () => {
     fireEvent.click(button(t.hostRoom.close));
     fireEvent.click(button(t.hostRoom.ask.closeYes));
     expect(did.host).toHaveBeenLastCalledWith({ action: 'CLOSE' });
+  });
+
+  it('keeps the bar, and whatever has the focus in it, when the room changes hands', () => {
+    set(state({ seat: 'HOST', confirmed: true }, { host }));
+    const { rerender } = draw();
+    screen.getByTestId('hands');
+    const before = screen.getByTestId('room-bar');
+    set(state({ confirmed: true }));
+    rerender(<LiveRoom room={{ ...room }} member parts={parts} />);
+    expect(screen.queryByTestId('hands')).toBeNull();
+    expect(screen.getByTestId('room-bar')).toBe(before);
+    button(t.room.raise);
   });
 
   it('asks for a press when the browser plays nothing by itself, and says when the line is weak', () => {
