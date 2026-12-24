@@ -34,8 +34,8 @@ const href = (tab: BoardQueueTab, page = 1, id?: string) => {
 
 const STATE: Record<BoardQueueRow['state'], string> = {
   WAITING: 'bg-sand text-kasaya-deep',
-  TEMP_HIDDEN: 'bg-sand-deep text-ink-muted',
-  HIDDEN: 'bg-sand-deep text-ink-muted',
+  TEMP_HIDDEN: 'bg-sand-deep text-ink',
+  HIDDEN: 'bg-sand-deep text-ink',
   PUBLISHED: 'bg-surface-subtle text-ink-muted',
   APPROVED: 'bg-bodhi/15 text-bodhi',
 };
