@@ -76,7 +76,7 @@ test('a room is made with the form, found in the table, and changed with the sam
   await row.getByRole('link', { name: `เปิดดู ${title}` }).click();
   await expect(side.getByLabel('หัวข้อห้อง')).toHaveValue(title);
   await expect(side.getByText(`@${TAG.title}`)).toBeVisible();
-  // the same person cannot be both
+  // another host, another title
   await side.getByRole('button', { name: `นำ ${HOST} ออก` }).click();
   await side.getByLabel('ผู้ดูแลห้อง').selectOption('seed-live-host-2');
   await side.getByLabel('หัวข้อห้อง').fill(`${title} ก`);
@@ -102,9 +102,11 @@ test('a room whose host lost the role cannot open; a new host makes it open agai
   await liffLogin(who, name(letter));
   await page.goto('/admin/live?tab=hosts');
   const side = page.getByTestId('live-side');
-  await side.getByLabel('สมาชิก').pressSequentially(letter);
+  // exact: the list that opens under the field is named after members too
+  const member = side.getByLabel('สมาชิก', { exact: true });
+  await member.pressSequentially(letter);
   await expect(page.getByTestId('member-popup').getByRole('option')).toContainText(name(letter));
-  await side.getByLabel('สมาชิก').press('Enter');
+  await member.press('Enter');
   await side.getByRole('button', { name: 'แต่งตั้ง', exact: true }).click();
   await expect(side.getByRole('status')).toHaveText(`แต่งตั้ง ${name(letter)} แล้ว`);
   const host = page.getByRole('row').filter({ hasText: name(letter) });

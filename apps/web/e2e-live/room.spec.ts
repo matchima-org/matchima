@@ -128,7 +128,7 @@ test('2 · a room from opening to closing: listen, raise a hand, speak, be muted
     'href',
     /\/pativedha\/board\/new\?.*s1-2/,
   );
-  await expect(b.getByRole('link', { name: `@${TAG.label}` })).toHaveAttribute(
+  await expect(b.getByTestId('tag-row').getByRole('link')).toHaveAttribute(
     'href',
     `/knowledge/tipitaka/${TAG.path}?ed=main#p๒`,
   );
@@ -233,11 +233,12 @@ test('3 · a pass kept from the stage is worth nothing after being sent out', as
   for (const token of [kept, first.token]) {
     if (!(await connect(own, { url: first.url, token }))) continue;
     // back in with an old pass: nobody plays them, and the api's next look sends them out again
-    void shout(own);
+    const trying = shout(own).catch(() => undefined);
     expect(await heard(listener)).toBeLessThan(1e-6);
     await expect
       .poll(() => own.evaluate(() => window.gone), { timeout: 15_000 })
       .toBe('PARTICIPANT_REMOVED');
+    await trying;
   }
   await hearsNothing(listener);
 });

@@ -108,7 +108,10 @@ describe('one room in the list', () => {
     expect(text()).toMatch(/\[ถ้อยคำยินยอมรับข้อความทาง LINE/);
     answer = () => Response.json({ reminder: { line: true } });
     fireEvent.click(line);
-    await waitFor(() => expect(line.checked).toBe(true));
+    // ticked at once, and still ticked when it has been saved
+    expect(line.checked).toBe(true);
+    await waitFor(() => expect(line.disabled).toBe(false));
+    expect(line.checked).toBe(true);
     expect(asked[1]?.body).toEqual({ on: true, line: true });
     answer = () => Response.json({ reminder: null });
     fireEvent.click(screen.getByRole('button', { name: `${t.remind.off} [หัวข้อห้อง]` }));

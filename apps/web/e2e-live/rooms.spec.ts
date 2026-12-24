@@ -59,6 +59,8 @@ test('เตือนฉันเมื่อเปิดห้อง: chosen by
   await expect(line).not.toBeChecked();
   await expect(card).toContainText('[ถ้อยคำยินยอมรับข้อความทาง LINE · รอทนายตรวจ]');
   await line.check();
+  // it can be pressed again once it has been saved
+  await expect(line).toBeEnabled();
   await a.reload();
   await expect(line).toBeChecked();
 

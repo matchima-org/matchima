@@ -39,6 +39,9 @@ export function Reminder({
     );
 
   const save = async (on: boolean, line = false) => {
+    const was = mine;
+    // the box shows what was pressed at once, and goes back when that could not be saved
+    if (was && on) setMine({ line });
     setBusy(true);
     setError('');
     try {
@@ -48,6 +51,7 @@ export function Reminder({
       );
       setMine(r.reminder);
     } catch (e) {
+      setMine(was);
       setError(
         e instanceof BffError ? (e.status === 401 ? t.out.signedOut : e.message) : t.errors.generic,
       );
