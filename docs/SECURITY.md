@@ -24,6 +24,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 - Verifier session is server-side (revocable), separate JWT secret and audience; separate web cookie `sd_adm` (SameSite=Strict) and proxy `/bff-admin` that only forwards `admin/*`.
 - Role × endpoint matrix: `test/auth.e2e-spec.ts`.
 - ลานสนทนา (off by default): `BoardSwitchGuard` stands before every other guard, so with the switch off each board route is 404 for everyone. Reading is public, every write needs a signed-in member, and the queue needs the role `BOARD_MODERATOR`, which gives nothing on the giving side (and `VERIFIER` gives nothing here). Public answers hold no user id, no role, no number of อนุโมทนา and never say who reported. `test/board.e2e-spec.ts`.
+- ห้องสนทนาสด (off by default): `LiveSwitchGuard` works the same way. Nobody may send sound with the pass they come in with: the api gives that right at the sound server, person by person, and compares every open room with its own record every 2 seconds. A LiveKit server of one's own does not cancel old passes, so someone who was sent out can come back for up to about 2 seconds with a program of their own; our page never plays anyone the api does not have on the stage (MO-13-1). Role, seat and room are checked again for every action of a host, with the room locked. Public answers hold no user id, and nobody is told who reported. `test/live.e2e-spec.ts`, and with real sound `web/e2e-live/room.spec.ts`.
 
 ### A02 Cryptographic failures
 - TLS terminates at Vercel / Railway; HSTS (2 years, preload) on web and api.
@@ -59,6 +60,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 - Uploads: real type sniffed from magic bytes (declared type/name ignored); images re-encoded with sharp (EXIF/GPS stripped, orientation applied, max 2400 px, 40 MP input cap). `sanitize.spec.ts`.
 - Duplicate slips: SHA-256 of the image (refused) and bank reference (review).
 - ลานสนทนา files: private bucket only (also a database rule), streamed by the api after a status check on every request, never through a signed URL in a page. Sound is recognised by its bytes (WebM, Ogg, M4A, MP3, WAV) and served with its own type and `nosniff`. The microphone is allowed only for our own pages and only while the board is on (`Permissions-Policy`).
+- ห้องสนทนาสด: no sound is stored anywhere, and no code starts a recording, an export or a transcript (`no-recording` tests in both apps). While `LIVE_ENABLED` is on the browser may connect to the one address in `LIVEKIT_URL` (CSP) and our own pages may use the microphone. The key of the sound server stays in the api; a browser gets a pass of 60 seconds for one room.
 
 ### A09 Security logging and monitoring failures
 - AuditLog row for every state change and every Verifier action, written in the same transaction; read-only console with CSV export.
@@ -67,7 +69,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 - Health: api `/health/live`, `/health/ready` (DB); web `/healthz`.
 
 ### A10 Server-side request forgery
-- The api only calls fixed hosts: LINE (`api.line.me`, `api-data.line.me`) and the configured S3/R2 endpoint. No user-supplied URL is ever fetched.
+- The api only calls fixed hosts: LINE (`api.line.me`, `api-data.line.me`), the configured S3/R2 endpoint and, while ห้องสนทนาสด is on, the configured LiveKit server. No user-supplied URL is ever fetched.
 - A video in ลานสนทนา is a link to a domain on the owner's list (https only). Nobody fetches or embeds it.
 
 ## Privacy (PDPA)

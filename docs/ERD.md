@@ -422,6 +422,71 @@ erDiagram
     DateTime createdAt
     DateTime readAt
   }
+  LiveRoom {
+    String id PK
+    String title
+    BoardRoom room
+    DateTime startsAt
+    LiveRoomStatus status
+    DateTime openedAt
+    DateTime endedAt
+    LiveEndReason endReason
+    DateTime hostGoneAt
+    Int listeners
+    String createdById
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  LiveInvite {
+    String roomId
+    String userId
+    LiveSeat seat
+    Int position
+  }
+  LiveSuttaTag {
+    String id PK
+    String roomId
+    Int position
+    String label
+    String path
+    String edition
+    Int n
+    String title
+    String ref
+    String pitaka
+    String editionName
+  }
+  LivePerson {
+    String id PK
+    String roomId
+    String userId
+    LiveSeat seat
+    Boolean present
+    DateTime seenAt
+    Boolean micOn
+    DateTime handAt
+    DateTime confirmedAt
+    String consentVersion
+    DateTime removedAt
+    DateTime createdAt
+  }
+  LiveReport {
+    String id PK
+    String roomId
+    String reporterId
+    String targetId
+    LiveReportReason reason
+    DateTime createdAt
+    DateTime ackAt
+    String ackById
+  }
+  LiveReminder {
+    String roomId
+    String userId
+    Boolean line
+    DateTime createdAt
+    DateTime sentAt
+  }
   User ||--o{ RoleAssignment : "user"
   Temple ||--o{ RoleAssignment : "temple"
   User ||--o{ RoleAssignment : "grantedBy"
@@ -489,4 +554,16 @@ erDiagram
   BoardPost ||--o{ BoardNotice : "post"
   BoardPost ||--o{ BoardNotice : "reply"
   BoardDecision ||--o{ BoardNotice : "decision"
+  User ||--o{ LiveRoom : "createdBy"
+  LiveRoom ||--o{ LiveInvite : "room"
+  User ||--o{ LiveInvite : "user"
+  LiveRoom ||--o{ LiveSuttaTag : "room"
+  LiveRoom ||--o{ LivePerson : "room"
+  User ||--o{ LivePerson : "user"
+  LiveRoom ||--o{ LiveReport : "room"
+  User ||--o{ LiveReport : "reporter"
+  User ||--o{ LiveReport : "target"
+  User ||--o{ LiveReport : "ackBy"
+  LiveRoom ||--o{ LiveReminder : "room"
+  User ||--o{ LiveReminder : "user"
 ```

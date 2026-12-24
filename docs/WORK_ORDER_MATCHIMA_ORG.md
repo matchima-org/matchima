@@ -60,6 +60,7 @@
 - `/patipatti` เริ่มต้น · แนวทาง · คอร์ส (มีตัวจับเวลาในหน้า) · ข้อควรระวัง
 - `/pativedha`
 - `/pativedha/board` `/pativedha/board/t/[id]` `/pativedha/board/new` ลานสนทนา (เพิ่ม 24 ธ.ค. 2569 · ปิดไว้ด้วย `BOARD_ENABLED`)
+- `/pativedha/live` `/pativedha/live/[id]` ห้องสนทนาสด (เพิ่ม 24 ธ.ค. 2569 · ปิดไว้ด้วย `LIVE_ENABLED`)
 - `/knowledge` หอไตร: `/tipitaka` `/atthakatha` `/tika` `/anutika` `/dict` `/sources`
 - `/library/[corpus]/[ref]` ห้องอ่านเอกสารจากคลัง arnon.online
 - `/ai` `/search`
@@ -68,7 +69,7 @@
 - `/login` `/signup` `/welcome` `/me` `/me/giving` `/me/board` `/me/account`
 - `/support` สนับสนุน Matchima.org (บริจาคให้มูลนิธิ แยกจากร่วมบุญกับวัด)
 - `/about` `/methodology` `/changelog` `/contact` `/privacy` `/terms`
-- `/admin/texts` `/admin/courses` `/admin/ai` `/admin/board` `/admin/members` `/admin/giving/*` `/admin/audit`
+- `/admin/texts` `/admin/courses` `/admin/ai` `/admin/board` `/admin/live` `/admin/members` `/admin/giving/*` `/admin/audit`
 
 หน้าที่ออกแบบไว้แต่ต้องซ่อนจนมีเนื้อหาจริง: มหายาน วัชรยาน หน้าภาษาอังกฤษและจีน
 
