@@ -162,7 +162,7 @@ Format: **Question** · **Chosen** · **Why** · **How to change**. Items marked
 | P10-5 | KPI colours | "Target met" is not green | Design System: green (bodhi) means verified/done only | — |
 | P10-6 | `/admin/stats` has no hi-fi screen | Plain tables from Design System parts | Needed for the pilot review | design: add a screen |
 | P10-7 | Swagger `/docs` in production | Off unless `API_DOCS_ENABLED=true` | Less attack surface | env |
-| P10-8 | Dependency upgrades for `pnpm audit` | sharp 0.35.5, @fastify/static 10.1.11, AWS SDK 3.1169.0, vitest 4.1.12; pins for postcss, effect, deepmerge-ts, content-disposition (CJS) | 0 high / 0 critical left; 2 moderate in Nest CLI build tooling | `pnpm-workspace.yaml` overrides (remove when parents are fixed) |
+| P10-8 | Dependency upgrades for `pnpm audit` | sharp 0.35.5, @fastify/static 10.1.11, AWS SDK 3.1169.0, vitest 4.1.12; pins for postcss, effect, deepmerge-ts, content-disposition (CJS). 2026-12-24: parse5 8.1.1 (GHSA-wp8c-jm64-5g84, high), one major above what jsdom 26 asks for; only the unit tests use it, and jsdom reads every design board the same with both | 0 high / 0 critical left. Moderate on 2026-12-24: build and test tooling, and `@line/liff` 2.27.2 (cross-site scripting, fixed in 2.31.1), to be raised before LINE sign-in opens | `pnpm-workspace.yaml` overrides (remove when parents are fixed) |
 | P10-9 | Prisma 6 → 7 | Not upgraded (warning about `package.json#prisma` remains) | Major upgrade outside MVP scope; the vulnerable transitive deps are pinned instead | later |
 
 ## Phase 11 — Handover
