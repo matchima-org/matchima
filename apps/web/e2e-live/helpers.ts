@@ -46,6 +46,17 @@ export async function person(
 ): Promise<Page> {
   const context = await browser.newContext(options);
   await context.addInitScript(() => {
+    // A visitor's browser plays no sound before a press. Playwright's own questions to the page count as one, so the
+    // rule is kept here: only a real press on this page counts.
+    let pressed = false;
+    for (const what of ['pointerdown', 'keydown'])
+      window.addEventListener(what, (e) => (pressed ||= e.isTrusted), { capture: true });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      return pressed
+        ? play.call(this)
+        : Promise.reject(new DOMException('no press yet', 'NotAllowedError'));
+    };
     window.pcs = [];
     if (!window.RTCPeerConnection) return;
     window.RTCPeerConnection = new Proxy(window.RTCPeerConnection, {
@@ -159,7 +170,9 @@ export const state = (page: Page, id: string) =>
  * address is answered by the test itself; localhost, because a browser gives the microphone to secure pages only.
  */
 export async function intruder(browser: Browser): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  // a page that the test answers itself has no address, and Chromium lets such a page reach this computer only if allowed
+  const context = await browser.newContext({ permissions: ['microphone', 'local-network-access'] });
+  const page = await context.newPage();
   const program = path.resolve(
     __dirname,
     '../node_modules/livekit-client/dist/livekit-client.umd.js',

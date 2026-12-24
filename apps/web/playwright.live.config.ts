@@ -23,7 +23,9 @@ export default defineConfig({
     locale: 'th-TH',
     timezoneId: 'Asia/Bangkok',
     trace: 'retain-on-failure',
-    // Chromium's own test microphone, a short beep again and again. Playing sound still waits for a press, as for a real visitor.
+    // a button that never comes fails its test soon, and not at the end of the test's own time
+    actionTimeout: 30_000,
+    // Chromium's own test microphone, a short beep again and again. That sound waits for a press is e2e-live/helpers.ts.
     permissions: ['microphone', 'clipboard-read', 'clipboard-write'],
     launchOptions: {
       args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
