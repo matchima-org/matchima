@@ -187,7 +187,7 @@ exist first, for the owner to order. The ports and settings are from LiveKit's d
 |---|---|---|
 | 1 | Where the LiveKit server stands | A small machine of its own is the safer choice. Live sound cannot pass through Cloudflare, so the real address of that machine is public. On Terra this would also give away the address that Cloudflare hides today for every site on it. LiveKit Cloud needs an account and sends members' voices through another company: the order rules it out, and the lawyer would have to look at it first |
 | 2 | A name for it | For example `live.<domain>`, DNS only (not proxied), with a certificate that browsers trust; "self-signed certs do not work here" |
-| 3 | `LIVE_HOST_GRACE_SECONDS` | How long a room may stay open without a host. 5 to 3,600 seconds |
+| 3 | `LIVE_HOST_GRACE_SECONDS` | How long a room may stay open without a host. 5 to 3,600 seconds. When a host's connection simply breaks, about 20 seconds more pass before the sound server notices (36 seconds in all with 15 set, measured on 24 Dec) |
 | 4 | How many people a room may hold | No limit today (MO-13-19) and no load test done. LiveKit reports 10 speakers and 3,000 listeners on a machine with 16 cores; a small one carries far less |
 | 5 | Who hosts first | Appointed in `/admin/live` (step 6) |
 
