@@ -1,10 +1,11 @@
 'use client';
 import type { LiveMemberRef } from '@matchima/shared';
 import { useRouter } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { live } from '@/i18n/th-live';
 import { adminBff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
+import { backTo } from '@/lib/focus';
 import { thaiDate } from '@/lib/format';
 import { Field, MemberField, plain, save } from './admin-form';
 
@@ -89,11 +90,13 @@ export function AppointHost() {
 export function RevokeHost({ id, name }: { id: string; name: string }) {
   const { send, busy, wrong } = useSend();
   const [asking, setAsking] = useState(false);
+  const asker = useRef<HTMLButtonElement>(null);
   if (!asking)
     return (
       <span className="inline-flex flex-wrap items-center gap-2">
         {wrong}
         <button
+          ref={asker}
           type="button"
           aria-label={t.hosts.revokeOf(name)}
           onClick={() => setAsking(true)}
@@ -124,7 +127,12 @@ export function RevokeHost({ id, name }: { id: string; name: string }) {
       >
         {t.hosts.revoke}
       </button>
-      <button type="button" disabled={busy} onClick={() => setAsking(false)} className={plain}>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => backTo(asker, () => setAsking(false))}
+        className={plain}
+      >
         {t.hosts.revokeNo}
       </button>
     </span>

@@ -5,16 +5,17 @@ import {
   type LiveHostView,
   type LivePersonView,
 } from '@matchima/shared';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/board/author';
 import * as s from '@/components/board/styles';
 import { live as t } from '@/i18n/th-live';
 import { cn } from '@/lib/cn';
+import { backTo } from '@/lib/focus';
 import { clockTime } from '@/lib/live/text';
 import { thaiNum } from '@/lib/thai-num';
 import * as l from './styles';
 
-/** One box of the host's column. After a press takes its row away, the focus goes to the box and not to nowhere. */
+/** One box of the host's column. When a press takes its own button away, the focus goes to the box and not to nowhere. */
 function Box({
   title,
   testid,
@@ -25,6 +26,18 @@ function Box({
   children: (act: (work: Promise<unknown>) => void) => React.ReactNode;
 }) {
   const box = useRef<HTMLElement>(null);
+  // Drawn together with what the answer changed; right after the answer itself the old row still stands there.
+  const [answers, setAnswers] = useState(0);
+  useEffect(() => {
+    const at = document.activeElement;
+    if (answers && (at === document.body || at?.matches(':disabled')))
+      box.current?.focus({ preventScroll: true });
+  }, [answers]);
+  const run = (work: Promise<unknown>) => {
+    // a finger on a phone leaves no focus behind, so there is none to lose
+    const here = box.current?.contains(document.activeElement);
+    void work.then(() => here && setAnswers((n) => n + 1));
+  };
   return (
     <section
       ref={box}
@@ -34,17 +47,93 @@ function Box({
       className={cn(s.side, 'focus:outline-none')}
     >
       <h2 className={s.sideTitle}>{title}</h2>
-      {children(
-        (work) =>
-          void work.then(() => {
-            if (document.activeElement === document.body) box.current?.focus();
-          }),
-      )}
+      {children(run)}
     </section>
   );
 }
 
 const none = (text: string) => <p className={s.meta}>{text}</p>;
+
+/** Someone on the stage, and what a host can do about them. A question not answered goes when they leave the stage. */
+function StageRow({
+  person: p,
+  mic,
+  act,
+}: {
+  person: LivePersonView;
+  mic: boolean;
+  act: (v: LiveHostActionInput) => void;
+}) {
+  const h = t.hostRoom;
+  const [asking, setAsking] = useState(false);
+  const asker = useRef<HTMLButtonElement>(null);
+  return (
+    <div className={l.queueRow}>
+      <Avatar name={p.name} />
+      <span className="flex min-w-[96px] flex-1 flex-col">
+        <span className="break-words">{p.name}</span>
+        <span className={s.meta}>
+          {t.room.seat[p.seat]} · {mic ? t.room.micOn : t.room.micOff}
+        </span>
+      </span>
+      <button
+        type="button"
+        aria-label={h.of(h.mute, p.name)}
+        disabled={!mic}
+        onClick={() => act({ action: 'MUTE', person: p.id })}
+        className={s.btnGhostSm}
+      >
+        {h.mute}
+      </button>
+      {/* a host cannot send another host down or out; the api refuses it too */}
+      {p.seat === 'SPEAKER' &&
+        (asking ? (
+          <span role="group" aria-label={h.ask.remove(p.name)} className={s.row}>
+            <span>{h.ask.remove(p.name)}</span>
+            <button
+              type="button"
+              // the question takes the place of the button that was just pressed
+              autoFocus
+              onClick={() => {
+                setAsking(false);
+                act({ action: 'REMOVE', person: p.id });
+              }}
+              className={cn(s.btnSm, 'bg-alert')}
+            >
+              {h.ask.removeYes}
+            </button>
+            <button
+              type="button"
+              onClick={() => backTo(asker, () => setAsking(false))}
+              className={s.btnGhostSm}
+            >
+              {h.ask.no}
+            </button>
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-label={h.of(h.down, p.name)}
+              onClick={() => act({ action: 'DOWN', person: p.id })}
+              className={s.btnGhostSm}
+            >
+              {h.down}
+            </button>
+            <button
+              ref={asker}
+              type="button"
+              aria-label={h.of(h.remove, p.name)}
+              onClick={() => setAsking(true)}
+              className={s.btnGhostSm}
+            >
+              {h.remove}
+            </button>
+          </>
+        ))}
+    </div>
+  );
+}
 
 /**
  * The right column of มุมมองผู้ดูแลห้อง (MC-Live-Host): raised hands, the stage, what listeners reported. Every button
@@ -67,7 +156,6 @@ export function HostPanels({
   acknowledge: (report: string) => Promise<boolean>;
 }) {
   const h = t.hostRoom;
-  const [asking, setAsking] = useState<string | null>(null);
   const others = stage.filter((p) => p.id !== me);
   return (
     <>
@@ -110,74 +198,14 @@ export function HostPanels({
         {(run) => (
           <>
             {others.length
-              ? others.map((p) => {
-                  const mic = mics.get(p.id) ?? p.mic;
-                  return (
-                    <div key={p.id} className={l.queueRow}>
-                      <Avatar name={p.name} />
-                      <span className="flex min-w-[96px] flex-1 flex-col">
-                        <span className="break-words">{p.name}</span>
-                        <span className={s.meta}>
-                          {t.room.seat[p.seat]} · {mic ? t.room.micOn : t.room.micOff}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={h.of(h.mute, p.name)}
-                        disabled={!mic}
-                        onClick={() => run(act({ action: 'MUTE', person: p.id }))}
-                        className={s.btnGhostSm}
-                      >
-                        {h.mute}
-                      </button>
-                      {/* a host cannot send another host down or out; the api refuses it too */}
-                      {p.seat === 'SPEAKER' &&
-                        (asking === p.id ? (
-                          <span role="group" aria-label={h.ask.remove(p.name)} className={s.row}>
-                            <span>{h.ask.remove(p.name)}</span>
-                            <button
-                              type="button"
-                              // the question takes the place of the button that was just pressed
-                              autoFocus
-                              onClick={() => {
-                                setAsking(null);
-                                run(act({ action: 'REMOVE', person: p.id }));
-                              }}
-                              className={cn(s.btnSm, 'bg-alert')}
-                            >
-                              {h.ask.removeYes}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setAsking(null)}
-                              className={s.btnGhostSm}
-                            >
-                              {h.ask.no}
-                            </button>
-                          </span>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              aria-label={h.of(h.down, p.name)}
-                              onClick={() => run(act({ action: 'DOWN', person: p.id }))}
-                              className={s.btnGhostSm}
-                            >
-                              {h.down}
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={h.of(h.remove, p.name)}
-                              onClick={() => setAsking(p.id)}
-                              className={s.btnGhostSm}
-                            >
-                              {h.remove}
-                            </button>
-                          </>
-                        ))}
-                    </div>
-                  );
-                })
+              ? others.map((p) => (
+                  <StageRow
+                    key={p.id}
+                    person={p}
+                    mic={mics.get(p.id) ?? p.mic}
+                    act={(v) => run(act(v))}
+                  />
+                ))
               : none(h.noSpeakers)}
             <p className={s.meta}>{h.logged}</p>
           </>

@@ -1,6 +1,7 @@
 import type { LiveHostView, LivePersonView } from '@matchima/shared';
 import { LIVE_REPORT_REASON_LABEL } from '@matchima/shared';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { live as t } from '@/i18n/th-live';
 import { HostPanels } from './host-panels';
@@ -39,13 +40,13 @@ describe('มุมมองผู้ดูแลห้อง', () => {
     vi.clearAllMocks();
   });
   const stage = [person('me', 'HOST', true), person('s', 'SPEAKER', true), person('h2', 'HOST')];
-  const panels = (v: LiveHostView = view) => (
+  const panels = (v: LiveHostView = view, on = stage, answer: () => Promise<boolean> = act) => (
     <HostPanels
       view={v}
-      stage={stage}
+      stage={on}
       me="me"
       mics={new Map()}
-      act={act}
+      act={answer}
       acknowledge={acknowledge}
     />
   );
@@ -90,16 +91,39 @@ describe('มุมมองผู้ดูแลห้อง', () => {
   });
 
   it('keeps the focus in the box when the answered row is gone', async () => {
-    const { rerender } = render(panels());
+    // as in the room: the new state is set, the press is answered, and only then does React draw
+    function Page() {
+      const [v, setV] = useState(view);
+      return panels(v, stage, async () => {
+        await Promise.resolve();
+        setV({ ...view, hands: [] });
+        return true;
+      });
+    }
+    render(<Page />);
     const allow = button(h.of(h.allow, '[ชื่อ a]'));
     allow.focus();
-    let done: (x: boolean) => void = () => undefined;
-    act.mockReturnValueOnce(new Promise((r) => (done = r)));
     fireEvent.click(allow);
-    rerender(panels({ ...view, hands: [] }));
-    screen.getByText(h.noHands);
-    done(true);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('hands')));
+    screen.getByText(h.noHands);
+  });
+
+  it('gives the focus back to the button that asked when the answer is no', () => {
+    render(panels());
+    fireEvent.click(button(h.of(h.remove, '[ชื่อ s]')));
+    expect(document.activeElement).toBe(button(h.ask.removeYes));
+    fireEvent.click(button(h.ask.no));
+    expect(document.activeElement).toBe(button(h.of(h.remove, '[ชื่อ s]')));
+    expect(act).not.toHaveBeenCalled();
+  });
+
+  it('forgets the question about someone who has left the stage', () => {
+    const { rerender } = render(panels());
+    fireEvent.click(button(h.of(h.remove, '[ชื่อ s]')));
+    rerender(panels(view, []));
+    rerender(panels());
+    expect(screen.queryByRole('button', { name: h.ask.removeYes })).toBeNull();
+    button(h.of(h.remove, '[ชื่อ s]'));
   });
 });
 

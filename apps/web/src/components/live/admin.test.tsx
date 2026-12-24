@@ -207,6 +207,9 @@ describe('ผู้ดูแลห้องที่แต่งตั้ง', (
     render(<RevokeHost id="h1" name="[ผู้ดูแล ก]" />);
     fireEvent.click(button(t.hosts.revokeOf('[ผู้ดูแล ก]')));
     screen.getByText(t.hosts.revokeAsk('[ผู้ดูแล ก]'));
+    fireEvent.click(button(t.hosts.revokeNo));
+    expect(document.activeElement).toBe(button(t.hosts.revokeOf('[ผู้ดูแล ก]')));
+    fireEvent.click(button(t.hosts.revokeOf('[ผู้ดูแล ก]')));
     expect(saved()).toEqual([]);
     fireEvent.click(button(t.hosts.revoke));
     await waitFor(() =>

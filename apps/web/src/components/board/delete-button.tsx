@@ -1,9 +1,10 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { board as t } from '@/i18n/th-board';
 import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
+import { backTo } from '@/lib/focus';
 import * as s from './styles';
 
 /** Deletes something of one's own. Asks once, in place (there is no way back), unless `ask` is null. */
@@ -24,6 +25,7 @@ export function DeleteButton({
   const router = useRouter();
   const [state, setState] = useState<'idle' | 'ask' | 'busy' | 'gone'>('idle');
   const [error, setError] = useState('');
+  const asker = useRef<HTMLButtonElement>(null);
 
   const remove = async () => {
     setState('busy');
@@ -48,6 +50,7 @@ export function DeleteButton({
           </span>
         )}
         <button
+          ref={asker}
           type="button"
           aria-label={what ? `${label}: ${what}` : undefined}
           disabled={state === 'busy'}
@@ -74,7 +77,7 @@ export function DeleteButton({
       <button
         type="button"
         disabled={state === 'busy'}
-        onClick={() => setState('idle')}
+        onClick={() => backTo(asker, () => setState('idle'))}
         className={s.btnGhostSm}
       >
         {t.mine.deleteNo}

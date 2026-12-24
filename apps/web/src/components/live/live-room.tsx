@@ -9,6 +9,7 @@ import { IconHand, IconMic, IconMicOff } from '@/components/ui/icons';
 import { live as t } from '@/i18n/th-live';
 import { loginHref } from '@/lib/board/text';
 import { cn } from '@/lib/cn';
+import { backTo } from '@/lib/focus';
 import { inLine } from '@/lib/live/sound';
 import { graceTime, LIVE_HOME, liveHref, onStage, openFor } from '@/lib/live/text';
 import { thaiNum } from '@/lib/thai-num';
@@ -222,7 +223,6 @@ function Inside({
 function Bar({ r, host }: { r: LiveRoomNow; host: boolean }) {
   const { visit, state, sound } = r;
   const [asking, setAsking] = useState(false);
-  const [closing, setClosing] = useState(false);
   const [device, setDevice] = useState<string>();
   const opener = useRef<HTMLButtonElement>(null);
   const me = state?.me ?? null;
@@ -314,31 +314,7 @@ function Bar({ r, host }: { r: LiveRoomNow; host: boolean }) {
             error={r.error}
             onSend={(person) => r.host({ action: 'HANDOVER', person })}
           />
-          {closing ? (
-            <span role="group" aria-label={t.hostRoom.ask.close} className={cn(s.row, 'ml-auto')}>
-              <span className="text-[14px]">{t.hostRoom.ask.close}</span>
-              <button
-                type="button"
-                // the question takes the place of the button that was just pressed
-                autoFocus
-                onClick={() => void r.host({ action: 'CLOSE' })}
-                className={cn(s.btnSm, 'bg-alert')}
-              >
-                {t.hostRoom.ask.closeYes}
-              </button>
-              <button type="button" onClick={() => setClosing(false)} className={s.btnGhostSm}>
-                {t.hostRoom.ask.no}
-              </button>
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setClosing(true)}
-              className={cn(s.btnSm, 'ml-auto bg-alert')}
-            >
-              {t.hostRoom.close}
-            </button>
-          )}
+          <CloseRoom onClose={() => void r.host({ action: 'CLOSE' })} />
         </>
       )}
       {inside && !host && <ReportDialog people={people} error={r.error} onSend={r.report} />}
@@ -358,6 +334,45 @@ function Bar({ r, host }: { r: LiveRoomNow; host: boolean }) {
         }}
       />
     </div>
+  );
+}
+
+/** ปิดห้อง: asks once, in place. */
+function CloseRoom({ onClose }: { onClose: () => void }) {
+  const h = t.hostRoom;
+  const [asking, setAsking] = useState(false);
+  const asker = useRef<HTMLButtonElement>(null);
+  if (!asking)
+    return (
+      <button
+        ref={asker}
+        type="button"
+        onClick={() => setAsking(true)}
+        className={cn(s.btnSm, 'ml-auto bg-alert')}
+      >
+        {h.close}
+      </button>
+    );
+  return (
+    <span role="group" aria-label={h.ask.close} className={cn(s.row, 'ml-auto')}>
+      <span className="text-[14px]">{h.ask.close}</span>
+      <button
+        type="button"
+        // the question takes the place of the button that was just pressed
+        autoFocus
+        onClick={onClose}
+        className={cn(s.btnSm, 'bg-alert')}
+      >
+        {h.ask.closeYes}
+      </button>
+      <button
+        type="button"
+        onClick={() => backTo(asker, () => setAsking(false))}
+        className={s.btnGhostSm}
+      >
+        {h.ask.no}
+      </button>
+    </span>
   );
 }
 

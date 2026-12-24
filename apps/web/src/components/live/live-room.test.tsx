@@ -208,6 +208,7 @@ describe('LiveRoom', () => {
     expect(did.host).toHaveBeenCalledTimes(1);
     const ask = within(screen.getByRole('group', { name: t.hostRoom.ask.close }));
     fireEvent.click(ask.getByRole('button', { name: t.hostRoom.ask.no }));
+    expect(document.activeElement).toBe(button(t.hostRoom.close));
     fireEvent.click(button(t.hostRoom.close));
     fireEvent.click(button(t.hostRoom.ask.closeYes));
     expect(did.host).toHaveBeenLastCalledWith({ action: 'CLOSE' });
