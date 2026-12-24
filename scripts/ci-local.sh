@@ -10,8 +10,10 @@
 # Steps: a THROWAWAY postgres:16 on 127.0.0.1:5448 · pnpm install --frozen-lockfile (CI_LOCAL_SKIP_INSTALL=1 skips) ·
 # format:check · turbo lint typecheck test build · pnpm audit (high) · then the e2e: a THROWAWAY SeaweedFS (s3) on 9100, a
 # fresh database matchima_e2e migrated and seeded, `pnpm dev` (web 3000, api 4000: the ports the Playwright config
-# uses), every spec file · then the same with ลานสนทนา switched on (BOARD_ENABLED, off everywhere else): its own fresh
-# database, e2e-board/. Refuses to start when 5448, 3000, 4000 or 9100 is taken. Logs: $LOG_DIR (MATCHIMA_CI_LOG_DIR).
+# uses), every spec file · then the same twice more, each on its own fresh database: with ลานสนทนา switched on
+# (BOARD_ENABLED, e2e-board/), and with ห้องสนทนาสด too (LIVE_ENABLED, e2e-live/) on a THROWAWAY LiveKit server, the open
+# source one, on 55880-55882. Both switches are off everywhere else. Refuses to start when 5448, 3000, 4000, 9100 or a
+# LiveKit port is taken. Logs: $LOG_DIR (MATCHIMA_CI_LOG_DIR).
 #
 # Never 127.0.0.1:5432 (on the owner's workstation that port can be an ssh tunnel to production): the .env.example
 # DATABASE_URL lines are dropped and only the 5448 URLs are exported. The JWT values below are test-only.
@@ -23,6 +25,7 @@ LOG="$LOG_DIR/matchima.log"
 PG_CONTAINER="ci-local-matchima-pg-$$"
 PG_PORT=5448
 S3_CONTAINER="ci-local-matchima-s3-$$"
+LIVE_CONTAINER="ci-local-matchima-livekit-$$"
 DEV_PID=""
 DEV_SERVERS=""
 FAIL_STEP=""
@@ -31,14 +34,15 @@ cleanup() {
   if [ -n "$DEV_PID" ]; then kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; fi
   # shellcheck disable=SC2086  # a list of pids
   [ -z "$DEV_SERVERS" ] || kill $DEV_SERVERS 2>/dev/null
-  docker rm -fv "$PG_CONTAINER" "$S3_CONTAINER" >/dev/null 2>&1 || true
+  docker rm -fv "$PG_CONTAINER" "$S3_CONTAINER" "$LIVE_CONTAINER" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 trap 'echo; echo "interrupted"; exit 130' INT TERM
 
-port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
+port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1 || lsof -nP -iUDP:"$1" >/dev/null 2>&1; }
 
-# start_dev <log>: `pnpm dev` in the background until web and api answer. stop_dev: end it and wait for its two ports.
+# start_dev <log>: `pnpm dev` in the background until web and api answer; a step of its own, because without it nothing
+# after it is tested. stop_dev: end it and wait for its two ports.
 # Both ports were free when the run began, so the two listeners are this run's own servers: their pids are kept, and
 # stop_dev ends them by pid if they are still there 10 seconds after `pnpm dev` was told to stop.
 start_dev() {
@@ -46,6 +50,7 @@ start_dev() {
   DEV_PID=$!
   for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:3000/ && curl -s -o /dev/null http://127.0.0.1:4000/health/ready && break; sleep 1; done
   DEV_SERVERS=$(lsof -nP -t -iTCP:3000 -sTCP:LISTEN 2>/dev/null; lsof -nP -t -iTCP:4000 -sTCP:LISTEN 2>/dev/null)
+  step "dev stack answers" sh -c "curl -sf -o /dev/null http://127.0.0.1:3000/ && curl -sf -o /dev/null http://127.0.0.1:4000/health/ready"
 }
 stop_dev() {
   kill "$DEV_PID" 2>/dev/null; pkill -P "$DEV_PID" 2>/dev/null; wait "$DEV_PID" 2>/dev/null; DEV_PID=""
@@ -74,7 +79,7 @@ finish() {
 
 cd "$DIR" || exit 1
 [ -f pnpm-lock.yaml ] || { FAIL_STEP="no pnpm-lock.yaml in $DIR"; finish; }
-for p in "$PG_PORT" 3000 4000 9100; do
+for p in "$PG_PORT" 3000 4000 9100 55880 55881 55882; do
   if port_busy "$p"; then echo "  port $p is taken"; FAIL_STEP="port $p busy"; finish; fi
 done
 
@@ -105,30 +110,41 @@ export STORAGE_DRIVER=s3
 step "seaweedfs (s3) on 127.0.0.1:9100" \
   docker run -d --rm --name "$S3_CONTAINER" -p 127.0.0.1:9100:9000 -v "$DIR/scripts/s3-local.json:/etc/seaweedfs/s3.json:ro" \
     chrislusf/seaweedfs:4.50 server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0 &&
-step "s3 ready" sh -c "for i in \$(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:9100/ && exit 0; sleep 1; done; exit 1" &&
-export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e" \
-  TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e" &&
-step "createdb matchima_e2e" docker exec "$PG_CONTAINER" createdb -U matchima matchima_e2e &&
-step "migrate + seed (s3)" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed"
+step "s3 ready" sh -c "for i in \$(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:9100/ && exit 0; sleep 1; done; exit 1"
 [ -z "$FAIL_STEP" ] || finish
 
-start_dev matchima-dev.log
-step "e2e (every spec file)" pnpm --filter @matchima/web e2e
-stop_dev || { [ -n "$FAIL_STEP" ] || FAIL_STEP="pnpm dev did not stop"; }
+# e2e <database> <step name> <package script>: a fresh database, migrated and seeded with the switches that are set now,
+# `pnpm dev` with the same, the spec files, and `pnpm dev` ended again. Does nothing once a step has failed.
+e2e() {
+  [ -z "$FAIL_STEP" ] || return 0
+  export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/$1" \
+    TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/$1"
+  step "createdb $1" docker exec "$PG_CONTAINER" createdb -U matchima "$1" &&
+  step "migrate + seed" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed" &&
+  start_dev "$1.log" &&
+  step "$2" pnpm --filter @matchima/web "$3"
+  [ -z "$DEV_PID" ] || stop_dev || FAIL_STEP=${FAIL_STEP:-"pnpm dev did not stop"}
+}
 
-# ลานสนทนา (docs/PRD.md §15) is off in the run above, as it is in production. The same stack with the switch on, on a
-# database of its own. The limits are test values: the owner has not set the real ones (DECISIONS MO-11).
+e2e matchima_e2e "e2e (every spec file)" e2e
+
+# ลานสนทนา (docs/PRD.md §15) is off in the run above, as it is in production. The limits are test values: the owner has
+# not set the real ones (DECISIONS MO-11).
+export BOARD_ENABLED=true BOARD_IMAGE_MAX_COUNT=3 BOARD_IMAGE_MAX_MB=5 BOARD_AUDIO_MAX_MINUTES=5 BOARD_AUDIO_MAX_MB=8 \
+  BOARD_VIDEO_HOSTS=video.example.com BOARD_READER_DELAY_HOURS=48
+e2e matchima_e2e_board "e2e:board (BOARD_ENABLED=true)" e2e:board
+
+# ห้องสนทนาสด (§16) with real sound. The key is the one in scripts/livekit-local.yaml, a test value everybody can read.
+export LIVE_ENABLED=true LIVE_AUDIO_PROVIDER=livekit LIVEKIT_URL=ws://127.0.0.1:55880 LIVE_HOST_GRACE_SECONDS=15 \
+  LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET="$(sed -n 's/^  devkey: //p' "$DIR/scripts/livekit-local.yaml")"
 if [ -z "$FAIL_STEP" ]; then
-  export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e_board" \
-    TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/matchima_e2e_board" \
-    BOARD_ENABLED=true BOARD_IMAGE_MAX_COUNT=3 BOARD_IMAGE_MAX_MB=5 BOARD_AUDIO_MAX_MINUTES=5 BOARD_AUDIO_MAX_MB=8 \
-    BOARD_VIDEO_HOSTS=video.example.com BOARD_READER_DELAY_HOURS=48
-  step "createdb matchima_e2e_board" docker exec "$PG_CONTAINER" createdb -U matchima matchima_e2e_board &&
-  step "migrate + seed (board on)" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed" &&
-  start_dev matchima-dev-board.log &&
-  step "e2e:board (BOARD_ENABLED=true)" pnpm --filter @matchima/web e2e:board
-  [ -z "$DEV_PID" ] || stop_dev
+  step "livekit on 127.0.0.1:55880" \
+    docker run -d --rm --name "$LIVE_CONTAINER" -p 127.0.0.1:55880:55880 -p 127.0.0.1:55881:55881 -p 127.0.0.1:55882:55882/udp \
+      -v "$DIR/scripts/livekit-local.yaml:/etc/livekit.yaml:ro" livekit/livekit-server:v1.14.1 --config /etc/livekit.yaml &&
+  step "livekit ready" sh -c "for i in \$(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:55880/ && exit 0; sleep 1; done; exit 1"
 fi
+e2e matchima_e2e_live "e2e:live (LIVE_ENABLED=true)" e2e:live
+
 # The e2e rewrites docs/screenshots: put them back so the proof sees the clean commit (one pathspec per call: a path the
 # repo does not track, like next-env.d.ts here, would make git restore nothing at all).
 git -C "$DIR" checkout -q -- docs/screenshots 2>/dev/null
