@@ -1,4 +1,4 @@
-import type { Room } from 'livekit-client';
+import type { RemoteTrack, Room } from 'livekit-client';
 
 /**
  * The browser's end of a live room: one connection, whose voice is played, and the member's own microphone. The only
@@ -51,6 +51,8 @@ export class RoomSound {
   private left = false;
   private pressing = false;
   private reconnecting = false;
+  /** What plays each voice. Kept here: the library forgets a player before it says that its voice has ended. */
+  private readonly players = new Map<RemoteTrack, HTMLMediaElement>();
 
   constructor(private readonly on: SoundEvents) {}
 
@@ -87,9 +89,13 @@ export class RoomSound {
       })
       .on(RoomEvent.TrackUnpublished, (_, who) => off(who))
       .on(RoomEvent.TrackSubscribed, (track) => {
-        if (track.kind === Track.Kind.Audio) document.body.append(track.attach());
+        if (track.kind !== Track.Kind.Audio) return;
+        this.stop(track);
+        const player = track.attach();
+        this.players.set(track, player);
+        document.body.append(player);
       })
-      .on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((el) => el.remove()))
+      .on(RoomEvent.TrackUnsubscribed, (track) => this.stop(track))
       .on(RoomEvent.TrackMuted, (_, who) => {
         if (who === room.localParticipant && !this.pressing) this.on.muted();
         tell();
@@ -185,9 +191,13 @@ export class RoomSound {
   }
 
   private silence() {
-    this.room?.remoteParticipants.forEach((p) =>
-      p.audioTrackPublications.forEach((pub) => pub.track?.detach().forEach((el) => el.remove())),
-    );
+    for (const track of this.players.keys()) this.stop(track);
+  }
+
+  private stop(track: RemoteTrack) {
+    track.detach();
+    this.players.get(track)?.remove();
+    this.players.delete(track);
   }
 
   private tune() {

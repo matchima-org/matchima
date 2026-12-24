@@ -93,7 +93,7 @@ export function RevokeHost({ id, name }: { id: string; name: string }) {
   const asker = useRef<HTMLButtonElement>(null);
   if (!asking)
     return (
-      <span className="inline-flex flex-wrap items-center gap-2">
+      <span key="button" className="inline-flex flex-wrap items-center gap-2">
         {wrong}
         <button
           ref={asker}
@@ -107,7 +107,9 @@ export function RevokeHost({ id, name }: { id: string; name: string }) {
       </span>
     );
   return (
+    // a key of its own, so that the pressed button is not kept for "ถอน" and autoFocus runs
     <span
+      key="question"
       role="group"
       aria-label={t.hosts.revokeAsk(name)}
       className="inline-flex flex-wrap items-center gap-2"

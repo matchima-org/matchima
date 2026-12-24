@@ -38,9 +38,9 @@ const href = (tab: LiveAdminTab, page = 1, id?: string) => {
 
 const STATUS: Record<LiveAdminStatus, string> = {
   LIVE: 'bg-sand text-kasaya-deep',
-  SCHEDULED: 'bg-sand-deep text-ink-muted',
+  SCHEDULED: 'bg-sand-deep text-ink',
   BLOCKED: 'bg-sand text-kasaya-deep',
-  ENDED: 'bg-sand-deep text-ink-muted',
+  ENDED: 'bg-sand-deep text-ink',
 };
 function Status({ of }: { of: LiveAdminStatus }) {
   return (

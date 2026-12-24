@@ -102,6 +102,24 @@ describe('RoomSound', () => {
     expect(host.tracks[0]!.isDesired).toBe(false);
   });
 
+  it('leaves no player in the page, when a voice ends and when the member goes', async () => {
+    const { sound, room } = await joined();
+    // as the library does it: its own detach comes before the news, so a later one gives nothing back
+    const voice = () => ({
+      kind: 'audio',
+      attach: () => document.createElement('audio'),
+      detach: vi.fn(() => []),
+    });
+    const [a, b] = [voice(), voice()];
+    room.fire('TrackSubscribed', a);
+    room.fire('TrackSubscribed', b);
+    expect(document.querySelectorAll('audio')).toHaveLength(2);
+    room.fire('TrackUnsubscribed', a);
+    expect(document.querySelectorAll('audio')).toHaveLength(1);
+    sound.leave();
+    expect(b.detach).toHaveBeenCalled();
+    expect(document.querySelectorAll('audio')).toHaveLength(0);
+  });
   it('asks the api about a voice it does not know and plays nothing of it meanwhile', async () => {
     const back = person('sent-away');
     const { sound, room } = await joined(back);
