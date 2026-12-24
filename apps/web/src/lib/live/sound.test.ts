@@ -114,6 +114,31 @@ describe('RoomSound', () => {
     expect(now?.talking.size).toBe(0);
   });
 
+  it.each([
+    ['is gone', 'ParticipantDisconnected'],
+    ['has no microphone left', 'TrackUnpublished'],
+  ])('takes whoever %s off the stage until the api says otherwise', async (_, event) => {
+    const [host, back, listener] = [person('host'), person('sent-away'), person('listener', [])];
+    const { sound, room } = await joined(host, back, listener);
+    sound.hear(new Set(['host', 'sent-away']));
+    const leaves = (who: unknown) =>
+      room.fire(event, ...(event === 'TrackUnpublished' ? [{}, who] : [who]));
+    leaves(back);
+    expect(on.news).toHaveBeenCalledTimes(1);
+    // the same person again, with a pass they kept: not played, although the api has not answered yet
+    const again = person('sent-away');
+    room.remoteParticipants.set('sent-away', again);
+    room.fire('TrackPublished', {}, again);
+    expect(again.tracks[0]!.isDesired).toBe(false);
+    expect(host.tracks[0]!.isDesired).toBe(true);
+    sound.hear(new Set(['host', 'sent-away']));
+    expect(again.tracks[0]!.isDesired).toBe(true);
+    // a full room does not ask the api each time a listener goes home
+    on.news.mockClear();
+    leaves(listener);
+    expect(on.news).not.toHaveBeenCalled();
+  });
+
   it('asks again when the right to speak comes or goes, for the member alone', async () => {
     const { room } = await joined();
     room.fire('ParticipantPermissionsChanged', {}, person('other'));

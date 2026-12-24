@@ -33,7 +33,7 @@ export const SILENCE: SoundNow = {
 
 export interface SoundEvents {
   change(now: SoundNow): void;
-  /** Something the api knows more about: a voice of someone who is not on the known stage, or a new right to speak. */
+  /** Something the api knows more about: a voice from outside the known stage, someone gone from it, a new right to speak. */
   news(): void;
   /** The microphone was turned off, and not by the member: by a host, or because the machine gave it up. */
   muted(): void;
@@ -64,6 +64,17 @@ export class RoomSound {
     });
     this.room = room;
     const tell = () => this.tell();
+    /**
+     * Whoever is gone, or has no microphone left, is off the stage until the api says otherwise. Between two answers of
+     * the api, a pass they kept would otherwise bring their voice back.
+     */
+    const off = (who: { identity: string }) => {
+      if (this.stage.has(who.identity)) {
+        this.stage = new Set([...this.stage].filter((id) => id !== who.identity));
+        this.on.news();
+      }
+      tell();
+    };
     const waiting = (yes: boolean) => () => {
       this.reconnecting = yes;
       tell();
@@ -74,7 +85,7 @@ export class RoomSound {
         tell();
         if (!this.stage.has(who.identity)) this.on.news();
       })
-      .on(RoomEvent.TrackUnpublished, tell)
+      .on(RoomEvent.TrackUnpublished, (_, who) => off(who))
       .on(RoomEvent.TrackSubscribed, (track) => {
         if (track.kind === Track.Kind.Audio) document.body.append(track.attach());
       })
@@ -88,7 +99,7 @@ export class RoomSound {
       .on(RoomEvent.LocalTrackUnpublished, tell)
       .on(RoomEvent.ActiveSpeakersChanged, tell)
       .on(RoomEvent.AudioPlaybackStatusChanged, tell)
-      .on(RoomEvent.ParticipantDisconnected, tell)
+      .on(RoomEvent.ParticipantDisconnected, off)
       .on(RoomEvent.ParticipantPermissionsChanged, (_, who) => {
         if (who !== room.localParticipant) return;
         tell();
