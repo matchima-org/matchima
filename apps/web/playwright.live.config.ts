@@ -23,7 +23,7 @@ export default defineConfig({
     locale: 'th-TH',
     timezoneId: 'Asia/Bangkok',
     trace: 'retain-on-failure',
-    // Chromium's own test microphone, a beep every second. Playing sound still waits for a press, as for a real visitor.
+    // Chromium's own test microphone, a short beep again and again. Playing sound still waits for a press, as for a real visitor.
     permissions: ['microphone', 'clipboard-read', 'clipboard-write'],
     launchOptions: {
       args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],

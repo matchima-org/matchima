@@ -6,6 +6,8 @@ export type MicState = 'idle' | 'asking' | 'on' | 'denied' | 'none';
 /** Loud enough to be a voice and not the hum of a room, of 1. */
 const HEARD = 0.06;
 const LOOK_MS = 100;
+/** How much of the sound a look sees: 170 ms at 48 kHz, more than lies between two looks, so a short word is not missed. */
+const WINDOW = 8192;
 
 /**
  * เลือกและทดสอบไมโครโฟน (MC-Live-Join). The sound only moves a bar on this page: it goes to nobody, is not played back and
@@ -49,7 +51,7 @@ export function useMicTest() {
         // Safari starts it asleep when the browser had to ask first
         void ctx.resume();
         const ear = ctx.createAnalyser();
-        ear.fftSize = 512;
+        ear.fftSize = WINDOW;
         ctx.createMediaStreamSource(stream).connect(ear);
         const wave = new Uint8Array(ear.fftSize);
         const timer = setInterval(() => {

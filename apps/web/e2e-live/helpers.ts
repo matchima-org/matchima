@@ -138,7 +138,7 @@ export async function heard(page: Page): Promise<number> {
     return (await energy()) - before;
   });
 }
-/** The test microphone beeps once a second, so a second and a half always holds a beep. */
+/** The test microphone beeps at least once a second, so a second and a half always holds a beep. */
 export async function hears(page: Page) {
   await expect.poll(() => heard(page), { timeout: 20_000 }).toBeGreaterThan(1e-4);
 }

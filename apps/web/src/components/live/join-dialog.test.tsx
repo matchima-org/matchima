@@ -13,6 +13,7 @@ describe('ก่อนขึ้นพูด', () => {
   const send = vi.fn(() => Promise.resolve());
   const ask = vi.fn();
   let peak = 128;
+  let ear = { fftSize: 0 };
 
   beforeEach(() => {
     peak = 128;
@@ -37,10 +38,14 @@ describe('ก่อนขึ้นพูด', () => {
       class {
         resume = () => Promise.resolve();
         close = () => Promise.resolve();
-        createAnalyser = () => ({
-          fftSize: 0,
-          getByteTimeDomainData: (x: Uint8Array) => void x.fill(peak),
-        });
+        createAnalyser = () => {
+          const made = {
+            fftSize: 0,
+            getByteTimeDomainData: (x: Uint8Array) => void x.fill(peak),
+          };
+          ear = made;
+          return made;
+        };
         createMediaStreamSource = () => ({ connect: () => undefined });
       },
     );
@@ -104,6 +109,8 @@ describe('ก่อนขึ้นพูด', () => {
       ).toEqual(['ไมค์ในเครื่อง', t.join.noName('๒')]),
     );
     expect(screen.getByRole('status').textContent).toBe('');
+    // it looks ten times a second, and each look sees more than what came since the last one
+    expect(ear.fftSize / 48_000).toBeGreaterThan(0.1);
     peak = 200;
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(t.join.heard));
     // choosing another one tests that one
