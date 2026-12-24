@@ -68,14 +68,15 @@ export class LiveLifecycleService {
   }
 
   /**
-   * The room is over: how many came to listen is kept, who they were is not. Only the rows that hold a confirmation
-   * given before speaking stay, as the record that it was given.
+   * The room is over: how many came to listen is kept, who they were or who asked to be told is not. Only the rows that
+   * hold a confirmation given before speaking stay, as the record that it was given.
    */
   private async empty(tx: Tx, roomId: string): Promise<number> {
     const listeners = await tx.livePerson.count({
       where: { roomId, seenAt: { not: null }, seat: { not: 'HOST' } },
     });
     await tx.livePerson.deleteMany({ where: { roomId, confirmedAt: null } });
+    await tx.liveReminder.deleteMany({ where: { roomId } });
     await tx.livePerson.updateMany({
       where: { roomId },
       data: { present: false, micOn: false, handAt: null },

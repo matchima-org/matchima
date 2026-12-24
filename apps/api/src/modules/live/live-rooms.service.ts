@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { LivePerson, LiveRoom } from '@prisma/client';
 import {
+  LIVE_CONSENT_VERSION,
   LIVE_PEOPLE_SHOWN,
   type LiveHandInput,
   type LiveHostView,
@@ -95,22 +96,35 @@ export class LiveRoomsService {
 
   // ---- signed-in members ------------------------------------------------------------------------------------------
 
+  /** LINE is opt-in, room by room. The consent text the member saw is recorded with the change, as in ลานสนทนา. */
   async remind(actor: Actor, id: string, v: LiveRemindInput) {
     const userId = memberId(actor);
     const key = { roomId_userId: { roomId: id, userId } };
+    const line = v.on && v.line;
     await this.prisma.$transaction(async (tx) => {
       const room = await this.lifecycle.lock(tx, id);
-      if (!v.on) return void (await tx.liveReminder.deleteMany({ where: { roomId: id, userId } }));
-      if (room.status !== 'SCHEDULED') throw new DomainError('INVALID_TRANSITION', 'ห้องนี้เปิดไปแล้ว');
-      if (v.line && !(await tx.user.count({ where: { id: userId, lineUserId: { not: null } } })))
-        throw new DomainError('VALIDATION', 'บัญชีนี้ยังไม่ได้เชื่อม LINE');
-      await tx.liveReminder.upsert({
-        where: key,
-        create: { roomId: id, userId, line: v.line },
-        update: { line: v.line },
-      });
+      const was = await tx.liveReminder.findUnique({ where: key });
+      if (v.on) {
+        if (room.status !== 'SCHEDULED')
+          throw new DomainError('INVALID_TRANSITION', 'ห้องนี้เปิดไปแล้ว');
+        if (line && !(await tx.user.count({ where: { id: userId, lineUserId: { not: null } } })))
+          throw new DomainError('VALIDATION', 'บัญชีนี้ยังไม่ได้เชื่อม LINE');
+        await tx.liveReminder.upsert({
+          where: key,
+          create: { roomId: id, userId, line },
+          update: { line },
+        });
+      } else if (was) await tx.liveReminder.delete({ where: key });
+      if (line !== !!was?.line)
+        await this.audit.record(tx, {
+          actor,
+          action: 'live.line',
+          entityType: 'User',
+          entityId: userId,
+          meta: { on: line, roomId: id, consentVersion: LIVE_CONSENT_VERSION },
+        });
     });
-    return { reminder: v.on ? { line: v.line } : null };
+    return { reminder: v.on ? { line } : null };
   }
 
   /**

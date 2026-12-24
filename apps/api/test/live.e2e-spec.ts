@@ -313,6 +313,35 @@ describe('ห้องสนทนาสด, switch on', () => {
       expect(await t.prisma.liveReminder.count({ where: { roomId: room, sentAt: null } })).toBe(0);
       await post('b', `live/rooms/${room}/remind`, { on: true }).expect(409);
       await act('host', room, 'CLOSE').expect(200);
+      // the reminders have done their work: who asked is not kept
+      expect(await t.prisma.liveReminder.count({ where: { roomId: room } })).toBe(0);
+    });
+
+    it('records which consent text a member saw when they turn LINE on or off, and nothing else', async () => {
+      const room = await schedule();
+      for (const [on, line] of [
+        [true, false],
+        [true, true],
+        [true, true],
+        [true, false],
+        [true, true],
+        [false, true],
+        [false, false],
+      ])
+        await post('a', `live/rooms/${room}/remind`, { on, line }).expect(200);
+      expect((await get('a', `live/rooms/${room}`)).body.reminder).toBeNull();
+      const rows = await t.prisma.auditLog.findMany({
+        where: { action: 'live.line', meta: { path: ['roomId'], equals: room } },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(rows.map((r) => (r.meta as { on: boolean }).on)).toEqual([true, false, true, false]);
+      expect(rows[0]).toMatchObject({
+        actorKind: 'USER',
+        actorId: id.a,
+        entityType: 'User',
+        entityId: id.a,
+        meta: { on: true, roomId: room, consentVersion: LIVE_CONSENT_VERSION },
+      });
     });
   });
 
