@@ -1,5 +1,5 @@
 import 'server-only';
-import { boardEnabled, BoardTagInput } from '@matchima/shared';
+import { boardEnabled, BoardTagInput, liveEnabled } from '@matchima/shared';
 import { z } from 'zod';
 import { board as t } from '@/i18n/th-board';
 import { resolveTags } from './suttas';
@@ -14,12 +14,14 @@ export interface Refusal {
   message: string;
 }
 
-/** The four writes that carry @ tags: threads (new, changed) and replies (new, sent again). */
-export const writesTags = (method: string, path: string[]) =>
-  boardEnabled() &&
-  (method === 'POST' || method === 'PATCH') &&
-  path[0] === 'board' &&
-  (path[1] === 'threads' || path[1] === 'replies');
+/** The writes that carry @ tags: threads and replies of ลานสนทนา, and the schedule of ห้องสนทนาสด in /admin. */
+export const writesTags = (method: string, path: string[]) => {
+  if (method !== 'POST' && method !== 'PATCH') return false;
+  const [a, b, c] = path;
+  return a === 'admin'
+    ? liveEnabled() && b === 'live' && c === 'rooms'
+    : boardEnabled() && a === 'board' && (b === 'threads' || b === 'replies');
+};
 
 /**
  * The api knows nothing about the corpus, so its tags are checked here, on the way in: names and references come from

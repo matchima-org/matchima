@@ -6,10 +6,12 @@ import { readerHref } from '@/lib/board/text';
 /** "พระสูตรที่แท็ก": made from the tags, one row per place in the texts. */
 export function TagRows({
   tags,
+  lead = t.thread.tagged,
   newTab = false,
 }: {
   tags: BoardTagView[];
-  /** On the form: opening the text must not lose what is being written. */
+  lead?: string;
+  /** On a form or in a live room: opening the text must not lose what is going on here. */
   newTab?: boolean;
 }) {
   const key = (x: BoardTagView) => `${x.path} ${x.edition} ${x.n}`;
@@ -21,7 +23,7 @@ export function TagRows({
       className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[12px] border border-dashed border-line px-4 py-3 text-[14px]"
     >
       <span className="min-w-0 break-words">
-        <b>{t.thread.tagged}</b> · {x.title} {x.ref} · {x.editionName}
+        <b>{lead}</b> · {x.title} {x.ref} · {x.editionName}
       </span>
       <Link
         href={readerHref(x)}

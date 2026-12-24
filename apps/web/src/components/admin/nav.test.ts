@@ -24,4 +24,21 @@ describe('/admin menu', () => {
     expect(adminHome(['BOARD_MODERATOR'])).toBe('/admin/board');
     expect(adminHome(['BOARD_MODERATOR', 'VERIFIER'])).toBe('/admin/giving');
   });
+
+  it('gives ห้องสนทนาสด to the same people behind its own switch', () => {
+    expect(keys(['VERIFIER', 'BOARD_MODERATOR'])).not.toContain('live');
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    expect(keys(['VERIFIER'])).toEqual(VERIFIER_PAGES);
+    expect(keys(['BOARD_MODERATOR'])).toEqual(['live']);
+    expect(adminHome(['BOARD_MODERATOR'])).toBe('/admin/live');
+    vi.stubEnv('BOARD_ENABLED', 'true');
+    const both = keys(['BOARD_MODERATOR', 'VERIFIER']);
+    expect(both.indexOf('live')).toBe(both.indexOf('board') + 1);
+    expect(adminHome(['BOARD_MODERATOR'])).toBe('/admin/board');
+    // a role from elsewhere opens nothing, a host of a room included
+    expect(keys(['LIVE_HOST'])).toEqual([]);
+    expect(adminHome(['LIVE_HOST'])).toBe('/admin/login');
+    vi.stubEnv('SITE_MODE', 'preview');
+    expect(keys(['BOARD_MODERATOR'])).toEqual([]);
+  });
 });

@@ -1,4 +1,4 @@
-import { BOARD_TEXTS } from '@matchima/shared';
+import { BOARD_TEXTS, LIVE_TEXTS } from '@matchima/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { register } from './instrumentation';
 
@@ -22,9 +22,21 @@ describe('start of the web server', () => {
     expect(exit).toHaveBeenCalledWith(1);
     expect(String(said.mock.calls[0]?.[0])).toContain('BOARD_ENABLED');
   });
-  it('starts with the switch off, in preview and in development', async () => {
+  it('refuses the same way for ห้องสนทนาสด, and names what is missing without its value', async () => {
+    expect(Object.values(LIVE_TEXTS).every((x) => x.startsWith('['))).toBe(true);
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    vi.stubEnv('LIVEKIT_URL', 'ws://sound.example.com');
+    await register();
+    expect(exit).toHaveBeenCalledWith(1);
+    const words = String(said.mock.calls[0]?.[0]);
+    expect(words).toContain('LIVE_ENABLED');
+    expect(words).toContain('LIVEKIT_URL must be a wss:// address');
+    expect(words).not.toContain('sound.example.com');
+  });
+  it('starts with the switches off, in preview and in development', async () => {
     await register();
     vi.stubEnv('BOARD_ENABLED', 'true');
+    vi.stubEnv('LIVE_ENABLED', 'true');
     vi.stubEnv('SITE_MODE', 'preview');
     await register();
     vi.stubEnv('SITE_MODE', 'live');

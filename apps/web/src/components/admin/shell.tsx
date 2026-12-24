@@ -13,7 +13,7 @@ import { adminNav, type AdminKey } from './nav';
  * Desktop only (≥ 1024px); smaller screens get a notice instead of the console. A page that is laid out for phones too
  * (`small`) shows there under a bar without the menu, whose other pages would only answer with that notice.
  */
-const MC_KEYS: AdminKey[] = ['texts', 'courses', 'ai', 'board', 'members'];
+const MC_KEYS: AdminKey[] = ['texts', 'courses', 'ai', 'board', 'live', 'members'];
 
 export async function AdminShell({
   active,
@@ -134,6 +134,60 @@ export function Tabs({
         </Link>
       ))}
     </div>
+  );
+}
+
+/** Pills over a list (MC-Admin-Board, MC-Admin-Live), 34px high with a 44px hit area. */
+export function PillTabs({
+  label,
+  items,
+}: {
+  label: string;
+  items: { href: string; label: string; active: boolean }[];
+}) {
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-2">
+      {items.map((x) => (
+        <Link
+          key={x.href}
+          href={x.href}
+          aria-current={x.active ? 'page' : undefined}
+          className={cn(
+            "relative inline-flex min-h-[34px] items-center rounded-full border px-[14px] text-[13px] font-semibold no-underline after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-['']",
+            x.active
+              ? 'border-brand-maroon bg-brand-maroon text-cream-soft hover:text-cream-soft'
+              : 'border-line bg-transparent text-ink hover:border-kasaya-deep hover:text-ink',
+          )}
+        >
+          {x.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** ก่อนหน้า · 1 / 3 · ถัดไป under a list that does not fit on one page. */
+export function Pager({
+  list,
+  href,
+  prev,
+  next,
+}: {
+  list: { page: number; pageSize: number; total: number };
+  href: (page: number) => string;
+  prev: string;
+  next: string;
+}) {
+  const pages = Math.ceil(list.total / list.pageSize);
+  if (pages <= 1) return null;
+  return (
+    <nav aria-label="หน้า" className="flex items-center gap-4 text-[14px]">
+      {list.page > 1 && <Link href={href(list.page - 1)}>{prev}</Link>}
+      <span>
+        {list.page} / {pages}
+      </span>
+      {list.page < pages && <Link href={href(list.page + 1)}>{next}</Link>}
+    </nav>
   );
 }
 

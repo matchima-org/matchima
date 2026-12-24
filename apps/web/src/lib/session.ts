@@ -33,6 +33,21 @@ export async function setSession(tokens: {
   });
 }
 
+/**
+ * True in the last third of an access token's life. Only reads when it was issued and when it ends; whether it is valid
+ * is for the api to say.
+ */
+export function endsSoon(token: string, now = Date.now()): boolean {
+  try {
+    const { iat, exp } = JSON.parse(
+      Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8'),
+    ) as { iat: number; exp: number };
+    return exp - now / 1000 < (exp - iat) / 3;
+  } catch {
+    return false;
+  }
+}
+
 export async function clearSession() {
   const jar = await cookies();
   for (const n of [ACCESS, REFRESH, CSRF]) jar.delete(n);

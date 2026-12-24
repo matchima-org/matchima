@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { withCheckedTags, writesTags } from '@/lib/board/write-check';
 import { API_URL } from '@/lib/env';
 import { ADMIN, CSRF, CSRF_HEADER } from '@/lib/session';
 
@@ -28,6 +29,14 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     body = await req.arrayBuffer();
     if (body.byteLength > MAX_BODY)
       return NextResponse.json({ code: 'VALIDATION' }, { status: 413 });
+    if (writesTags(req.method, path)) {
+      const checked = await withCheckedTags(body);
+      if ('refusal' in checked) {
+        const { status, code, message } = checked.refusal;
+        return NextResponse.json({ code, message }, { status });
+      }
+      body = checked.body;
+    }
   }
   const url = new URL(`${API_URL}/v1/${path.map(encodeURIComponent).join('/')}`);
   req.nextUrl.searchParams.forEach((v, k) => url.searchParams.append(k, v));
@@ -36,9 +45,9 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     headers: {
       authorization: `Bearer ${token}`,
       accept: req.headers.get('accept') ?? 'application/json',
-      ...(body ? { 'content-type': 'application/json' } : {}),
+      ...(body?.byteLength ? { 'content-type': 'application/json' } : {}),
     },
-    body,
+    body: body?.byteLength ? body : undefined,
     cache: 'no-store',
   });
   const out = new NextResponse(res.status === 204 ? null : await res.arrayBuffer(), {
@@ -54,3 +63,5 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
 
 export const GET = handle;
 export const POST = handle;
+export const PATCH = handle;
+export const DELETE = handle;

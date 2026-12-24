@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { Shell } from '@/components/site/shell';
 import { board as t } from '@/i18n/th-board';
 import { cn } from '@/lib/cn';
+import { Crumbs } from './crumbs';
 import * as s from './styles';
 
 /**
- * Frame of every page of ลานสนทนา (MC-Board*). Below 768px the title bar says ปฏิเวธ, as on the phone boards; the Pad
- * boards have no back row. A page that has no place of its own for the note and the hotlines puts them in its side
- * column: owner decision 14 wants both on every page.
+ * Frame of every page of ลานสนทนา and ห้องสนทนาสด (MC-Board*, MC-Live*). Below 768px the title bar says ปฏิเวธ, as on
+ * the phone boards; the Pad boards have no back row. A page that has no place of its own for the note and the hotlines
+ * puts them in its side column: the owner wants both on every page of either (PRD §15 decision 14, §16 decision 13).
  */
 export function BoardPage({
   back,
@@ -18,29 +19,14 @@ export function BoardPage({
 }: {
   back: string;
   next: string;
-  crumbs: [string, string?][];
+  /** Left out by a page that draws its own (the room of ห้องสนทนาสด: only the browser knows who is its host). */
+  crumbs?: [string, string?][];
   children: React.ReactNode;
 }) {
   return (
     <Shell next={next} back={{ href: back, title: t.section }} backRow={false}>
       <div className={s.page} data-testid="board-page">
-        <nav
-          aria-label="ตำแหน่ง"
-          className="flex flex-wrap items-center gap-2 text-[14px] text-ink-muted"
-        >
-          {crumbs.map(([label, href], i) => (
-            <span key={label} className="inline-flex items-center gap-2">
-              {i > 0 && <span aria-hidden="true">›</span>}
-              {href ? (
-                <Link href={href} className="inline-flex min-h-6 items-center no-underline">
-                  {label}
-                </Link>
-              ) : (
-                <span aria-current="page">{label}</span>
-              )}
-            </span>
-          ))}
-        </nav>
+        {crumbs && <Crumbs items={crumbs} />}
         {children}
       </div>
     </Shell>

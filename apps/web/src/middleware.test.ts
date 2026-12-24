@@ -171,9 +171,15 @@ describe('middleware and ลานสนทนา', () => {
 
   it('preview: the board’s pages answer 404 by themselves, the rest of /me and /admin stays closed', async () => {
     vi.stubEnv('SITE_MODE', 'preview');
-    for (const p of ['/pativedha/board', '/me/board', '/admin/board'])
+    for (const p of [
+      '/pativedha/board',
+      '/me/board',
+      '/admin/board',
+      '/pativedha/live',
+      '/admin/live',
+    ])
       expect(rewritten(await ask(p)), p).toBeNull();
-    for (const p of ['/me', '/me/giving', '/admin', '/admin/giving', '/me/boards'])
+    for (const p of ['/me', '/me/giving', '/admin', '/admin/giving', '/me/boards', '/admin/lives'])
       expect(rewritten(await ask(p)), p).toContain('/preview-closed');
     const w = await ask('/bff/board/threads', { method: 'POST' });
     expect([w.status, ((await w.json()) as { code: string }).code]).toEqual([
@@ -191,5 +197,40 @@ describe('middleware and ลานสนทนา', () => {
     expect(renew).not.toHaveBeenCalled();
     await ask('/pativedha/board', { cookie: 'sd_rt=old' });
     expect(renew).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('middleware and ห้องสนทนาสด', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const ask = async () => {
+    const { headers } = await middleware(req('/pativedha/live/r1'));
+    const connect = headers.get('content-security-policy')?.match(/connect-src ([^;]*)/)?.[1];
+    return { mic: headers.get('permissions-policy'), connect };
+  };
+
+  it('opens the microphone and the one address of the sound only while the rooms are on', async () => {
+    vi.stubEnv('LIVEKIT_URL', 'wss://sound.example.com');
+    expect(await ask()).toEqual({ mic: null, connect: undefined });
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    const on = await ask();
+    expect(on.mic).toBe('camera=(), microphone=(self), geolocation=(self)');
+    expect(on.connect?.split(' ')).toEqual(
+      expect.arrayContaining(["'self'", 'wss://sound.example.com', 'https://sound.example.com']),
+    );
+    vi.stubEnv('SITE_MODE', 'preview');
+    expect(await ask()).toEqual({ mic: null, connect: undefined });
+  });
+  it('adds nothing to the policy that is not an address of a sound server', async () => {
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    for (const x of [
+      'wss://a.example.com; script-src *',
+      'wss://a.example.com https://b.example.com',
+      'wss://a.example.com/path',
+      'javascript:alert(1)',
+      '',
+    ]) {
+      vi.stubEnv('LIVEKIT_URL', x);
+      expect((await ask()).connect, x).not.toMatch(/example|script|alert/);
+    }
   });
 });

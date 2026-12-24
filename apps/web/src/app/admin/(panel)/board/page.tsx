@@ -9,7 +9,7 @@ import {
 } from '@matchima/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AdminHeader, AdminShell, RowLink, Table } from '@/components/admin/shell';
+import { AdminHeader, AdminShell, Pager, PillTabs, RowLink, Table } from '@/components/admin/shell';
 import { When } from '@/components/board/author';
 import { DecisionForm } from '@/components/board/decision-form';
 import { PostMedia, PostText } from '@/components/board/post';
@@ -137,28 +137,17 @@ export default async function AdminBoard({
       // decided or deleted since the list was drawn
       if (!(e instanceof ApiError && (e.status === 404 || e.status === 400))) throw e;
     }
-  const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
   return (
     <AdminShell active="board" me={me} small>
       <AdminHeader title={t.title} sub={t.lead} />
-      <nav aria-label={t.tabsLabel} className="flex flex-wrap gap-2">
-        {BOARD_QUEUE_TABS.map((x) => (
-          <Link
-            key={x}
-            href={href(x)}
-            aria-current={x === tab ? 'page' : undefined}
-            className={cn(
-              "relative inline-flex min-h-[34px] items-center rounded-full border px-[14px] text-[13px] font-semibold no-underline after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-['']",
-              x === tab
-                ? 'border-brand-maroon bg-brand-maroon text-cream-soft hover:text-cream-soft'
-                : 'border-line bg-transparent text-ink hover:border-kasaya-deep hover:text-ink',
-            )}
-          >
-            {t.tabs[x]}
-            {x !== 'approved' && ` ${list.counts[x]}`}
-          </Link>
-        ))}
-      </nav>
+      <PillTabs
+        label={t.tabsLabel}
+        items={BOARD_QUEUE_TABS.map((x) => ({
+          href: href(x),
+          label: x === 'approved' ? t.tabs[x] : `${t.tabs[x]} ${list.counts[x]}`,
+          active: x === tab,
+        }))}
+      />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         {list.items.length ? (
           <div className="flex min-w-0 flex-col gap-3">
@@ -197,15 +186,7 @@ export default async function AdminBoard({
                 </RowLink>
               ))}
             </Table>
-            {pages > 1 && (
-              <nav aria-label="หน้า" className="flex items-center gap-4 text-[14px]">
-                {page > 1 && <Link href={href(tab, page - 1)}>{t.prev}</Link>}
-                <span>
-                  {page} / {pages}
-                </span>
-                {page < pages && <Link href={href(tab, page + 1)}>{t.next}</Link>}
-              </nav>
-            )}
+            <Pager list={list} href={(n) => href(tab, n)} prev={t.prev} next={t.next} />
           </div>
         ) : (
           <p

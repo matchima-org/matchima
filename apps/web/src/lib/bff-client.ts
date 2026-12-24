@@ -20,7 +20,13 @@ export class BffError extends Error {
 
 export async function bff<T>(
   path: string,
-  init: { method?: string; json?: unknown; form?: FormData; base?: '/bff' | '/bff-admin' } = {},
+  init: {
+    method?: string;
+    json?: unknown;
+    form?: FormData;
+    base?: '/bff' | '/bff-admin';
+    signal?: AbortSignal;
+  } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json', [CSRF_HEADER]: csrf() };
   let body: BodyInit | undefined;
@@ -33,6 +39,7 @@ export async function bff<T>(
     headers,
     body,
     credentials: 'same-origin',
+    signal: init.signal,
   });
   if (!res.ok) {
     const e = (await res.json().catch(() => ({}))) as { code?: string; message?: string };

@@ -232,3 +232,21 @@ export const IconWifiOff = ({ className, size }: P) => (
     <path d="M3 3l18 18" />
   </svg>
 );
+/** ไมค์เปิด · ไมค์ปิด · ยกมือ, in ห้องสนทนาสด (the boards draw them as emoji; the brand book has line icons only). */
+export const IconMic = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+  </svg>
+);
+export const IconMicOff = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-5.6-1.5" />
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 10.4 5.2M18.5 11.5c0 .8-.1 1.5-.4 2.2M12 18v3M4 4l16 16" />
+  </svg>
+);
+export const IconHand = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.5a1.5 1.5 0 0 1 3 0v6M14 11V6a1.5 1.5 0 0 1 3 0v8.5a6.5 6.5 0 0 1-6.5 6.5c-2.4 0-4-1-5.2-3L3.6 14.7a1.5 1.5 0 0 1 2.5-1.6L8 15.5" />
+  </svg>
+);

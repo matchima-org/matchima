@@ -1,13 +1,20 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { withCheckedTags, writesTags } from '@/lib/board/write-check';
 import { API_URL } from '@/lib/env';
-import { ACCESS, CSRF, CSRF_HEADER, REFRESH, setSession } from '@/lib/session';
+import { ACCESS, CSRF, CSRF_HEADER, endsSoon, REFRESH, setSession } from '@/lib/session';
 
 /**
  * Backend-for-frontend proxy: forwards browser calls to the api with the bearer token from the httpOnly cookie.
  * Only /v1 paths; request bodies are streamed through untouched and never logged.
  */
 const MAX_BODY = 11 * 1024 * 1024;
+
+/**
+ * The pages of ห้องสนทนาสด ask these again and again by themselves, for as long as a room lasts. A refresh cookie works
+ * once, and using it twice signs the member out everywhere, so these calls renew the session while the old pass is
+ * still good: a click in another tab at the same moment then has no need to renew anything.
+ */
+const asksByItself = (method: string, path: string[]) => method === 'GET' && path[0] === 'live';
 
 async function forward(
   req: NextRequest,
@@ -56,9 +63,11 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     }
     body = checked.body;
   }
-  let res = await forward(req, path, body, req.cookies.get(ACCESS)?.value);
+  const access = req.cookies.get(ACCESS)?.value;
+  let res = await forward(req, path, body, access);
+  const ahead = !!access && res.ok && asksByItself(req.method, path) && endsSoon(access);
   // Access token expired: refresh once with the refresh cookie, then retry.
-  if (res.status === 401 && req.cookies.get(REFRESH)) {
+  if ((res.status === 401 || ahead) && req.cookies.get(REFRESH)) {
     const from = req.headers.get('x-forwarded-for');
     const r = await fetch(`${API_URL}/v1/auth/refresh`, {
       method: 'POST',
@@ -69,7 +78,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     if (r.ok) {
       const tokens = (await r.json()) as { accessToken: string; refreshToken: string };
       await setSession(tokens);
-      res = await forward(req, path, body, tokens.accessToken);
+      if (!ahead) res = await forward(req, path, body, tokens.accessToken);
     }
   }
   const out = new NextResponse(res.status === 204 ? null : await res.arrayBuffer(), {

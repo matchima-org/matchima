@@ -1,3 +1,5 @@
+import { live } from './th-live';
+
 /** Verifier console copy (UI-A1…A5). */
 export const admin = {
   desktopOnly: 'กรุณาใช้คอมพิวเตอร์สำหรับงานตรวจสอบ',
@@ -194,6 +196,7 @@ export const admin = {
       'board.report': 'แจ้งตรวจสอบข้อเขียนในลานสนทนา',
       'board.media.delete': 'ลบสื่อของตนเอง',
       'board.line': 'เปิดหรือปิดแจ้งเตือนลานสนทนาทาง LINE',
+      ...live.actions,
       'need.create': 'สร้าง Need',
       'need.submit': 'ส่งให้เจ้าอาวาส',
       'need.endorse': 'รับรอง Need',
@@ -277,6 +280,7 @@ export const admin = {
       NotificationOutbox: 'การแจ้งเตือน',
       AuditLog: 'Audit Log',
       BoardPost: 'ลานสนทนา',
+      LiveRoom: 'ห้องสนทนาสด',
     } as Record<string, string>,
     roles: {
       VERIFIER: 'ผู้ตรวจ',
@@ -285,6 +289,7 @@ export const admin = {
       MONK: 'พระ',
       DONOR: 'ผู้ร่วมบุญ',
       BOARD_MODERATOR: 'ผู้ตรวจลานสนทนา',
+      LIVE_HOST: 'ผู้ดูแลห้อง',
     } as Record<string, string>,
     prev: 'ก่อนหน้า',
     next: 'ถัดไป',

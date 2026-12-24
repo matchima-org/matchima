@@ -1,5 +1,6 @@
-import { boardEnabled } from '@matchima/shared';
+import { boardEnabled, liveEnabled, liveSocketOrigin } from '@matchima/shared';
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy } from './lib/csp';
 import {
   closedInPreview,
   isPreview,
@@ -38,10 +39,16 @@ export function previewGate(req: NextRequest): NextResponse {
 
 export async function middleware(req: NextRequest) {
   const res = isPreview() ? previewGate(req) : await withSession(req);
-  // next.config.ts closes the microphone for the whole site. ลานสนทนา records sound in the browser, so while it is on
-  // our own pages may ask for it (every page: a click from any of them can lead to the form without a new document).
-  if (boardEnabled())
+  // next.config.ts closes the microphone for the whole site. ลานสนทนา records sound in the browser and people speak in
+  // ห้องสนทนาสด, so while either is on our own pages may ask for it (every page: a click from any of them can lead there
+  // without a new document). The rooms also need the one address their sound comes from.
+  if (boardEnabled() || liveEnabled())
     res.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)');
+  if (liveEnabled())
+    res.headers.set(
+      'Content-Security-Policy',
+      contentSecurityPolicy(liveSocketOrigin(process.env.LIVEKIT_URL)),
+    );
   return res;
 }
 

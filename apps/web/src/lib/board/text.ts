@@ -92,7 +92,7 @@ export const mediaChips = (m: BoardMediaSummary): string[] => [
 export const cardTags = (c: Pick<BoardThreadCard, 'tags'>, max = 3) =>
   c.tags.filter((x, i) => c.tags.findIndex((y) => y.path === x.path) === i).slice(0, max);
 
-export const initial = (name: string) => Array.from(name.match(/\p{L}/u)?.[0] ?? name)[0] ?? '';
+export { initial } from '@matchima/shared';
 
 // ---- addresses ---------------------------------------------------------------------------------------------------
 

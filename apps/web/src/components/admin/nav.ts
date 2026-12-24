@@ -1,4 +1,4 @@
-import { boardEnabled } from '@matchima/shared';
+import { boardEnabled, liveEnabled } from '@matchima/shared';
 
 /**
  * Unified /admin sidebar (boards UI-A1…A5, MC-Admin-*): one menu for learning, giving and system.
@@ -9,6 +9,7 @@ export type AdminKey =
   | 'courses'
   | 'ai'
   | 'board'
+  | 'live'
   | 'queue'
   | 'identities'
   | 'slips'
@@ -32,6 +33,7 @@ const ADMIN_NAV: NavGroup[] = [
       ['/admin/courses', 'หลักสูตรและบทเรียน', 'courses'],
       ['/admin/ai', 'ถาม AI', 'ai'],
       ['/admin/board', 'ลานสนทนา', 'board'],
+      ['/admin/live', 'ห้องสนทนาสด', 'live'],
     ],
   },
   {
@@ -54,24 +56,24 @@ const ADMIN_NAV: NavGroup[] = [
   },
 ];
 
+/** Pages of the moderators of ปฏิเวธ, each behind its own switch. */
+const OPEN: Partial<Record<AdminKey, () => boolean>> = { board: boardEnabled, live: liveEnabled };
+
 /**
- * What this person's roles open. ลานสนทนา has its own moderators (owner decision 3): a Verifier does not get it with
- * their role, a moderator gets nothing else, and with BOARD_ENABLED off nobody gets it.
+ * What this person's roles open. ลานสนทนา and ห้องสนทนาสด have their own moderators (owner decision 3): a Verifier does
+ * not get them with their role, a moderator gets nothing else, and with the switch off nobody gets the page.
  */
 export const adminNav = (roles: readonly string[]): NavGroup[] =>
   ADMIN_NAV.map((g) => ({
     ...g,
-    items: g.items.filter(([, , key]) =>
-      key === 'board'
-        ? boardEnabled() && roles.includes('BOARD_MODERATOR')
-        : roles.includes('VERIFIER'),
-    ),
+    items: g.items.filter(([, , key]) => {
+      const on = OPEN[key];
+      return on ? on() && roles.includes('BOARD_MODERATOR') : roles.includes('VERIFIER');
+    }),
   })).filter((g) => g.items.length > 0);
 
 /** First page of a person's roles: where they go when a page is not for them. */
 export const adminHome = (roles: readonly string[]) =>
-  adminNav(roles).length === 0
-    ? '/admin/login'
-    : roles.includes('VERIFIER')
-      ? '/admin/giving'
-      : '/admin/board';
+  roles.includes('VERIFIER')
+    ? '/admin/giving'
+    : (adminNav(roles)[0]?.items[0]?.[0] ?? '/admin/login');
