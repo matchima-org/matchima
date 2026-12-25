@@ -70,6 +70,7 @@ test('the api refuses every request for it, with or without a session', async ({
 });
 
 test('nothing links to it: ปฏิเวธ, the public pages, /me and /admin', async ({ page }) => {
+  test.slow(); // ten pages and two sign-ins: it took 90 s, the whole limit, on a busy machine
   for (const p of ['/', '/pativedha', '/patipatti', '/knowledge', '/giving', '/about']) {
     await page.goto(p);
     await noTrace(page);

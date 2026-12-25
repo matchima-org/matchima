@@ -173,17 +173,21 @@ test('home does not show a scripture quote while no edition is imported', async 
   await expect(page.getByText('ข้อความจากพระไตรปิฎก')).toHaveCount(0);
 });
 
+/** The longest that one page may take, `next dev` building it included. */
+const PAGE_MS = 60_000;
+
 test('every link of the header and the footer leads to a page, and its #part is on that page', async ({
   page,
 }) => {
-  test.slow(); // about twenty pages, and `next dev` builds each one when it is first asked for
   await page.goto('/about');
   const hrefs = await page
     .locator('header a[href^="/"], [data-testid="site-footer"] a[href^="/"]')
     .evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute('href')!))]);
   expect(hrefs.length).toBeGreaterThan(15);
+  // `next dev` builds each page when it is asked for: up to half a minute on a busy machine. The time goes by the page
+  test.setTimeout(hrefs.length * PAGE_MS);
   for (const href of hrefs) {
-    const r = await page.request.get(href);
+    const r = await page.request.get(href, { timeout: PAGE_MS });
     expect(r.status(), href).toBe(200);
     const part = href.split('#')[1];
     if (part) expect(await r.text(), href).toContain(`id="${part}"`);
@@ -204,8 +208,10 @@ test('the chips and the pages of the giving lists stay in the giving section', a
 test('the title is in the head of the page as it is sent, also where the page waits for data', async ({
   page,
 }) => {
-  for (const at of ['/', '/giving', '/giving/needs', '/search', '/knowledge/tipitaka']) {
-    const html = await (await page.request.get(at)).text();
+  const pages = ['/', '/giving', '/giving/needs', '/search', '/knowledge/tipitaka'];
+  test.setTimeout(pages.length * PAGE_MS);
+  for (const at of pages) {
+    const html = await (await page.request.get(at, { timeout: PAGE_MS })).text();
     expect(html.slice(0, html.indexOf('</head>')), at).toContain('<title>');
   }
 });
