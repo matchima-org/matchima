@@ -113,20 +113,31 @@ step "seaweedfs (s3) on 127.0.0.1:9100" \
 step "s3 ready" sh -c "for i in \$(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:9100/ && exit 0; sleep 1; done; exit 1"
 [ -z "$FAIL_STEP" ] || finish
 
-# e2e <database> <step name> <package script>: a fresh database, migrated and seeded with the switches that are set now,
-# `pnpm dev` with the same, the spec files, and `pnpm dev` ended again. Does nothing once a step has failed.
+# e2e <database> <step name> <package script> [playwright arguments]: a fresh database, migrated and seeded with the
+# switches that are set now, `pnpm dev` with the same, the spec files, and `pnpm dev` ended again. Does nothing once a
+# step has failed.
 e2e() {
   [ -z "$FAIL_STEP" ] || return 0
-  export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/$1" \
-    TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/$1"
-  step "createdb $1" docker exec "$PG_CONTAINER" createdb -U matchima "$1" &&
+  local db=$1 name=$2; shift 2
+  export DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/$db" \
+    TEST_DATABASE_URL="postgresql://matchima:ci_local@127.0.0.1:$PG_PORT/$db"
+  step "createdb $db" docker exec "$PG_CONTAINER" createdb -U matchima "$db" &&
   step "migrate + seed" sh -c "pnpm --filter @matchima/api exec prisma migrate deploy && pnpm db:seed" &&
-  start_dev "$1.log" &&
-  step "$2" pnpm --filter @matchima/web "$3"
+  start_dev "$db.log" &&
+  step "$name" pnpm --filter @matchima/web "$@"
   [ -z "$DEV_PID" ] || stop_dev || FAIL_STEP=${FAIL_STEP:-"pnpm dev did not stop"}
 }
 
-e2e matchima_e2e "e2e (every spec file)" e2e
+# Three parts, each with a `pnpm dev` of its own. In one piece `next dev` slowed down over the run, from 0.3 s to build a
+# page to 30 s, and the last tests ran out of time (25 Dec 2026, twice at 347 of 348); a new server is fast again. No
+# test can fall between the parts: the first is every file but site-shell, the others are site-shell with and without
+# the same pattern.
+SHELL_TESTS='shell . banned words'
+OTHER_SPECS=$(cd apps/web && ls e2e/*.spec.ts | grep -v '/site-shell\.spec\.ts$')
+# shellcheck disable=SC2086  # a list of files
+e2e matchima_e2e "e2e 1/3 (all but site-shell)" e2e $OTHER_SPECS
+e2e matchima_e2e_2 "e2e 2/3 (site-shell: the frame)" e2e e2e/site-shell.spec.ts --grep "$SHELL_TESTS"
+e2e matchima_e2e_3 "e2e 3/3 (site-shell: the rest)" e2e e2e/site-shell.spec.ts --grep-invert "$SHELL_TESTS"
 
 # ลานสนทนา (docs/PRD.md §15) is off in the run above, as it is in production. The limits are test values: the owner has
 # not set the real ones (DECISIONS MO-11).
