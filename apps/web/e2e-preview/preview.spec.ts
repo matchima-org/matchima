@@ -71,7 +71,9 @@ test('writes through the proxies are refused and no session is created', async (
   expect((await page.context().cookies()).map((c) => c.name)).not.toContain('sd_at');
 });
 
-test('ลานสนทนา stays off in preview even with BOARD_ENABLED=true', async ({ page }) => {
+test('ลานสนทนา and ห้องสนทนาสด stay off in preview even with their switches on', async ({
+  page,
+}) => {
   for (const path of [
     '/pativedha/board',
     '/pativedha/board/new',
@@ -80,12 +82,15 @@ test('ลานสนทนา stays off in preview even with BOARD_ENABLED=true
     '/me/board',
     '/admin/board',
     '/bff/board/suttas?q=x',
+    '/pativedha/live',
+    '/pativedha/live/x',
+    '/admin/live',
   ])
     expect((await page.request.get(path)).status(), path).toBe(404);
   for (const path of ['/', '/pativedha', '/knowledge/tipitaka/sutta/s1/s1-2']) {
     await page.goto(path);
-    await expect(page.locator('a[href*="/board"]'), path).toHaveCount(0);
-    expect(await page.content(), path).not.toContain('ลานสนทนา');
+    await expect(page.locator('a[href*="/board"], a[href*="/live"]'), path).toHaveCount(0);
+    expect(await page.content(), path).not.toMatch(/ลานสนทนา|ห้องสนทนาสด/);
   }
 });
 
