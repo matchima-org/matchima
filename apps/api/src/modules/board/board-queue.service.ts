@@ -13,6 +13,7 @@ import { PrismaService } from '../../common/prisma.service';
 import { BOARD, type BoardConfig } from '../../config/board';
 import type { Actor } from '../../domain/actor';
 import { CLOCK, type Clock } from '../../domain/clock';
+import { boardSeen } from '../../domain/board-state-machine';
 import { DomainError } from '../../domain/errors';
 import { assertBoardModerator } from '../../domain/permissions';
 import { BoardLifecycleService } from './board-lifecycle.service';
@@ -120,6 +121,7 @@ export class BoardQueueService {
       ...row(p, null),
       threadId: p.threadId ?? p.id,
       version: p.version,
+      seen: boardSeen(p),
       room: p.room ?? p.thread?.room ?? null,
       body: p.body,
       tags: p.tags.map(tagView),
@@ -136,7 +138,11 @@ export class BoardQueueService {
   async decide(actor: Actor, id: string, v: BoardDecisionInput) {
     assertBoardModerator(actor);
     const p = await this.prisma.$transaction((tx) =>
-      this.lifecycle.apply(tx, id, v.decision, actor, { note: v.note, version: v.version }),
+      this.lifecycle.apply(tx, id, v.decision, actor, {
+        note: v.note,
+        version: v.version,
+        seen: v.seen,
+      }),
     );
     return { id, status: p.status };
   }

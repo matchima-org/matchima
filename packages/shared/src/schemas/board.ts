@@ -161,12 +161,18 @@ export type BoardReportInput = z.infer<typeof BoardReportInput>;
 export const BoardSettingsInput = z.object({ line: z.boolean() }).strict();
 export type BoardSettingsInput = z.infer<typeof BoardSettingsInput>;
 
-/** `version` = the version the moderator was looking at; a decision on anything else is refused. */
+/**
+ * `version` = the version the moderator was looking at; a decision on anything else is refused. `seen` = the word the
+ * api gave with the item (BoardQueueDetail.seen), which the page of /admin always sends back: it changes with the
+ * status, an approval and the open reports, so a decision is also refused when a colleague decided or a report came in
+ * after the page was drawn.
+ */
 export const BoardDecisionInput = z
   .object({
     decision: z.enum(BOARD_DECISION_KINDS),
     note: z.string().trim().max(L.note).optional(),
     version: z.number().int().min(1),
+    seen: z.string().min(1).max(100).optional(),
   })
   .strict()
   .superRefine((v, ctx) => {
@@ -324,7 +330,7 @@ export interface BoardMineItem {
   threadId: string;
   status: BoardPostStatus;
   room: BoardRoom | null;
-  /** The thread's title (also for a reply). */
+  /** The thread's title (also for a reply). Empty for a reply in a thread that is not shown to this member. */
   title: string;
   excerpt: string;
   at: string;
@@ -339,6 +345,7 @@ export interface BoardNoticeView {
   kind: BoardNoticeKind;
   postKind: BoardPostKind;
   threadId: string | null;
+  /** Empty when it is about a reply in a thread that is not shown to this member. */
   title: string;
   /** The moderator's reason, or the name of the member who replied. */
   detail: string | null;
@@ -379,6 +386,8 @@ export interface BoardQueueView extends Page<BoardQueueRow> {
 export interface BoardQueueDetail extends BoardQueueRow {
   threadId: string;
   version: number;
+  /** Goes back with the decision (BoardDecisionInput.seen). */
+  seen: string;
   room: BoardRoom | null;
   body: string;
   tags: BoardTagView[];

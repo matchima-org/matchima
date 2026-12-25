@@ -2,6 +2,7 @@ import { BOARD_REPORT_REASONS, type BoardMediaInput, type BoardTagInput } from '
 import sharp from 'sharp';
 import { FakeClock } from '../src/domain/clock';
 import { shownInReader, type ReaderCandidate } from '../src/domain/board-state-machine';
+import { FILES_PER_DAY } from '../src/modules/board/board-media.service';
 import {
   BoardAdminController,
   BoardController,
@@ -506,6 +507,65 @@ describe('ลานสนทนา, switch on', () => {
       expect((await decide(y.body.id, 'APPROVE', undefined, 'moderator2')).status).toBe(200);
     });
 
+    it('a decision on a page that is no longer true is refused: a colleague decided, or a report came in', async () => {
+      type Seen = { version: number; seen: string; state: string };
+      const open = async (postId: string, as: keyof typeof id = 'moderator') =>
+        (await t.http().get(`/v1/admin/board/posts/${postId}`).set(bearer(tok[as])).expect(200))
+          .body as Seen;
+      /** Decides the way the page of /admin does: with what that page showed. */
+      const press = (
+        postId: string,
+        as: keyof typeof id,
+        page: Seen,
+        decision: string,
+        note?: string,
+      ) =>
+        t
+          .http()
+          .post(`/v1/admin/board/posts/${postId}/decision`)
+          .set(bearer(tok[as]))
+          .send({ decision, note, version: page.version, seen: page.seen });
+      const openReports = (postId: string) =>
+        t.prisma.boardReport.count({ where: { postId, closedAt: null } });
+
+      // two moderators look at the same reported thread; the first hides it for now
+      const x = await post({}, 'other');
+      expect((await report(x.id, 'third')).status).toBe(200);
+      const [first, second] = [await open(x.id), await open(x.id, 'moderator2')];
+      expect(second.seen).toBe(first.seen);
+      expect((await press(x.id, 'moderator', first, 'HIDE', '[เหตุผล]')).status).toBe(200);
+      // the second still sees "shown, reported": their ซ่อน would now hide it for good and answer the report
+      const late = await press(x.id, 'moderator2', second, 'HIDE', '[เหตุผล]');
+      expect(late.status).toBe(409);
+      expect(late.body.code).toBe('CONFLICT');
+      expect(await t.prisma.boardDecision.count({ where: { postId: x.id } })).toBe(1);
+      expect(await openReports(x.id)).toBe(1);
+      // on the page as it is now, the same press is theirs to make
+      const now = await open(x.id, 'moderator2');
+      expect(now.state).toBe('TEMP_HIDDEN');
+      expect(now.seen).not.toBe(second.seen);
+      expect((await press(x.id, 'moderator2', now, 'HIDE', '[เหตุผล]')).status).toBe(200);
+      expect(await openReports(x.id)).toBe(0);
+
+      // a report that came in after the page was drawn is not answered unseen
+      const y = await post({}, 'other');
+      const before = await open(y.id);
+      expect((await report(y.id, 'third')).status).toBe(200);
+      expect((await press(y.id, 'moderator', before, 'APPROVE')).status).toBe(409);
+      expect(await openReports(y.id)).toBe(1);
+      expect((await press(y.id, 'moderator', await open(y.id), 'APPROVE')).status).toBe(200);
+      expect(await openReports(y.id)).toBe(0);
+
+      // and an approval a colleague gave in between is not undone by an older page
+      const z = await post({ media: [video] }, 'other');
+      const [mine1, mine2] = [await open(z.id), await open(z.id, 'moderator2')];
+      expect((await press(z.id, 'moderator', mine1, 'APPROVE')).status).toBe(200);
+      expect((await press(z.id, 'moderator2', mine2, 'REQUEST_CHANGES', '[เหตุผล]')).status).toBe(
+        409,
+      );
+      expect((await thread(z.id).expect(200)).body.id).toBe(z.id);
+    });
+
     it('a draft opens for its author and for nobody else, not even the moderators', async () => {
       const x = await post({ submit: false, room: null, title: '', consent: undefined });
       expect(x.status).toBe('DRAFT');
@@ -771,6 +831,19 @@ describe('ลานสนทนา, switch on', () => {
       expect(told[0]).toMatchObject({ detail: null, title: '[หัวข้อกระทู้]' });
     });
 
+    it('members who press at the same moment are all remembered, and the author is still told once', async () => {
+      const x = await post();
+      const url = `/v1/board/posts/${x.id}/anumodana`;
+      const all = await Promise.all(
+        (['other', 'third', 'monk'] as const).map((as) => t.http().post(url).set(bearer(tok[as]))),
+      );
+      expect(all.map((r) => r.status)).toEqual([200, 200, 200]);
+      expect(await t.prisma.boardAnumodana.count({ where: { postId: x.id } })).toBe(3);
+      expect(await t.prisma.boardNotice.count({ where: { postId: x.id, kind: 'ANUMODANA' } })).toBe(
+        1,
+      );
+    });
+
     it("no answer has a key that counts or ranks people's approval", async () => {
       const x = await post();
       await reply(x.id);
@@ -895,6 +968,36 @@ describe('ลานสนทนา, switch on', () => {
       expect((await thread(x.id).expect(200)).body.status).toBe('PUBLISHED');
     });
 
+    it('a thread that is off the site keeps its title from those who answered in it', async () => {
+      const title = '[หัวข้อกระทู้ ที่ถูกซ่อน]';
+      const x = await post({ title });
+      const r = await reply(x.id);
+      await t.http().post(`/v1/board/posts/${r.id}/anumodana`).set(bearer(tok.third)).expect(200);
+      const answer = async () =>
+        ((await mine('other', 'replies')).items.items as { id: string }[]).find(
+          (i) => i.id === r.id,
+        );
+      const told = async () =>
+        ((await mine('other')).notices.items as { kind: string; postKind: string }[]).find(
+          (n) => n.kind === 'ANUMODANA' && n.postKind === 'REPLY',
+        );
+      expect(await answer()).toMatchObject({ title, open: true });
+      expect(await told()).toMatchObject({ title, threadId: x.id });
+
+      expect((await decide(x.id, 'HIDE', '[เหตุผล]')).status).toBe(200);
+      expect(await answer()).toMatchObject({ title: '', open: false, excerpt: '[ข้อความ]' });
+      expect(await told()).toMatchObject({ title: '', threadId: null });
+      expect(JSON.stringify(await mine('other', 'replies'))).not.toContain(title);
+      expect(JSON.stringify(await mine('other'))).not.toContain(title);
+      // its author reads their own title, and it comes back with the thread
+      const own = ((await mine('author', 'threads')).items.items as { id: string }[]).find(
+        (i) => i.id === x.id,
+      );
+      expect(own).toMatchObject({ title, status: 'HIDDEN' });
+      expect((await decide(x.id, 'APPROVE')).status).toBe(200);
+      expect(await answer()).toMatchObject({ title, open: true });
+    });
+
     it('saves are private and follow the thread', async () => {
       const x = await post();
       await t.http().post(`/v1/board/posts/${x.id}/save`).set(bearer(tok.other)).expect(200);
@@ -1011,6 +1114,68 @@ describe('ลานสนทนา, switch on', () => {
         .send(threadBody({ media: three }));
       expect([r.status, r.body.message]).toEqual([400, 'แนบรูปได้ไม่เกิน 2 รูป']);
     });
+    it('one member cannot fill the bucket: files have a number in any 24 hours', async () => {
+      const flood = uid('flood');
+      await t.prisma.user.create({
+        data: { id: flood, displayName: '[ชื่อที่แสดง]', lineUserId: `U${flood}` },
+      });
+      const token = await t.login(flood);
+      const send = () =>
+        t
+          .http()
+          .post('/v1/board/media')
+          .set(bearer(token))
+          .field('kind', 'IMAGE')
+          .attach('file', png, 'a.png');
+      // attached, taken out again or never used: all were sent
+      const files = Array.from({ length: FILES_PER_DAY - 1 }, (_, i) => `${flood}-${i}`);
+      await t.prisma.document.createMany({
+        data: files.map((file) => ({
+          id: file,
+          bucket: 'PRIVATE' as const,
+          key: `test/${file}`,
+          purpose: 'BOARD_IMAGE' as const,
+          sensitivity: 'NORMAL' as const,
+          mimeType: 'image/png',
+          sizeBytes: 1,
+          sha256: 'x',
+          ownerId: flood,
+        })),
+      });
+      await t.prisma.boardMedia.createMany({
+        data: files.map((documentId, i) => ({
+          kind: 'IMAGE' as const,
+          documentId,
+          ownerId: flood,
+          createdAt: clock.now(),
+          deletedAt: i % 2 ? clock.now() : null,
+        })),
+      });
+      // links to a video are no files
+      await t.prisma.boardMedia.createMany({
+        data: Array.from({ length: 5 }, () => ({
+          kind: 'VIDEO_LINK' as const,
+          ownerId: flood,
+          url: video.url,
+          host: 'video.example.com',
+          createdAt: clock.now(),
+        })),
+      });
+      await send().expect(201);
+      const r = await send().expect(400);
+      expect(r.body.message).toMatch(/24 ชั่วโมง/);
+      // the one that was let in was kept, the refused one was not
+      expect(await t.prisma.document.count({ where: { ownerId: flood } })).toBe(FILES_PER_DAY);
+      // nobody else is held back by it
+      await upload('IMAGE', png, 'a.png', 'other').expect(201);
+      // and a day later the member sends again
+      await t.prisma.boardMedia.updateMany({
+        where: { ownerId: flood },
+        data: { createdAt: new Date(clock.now().getTime() - 25 * HOUR) },
+      });
+      await send().expect(201);
+    });
+
     it('a member attaches own files only', async () => {
       const theirs = await image('other');
       await t

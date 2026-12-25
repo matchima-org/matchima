@@ -120,6 +120,22 @@ export function boardTransition(
   }
 }
 
+/**
+ * What a moderator's decision depends on besides the text itself, as one word: the status, the approval and the open
+ * reports. The page of an item carries it and sends it back with the decision. HIDE on a hidden post means "for good",
+ * APPROVE answers every open report: decided on a page that is no longer true, either would do something the moderator
+ * never saw. So a word that differs refuses the decision.
+ */
+export function boardSeen(p: {
+  status: BoardPostStatus;
+  approvedAt: Date | null;
+  /** The open reports. */
+  reports: { createdAt: Date }[];
+}): string {
+  const latest = Math.max(0, ...p.reports.map((r) => r.createdAt.getTime()));
+  return [p.status, p.approvedAt?.getTime() ?? 0, p.reports.length, latest].join('.');
+}
+
 export interface ReaderCandidate {
   status: BoardPostStatus;
   publishedAt: Date | null;

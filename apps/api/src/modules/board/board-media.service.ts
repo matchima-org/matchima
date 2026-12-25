@@ -16,6 +16,13 @@ import type { FileToSend } from './send-file';
 /** Uploads that never made it into a post: the newest ones are kept while the form is open, older ones are dropped. */
 const KEEP_LOOSE = 30;
 const MB = 1024 * 1024;
+/**
+ * A brake against filling the bucket, not a limit of the product: files one member may send in any 24 hours, attached
+ * or not, taken out again or not. It is far above what a person attaches (every post with a file waits for a moderator),
+ * and it is needed because no file is ever removed from the bucket (DECISIONS MO-11-24).
+ */
+export const FILES_PER_DAY = 100;
+const DAY_MS = 24 * 3600_000;
 
 const notFound = () => new DomainError('NOT_FOUND', 'ไม่พบสื่อนี้');
 
@@ -48,6 +55,17 @@ export class BoardMediaService {
     if (file.length > max.maxMb * MB)
       throw new DomainError('VALIDATION', `ไฟล์ใหญ่เกิน ${max.maxMb} MB`);
     const durationSec = kind === 'AUDIO' ? this.checkLength(file, opts.recordedSec) : null;
+    // Counted on the clock that stamps the row below: the database's own time may differ from this server's.
+    const now = this.clock.now();
+    const sent = await this.prisma.boardMedia.count({
+      where: {
+        ownerId: userId,
+        kind: { not: 'VIDEO_LINK' },
+        createdAt: { gte: new Date(now.getTime() - DAY_MS) },
+      },
+    });
+    if (sent >= FILES_PER_DAY)
+      throw new DomainError('VALIDATION', 'ใน 24 ชั่วโมงนี้แนบไฟล์ครบจำนวนแล้ว กรุณาลองใหม่ภายหลัง');
     const doc = await this.docs.store(
       userId,
       kind === 'IMAGE' ? 'BOARD_IMAGE' : 'BOARD_AUDIO',
@@ -60,6 +78,7 @@ export class BoardMediaService {
         documentId: doc.id,
         durationSec,
         name: kind === 'AUDIO' ? opts.filename.replace(/\.[^.]*$/, '').slice(0, 100) || null : null,
+        createdAt: now,
       },
     });
     await this.dropOldLoose(userId);
@@ -80,7 +99,7 @@ export class BoardMediaService {
   private async dropOldLoose(ownerId: string) {
     const old = await this.prisma.boardMedia.findMany({
       where: { ownerId, postId: null, deletedAt: null },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: KEEP_LOOSE,
       select: { id: true },
     });

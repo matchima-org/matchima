@@ -105,18 +105,20 @@ export class BoardMineService {
       counts: { threads: nThreads, replies: nReplies, saved: nSaved, notices: unread },
       line: { on: user.settings?.notifyBoard ?? false, linked: !!user.lineUserId },
       items,
-      notices: q.tab === 'notices' ? wrap(await this.notices(notices, page), nNotices) : null,
+      notices:
+        q.tab === 'notices' ? wrap(await this.notices(userId, notices, page), nNotices) : null,
     };
   }
 
   private async notices(
+    userId: string,
     where: Prisma.BoardNoticeWhereInput,
     page: { skip: number; take: number },
   ): Promise<BoardNoticeView[]> {
     const rows = await this.prisma.boardNotice.findMany({
       where,
       include: {
-        post: { include: { thread: { select: { title: true, status: true } } } },
+        post: { include: { thread: { select: { title: true, status: true, authorId: true } } } },
         reply: { select: { author: { select: { displayName: true } } } },
         decision: { select: { note: true, temporary: true } },
       },
@@ -133,7 +135,7 @@ export class BoardMineService {
           : n.post.thread?.status === 'PUBLISHED'
             ? n.post.threadId
             : null,
-      title: n.post.title ?? n.post.thread?.title ?? '',
+      title: n.post.title ?? (shown(n.post.thread, userId) ? n.post.thread?.title : null) ?? '',
       detail:
         n.kind === 'REPLY' ? (n.reply?.author.displayName ?? null) : (n.decision?.note ?? null),
       temporary: n.decision?.temporary ?? false,
@@ -172,19 +174,28 @@ export class BoardMineService {
   }
 }
 
+/**
+ * A thread that is off the site (waiting, sent back or hidden) is shown to its author and to nobody else. That holds for
+ * its title too, also towards a member who answered in it while it was public: the title may be what was hidden, or a
+ * new one that no moderator has seen.
+ */
+const shown = (thread: { status: string; authorId: string } | null | undefined, me: string) =>
+  !thread || thread.status === 'PUBLISHED' || thread.authorId === me;
+
 function item(p: ItemRow, me: string): BoardMineItem {
   const sentBack = p.status === 'CHANGES_REQUESTED' || p.status === 'HIDDEN';
+  const open = shown(p.thread, me);
   return {
     id: p.id,
     kind: p.kind,
     threadId: p.threadId ?? p.id,
     status: p.status,
     room: p.room ?? p.thread?.room ?? null,
-    title: p.title ?? p.thread?.title ?? '',
+    title: p.title ?? (open ? p.thread?.title : null) ?? '',
     excerpt: excerpt(p.body),
     at: postTime(p),
     hasMedia: p.media.length > 0,
     reviewNote: sentBack ? (p.decisions[0]?.note ?? null) : null,
-    open: !p.thread || p.thread.status === 'PUBLISHED' || p.thread.authorId === me,
+    open,
   };
 }

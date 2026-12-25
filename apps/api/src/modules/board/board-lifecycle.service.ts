@@ -4,7 +4,7 @@ import type { BoardDecisionKind } from '@matchima/shared';
 import { AuditService } from '../../common/audit.service';
 import type { Tx } from '../../common/prisma.service';
 import type { Actor } from '../../domain/actor';
-import { boardTransition, type BoardEvent } from '../../domain/board-state-machine';
+import { boardSeen, boardTransition, type BoardEvent } from '../../domain/board-state-machine';
 import { CLOCK, type Clock } from '../../domain/clock';
 import { DomainError } from '../../domain/errors';
 import { BoardNoticesService } from './board-notices.service';
@@ -34,7 +34,7 @@ export class BoardLifecycleService {
       include: {
         thread: { select: { id: true, status: true, authorId: true } },
         media: { where: { deletedAt: null }, select: { id: true } },
-        reports: { where: { closedAt: null }, select: { reason: true } },
+        reports: { where: { closedAt: null }, select: { reason: true, createdAt: true } },
         decisions: { orderBy: { createdAt: 'desc' }, take: 1, select: { decision: true } },
       },
     });
@@ -45,7 +45,7 @@ export class BoardLifecycleService {
     id: string,
     event: BoardEvent,
     actor: Actor,
-    opts: { note?: string; version?: number } = {},
+    opts: { note?: string; version?: number; seen?: string } = {},
   ): Promise<BoardPost> {
     const now = this.clock.now();
     const p = await this.lock(tx, id);
@@ -65,6 +65,8 @@ export class BoardLifecycleService {
     );
     if (opts.version !== undefined && opts.version !== p.version)
       throw new DomainError('CONFLICT', 'เนื้อหาเปลี่ยนไปแล้ว กรุณาโหลดใหม่แล้วตรวจอีกครั้ง');
+    if (opts.seen !== undefined && opts.seen !== boardSeen(p))
+      throw new DomainError('CONFLICT', 'รายการนี้เปลี่ยนไปหลังจากที่เปิดดู กรุณาโหลดใหม่แล้วตรวจอีกครั้ง');
 
     const data: Prisma.BoardPostUpdateInput = { status: r.to };
     if (event === 'SUBMIT') Object.assign(data, { submittedAt: now, approvedAt: null });

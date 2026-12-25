@@ -37,11 +37,15 @@ export class BoardNoticesService {
     await this.line(tx, n.id, thread.authorId, 'REPLY', 'THREAD', false);
   }
 
-  /** Once per post, however many members press the button: no number and no name. Never sent to LINE. */
+  /**
+   * Once per post, however many members press the button: no number and no name. Never sent to LINE. Two members who
+   * press at the same moment both find no notice yet, so the database decides (board_one_anumodana_notice) and the
+   * second one simply adds nothing.
+   */
   async anumodana(tx: Tx, post: Pick<BoardPost, 'id' | 'authorId'>) {
-    if (await tx.boardNotice.count({ where: { kind: 'ANUMODANA', postId: post.id } })) return;
-    await tx.boardNotice.create({
-      data: { userId: post.authorId, kind: 'ANUMODANA', postId: post.id },
+    await tx.boardNotice.createMany({
+      data: [{ userId: post.authorId, kind: 'ANUMODANA', postId: post.id }],
+      skipDuplicates: true,
     });
   }
 
