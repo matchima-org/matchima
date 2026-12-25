@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import type { LivePerson, LiveRoom } from '@prisma/client';
 import { PrismaService, type Tx } from '../../common/prisma.service';
@@ -30,7 +30,7 @@ interface Orders {
  * room that has had no host for too long.
  */
 @Injectable()
-export class LiveSyncService {
+export class LiveSyncService implements OnApplicationBootstrap {
   private readonly log = new Logger(LiveSyncService.name);
   private readonly running = new Map<string, Promise<void>>();
   private readonly waiting = new Map<string, Promise<void>>();
@@ -60,6 +60,14 @@ export class LiveSyncService {
   @Interval('live-tidy', 60_000)
   async tidyTick() {
     if (this.live.enabled && this.env.JOBS_ENABLED) await this.safely(() => this.tidy());
+  }
+
+  /**
+   * What the process before this one still had to end at the provider was only in its memory (`unclosed`). So the first
+   * tidy runs at the start and not a minute later. The start does not wait for it.
+   */
+  onApplicationBootstrap() {
+    void this.tidyTick();
   }
 
   async sweep() {
@@ -215,11 +223,14 @@ export class LiveSyncService {
   }
 }
 
+/** What someone who waits for the answer is told when the provider did not do it. */
+export const soundFailed = () => new DomainError('UNAVAILABLE', 'ติดต่อระบบเสียงไม่ได้ กรุณาลองใหม่อีกครั้ง');
+
 /** For someone who waits for the answer: the provider did not do it, try again. */
 export async function sound<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch {
-    throw new DomainError('UNAVAILABLE', 'ติดต่อระบบเสียงไม่ได้ กรุณาลองใหม่อีกครั้ง');
+    throw soundFailed();
   }
 }

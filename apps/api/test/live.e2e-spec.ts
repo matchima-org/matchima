@@ -1,8 +1,13 @@
 import { LIVE_CONSENT_VERSION } from '@matchima/shared';
+import { ENV } from '../src/config/config.module';
+import type { Env } from '../src/config/env';
+import { LIVE } from '../src/config/live';
 import { FakeClock } from '../src/domain/clock';
 import { UNOPENED_HOURS } from '../src/domain/live-state-machine';
+import { ActorService } from '../src/modules/auth/actor.service';
 import type { FakeAudioProvider } from '../src/modules/live/audio/fake-audio.provider';
 import { LIVE_AUDIO } from '../src/modules/live/audio/live-audio.provider';
+import { LiveLifecycleService } from '../src/modules/live/live-lifecycle.service';
 import { LiveSyncService } from '../src/modules/live/live-sync.service';
 import { LiveAdminController, LiveController } from '../src/modules/live/live.controller';
 import { DELETE_CONFIRM } from '../src/modules/privacy/privacy.controller';
@@ -499,6 +504,47 @@ describe('ห้องสนทนาสด, switch on', () => {
       expect((await audio.people(room)).some((p) => p.id === me)).toBe(false);
     });
 
+    it('ปิดไมค์ทุกคน that reached only some of the stage is in the log with those it reached (7)', async () => {
+      const b = await speaker('b', room);
+      const a = await speaker('a', room);
+      for (const p of [a, b]) expect(audio.speak(room, p)).toBe(true);
+      const mics = async () =>
+        Object.fromEntries((await audio.people(room)).map((p) => [p.id, p.micOn]));
+      const before = await audit(room);
+
+      audio.deaf.add(a);
+      try {
+        // one microphone is off, so the row is there; the host hears that it was not all of them
+        const r = await act('host', room, 'MUTE_ALL').expect(503);
+        expect(r.body.code).toBe('UNAVAILABLE');
+        expect(await mics()).toMatchObject({ [a]: true, [b]: false });
+        const [row, ...more] = (await audit(room)).slice(before.length);
+        expect(more).toEqual([]);
+        expect(row).toMatchObject({
+          action: 'live.mute_all',
+          actorId: id.host,
+          meta: { targets: [id.b], failed: [id.a] },
+        });
+
+        // none could be turned off: nothing happened, so nothing is written
+        audio.deaf.add(b);
+        expect(audio.speak(room, b)).toBe(true);
+        await act('host', room, 'MUTE_ALL').expect(503);
+        expect(await audit(room)).toHaveLength(before.length + 1);
+        expect(await mics()).toMatchObject({ [a]: true, [b]: true });
+      } finally {
+        audio.deaf.clear();
+      }
+
+      // pressed again once the provider answers: the rest is off, with a row of its own
+      await act('host', room, 'MUTE_ALL').expect(200);
+      expect(await mics()).toMatchObject({ [a]: false, [b]: false });
+      const last = (await audit(room)).at(-1)!;
+      expect(last.action).toBe('live.mute_all');
+      expect((last.meta as { targets: string[] }).targets.sort()).toEqual([id.a, id.b].sort());
+      expect(last.meta).not.toHaveProperty('failed');
+    });
+
     it('hands over only to another ผู้ดูแลห้อง who is in the room', async () => {
       const a = await enter('a', room);
       await act('host', room, 'HANDOVER', a).expect(403);
@@ -660,6 +706,37 @@ describe('ห้องสนทนาสด, switch on', () => {
       expect(await audio.openRooms()).toContain(cut); // could not be told
       await sync.sweep();
       expect(await audio.openRooms()).not.toContain(cut);
+    });
+
+    it('an api that starts again ends at once the sound its predecessor could not end', async () => {
+      const room = await openRoom();
+      audio.down = true;
+      await act('host', room, 'CLOSE').expect(200);
+      audio.down = false;
+      expect(await audio.openRooms()).toContain(room);
+      // a new process: nothing in mind, jobs on as in production
+      const started = (jobs: boolean) => {
+        const fresh = new LiveSyncService(
+          t.prisma,
+          t.app.get(ActorService),
+          t.app.get(LiveLifecycleService),
+          audio,
+          t.app.get(LIVE),
+          { ...t.app.get<Env>(ENV), JOBS_ENABLED: jobs },
+          clock,
+        );
+        const tidy = jest.spyOn(fresh, 'tidy');
+        fresh.onApplicationBootstrap();
+        return tidy;
+      };
+      // where the jobs are off (preview, tests), the start does nothing either
+      expect(started(false)).not.toHaveBeenCalled();
+      const tidy = started(true);
+      expect(tidy).toHaveBeenCalledTimes(1);
+      await tidy.mock.results[0]!.value;
+      expect(await audio.openRooms()).not.toContain(room);
+      // the app of this file still remembers the room: nothing is left for it to do
+      await sync.sweep();
     });
   });
 

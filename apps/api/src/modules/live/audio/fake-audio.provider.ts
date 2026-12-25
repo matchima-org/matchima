@@ -17,6 +17,8 @@ export class FakeAudioProvider implements LiveAudioProvider {
   readonly calls: string[] = [];
   /** Set by tests: every call fails, as if the server could not be reached. */
   down = false;
+  /** Set by tests: turning these people's microphones off fails, while the rest works. */
+  readonly deaf = new Set<string>();
 
   private room(room: string, what: string) {
     if (this.down) throw new Error('sound provider unreachable');
@@ -50,6 +52,7 @@ export class FakeAudioProvider implements LiveAudioProvider {
     if (p) Object.assign(p, { canSpeak: on, micOn: on && p.micOn });
   }
   async mute(room: string, person: string) {
+    if (this.deaf.has(person)) throw new Error('sound provider did not answer');
     const p = this.room(room, `mute ${person}`)?.get(person);
     if (p) p.micOn = false;
   }
