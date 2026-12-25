@@ -147,6 +147,14 @@ under the same provider so user IDs match.
 
 ## 6. Go-live checklist
 
+**What is still missing, and who has to bring it: [`GO_LIVE.md`](GO_LIVE.md).** It is written from the code by
+`node scripts/go-live-check.mjs` (blank texts, hidden parts, stand-ins, env names per switch); a test fails when it is out of date.
+Opening the site in stages instead of all at once is assessed, not built, in [`OPENING_STAGES.md`](OPENING_STAGES.md).
+
+Before a start with new values, ask what would stop it. It uses the apps' own checks, shows names only and never a value, opens no
+connection and starts nothing: `node scripts/go-live-check.mjs --api <api env file> --web <web env file>`
+
+- [ ] The command above names nothing that stops the start
 - [ ] `https://api.<domain>/health/ready` → `{"status":"ok","db":"ok"}`; `https://<domain>/healthz` → ok
 - [ ] Log in through LINE on a phone (LIFF), choose a role, see the right rich menu
 - [ ] Verifier login with 2FA at `https://<domain>/admin/login` (desktop)
@@ -163,6 +171,9 @@ Built and switched off (`docs/PRD.md` §15, assumptions MO-11). In this order:
 1. The lawyer's six texts replace the blanks in `BOARD_TEXTS` (`packages/shared/src/board.ts`), and
    `BOARD_CONSENT_VERSION` goes up. Until then both apps refuse to start in production with the board on.
 2. The owner chooses the file store (MO-9-3) and sets the `BOARD_*` limits below. A limit left empty hides that part.
+   **Proposed by the PO on 2026-12-25, to be confirmed by the owner when it opens** (in no code and no default): 3 pictures of 5 MB
+   each · sound of 5 minutes and 8 MB · 48 hours before the reading room · video links from `youtube.com` and `youtu.be`.
+   Sound files are cleaned of their tags inside the api: no program was added, so the api image did not grow (MO-14-4).
 3. Deploy with migrations: `20261224100000_board_enum_values`, `20261224100100_board`. They only add.
 4. One admin account per moderator:
    `ADMIN_PASSWORD='<at least 12 characters>' pnpm --filter @matchima/api admin:create -- --email person@org --name "ชื่อ" --role BOARD_MODERATOR`
@@ -187,8 +198,8 @@ exist first, for the owner to order. The ports and settings are from LiveKit's d
 |---|---|---|
 | 1 | Where the LiveKit server stands | A small machine of its own is the safer choice. Live sound cannot pass through Cloudflare, so the real address of that machine is public. On Terra this would also give away the address that Cloudflare hides today for every site on it. LiveKit Cloud needs an account and sends members' voices through another company: the order rules it out, and the lawyer would have to look at it first |
 | 2 | A name for it | For example `live.<domain>`, DNS only (not proxied), with a certificate that browsers trust; "self-signed certs do not work here" |
-| 3 | `LIVE_HOST_GRACE_SECONDS` | How long a room may stay open without a host. 5 to 3,600 seconds. When a host's connection simply breaks, about 20 seconds more pass before the sound server notices (36 seconds in all with 15 set, measured on 24 Dec) |
-| 4 | How many people a room may hold | No limit today (MO-13-19) and no load test done. LiveKit reports 10 speakers and 3,000 listeners on a machine with 16 cores; a small one carries far less |
+| 3 | `LIVE_HOST_GRACE_SECONDS` | How long a room may stay open without a host. 5 to 3,600 seconds. When a host's connection simply breaks, about 20 seconds more pass before the sound server notices (36 seconds in all with 15 set, measured on 24 Dec). **Proposed by the PO on 2026-12-25, to be confirmed by the owner: 60** |
+| 4 | `LIVE_ROOM_MAX_LISTENERS` | The most listeners a room may be given, and what the form starts with; hosts and invited speakers come on top (MO-13-19). **Proposed by the PO on 2026-12-25, to be confirmed by the owner: 100.** Change it only while no room is open: the sound server keeps the number a room was made with. No load test done. LiveKit reports 10 speakers and 3,000 listeners on a machine with 16 cores; a small one carries far less |
 | 5 | Who hosts first | Appointed in `/admin/live` (step 6) |
 
 ### Ports of the LiveKit server
@@ -218,9 +229,10 @@ itself asks for 5,000,000 bytes when it starts). Redis only when there is more t
    production with the rooms on.
 2. The LiveKit server, its name, certificate and ports, as above.
 3. The new key names go into `platform/env.schema`, the values into the two env files on the box: `LIVE_ENABLED` and `LIVEKIT_URL` in
-   both; `LIVE_AUDIO_PROVIDER=livekit`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVE_HOST_GRACE_SECONDS` in the api's only. The key and
+   both; `LIVE_AUDIO_PROVIDER=livekit`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVE_HOST_GRACE_SECONDS`, `LIVE_ROOM_MAX_LISTENERS` in the api's only. The key and
    the secret never go to the web app.
-4. Deploy with migrations: `20261224200000_live_enum_values`, `20261224200100_live`. They only add. `JOBS_ENABLED=true` on exactly one
+4. Deploy with migrations: `20261224200000_live_enum_values`, `20261224200100_live`, `20261225100000_live_cancel_reason`,
+   `20261225110000_live_room_max_listeners`. They only add. `JOBS_ENABLED=true` on exactly one
    api: it is what closes rooms and sends people out.
 5. An admin account with the role `BOARD_MODERATOR` for everyone who schedules rooms (§7 step 4).
 6. `LIVE_ENABLED=true` for **both** and restart both. In `/admin/live` appoint the hosts and schedule a room for the test.
@@ -279,6 +291,7 @@ looks at once for rooms that ended while it was away and ends their sound.
 | `LIVEKIT_URL` | with `LIVE_ENABLED` | `wss://live.<domain>` | nothing after the host. Same value as in the web app |
 | `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | with `LIVE_ENABLED` | made for this server, secret ≥ 32 characters | **secret**, api only |
 | `LIVE_HOST_GRACE_SECONDS` | with `LIVE_ENABLED` | **owner sets** | 5–3600. A room without a host closes after this many seconds |
+| `LIVE_ROOM_MAX_LISTENERS` | with `LIVE_ENABLED` | **owner sets** | 1 or more. The most listeners a room may be given; the team can set a lower number for each room |
 | `POLICY_TEMPLE_FUND_ENABLED` | no | `false` | PRD D3 (open) |
 | `POLICY_EXPIRED` | no | `USE_FOR_SAME_PURPOSE` | PRD D4 (open, legal review) |
 | `POLICY_PLATFORM_FEE_BPS` | no | `0` | must be 0 (C5/D5) |
@@ -301,6 +314,7 @@ Only for the `admin:create` script: `ADMIN_PASSWORD` (set in the shell for one c
 | `BOARD_ENABLED` | no | empty (off) | ลานสนทนา, read when a page is asked for (no rebuild). Same value as in the api; the web app does not start with it on while a lawyer text is blank |
 | `LIVE_ENABLED` | no | empty (off) | ห้องสนทนาสด, read when a page is asked for (no rebuild). Same value as in the api; the web app does not start with it on while a lawyer text is blank or `LIVEKIT_URL` is not `wss://` |
 | `LIVEKIT_URL` | with `LIVE_ENABLED` | `wss://live.<domain>` | the only address besides our own that a page may connect to (CSP). Never a key here |
+| `SUPPORT_ENABLED` | no | empty (off) | `/support`. Only `true` opens it, and there is nothing yet that takes its slips in production (MO-8-3) |
 | `API_URL` | yes | `https://api.<domain>` (Terra: `http://api:4000`) | server-side only |
 | `NEXT_PUBLIC_SITE_URL` | yes | `https://<domain>` | canonical URLs, OG images, sitemap |
 | `NEXT_PUBLIC_AUTH_MODE` | yes | `line` | `fake` is ignored in production builds |

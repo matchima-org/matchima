@@ -41,8 +41,19 @@ chooses a provider.
 - No count of อนุโมทนา, no rank, score or streak, on any page or in any public api answer. Who reported a post or a person
   is in no answer at all
 - Pictures, sound and video links wait for a moderator; plain text shows at once. Limits come from env only, none is built in
+- Tags inside sound files are taken out before a file is kept, in the api itself; a file that cannot be cleaned is refused
+- A room that has not opened can be cancelled, never reopened. A full room refuses listeners at the api and at the sound
+  provider, sends nobody out, and has no waiting list
 - Live rooms record nothing: no recording, export or transcription call to the sound provider, ever (a test in each app
   fails on one). The right to speak is given by the api at the sound provider, never by a token and never by hiding a button
+
+### Before the site opens
+
+- `docs/GO_LIVE.md` (what is missing, by who has to bring it) is written by `node scripts/go-live-check.mjs`, never by hand. A
+  new blank, stand-in or hidden part goes into the tables of `scripts/go-live-lib.mjs`; a test fails until it does
+- A sentence, button or link must not promise a part that `visibility.ts` or a switch keeps hidden (`lib/hidden-parts.ts`)
+- A new page runs without inline scripts (nonce, `lib/csp.ts`). Only a page that shows nothing of a member may be added to the
+  list in `lib/inline-scripts.ts`
 
 ### Giving (the original MVP = Sangha Needs Board)
 
@@ -103,7 +114,7 @@ VERIFIED(OPEN) → EXPIRED (deadline passed, not fully funded)
 | Steward | LIFF | create Need, upload Proof, manage temple profile | approve own Need |
 | Abbot | LIFF | endorse Needs, approve members, issue invite codes | receive money |
 | Verifier | /admin | verify temples/identities/Needs, resolve slips, close Needs | edit donations or audit logs |
-| Board moderator (`BOARD_MODERATOR`) | /admin | check the queue of ลานสนทนา (approve, ask for changes, hide); schedule live rooms, appoint and revoke hosts | decide on their own post, see who reported, open the giving pages |
+| Board moderator (`BOARD_MODERATOR`) | /admin | check the queue of ลานสนทนา (approve, ask for changes, hide); schedule live rooms, cancel those that have not opened, appoint and revoke hosts | decide on their own post, see who reported, open the giving pages |
 | Live host (`LIVE_HOST`, on a member account) | Web | open the rooms given to them; allow to speak, mute, invite down or out, hand over, close | schedule rooms, see who reported |
 
 Choosing the monk/temple role in L0 does **not** grant it. It needs a temple invite code or the temple's approval, then identity verification.

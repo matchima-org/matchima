@@ -42,7 +42,12 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 
 ### A05 Security misconfiguration
 - api: `@fastify/helmet` (CSP, nosniff, frameguard, HSTS), CORS limited to `WEB_ORIGIN`, body limit 1 MB, multipart 10 MB / 1 file / 10 fields. Swagger `/docs` off in production unless `API_DOCS_ENABLED=true`.
-- web: CSP (`frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`), `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy, no `x-powered-by`. Admin pages `noindex`.
+- api CSP: `script-src 'self'`, no inline script anywhere, Swagger's page included.
+- web CSP, two groups (PO 2026-12-25, MO-14-7; `src/lib/csp.ts`, `src/lib/inline-scripts.ts`, `src/middleware.ts`):
+  - **Pages for signed-in people, pages that show what members wrote, and every address not named below:** `script-src` has a nonce made for each request and no `'unsafe-inline'`.
+  - **Reading and information pages** (`/`, `/about`, `/changelog`, `/contact`, `/knowledge`, `/library`, `/methodology`, `/pariyatti`, `/patipatti`, `/search`, `/terms`, and `/pativedha` while ลานสนทนา and ห้องสนทนาสด are off) keep `'unsafe-inline'`. A nonce has to be new for every request, so a page that carries one can never be served from a cache; these are the pages that could be. With the board on, the reading room moves to the strict group, because it lists members' threads.
+  - Known limits: no page is cached today (the header reads who is signed in), and a browser keeps the policy of the page it loaded first, so someone who comes in on a reading page and clicks on stays under the looser one until the next full load.
+- web, other headers: `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy, no `x-powered-by`. Admin pages `noindex`.
 - Tests: `test/hardening.e2e-spec.ts`, `web/e2e/hardening.spec.ts`.
 
 ### A06 Vulnerable and outdated components
@@ -57,7 +62,7 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 
 ### A08 Software and data integrity failures
 - CSRF: double-submit cookie (`sd_csrf` + `x-sd-csrf` header) and Origin check on every non-GET through `/bff` and `/bff-admin`; admin cookie SameSite=Strict.
-- Uploads: real type sniffed from magic bytes (declared type/name ignored); images re-encoded with sharp (EXIF/GPS stripped, orientation applied, max 2400 px, 40 MP input cap). `sanitize.spec.ts`.
+- Uploads: real type sniffed from magic bytes (declared type/name ignored); images re-encoded with sharp (EXIF/GPS stripped, orientation applied, max 2400 px, 40 MP input cap). `sanitize.spec.ts`. Sound files lose title, artist, place, device, dates and pictures before they are kept, without being decoded; one that cannot be cleaned is refused, and each file is read in a single pass so that one built for it cannot stop the api. `audio-clean.spec.ts`.
 - Duplicate slips: SHA-256 of the image (refused) and bank reference (review).
 - ลานสนทนา files: private bucket only (also a database rule), streamed by the api after a status check on every request, never through a signed URL in a page. Sound is recognised by its bytes (WebM, Ogg, M4A, MP3, WAV) and served with its own type and `nosniff`. The microphone is allowed only for our own pages and only while the board is on (`Permissions-Policy`).
 - ห้องสนทนาสด: no sound is stored anywhere, and no code starts a recording, an export or a transcript (`no-recording` tests in both apps). While `LIVE_ENABLED` is on the browser may connect to the one address in `LIVEKIT_URL` (CSP) and our own pages may use the microphone. The key of the sound server stays in the api; a browser gets a pass of 60 seconds for one room.
@@ -78,10 +83,10 @@ Report a vulnerability privately to the platform team (contact on `/contact`); d
 - Verifier accounts cannot self-delete through this endpoint.
 
 ## Open items (need a decision or a later phase)
-1. CSP `script-src` allows `'unsafe-inline'` (Next.js inline bootstrap). Move to nonces via middleware.
+1. The reading pages still allow `'unsafe-inline'` in `script-src` (A05, by PO order). Giving them a nonce as well costs nothing while no page is cached, and closes the gap named there: the PO decides (MO-14-7). `style-src` allows it everywhere.
 2. Retention period and deletion of identity / medical documents after anonymisation (legal advice needed).
 3. Rate limiting is per api instance (in memory). With more than one instance, use a shared store.
 4. Slip-reader provider not chosen; when chosen, review what slip data leaves our systems.
 5. Add dependency update automation (Renovate/Dependabot) so pins in `pnpm-workspace.yaml` get removed when parents are fixed.
 6. Malware scanning of uploaded PDFs is not done (images are re-encoded; PDFs are stored as-is in the private bucket and only opened by Verifiers).
-7. ลานสนทนา: sound files keep the tags written inside them (title, artist, sometimes a place), and files of deleted posts stay in the private bucket until the lawyer gives a period (MO-11-24, MO-11-26).
+7. ลานสนทนา: files of deleted posts stay in the private bucket until the lawyer gives a period (MO-11-24).
