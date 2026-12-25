@@ -179,8 +179,9 @@ export type LiveRoomStatus = (typeof LIVE_ROOM_STATUSES)[number];
 /**
  * HOST_CLOSED = a ผู้ดูแลห้อง closed it. HOST_ABSENT = none was in the room for longer than LIVE_HOST_GRACE_SECONDS.
  * NOT_OPENED = nobody opened it long after its time: it leaves the schedule without ever having been live.
+ * CANCELLED = the team took it off the schedule before it opened (PO 2026-12-25, DECISIONS MO-13-7).
  */
-export const LIVE_END_REASONS = e('HOST_CLOSED', 'HOST_ABSENT', 'NOT_OPENED');
+export const LIVE_END_REASONS = e('HOST_CLOSED', 'HOST_ABSENT', 'NOT_OPENED', 'CANCELLED');
 export type LiveEndReason = (typeof LIVE_END_REASONS)[number];
 
 /** Where someone is in a room. Only HOST and SPEAKER may send sound, and only while the provider says so too. */

@@ -2,12 +2,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertLiveReady,
   blankLiveTexts,
+  LIVE_ADMIN_STATUS_LABEL,
   LIVE_CONSENT_VERSION,
+  LIVE_COUNT_MAX,
+  LIVE_END_REASONS,
   LIVE_REPORT_REASON_LABEL,
   LIVE_REPORT_REASONS,
+  LIVE_ROOM_FULL_TEXT,
   LIVE_RULES,
   LIVE_SPEAK_CONFIRMATIONS,
   LIVE_TEXTS,
+  liveCancelledText,
+  liveDayAndTime,
   liveEnabled,
   LiveHandInput,
   LiveHostActionInput,
@@ -30,6 +36,7 @@ const ready = {
   LIVEKIT_API_KEY: 'key-1',
   LIVEKIT_API_SECRET: 'x'.repeat(32),
   LIVE_HOST_GRACE_SECONDS: '60',
+  LIVE_ROOM_MAX_LISTENERS: '100',
 };
 
 describe('LIVE_ENABLED', () => {
@@ -78,6 +85,11 @@ describe('what production needs before the rooms open', () => {
       ['LIVEKIT_API_SECRET', 'secret'],
       ['LIVEKIT_API_SECRET', 'too-short-value'],
       ['LIVE_HOST_GRACE_SECONDS', ''],
+      // PO 2026-12-25 (MO-13-19): how many a room takes is the owner's number, and no number stands in for it
+      ['LIVE_ROOM_MAX_LISTENERS', undefined],
+      ['LIVE_ROOM_MAX_LISTENERS', ''],
+      ['LIVE_ROOM_MAX_LISTENERS', '0'],
+      ['LIVE_ROOM_MAX_LISTENERS', 'many'],
     ] as const) {
       const out = liveProblems({ ...ready, [k]: v }, filled, 'api').join('; ');
       expect(out).toContain(k);
@@ -140,6 +152,29 @@ describe('words fixed by the boards', () => {
   });
 });
 
+// PO 2026-12-25 (DECISIONS MO-13-7)
+describe('a room the team cancelled', () => {
+  it('is over for a reason of its own, and the table of the team says so', () => {
+    expect(LIVE_END_REASONS).toContain('CANCELLED');
+    expect(LIVE_ADMIN_STATUS_LABEL.CANCELLED).toBe('ยกเลิกแล้ว');
+    // the four the board drew before stay as they were
+    expect(LIVE_ADMIN_STATUS_LABEL).toMatchObject({
+      LIVE: 'กำลังสด',
+      SCHEDULED: 'กำหนดไว้',
+      BLOCKED: 'เปิดไม่ได้',
+      ENDED: 'จบแล้ว',
+    });
+  });
+  it('is told in the sentence the PO set, with the day and time of Thailand', () => {
+    expect(liveDayAndTime('2026-12-26T12:30:00.000Z')).toBe('๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น.');
+    // past midnight in Bangkok is the next day there
+    expect(liveDayAndTime(new Date('2026-12-31T18:05:00.000Z'))).toBe('๑ ม.ค. ๒๕๗๐ ๐๑:๐๕ น.');
+    expect(liveCancelledText('[หัวข้อห้อง]', '2026-12-26T12:30:00.000Z')).toBe(
+      'ห้อง [หัวข้อห้อง] ที่กำหนดไว้ ๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น. ถูกยกเลิก',
+    );
+  });
+});
+
 describe('what the browser may send', () => {
   const room = {
     title: ' [หัวข้อห้อง] ',
@@ -164,6 +199,18 @@ describe('what the browser may send', () => {
       { ...room, status: 'LIVE' },
     ])
       expect(LiveRoomInput.safeParse(bad).success).toBe(false);
+  });
+  it('จำนวนผู้เข้าห้องสูงสุด: a whole number from 1 up, or left out for the number the owner set', () => {
+    expect(LiveRoomInput.parse(room).maxListeners).toBeUndefined();
+    expect(LiveRoomInput.parse({ ...room, maxListeners: 1 }).maxListeners).toBe(1);
+    expect(LiveRoomInput.parse({ ...room, maxListeners: 250 }).maxListeners).toBe(250);
+    for (const bad of [0, -1, 2.5, '100', null, Number.NaN, LIVE_COUNT_MAX + 1])
+      expect(LiveRoomInput.safeParse({ ...room, maxListeners: bad }).success).toBe(false);
+    // The schema holds no ceiling of its own: that is the api's, from LIVE_ROOM_MAX_LISTENERS.
+    expect(LiveRoomInput.safeParse({ ...room, maxListeners: LIVE_COUNT_MAX }).success).toBe(true);
+  });
+  it('a full room says so in the words of the board', () => {
+    expect(LIVE_ROOM_FULL_TEXT).toBe('ห้องเต็ม · ลองใหม่ภายหลัง');
   });
   it('the three lines are all or nothing, in the present version', () => {
     const confirm = {

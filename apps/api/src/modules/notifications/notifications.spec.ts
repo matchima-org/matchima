@@ -39,6 +39,12 @@ const ALL: NotificationPayload[] = [
   { template: 'board.notice', kind: 'HIDDEN', post: 'THREAD', temporary: true },
   { template: 'board.notice', kind: 'REPLY', post: 'THREAD', temporary: false },
   { template: 'live.opened', roomId: 'room-1', title: '[หัวข้อห้อง]' },
+  {
+    template: 'live.cancelled',
+    roomId: 'room-1',
+    title: '[หัวข้อห้อง]',
+    startsAt: '2026-12-26T12:30:00.000Z',
+  },
 ];
 
 describe('LINE templates (Thai, wording rules)', () => {
@@ -92,6 +98,21 @@ describe('LINE templates (Thai, wording rules)', () => {
     expect(render({ template: 'live.opened', roomId: 'room-1', title: '[หัวข้อห้อง]' }, links)).toBe(
       'ห้องสนทนาสดที่คุณขอให้เตือนเปิดแล้ว “[หัวข้อห้อง]”\nเข้าฟัง: https://example.test/pativedha/live/room-1',
     );
+  });
+
+  // PO 2026-12-25 (MO-13-7): the sentence is theirs, word for word; the time is that of Thailand
+  it('a cancelled room is told in the one sentence the PO set, with no link', () => {
+    const text = render(
+      {
+        template: 'live.cancelled',
+        roomId: 'room-1',
+        title: '[หัวข้อห้อง]',
+        startsAt: '2026-12-26T12:30:00.000Z',
+      },
+      links,
+    );
+    expect(text).toBe('ห้อง [หัวข้อห้อง] ที่กำหนดไว้ ๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น. ถูกยกเลิก');
+    expect(text).not.toMatch(/https?:|room-1/);
   });
 
   it('rich menu link is not a text message', () => {

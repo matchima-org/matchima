@@ -13,6 +13,11 @@ export interface LiveConfig {
   secret: string;
   /** A room closes by itself after this many seconds without a host (owner decision 2). */
   graceSeconds: number;
+  /**
+   * How many may listen in one room (PO 2026-12-25, MO-13-19): the most the team may give a room, and what a room has
+   * when the team gave it none.
+   */
+  maxListeners: number;
 }
 
 /** env.ts has already refused to start with a part missing; with the switch off nothing here is ever read. */
@@ -25,5 +30,6 @@ export function liveConfigFromEnv(env: Env): LiveConfig {
     key: env.LIVEKIT_API_KEY ?? '',
     secret: env.LIVEKIT_API_SECRET ?? '',
     graceSeconds: env.LIVE_HOST_GRACE_SECONDS ?? 0,
+    maxListeners: env.LIVE_ROOM_MAX_LISTENERS ?? 0,
   };
 }

@@ -2,6 +2,7 @@
  * Sample ห้องสนทนาสด for local work, added only when LIVE_ENABLED=true (also to a database that is already seeded).
  * Placeholders on purpose, as in seed-board.ts: no topic of Dhamma and nobody real is named. There is no live room here:
  * a room is live only while a host sits in it at the sound provider, so sign in as a host and open one.
+ * Sign in as seed-live-1 to read the notice of the cancelled room; it is shown for two days from the seeding.
  */
 import type { BoardRoom, Prisma, PrismaClient } from '@prisma/client';
 
@@ -109,6 +110,32 @@ export async function seedLive(
     tags: [1, 3],
   });
   await room('blocked', { room: 'PRACTICE', days: 5, host: hosts[2]! });
+  // one the team took off the schedule: the first member asked to be told, and reads so until its time (MC-Admin-Live)
+  const cancelled = new Date(Date.now() - HOUR);
+  await room(
+    'cancelled',
+    { room: 'TEXT', days: 2, host: hosts[1]! },
+    {
+      status: 'ENDED',
+      endReason: 'CANCELLED',
+      endedAt: cancelled,
+      reminders: { create: [{ userId: members[0]!, sentAt: cancelled }] },
+    },
+  );
+  await prisma.auditLog.create({
+    data: {
+      actorKind: 'MODERATOR',
+      actorId: team,
+      actorRole: 'BOARD_MODERATOR',
+      action: 'live.cancel',
+      entityType: 'LiveRoom',
+      entityId: 'seed-live-cancelled',
+      createdAt: cancelled,
+      before: { status: 'SCHEDULED' },
+      after: { status: 'ENDED' },
+      meta: { reason: 'CANCELLED' },
+    },
+  });
 
   // one room that has been held: what a host did there, and what listeners told them
   const opened = evening(-1);
@@ -164,6 +191,6 @@ export async function seedLive(
     ],
   });
   console.info(
-    'seed: ห้องสนทนาสด done (4 rooms on the schedule, 1 ended); team login live@example.test, hosts Udev-live-host-1 and -2',
+    'seed: ห้องสนทนาสด done (4 rooms on the schedule, 1 ended, 1 cancelled); team login live@example.test, hosts Udev-live-host-1 and -2',
   );
 }

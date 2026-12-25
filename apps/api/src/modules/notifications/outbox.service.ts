@@ -126,7 +126,10 @@ export class OutboxService {
     // Queued before the owner closed the board: its link would answer 404.
     if (payload.template === 'board.notice' && !this.board.enabled)
       throw new PermanentNotifyError('board is off');
-    if (payload.template === 'live.opened' && !this.live.enabled)
+    if (
+      (payload.template === 'live.opened' || payload.template === 'live.cancelled') &&
+      !this.live.enabled
+    )
       throw new PermanentNotifyError('live rooms are off');
     if (payload.template === 'richmenu.sangha' || payload.template === 'richmenu.member') {
       const sangha = payload.template === 'richmenu.sangha';

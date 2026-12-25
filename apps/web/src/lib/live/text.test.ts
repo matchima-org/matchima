@@ -18,6 +18,8 @@ describe('times of a live room', () => {
     expect(clockTime('2026-12-26T12:30:00.000Z')).toBe('๑๙:๓๐ น.');
     expect(dayAndTime('2026-12-26T18:05:00.000Z')).toContain('๐๑:๐๕ น.');
     expect(dayAndTime('2026-12-26T18:05:00.000Z')).toContain('๒๕๖๙');
+    // one way of writing [วันและเวลา], on the pages and in the LINE message about a cancelled room
+    expect(dayAndTime('2026-12-26T12:30:00.000Z')).toBe('๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น.');
   });
   it('go into the field of the form and come back the same', () => {
     expect(toField('2026-12-26T12:30:00.000Z')).toBe('2026-12-26T19:30');

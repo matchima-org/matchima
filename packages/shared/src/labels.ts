@@ -117,12 +117,16 @@ export const LIVE_REPORT_REASON_LABEL: Record<LiveReportReason, string> = {
   TEACHER_OR_SECT: 'ชวนเข้าสำนัก เปรียบเทียบ หรือกล่าวหาครูและสำนัก',
   OTHER: 'อื่น ๆ',
 };
-/** MC-Admin-Live, column สถานะ. BLOCKED = a scheduled room none of whose hosts still holds the role. */
+/**
+ * MC-Admin-Live, column สถานะ. BLOCKED = a scheduled room none of whose hosts still holds the role. CANCELLED = a room
+ * the team took off the schedule before it opened: over like ENDED, and shown apart from it.
+ */
 export const LIVE_ADMIN_STATUS_LABEL = {
   LIVE: 'กำลังสด',
   SCHEDULED: 'กำหนดไว้',
   BLOCKED: 'เปิดไม่ได้',
   ENDED: 'จบแล้ว',
+  CANCELLED: 'ยกเลิกแล้ว',
 } as const;
 export type LiveAdminStatus = keyof typeof LIVE_ADMIN_STATUS_LABEL;
 

@@ -131,8 +131,19 @@ function Chosen({ items }: { items: { key: string; text: string; bad?: string; d
   );
 }
 
-/** กำหนดห้องใหม่ (MC-Admin-Live), and the same form for a room that has not opened yet. */
-export function RoomForm({ hosts, room }: { hosts: LiveHostRow[]; room: LiveAdminRoom | null }) {
+/**
+ * กำหนดห้องใหม่ (MC-Admin-Live), and the same form for a room that has not opened yet. `limit`: how many listeners a room
+ * may be given at most, and what the form of a new one starts with (LIVE_ROOM_MAX_LISTENERS, from the api).
+ */
+export function RoomForm({
+  hosts,
+  room,
+  limit,
+}: {
+  hosts: LiveHostRow[];
+  room: LiveAdminRoom | null;
+  limit: number;
+}) {
   const router = useRouter();
   const id = useId();
   const [title, setTitle] = useState(room?.title ?? '');
@@ -141,6 +152,7 @@ export function RoomForm({ hosts, room }: { hosts: LiveHostRow[]; room: LiveAdmi
   const [chosen, setChosen] = useState<LiveMemberRef[]>(room?.hostRefs ?? []);
   const [speakers, setSpeakers] = useState<LiveMemberRef[]>(room?.speakerRefs ?? []);
   const [tags, setTags] = useState<BoardTagInput[]>(room?.tags ?? []);
+  const [most, setMost] = useState(String(room?.maxListeners ?? limit));
   const [text, setText] = useState('');
   const [error, setError] = useState<{ field: string; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -157,6 +169,10 @@ export function RoomForm({ hosts, room }: { hosts: LiveHostRow[]; room: LiveAdmi
   const submit = async () => {
     if (busy) return;
     setSaved(false);
+    const wrong = (field: string, message: string) => {
+      setError({ field, message });
+      document.getElementById(`${id}-${field}`)?.focus();
+    };
     const v = LiveRoomInput.safeParse({
       title,
       room: topic || undefined,
@@ -164,14 +180,15 @@ export function RoomForm({ hosts, room }: { hosts: LiveHostRow[]; room: LiveAdmi
       hostIds: chosen.map((x) => x.id),
       speakerIds: speakers.map((x) => x.id),
       tags,
+      // an empty field is a mistake here, not "the number for every room": what is saved is what is shown
+      maxListeners: most.trim() ? Number(most) : Number.NaN,
     });
     if (!v.success) {
       const first = v.error.issues[0]!;
-      const field = String(first.path[0] ?? 'form');
-      setError({ field, message: first.message });
-      document.getElementById(`${id}-${field}`)?.focus();
-      return;
+      return wrong(String(first.path[0] ?? 'form'), first.message);
     }
+    // The api refuses it too.
+    if (v.data.maxListeners! > limit) return wrong('maxListeners', f.mostOver(limit));
     setError(null);
     setBusy(true);
     try {
@@ -187,6 +204,7 @@ export function RoomForm({ hosts, room }: { hosts: LiveHostRow[]; room: LiveAdmi
         setChosen([]);
         setSpeakers([]);
         setTags([]);
+        setMost(String(limit));
       }
       router.refresh();
     } catch (e) {
@@ -310,6 +328,18 @@ export function RoomForm({ hosts, room }: { hosts: LiveHostRow[]; room: LiveAdmi
           {...control('tags')}
         />
         {suttas.popup}
+      </Field>
+      <Field name={f.most} {...field('maxListeners')}>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={limit}
+          step={1}
+          value={most}
+          onChange={(e) => setMost(e.target.value)}
+          {...control('maxListeners')}
+        />
       </Field>
       <button type="submit" disabled={busy} aria-busy={busy} className={save}>
         {f.save}

@@ -1,4 +1,4 @@
-import type { LiveAdminTab } from '@matchima/shared';
+import { LIVE_ROOM_FULL_TEXT, type LiveAdminTab } from '@matchima/shared';
 
 /**
  * Copy of ห้องสนทนาสด (boards MC-Live*, MC-Admin-Live, PativedhaHome). The short rules, the three lines before speaking
@@ -13,12 +13,16 @@ export const live = {
   schedule: 'ตารางห้องที่กำหนดไว้',
   noneNow: 'ตอนนี้ไม่มีห้องที่กำลังสด',
   noneScheduled: 'ยังไม่มีห้องที่กำหนดไว้',
-  chip: { live: 'กำลังสด', ended: 'จบแล้ว' },
+  chip: { live: 'กำลังสด', ended: 'จบแล้ว', full: 'ห้องเต็ม' },
   host: (names: string) => `ผู้ดูแลห้อง ${names}`,
   speakers: (n: string) => `ผู้พูด ${n}`,
   listening: (n: string) => `กำลังฟัง ${n}`,
+  /** A full room (MC-Live, MC-Live-M): how many listen, of how many the room takes. */
+  listeningOf: (n: string, max: string) => `กำลังฟัง ${n} จาก ${max}`,
   invited: (n: string) => `ผู้พูดที่เชิญ ${n}`,
   enter: 'เข้าฟัง',
+  /** On the button that cannot be pressed. The api answers a refused member with the same sentence. No waiting list. */
+  full: LIVE_ROOM_FULL_TEXT,
 
   how: {
     title: 'ห้องเปิดอย่างไร',
@@ -222,6 +226,14 @@ export const live = {
     empty: 'ยังไม่มีห้อง',
     prev: 'ก่อนหน้า',
     next: 'ถัดไป',
+    /** ยกเลิกห้อง (PO 2026-12-25, MO-13-7): the button, the question before it counts, and the board's own note. */
+    cancel: {
+      button: 'ยกเลิกห้อง',
+      of: (title: string) => `ยกเลิกห้อง ${title}`,
+      ask: (title: string) => `ยกเลิกห้อง ${title}? ยกเลิกแล้วเปิดใหม่ไม่ได้`,
+      no: 'ไม่ยกเลิก',
+      note: 'ยกเลิกห้องได้จนกว่าห้องจะเปิด และต้องยืนยันก่อนยกเลิก · ห้องที่ยกเลิกออกจากตารางหน้าเว็บทันที · ผู้ที่ขอให้เตือนได้รับแจ้งว่าห้องถูกยกเลิก · ยกเลิกแล้วเปิดใหม่ไม่ได้ ให้กำหนดห้องใหม่ · ทุกการยกเลิกลง Audit Log',
+    },
     form: {
       new: 'กำหนดห้องใหม่',
       edit: 'แก้ไขห้อง',
@@ -238,6 +250,9 @@ export const live = {
       speakers: 'ผู้พูดที่เชิญ',
       tags: 'พระสูตรที่แท็ก',
       tagHint: '@[ชื่อพระสูตร]',
+      /** PO 2026-12-25, MO-13-19. The number the form starts with, and the most it takes, come from the api. */
+      most: 'จำนวนผู้เข้าห้องสูงสุด',
+      mostOver: (limit: number) => `จำนวนผู้เข้าห้องสูงสุดต้องไม่เกิน ${limit} คน`,
       save: 'บันทึกตาราง',
       saved: 'บันทึกตารางแล้ว',
       note: 'ห้องเปิดได้เมื่อผู้ดูแลห้องเข้าห้องแล้วเท่านั้น · ผู้เปิดห้องต้องเป็นทีมงานหรือผู้ที่ [ชื่อมูลนิธิ] แต่งตั้ง',
@@ -258,9 +273,11 @@ export const live = {
       at: 'วันและเวลา',
       opened: 'เปิดเมื่อ',
       ended: 'จบเมื่อ',
+      cancelled: 'ยกเลิกเมื่อ',
       hosts: 'ผู้ดูแลห้อง',
       speakers: 'ผู้พูดที่เชิญ',
       listeners: 'ผู้ฟัง',
+      most: 'จำนวนผู้เข้าห้องสูงสุด',
       tags: 'พระสูตรที่แท็ก',
       none: '–',
       reason: 'จบเพราะ',
@@ -268,6 +285,7 @@ export const live = {
         HOST_CLOSED: 'ผู้ดูแลห้องปิดห้อง',
         HOST_ABSENT: 'ห้องปิดเองเพราะไม่มีผู้ดูแลห้องอยู่',
         NOT_OPENED: 'ไม่มีผู้ดูแลห้องมาเปิดห้อง',
+        CANCELLED: 'ทีมงานยกเลิกห้อง',
       },
     },
     hosts: {
@@ -306,6 +324,7 @@ export const live = {
     'live.close': 'ปิดห้อง',
     'live.host_gone': 'ห้องปิดเอง ไม่มีผู้ดูแลห้อง',
     'live.expire': 'ห้องไม่ได้เปิดตามเวลา',
+    'live.cancel': 'ยกเลิกห้อง',
     'live.allow': 'ให้ขึ้นพูด',
     'live.decline': 'ยังไม่ให้ขึ้นพูด',
     'live.mute': 'ปิดไมค์',

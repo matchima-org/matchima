@@ -28,6 +28,11 @@ export const LIVE_TEXT_LIMITS = {
 const L = LIVE_TEXT_LIMITS;
 /** Listeners listed by name in a room. The count is always the whole number. */
 export const LIVE_PEOPLE_SHOWN = 200;
+/**
+ * The largest whole number the record of a room can hold. Not a limit of anyone's choosing: how many may listen comes
+ * from LIVE_ROOM_MAX_LISTENERS alone (PO 2026-12-25, MO-13-19).
+ */
+export const LIVE_COUNT_MAX = 2_147_483_647;
 
 const unique = (ids: readonly string[]) => new Set(ids).size === ids.length;
 
@@ -53,6 +58,16 @@ export const LiveRoomInput = z
       .max(L.tags, 'แท็กพระสูตรได้ไม่เกิน 20 แห่ง')
       .default([])
       .refine((t) => unique(t.map((x) => x.label)), 'แท็กพระสูตรซ้ำ'),
+    /**
+     * จำนวนผู้เข้าห้องสูงสุด: how many may come in to listen at once. Left out = the number the owner set for every room.
+     * The api refuses more than that number. The room's hosts and the speakers invited to it are not counted.
+     */
+    maxListeners: z
+      .number('ใส่จำนวนผู้เข้าห้องสูงสุดเป็นตัวเลข')
+      .int('ใส่จำนวนผู้เข้าห้องสูงสุดเป็นจำนวนเต็ม')
+      .min(1, 'จำนวนผู้เข้าห้องสูงสุดต้องมีอย่างน้อย 1 คน')
+      .max(LIVE_COUNT_MAX, 'จำนวนผู้เข้าห้องสูงสุดมากเกินไป')
+      .optional(),
   })
   .strict()
   .refine((v) => !v.speakerIds.some((id) => v.hostIds.includes(id)), {
@@ -154,6 +169,17 @@ export interface LiveRoomCard {
   /** People there right now; 0 unless the room is live. */
   speakers: number;
   listeners: number;
+  /**
+   * ห้องเต็ม: the room is live and every place for a listener is taken. `listening` is the number the door goes by:
+   * everyone in the room who is not one of its hosts or a speaker the team invited, also while a host lets them speak.
+   * null = there is a place, or the room is not live.
+   */
+  full: { listening: number; max: number } | null;
+  /**
+   * Full, and whoever asks would not be let in: they are not a host of the room, not a speaker invited to it, and not
+   * inside already. There is no waiting list; they try again later.
+   */
+  shut: boolean;
   /** ผู้พูดที่เชิญ */
   invited: number;
   /** The signed-in member asked to be told; null = did not. */
@@ -162,9 +188,19 @@ export interface LiveRoomCard {
   canOpen: boolean;
 }
 
+/** A room the signed-in member asked to be told about, which the team then cancelled. */
+export interface LiveCancelledNotice {
+  id: string;
+  title: string;
+  /** The time it was planned for. The notice is shown until then. */
+  startsAt: string;
+}
+
 export interface LiveListView {
   live: LiveRoomCard[];
   scheduled: LiveRoomCard[];
+  /** Only for the member who asks, and only until the time the room was planned for; [] for a visitor. */
+  cancelled: LiveCancelledNotice[];
 }
 
 /** What a browser needs to be in the room. The token lives for about a minute and carries no right to speak. */
@@ -257,6 +293,8 @@ export interface LiveAdminRoom extends LiveAdminRow {
   hostRefs: (LiveMemberRef & { active: boolean })[];
   speakerRefs: LiveMemberRef[];
   tags: BoardTagView[];
+  /** จำนวนผู้เข้าห้องสูงสุด of this room, as the door applies it now. */
+  maxListeners: number;
 }
 export interface LiveAdminCounts {
   hosts: number;
@@ -284,6 +322,7 @@ export interface LiveLogRow {
   who: string | null;
   room: { id: string; title: string };
 }
-export type LiveAdminRooms = Page<LiveAdminRow>;
+/** `listenerLimit`: the most a room may be given, and what the form starts with (LIVE_ROOM_MAX_LISTENERS). */
+export type LiveAdminRooms = Page<LiveAdminRow> & { listenerLimit: number };
 export type LiveReports = Page<LiveReportRow>;
 export type LiveLog = Page<LiveLogRow>;

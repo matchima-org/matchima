@@ -191,6 +191,12 @@ export class LiveAdminController {
     return this.svc.edit(a, id, b);
   }
 
+  @Post('rooms/:id/cancel')
+  @HttpCode(200)
+  cancel(@CurrentActor() a: Actor, @Param('id', IdP) id: string) {
+    return this.svc.cancel(a, id);
+  }
+
   @Get('hosts')
   hosts(@CurrentActor() a: Actor) {
     return this.svc.hosts(a);

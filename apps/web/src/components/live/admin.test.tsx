@@ -6,7 +6,7 @@ import { live } from '@/i18n/th-live';
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
-import { AckReport, AppointHost, RevokeHost } from './admin-controls';
+import { AckReport, AppointHost, CancelRoom, RevokeHost } from './admin-controls';
 import { RoomForm } from './admin-form';
 
 const t = live.admin;
@@ -72,7 +72,7 @@ const pick = async (popup: string, name: string) => {
 
 describe('กำหนดห้องใหม่', () => {
   it('sends what the board asks for, at Bangkok time, with ids and not names', async () => {
-    render(<RoomForm hosts={hosts} room={null} />);
+    render(<RoomForm hosts={hosts} room={null} limit={100} />);
     type(f.title, '[หัวข้อห้อง]');
     fireEvent.change(field(f.room), { target: { value: 'TEXT' } });
     type(/^วันและเวลา/, '2026-12-26T19:30');
@@ -95,6 +95,7 @@ describe('กำหนดห้องใหม่', () => {
           hostIds: ['h1'],
           speakerIds: ['m1'],
           tags: [sutta],
+          maxListeners: 100,
         },
       },
     ]);
@@ -105,7 +106,7 @@ describe('กำหนดห้องใหม่', () => {
   });
 
   it('asks for the first thing that is missing and puts the cursor there', () => {
-    render(<RoomForm hosts={hosts} room={null} />);
+    render(<RoomForm hosts={hosts} room={null} limit={100} />);
     const missing = () => [screen.getByRole('alert').textContent, document.activeElement?.id];
     const next = (name: string | RegExp) => {
       fireEvent.click(button(f.save));
@@ -124,8 +125,35 @@ describe('กำหนดห้องใหม่', () => {
     expect(saved()).toEqual([]);
   });
 
+  it('จำนวนผู้เข้าห้องสูงสุด: starts with the number from the api, and never goes above it', async () => {
+    render(<RoomForm hosts={hosts} room={null} limit={100} />);
+    const most = 'จำนวนผู้เข้าห้องสูงสุด';
+    expect(field(most).value).toBe('100');
+    type(f.title, '[หัวข้อห้อง]');
+    fireEvent.change(field(f.room), { target: { value: 'TEXT' } });
+    type(/^วันและเวลา/, '2026-12-26T19:30');
+    fireEvent.change(field(f.hosts), { target: { value: 'h1' } });
+    for (const [value, words] of [
+      ['', 'ใส่จำนวนผู้เข้าห้องสูงสุดเป็นตัวเลข'],
+      ['0', 'จำนวนผู้เข้าห้องสูงสุดต้องมีอย่างน้อย 1 คน'],
+      ['2.5', 'ใส่จำนวนผู้เข้าห้องสูงสุดเป็นจำนวนเต็ม'],
+      ['101', f.mostOver(100)],
+    ] as const) {
+      type(most, value);
+      fireEvent.click(button(f.save));
+      expect(screen.getByRole('alert').textContent).toBe(words);
+      expect(document.activeElement).toBe(field(most));
+    }
+    expect(saved()).toEqual([]);
+    type(most, '25');
+    fireEvent.click(button(f.save));
+    await screen.findByText(f.saved);
+    expect(saved()[0]?.body).toMatchObject({ maxListeners: 25 });
+    expect(field(most).value).toBe('100');
+  });
+
   it('does not send the form on Enter in a search field, with or without a result', async () => {
-    render(<RoomForm hosts={hosts} room={null} />);
+    render(<RoomForm hosts={hosts} room={null} limit={100} />);
     for (const [name, popup] of [
       [f.speakers, 'member-popup'],
       [f.tags, 'sutta-popup'],
@@ -142,7 +170,7 @@ describe('กำหนดห้องใหม่', () => {
   });
 
   it('leads to appointing someone first when there is no host yet', () => {
-    render(<RoomForm hosts={[]} room={null} />);
+    render(<RoomForm hosts={[]} room={null} limit={100} />);
     const box = field(f.hosts) as unknown as HTMLSelectElement;
     expect([box.disabled, box.options[0]?.text]).toEqual([true, f.hostNone]);
   });
@@ -162,8 +190,9 @@ describe('กำหนดห้องใหม่', () => {
       hostRefs: [{ id: 'h9', name: '[ผู้ดูแล ค]', since, active: false }],
       speakerRefs: [],
       tags: [sutta],
+      maxListeners: 40,
     };
-    render(<RoomForm hosts={hosts} room={room} />);
+    render(<RoomForm hosts={hosts} room={room} limit={100} />);
     expect(field(/^วันและเวลา/).value).toBe('2026-12-26T19:30');
     screen.getByText(/ถูกถอนแล้ว/);
     fireEvent.click(button(f.remove('[ผู้ดูแล ค]')));
@@ -183,7 +212,7 @@ describe('กำหนดห้องใหม่', () => {
     expect(saved()[1]).toMatchObject({
       method: 'PATCH',
       path: '/bff-admin/admin/live/rooms/r1',
-      body: { hostIds: ['h2'], tags: [sutta] },
+      body: { hostIds: ['h2'], tags: [sutta], maxListeners: 40 },
     });
     expect(field(f.title).value).toBe('[หัวข้อห้อง]');
   });
@@ -216,6 +245,45 @@ describe('ผู้ดูแลห้องที่แต่งตั้ง', (
     await waitFor(() =>
       expect(saved()).toEqual([{ method: 'DELETE', path: '/bff-admin/admin/live/hosts/h1' }]),
     );
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+});
+
+// PO 2026-12-25 (DECISIONS MO-13-7)
+describe('ยกเลิกห้อง', () => {
+  const room = '[หัวข้อห้อง]';
+  const to = '/bff-admin/admin/live/rooms/r1/cancel';
+
+  it('asks first, and the answer no leaves the room as it is', () => {
+    render(<CancelRoom id="r1" title={room} />);
+    fireEvent.click(button(t.cancel.of(room)));
+    // the question says what cannot be undone, in the words of the board
+    screen.getByText('ยกเลิกห้อง [หัวข้อห้อง]? ยกเลิกแล้วเปิดใหม่ไม่ได้');
+    expect(document.activeElement).toBe(button(t.cancel.button));
+    fireEvent.click(button(t.cancel.no));
+    expect(document.activeElement).toBe(button(t.cancel.of(room)));
+    expect(saved()).toEqual([]);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('cancels after the answer yes, with nothing in the request but the room', async () => {
+    render(<CancelRoom id="r1" title={room} />);
+    fireEvent.click(button(t.cancel.of(room)));
+    fireEvent.click(button(t.cancel.button));
+    await waitFor(() => expect(saved()).toEqual([{ method: 'POST', path: to }]));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('says why when the room opened in the meantime', async () => {
+    refuse[to] = Response.json(
+      { code: 'INVALID_TRANSITION', message: 'ห้องนี้เปิดอยู่แล้ว' },
+      { status: 409 },
+    );
+    render(<CancelRoom id="r1" title={room} />);
+    fireEvent.click(button(t.cancel.of(room)));
+    fireEvent.click(button(t.cancel.button));
+    expect((await screen.findByRole('alert')).textContent).toBe('ห้องนี้เปิดอยู่แล้ว');
+    // the table is read again, so the row shows what the room is now
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 });

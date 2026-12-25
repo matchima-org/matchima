@@ -50,7 +50,7 @@ export class LiveLifecycleService {
         endedAt: now,
         endReason: r.endReason,
         hostGoneAt: null,
-        listeners: await this.empty(tx, room.id),
+        listeners: await this.empty(tx, room.id, event === 'CANCEL'),
       });
     const after = await tx.liveRoom.update({ where: { id: room.id }, data });
     await this.audit.record(tx, {
@@ -64,22 +64,26 @@ export class LiveLifecycleService {
       meta: { ...(r.endReason && { reason: r.endReason }), ...opts.meta },
     });
     if (event === 'OPEN') await this.notices.opened(tx, after);
+    if (event === 'CANCEL') await this.notices.cancelled(tx, after);
     return after;
   }
 
   /**
    * The room is over: how many came to listen is kept, who they were or who asked to be told is not. Only the rows that
    * hold a confirmation given before speaking stay, as the record that it was given.
+   *
+   * A cancelled room is the one case where the reminders are not dropped here: LiveNoticesService still has to tell
+   * those people, and drops them itself.
    */
-  private async empty(tx: Tx, roomId: string): Promise<number> {
+  private async empty(tx: Tx, roomId: string, keepReminders = false): Promise<number> {
     const listeners = await tx.livePerson.count({
       where: { roomId, seenAt: { not: null }, seat: { not: 'HOST' } },
     });
     await tx.livePerson.deleteMany({ where: { roomId, confirmedAt: null } });
-    await tx.liveReminder.deleteMany({ where: { roomId } });
+    if (!keepReminders) await tx.liveReminder.deleteMany({ where: { roomId } });
     await tx.livePerson.updateMany({
       where: { roomId },
-      data: { present: false, micOn: false, handAt: null },
+      data: { present: false, micOn: false, handAt: null, passAt: null },
     });
     return listeners;
   }

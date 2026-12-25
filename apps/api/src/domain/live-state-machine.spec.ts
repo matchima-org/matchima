@@ -3,10 +3,16 @@ import type { Actor } from './actor';
 import { DomainError } from './errors';
 import {
   actsAsHost,
+  doorShut,
   liveTransition,
   maySpeak,
+  overMessage,
+  placesOf,
+  providerCap,
+  roomFull,
   seatAction,
   UNOPENED_HOURS,
+  type LiveDoor,
   type LiveEvent,
   type LiveSeatState,
   type LiveSnapshot,
@@ -91,6 +97,50 @@ describe('live room status', () => {
       endReason: 'NOT_OPENED',
     });
     expect(code(() => go(room({ status: 'LIVE' }), 'EXPIRE', system))).toBe('INVALID_TRANSITION');
+  });
+  // PO 2026-12-25 (MO-13-7): a room can be cancelled until it opens, by whoever may schedule one
+  it('the team cancels a room until it opens, also one whose time has passed or that has no host', () => {
+    for (const r of [room(), room({ startsAt: ago(3 * 3600) }), room({ startsAt: ago(-86_400) })])
+      expect(go(r, 'CANCEL', team)).toEqual({
+        event: 'CANCEL',
+        from: 'SCHEDULED',
+        to: 'ENDED',
+        endReason: 'CANCELLED',
+      });
+  });
+  it('nobody but the team cancels: not a host of the room, a Verifier, or the system', () => {
+    for (const a of [member, verifier, system]) {
+      expect(code(() => go(room(), 'CANCEL', a, host))).toBe('FORBIDDEN');
+      // and they are not told whether there was anything to cancel
+      expect(code(() => go(room({ status: 'LIVE' }), 'CANCEL', a, host))).toBe('FORBIDDEN');
+    }
+  });
+  it('a room that is open or over cannot be cancelled', () => {
+    expect(code(() => go(room({ status: 'LIVE' }), 'CANCEL', team))).toBe('INVALID_TRANSITION');
+    for (const endReason of ['HOST_CLOSED', 'HOST_ABSENT', 'NOT_OPENED', 'CANCELLED'] as const)
+      expect(code(() => go(room({ status: 'ENDED', endReason }), 'CANCEL', team))).toBe(
+        'INVALID_TRANSITION',
+      );
+  });
+  it('a cancelled room is over for good: nothing opens, changes or closes it, and it says why', () => {
+    const cancelled = room({ status: 'ENDED', endReason: 'CANCELLED' });
+    for (const e of ['OPEN', 'CLOSE'] as const)
+      expect(code(() => go(cancelled, e, member, host))).toBe('INVALID_TRANSITION');
+    expect(code(() => go(cancelled, 'EDIT', team))).toBe('INVALID_TRANSITION');
+    for (const e of ['HOST_GONE', 'EXPIRE'] as const)
+      expect(code(() => go(cancelled, e, system))).toBe('INVALID_TRANSITION');
+    const said = (r: LiveSnapshot) => {
+      try {
+        go(r, 'OPEN', member, host);
+      } catch (e) {
+        return (e as DomainError).message;
+      }
+      return '';
+    };
+    expect(said(cancelled)).toBe('ห้องนี้ถูกยกเลิกแล้ว');
+    expect(said(room({ status: 'ENDED', endReason: 'HOST_CLOSED' }))).toBe('ห้องนี้จบแล้ว');
+    expect(overMessage({ endReason: null })).toBe('ห้องนี้จบแล้ว');
+    expect(overMessage({})).toBe('ห้องนี้จบแล้ว');
   });
 });
 
@@ -177,5 +227,51 @@ describe('seats in a live room', () => {
     expect(maySpeak({ ...ready, holdsRole: false })).toBe(false);
     expect(maySpeak({ ...speaker, removed: true })).toBe(false);
     expect(maySpeak(asked)).toBe(false);
+  });
+});
+
+/** PO 2026-12-25, MO-13-19: จำนวนผู้เข้าห้องสูงสุด. */
+describe('the door of a live room', () => {
+  const door = (over: Partial<LiveDoor> = {}): LiveDoor => ({
+    named: false,
+    inside: false,
+    taken: 0,
+    places: 3,
+    ...over,
+  });
+
+  it('lets a listener in while a place is free, and not one more', () => {
+    for (const taken of [0, 1, 2]) {
+      expect(roomFull(door({ taken }))).toBe(false);
+      expect(doorShut(door({ taken }))).toBe(false);
+    }
+    for (const taken of [3, 4, 50]) {
+      expect(roomFull(door({ taken }))).toBe(true);
+      expect(doorShut(door({ taken }))).toBe(true);
+    }
+  });
+  it('a host of the room and a speaker the team invited always come in', () => {
+    expect(doorShut(door({ taken: 3, named: true }))).toBe(false);
+    expect(doorShut(door({ taken: 99, named: true }))).toBe(false);
+  });
+  it('whoever is in the room already is not kept out because it is full', () => {
+    expect(doorShut(door({ taken: 3, inside: true }))).toBe(false);
+    // more inside than the room takes, after the team gave it fewer places: still nobody is sent out
+    expect(doorShut(door({ taken: 5, places: 2, inside: true }))).toBe(false);
+    expect(doorShut(door({ taken: 5, places: 2 }))).toBe(true);
+  });
+  it('a room has the places the team gave it, never more than the number the owner set', () => {
+    expect(placesOf(40, 100)).toBe(40);
+    expect(placesOf(100, 100)).toBe(100);
+    // no number of its own: the owner's
+    expect(placesOf(null, 100)).toBe(100);
+    // the owner lowered the number after the room was put on the schedule
+    expect(placesOf(100, 60)).toBe(60);
+    expect(placesOf(null, 1)).toBe(1);
+  });
+  it('the sound provider takes every listener and everyone the team named, and nobody beyond', () => {
+    expect(providerCap(100, 0)).toBe(100);
+    expect(providerCap(100, 4)).toBe(104);
+    expect(providerCap(1, 1)).toBe(2);
   });
 });

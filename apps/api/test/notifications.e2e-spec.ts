@@ -191,6 +191,39 @@ describe('outbox', () => {
       await t.prisma.notificationOutbox.findUniqueOrThrow({ where: { idempotencyKey: key } }),
     ).toMatchObject({ status: 'DEAD', lastError: 'no LINE user' });
   });
+
+  // This app runs with the live rooms off, as every deployment does until the owner opens them.
+  it('a message about a live room queued before the rooms were switched off is not sent', async () => {
+    const w = await makeWorld(t.prisma);
+    const keys = [uid('live-opened'), uid('live-cancelled')];
+    const before = fake.sent.length;
+    await t.prisma.$transaction((tx) =>
+      outbox.enqueue(tx, [
+        {
+          userId: w.outsider,
+          key: keys[0]!,
+          payload: { template: 'live.opened', roomId: 'r', title: '[หัวข้อห้อง]' },
+        },
+        {
+          userId: w.outsider,
+          key: keys[1]!,
+          payload: {
+            template: 'live.cancelled',
+            roomId: 'r',
+            title: '[หัวข้อห้อง]',
+            startsAt: '2026-12-26T12:30:00.000Z',
+          },
+        },
+      ]),
+    );
+    await outbox.deliver(500);
+    for (const idempotencyKey of keys)
+      expect(
+        await t.prisma.notificationOutbox.findUniqueOrThrow({ where: { idempotencyKey } }),
+      ).toMatchObject({ status: 'DEAD', lastError: 'live rooms are off' });
+    // other messages may be waiting in the same database: none of what went out is about a room
+    expect(JSON.stringify(fake.sent.slice(before))).not.toContain('[หัวข้อห้อง]');
+  });
 });
 
 describe('one full Need lifecycle → every LINE message (fake notifier)', () => {

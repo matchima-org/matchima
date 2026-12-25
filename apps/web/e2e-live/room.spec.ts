@@ -422,3 +422,52 @@ test('coming in from a second window ends the first one, with a way back', async
   await expect(second.getByTestId('out')).toBeVisible();
   await host.context().close();
 });
+
+/** PO 2026-12-25, MO-13-19. */
+test('a full room: the card and the page say so, the api and the sound server let nobody more in', async ({
+  browser,
+}) => {
+  const id = await schedule(await team(browser), {
+    title: `${ROOM} ${Date.now()}`,
+    maxListeners: 1,
+  });
+  const host = await person(browser, { member: HOST_1 });
+  await openRoom(host, id);
+  const a = await person(browser, { name: name('ก') });
+  await enter(a, id);
+
+  const b = await person(browser, { name: name('ข') });
+  const card = b.getByTestId('room-card').filter({ has: b.locator(`a[href="${at(id)}"]`) });
+  await b.goto('/pativedha/live');
+  await expect(card).toContainText('ห้องเต็ม');
+  await expect(card).toContainText('กำลังฟัง ๑ จาก ๑');
+  await expect(card.getByRole('button', { name: 'ห้องเต็ม · ลองใหม่ภายหลัง' })).toBeDisabled();
+  await b.goto(at(id));
+  await expect(b.getByRole('button', { name: 'ห้องเต็ม · ลองใหม่ภายหลัง' })).toBeDisabled();
+  await expect(b.getByTestId('room-bar')).toHaveCount(0);
+  // not just a button: the api refuses, whatever page asks
+  await expect(bffCall(b, 'POST', `/live/rooms/${id}/join`)).rejects.toThrow(/409 .*ROOM_FULL/s);
+
+  // Whoever is inside comes in again from another window, and nobody is sent out for it.
+  const again = await a.context().newPage();
+  await enter(again, id);
+  await expect(a.getByTestId('out')).toBeVisible();
+
+  // The sound server holds the same number: one listener and the host of the room. A pass from before is no way round.
+  const kept = await pass(again, id);
+  // Two rounds of the api's own look at the room: it has seen them inside, so their place is free when they leave.
+  await again.waitForTimeout(4_000);
+  await again.close();
+  await a.close();
+  await expect(async () => {
+    await b.goto('/pativedha/live');
+    await expect(card).not.toContainText('ห้องเต็ม', { timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await enter(b, id);
+  const stranger = await intruder(browser);
+  const { exp } = JSON.parse(Buffer.from(kept.token.split('.')[1]!, 'base64url').toString());
+  expect(exp * 1000).toBeGreaterThan(Date.now()); // it is the number that keeps them out, not the clock
+  expect(await connect(stranger, kept)).toBe(false);
+  await expect(b.getByRole('button', { name: 'ยกมือขอพูด' })).toBeVisible();
+  await host.context().close();
+});

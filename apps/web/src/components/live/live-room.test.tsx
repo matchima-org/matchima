@@ -38,6 +38,8 @@ const room: LiveRoomCard = {
   faces: ['ช'],
   speakers: 1,
   listeners: 2,
+  full: null,
+  shut: false,
   invited: 0,
   reminder: null,
   canOpen: false,
@@ -138,6 +140,26 @@ describe('LiveRoom', () => {
     fireEvent.click(button(t.enter));
     expect(now.opened).toContain(false);
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+  });
+
+  it('a full room is not tried: the page says so, and offers the way in once a place is free', () => {
+    set(state());
+    const full = { listening: 2, max: 2 };
+    const { rerender } = draw({ full, shut: true });
+    expect(now.opened).toEqual([]);
+    expect(button(t.full).disabled).toBe(true);
+    screen.getByText(t.chip.full);
+    screen.getByText((_, el) => el?.textContent === `· ${t.listeningOf('๒', '๒')}`);
+    rerender(<LiveRoom room={room} member parts={parts} />);
+    expect(now.opened).toEqual([]);
+    fireEvent.click(button(t.enter));
+    expect(now.opened).toContain(false);
+  });
+
+  it('a full room lets in whoever the api lets in', () => {
+    set(state());
+    draw({ full: { listening: 2, max: 2 }, shut: false });
+    expect(now.opened).toContain(false);
   });
 
   it('a host opens the room from its page', () => {

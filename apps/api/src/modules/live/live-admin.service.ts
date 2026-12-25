@@ -13,9 +13,11 @@ import type {
 } from '@matchima/shared';
 import { AuditService } from '../../common/audit.service';
 import { PrismaService, type Tx } from '../../common/prisma.service';
+import { LIVE, type LiveConfig } from '../../config/live';
 import type { Actor } from '../../domain/actor';
 import { CLOCK, DAY_MS, type Clock } from '../../domain/clock';
 import { DomainError } from '../../domain/errors';
+import { placesOf, providerCap } from '../../domain/live-state-machine';
 import { assertBoardModerator } from '../../domain/permissions';
 import { ActorService } from '../auth/actor.service';
 import { tagView } from '../board/board-views';
@@ -46,6 +48,7 @@ export class LiveAdminService {
     private readonly lifecycle: LiveLifecycleService,
     private readonly sync: LiveSyncService,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(LIVE) private readonly live: LiveConfig,
   ) {}
 
   async counts(actor: Actor): Promise<LiveAdminCounts> {
@@ -89,6 +92,7 @@ export class LiveAdminService {
       total: open + ended,
       page,
       pageSize: ROWS,
+      listenerLimit: this.live.maxListeners,
     };
   }
 
@@ -122,6 +126,7 @@ export class LiveAdminService {
       hostRefs: seat('HOST').map((i) => ({ ...ref(i.user), active: holders.has(i.userId) })),
       speakerRefs: seat('SPEAKER').map((i) => ref(i.user)),
       tags: r.tags.map(tagView),
+      maxListeners: placesOf(r.maxListeners, this.live.maxListeners),
     };
   }
 
@@ -130,9 +135,10 @@ export class LiveAdminService {
     assertBoardModerator(actor);
     const id = await this.prisma.$transaction(async (tx) => {
       const startsAt = this.when(v.startsAt);
+      const maxListeners = this.places(v);
       await this.checkPeople(tx, v);
       const room = await tx.liveRoom.create({
-        data: { title: v.title, room: v.room, startsAt, createdById: actor.userId },
+        data: { title: v.title, room: v.room, startsAt, maxListeners, createdById: actor.userId },
       });
       await this.fill(tx, room.id, v);
       await this.audit.record(tx, {
@@ -140,7 +146,7 @@ export class LiveAdminService {
         action: 'live.schedule',
         entityType: 'LiveRoom',
         entityId: room.id,
-        after: { status: room.status, title: v.title, startsAt, hosts: v.hostIds },
+        after: { status: room.status, title: v.title, startsAt, hosts: v.hostIds, maxListeners },
       });
       return room.id;
     });
@@ -150,25 +156,62 @@ export class LiveAdminService {
   /** The same form for a room that has not opened yet: also how a room without a host gets one. */
   async edit(actor: Actor, id: string, v: LiveRoomInput) {
     assertBoardModerator(actor);
-    await this.prisma.$transaction(async (tx) => {
+    const limit = this.live.maxListeners;
+    const resized = await this.prisma.$transaction(async (tx) => {
       const room = await this.lifecycle.lock(tx, id);
       const moved = new Date(v.startsAt).getTime() !== room.startsAt.getTime();
       const startsAt = moved ? this.when(v.startsAt) : room.startsAt;
+      const maxListeners = this.places(v);
       await this.checkPeople(tx, v);
       await this.lifecycle.apply(tx, room, 'EDIT', actor, {
-        meta: { title: v.title, startsAt, hosts: v.hostIds },
+        meta: { title: v.title, startsAt, hosts: v.hostIds, maxListeners },
       });
+      const named = await tx.liveInvite.count({ where: { roomId: id } });
       await tx.liveRoom.update({
         where: { id },
-        data: { title: v.title, room: v.room, startsAt },
+        data: { title: v.title, room: v.room, startsAt, maxListeners },
       });
       await tx.liveInvite.deleteMany({ where: { roomId: id } });
       await tx.liveSuttaTag.deleteMany({ where: { roomId: id } });
       // A host who already went in to open the room, and is not its host any more.
       await tx.livePerson.deleteMany({ where: { roomId: id, userId: { notIn: v.hostIds } } });
       await this.fill(tx, id, v);
+      return (
+        providerCap(placesOf(room.maxListeners, limit), named) !==
+        providerCap(placesOf(maxListeners, limit), v.hostIds.length + v.speakerIds.length)
+      );
     });
+    // The sound provider holds the number of the room it made before this edit, if a host has been in already.
+    if (resized) await this.sync.renew(id);
     return { id };
+  }
+
+  /**
+   * ยกเลิกห้อง (PO 2026-12-25, MO-13-7): until the room opens, by whoever may schedule one. The room is over from here
+   * on and cannot open again; those who asked to be told are told in the same transaction.
+   */
+  async cancel(actor: Actor, id: string) {
+    assertBoardModerator(actor);
+    await this.prisma.$transaction(async (tx) => {
+      const room = await this.lifecycle.lock(tx, id);
+      await this.lifecycle.apply(tx, room, 'CANCEL', actor, {
+        meta: { title: room.title, startsAt: room.startsAt },
+      });
+    });
+    // A host may already be inside, waiting to open it.
+    await this.sync.shut(id);
+    return { id };
+  }
+
+  /**
+   * จำนวนผู้เข้าห้องสูงสุด as the form sent it (PO 2026-12-25, MO-13-19). The most a room may be given is the owner's
+   * number, LIVE_ROOM_MAX_LISTENERS; a room the form gave none has none of its own and follows that number.
+   */
+  private places(v: LiveRoomInput): number | null {
+    const limit = this.live.maxListeners;
+    if (v.maxListeners !== undefined && v.maxListeners > limit)
+      throw invalid(`จำนวนผู้เข้าห้องสูงสุดต้องไม่เกิน ${limit} คน`);
+    return v.maxListeners ?? null;
   }
 
   private when(raw: string) {

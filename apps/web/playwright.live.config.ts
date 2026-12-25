@@ -6,6 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
  * its own run of the local stack, with these in the environment of the api, the web and the seed:
  *   LIVE_ENABLED=true LIVE_AUDIO_PROVIDER=livekit LIVEKIT_URL=ws://127.0.0.1:55880 LIVEKIT_API_KEY=devkey
  *   LIVEKIT_API_SECRET=<the test value in scripts/livekit-local.yaml> LIVE_HOST_GRACE_SECONDS=15
+ *   LIVE_ROOM_MAX_LISTENERS=50
  *   BOARD_ENABLED=true and its limits (playwright.board.config.ts)              (test values only)
  *   docker compose -f compose.dev.yml --profile live up -d livekit
  *   pnpm db:seed && pnpm dev   →   pnpm --filter @matchima/web e2e:live

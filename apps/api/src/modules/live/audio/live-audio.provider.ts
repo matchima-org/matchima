@@ -14,11 +14,21 @@ export interface LiveSeen {
   micOn: boolean;
 }
 
+/**
+ * Seconds a pass into a room is good for. The api holds the place of whoever it gave one for as long (LivePerson.passAt),
+ * so that people who come in at the same moment are counted before the provider has seen them.
+ */
+export const PASS_SECONDS = 60;
+
 export interface LiveAudioProvider {
   /** Where a browser connects; null = there is no sound to connect to (the fake). */
   readonly url: string | null;
-  /** Makes the room ready to be entered. Safe to call again. */
-  openRoom(room: string): Promise<void>;
+  /**
+   * Makes the room ready to be entered. Safe to call again. `people` is the most the provider lets in at once, everyone
+   * counted (domain/live-state-machine.ts providerCap): the api decides who comes in, and the provider holds the same
+   * number, so a pass kept from earlier cannot fill a room beyond it.
+   */
+  openRoom(room: string, people: number): Promise<void>;
   /** Everyone out, room gone. Safe to call again, also for a room that is not there. */
   closeRoom(room: string): Promise<void>;
   /** Rooms the provider holds at this moment, ours only. */

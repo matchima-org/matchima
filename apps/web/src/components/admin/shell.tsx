@@ -233,6 +233,7 @@ export function Table({
   small = false,
   dense = false,
   stack = false,
+  foot,
   className,
 }: {
   cols: readonly string[];
@@ -240,6 +241,8 @@ export function Table({
   small?: boolean;
   dense?: boolean;
   stack?: boolean;
+  /** A note under the rows, inside the frame of the table (MC-Admin-Live). */
+  foot?: string;
   className?: string;
 }) {
   return (
@@ -269,6 +272,11 @@ export function Table({
         </thead>
         <tbody className={cn(stack && 'max-xl:block')}>{children}</tbody>
       </table>
+      {foot && (
+        <p className="border-t border-line px-[14px] py-3 text-[12px] leading-[1.7] text-ink-muted">
+          {foot}
+        </p>
+      )}
     </div>
   );
 }

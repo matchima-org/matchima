@@ -3,6 +3,8 @@ import type { LivePerson, LiveRoom } from '@prisma/client';
 import {
   LIVE_CONSENT_VERSION,
   LIVE_PEOPLE_SHOWN,
+  LIVE_ROOM_FULL_TEXT,
+  type LiveCancelledNotice,
   type LiveHandInput,
   type LiveHostView,
   type LiveJoinView,
@@ -18,12 +20,28 @@ import { LIVE, type LiveConfig } from '../../config/live';
 import { SYSTEM, type Actor } from '../../domain/actor';
 import { CLOCK, type Clock } from '../../domain/clock';
 import { DomainError } from '../../domain/errors';
+import {
+  doorShut,
+  overMessage,
+  placesOf,
+  providerCap,
+  roomFull,
+} from '../../domain/live-state-machine';
 import { ActorService } from '../auth/actor.service';
 import { memberId } from '../board/board.service';
-import { LIVE_AUDIO, type LiveAudioProvider } from './audio/live-audio.provider';
+import { LIVE_AUDIO, PASS_SECONDS, type LiveAudioProvider } from './audio/live-audio.provider';
 import { LiveLifecycleService } from './live-lifecycle.service';
 import { LiveSyncService, sound } from './live-sync.service';
-import { hostIds, ROOM, roomCard, type RoomRow } from './live-views';
+import {
+  holding,
+  holds,
+  hostIds,
+  namedIds,
+  ROOM,
+  roomCard,
+  type RoomPlaces,
+  type RoomRow,
+} from './live-views';
 
 /** The schedule is written by hand, room by room; this only keeps a mistake from filling a page. */
 const ROOMS_SHOWN = 100;
@@ -63,17 +81,42 @@ export class LiveRoomsService {
         take: ROOMS_SHOWN,
       }),
     ]);
-    const cards = await this.cards([...live, ...scheduled], viewer);
+    const [cards, cancelled] = await Promise.all([
+      this.cards([...live, ...scheduled], viewer),
+      this.cancelledFor(viewer),
+    ]);
     return {
       live: cards.filter((c) => c.status === 'LIVE'),
       // A room cannot open without a host, so it is not announced until the team has found one.
       scheduled: cards.filter((c) => c.status === 'SCHEDULED' && c.hosts.length > 0),
+      cancelled,
     };
   }
 
+  /**
+   * Rooms this member asked to be told about that the team cancelled, until the time they were planned for (PO
+   * 2026-12-25, MO-13-7). A cancelled room is in no other answer open to members.
+   */
+  private async cancelledFor(viewer: Actor | null): Promise<LiveCancelledNotice[]> {
+    if (viewer?.kind !== 'USER') return [];
+    const rows = await this.prisma.liveRoom.findMany({
+      where: {
+        status: 'ENDED',
+        endReason: 'CANCELLED',
+        startsAt: { gt: this.clock.now() },
+        reminders: { some: { userId: viewer.userId } },
+      },
+      select: { id: true, title: true, startsAt: true },
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      take: ROOMS_SHOWN,
+    });
+    return rows.map((r) => ({ id: r.id, title: r.title, startsAt: r.startsAt.toISOString() }));
+  }
+
+  /** A cancelled room is off the web at once: its address answers like one that never was. */
   async room(id: string, viewer: Actor | null): Promise<LiveRoomCard> {
     const r = await this.prisma.liveRoom.findUnique({ where: { id }, include: ROOM });
-    if (!r) throw notFound();
+    if (!r || r.endReason === 'CANCELLED') throw notFound();
     return (await this.cards([r], viewer))[0]!;
   }
 
@@ -89,9 +132,71 @@ export class LiveRoomsService {
         : [],
     ]);
     const reminder = new Map(asked.map((a) => [a.roomId, { line: a.line }]));
+    const doors = await this.doors(rooms, holders, userId);
     return rooms.map((r) =>
-      roomCard(r, holders, userId ? { userId, reminder: reminder.get(r.id) ?? null } : null),
+      roomCard(
+        r,
+        holders,
+        userId ? { userId, reminder: reminder.get(r.id) ?? null } : null,
+        doors.get(r.id),
+      ),
     );
+  }
+
+  /** A pass given before this moment has run out, and holds no place any more. */
+  private passesSince(): Date {
+    return new Date(this.clock.now().getTime() - PASS_SECONDS * 1000);
+  }
+
+  /**
+   * Places taken in each of these rooms, as the door counts them (domain/live-state-machine.ts LiveDoor): everyone who
+   * holds a place and was not named by the team for that room. One query for all of them.
+   */
+  private async taken(
+    db: Tx,
+    rooms: { id: string; invites: { userId: string; seat: string }[] }[],
+    holders: Set<string>,
+  ): Promise<Map<string, number>> {
+    if (!rooms.length) return new Map();
+    const rows = await db.livePerson.groupBy({
+      by: ['roomId'],
+      where: {
+        roomId: { in: rooms.map((r) => r.id) },
+        ...holding(this.passesSince()),
+        NOT: rooms.map((r) => ({ roomId: r.id, userId: { in: namedIds(r, holders) } })),
+      },
+      _count: { _all: true },
+    });
+    return new Map(rows.map((r) => [r.roomId, r._count._all]));
+  }
+
+  /** The door of every live room among these, for the cards. Whether the viewer is inside is asked for full rooms only. */
+  private async doors(
+    rooms: RoomRow[],
+    holders: Set<string>,
+    userId: string | null,
+  ): Promise<Map<string, RoomPlaces>> {
+    const live = rooms.filter((r) => r.status === 'LIVE');
+    const taken = await this.taken(this.prisma, live, holders);
+    const doors = new Map(
+      live.map((r) => [
+        r.id,
+        {
+          taken: taken.get(r.id) ?? 0,
+          places: placesOf(r.maxListeners, this.live.maxListeners),
+          inside: false,
+        },
+      ]),
+    );
+    const full = [...doors].filter(([, d]) => roomFull(d)).map(([id]) => id);
+    if (userId && full.length) {
+      const mine = await this.prisma.livePerson.findMany({
+        where: { userId, roomId: { in: full }, ...holding(this.passesSince()) },
+        select: { roomId: true },
+      });
+      for (const m of mine) doors.get(m.roomId)!.inside = true;
+    }
+    return doors;
   }
 
   // ---- signed-in members ------------------------------------------------------------------------------------------
@@ -106,7 +211,10 @@ export class LiveRoomsService {
       const was = await tx.liveReminder.findUnique({ where: key });
       if (v.on) {
         if (room.status !== 'SCHEDULED')
-          throw new DomainError('INVALID_TRANSITION', 'ห้องนี้เปิดไปแล้ว');
+          throw new DomainError(
+            'INVALID_TRANSITION',
+            room.endReason === 'CANCELLED' ? overMessage(room) : 'ห้องนี้เปิดไปแล้ว',
+          );
         if (line && !(await tx.user.count({ where: { id: userId, lineUserId: { not: null } } })))
           throw new DomainError('VALIDATION', 'บัญชีนี้ยังไม่ได้เชื่อม LINE');
         await tx.liveReminder.upsert({
@@ -130,30 +238,50 @@ export class LiveRoomsService {
   /**
    * A pass into the room. Before the room opens it is for its hosts only, who have to be inside to open it (owner
    * decision 2). Whoever comes in again comes in to listen; only a host keeps the seat.
+   *
+   * This is where จำนวนผู้เข้าห้องสูงสุด is held (PO 2026-12-25, MO-13-19): with the room locked, so people who ask at
+   * the same moment are counted one after another, and a pass given here holds its place until it runs out. The same
+   * number goes to the sound provider when a host makes the room there.
    */
   async join(actor: Actor, id: string): Promise<LiveJoinView> {
     const userId = memberId(actor);
-    const me = await this.prisma.$transaction(async (tx) => {
+    const { me, cap } = await this.prisma.$transaction(async (tx) => {
       const room = await this.lifecycle.lock(tx, id);
-      if (room.status === 'ENDED') throw new DomainError('INVALID_TRANSITION', 'ห้องนี้จบแล้ว');
+      if (room.status === 'ENDED') throw new DomainError('INVALID_TRANSITION', overMessage(room));
       const key = { roomId_userId: { roomId: id, userId } };
-      const [holders, was, invite] = await Promise.all([
-        this.actors.liveHosts(tx, [userId]),
+      const [was, invites] = await Promise.all([
         tx.livePerson.findUnique({ where: key }),
-        tx.liveInvite.findUnique({ where: key }),
+        tx.liveInvite.findMany({ where: { roomId: id }, select: { userId: true, seat: true } }),
       ]);
+      const holders = await this.actors.liveHosts(tx, [
+        userId,
+        ...invites.filter((i) => i.seat === 'HOST').map((i) => i.userId),
+      ]);
+      const invite = invites.find((i) => i.userId === userId);
       if (was?.removedAt) throw new DomainError('FORBIDDEN', REMOVED);
       const host = holders.has(userId) && (was ?? invite)?.seat === 'HOST';
       if (room.status === 'SCHEDULED' && !host) throw new DomainError('FORBIDDEN', 'ห้องนี้ยังไม่เปิด');
+      const places = placesOf(room.maxListeners, this.live.maxListeners);
+      const named = host || namedIds({ invites }, holders).includes(userId);
+      const inside = !!was && holds(was, this.passesSince());
+      // Counted only for someone the answer depends on.
+      const taken =
+        named || inside ? 0 : ((await this.taken(tx, [{ id, invites }], holders)).get(id) ?? 0);
+      if (doorShut({ named, inside, taken, places }))
+        throw new DomainError('ROOM_FULL', LIVE_ROOM_FULL_TEXT);
       const seat = host ? ('HOST' as const) : ('LISTENER' as const);
-      return tx.livePerson.upsert({
-        where: key,
-        create: { roomId: id, userId, seat },
-        update: { seat, handAt: null },
-      });
+      const passAt = this.clock.now();
+      return {
+        me: await tx.livePerson.upsert({
+          where: key,
+          create: { roomId: id, userId, seat, passAt },
+          update: { seat, handAt: null, passAt },
+        }),
+        cap: providerCap(places, invites.length),
+      };
     });
     const token = await sound(async () => {
-      if (me.seat === 'HOST') await this.audio.openRoom(id);
+      if (me.seat === 'HOST') await this.audio.openRoom(id, cap);
       return this.audio.token(id, me.id);
     });
     return { url: this.audio.url, token, me: me.id };
@@ -319,7 +447,7 @@ export class LiveRoomsService {
     if (room.status !== 'LIVE')
       throw new DomainError(
         'INVALID_TRANSITION',
-        room.status === 'ENDED' ? 'ห้องนี้จบแล้ว' : 'ห้องนี้ยังไม่เปิด',
+        room.status === 'ENDED' ? overMessage(room) : 'ห้องนี้ยังไม่เปิด',
       );
     if (!me) throw new DomainError('FORBIDDEN', 'เข้าห้องก่อน');
     if (me.removedAt) throw new DomainError('FORBIDDEN', REMOVED);

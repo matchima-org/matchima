@@ -28,3 +28,58 @@ describe('LiveKit pass', () => {
     );
   });
 });
+
+/** PO 2026-12-25, MO-13-19. What the server does with the number is tested against a real one in apps/web/e2e-live. */
+describe('LiveKit room', () => {
+  const provider = (
+    there: { maxParticipants: number; numParticipants: number }[],
+    inside: { identity: string; tracks: [] }[] = [],
+  ) => {
+    const p = new LiveKitProvider('ws://127.0.0.1:1', 'http://127.0.0.1:1', 'key', 'x'.repeat(32));
+    const calls: [string, unknown][] = [];
+    Object.defineProperty(p, 'rooms', {
+      value: {
+        createRoom: (o: unknown) => (calls.push(['createRoom', o]), Promise.resolve(there.shift())),
+        listParticipants: () => Promise.resolve(inside),
+        deleteRoom: (name: string) => (calls.push(['deleteRoom', name]), Promise.resolve()),
+      },
+    });
+    return { p, calls };
+  };
+  const made = {
+    name: 'matchima-room-1',
+    emptyTimeout: 3600,
+    departureTimeout: 3600,
+    maxParticipants: 104,
+  };
+
+  it('is made for as many people as the api says, and asked for nothing else', async () => {
+    const { p, calls } = provider([{ maxParticipants: 104, numParticipants: 0 }]);
+    await p.openRoom('room-1', 104);
+    expect(calls).toEqual([['createRoom', made]]);
+  });
+  it('that was made for another number is made anew while nobody is in it', async () => {
+    const { p, calls } = provider([
+      { maxParticipants: 31, numParticipants: 0 },
+      { maxParticipants: 104, numParticipants: 0 },
+    ]);
+    await p.openRoom('room-1', 104);
+    expect(calls).toEqual([
+      ['createRoom', made],
+      ['deleteRoom', 'matchima-room-1'],
+      ['createRoom', made],
+    ]);
+  });
+  it('that has someone in it is left as it is: nobody is thrown out for a number', async () => {
+    const { p, calls } = provider([{ maxParticipants: 31, numParticipants: 2 }]);
+    await p.openRoom('room-1', 104);
+    expect(calls).toEqual([['createRoom', made]]);
+    // the count that comes with the room is behind, the list of who is there is not
+    const late = provider(
+      [{ maxParticipants: 31, numParticipants: 0 }],
+      [{ identity: 'person-1', tracks: [] }],
+    );
+    await late.p.openRoom('room-1', 104);
+    expect(late.calls).toEqual([['createRoom', made]]);
+  });
+});

@@ -1,15 +1,18 @@
-import { LIVE_CONSENT_VERSION } from '@matchima/shared';
+import { LIVE_CONSENT_VERSION, liveCancelledText } from '@matchima/shared';
 import { ENV } from '../src/config/config.module';
 import type { Env } from '../src/config/env';
-import { LIVE } from '../src/config/live';
+import { LIVE, type LiveConfig } from '../src/config/live';
 import { FakeClock } from '../src/domain/clock';
 import { UNOPENED_HOURS } from '../src/domain/live-state-machine';
 import { ActorService } from '../src/modules/auth/actor.service';
 import type { FakeAudioProvider } from '../src/modules/live/audio/fake-audio.provider';
-import { LIVE_AUDIO } from '../src/modules/live/audio/live-audio.provider';
+import { LIVE_AUDIO, PASS_SECONDS } from '../src/modules/live/audio/live-audio.provider';
 import { LiveLifecycleService } from '../src/modules/live/live-lifecycle.service';
+import { LiveNoticesService } from '../src/modules/live/live-notices.service';
 import { LiveSyncService } from '../src/modules/live/live-sync.service';
 import { LiveAdminController, LiveController } from '../src/modules/live/live.controller';
+import { type FakeNotifier, NOTIFIER } from '../src/modules/notifications/notifier';
+import { OutboxService } from '../src/modules/notifications/outbox.service';
 import { DELETE_CONFIRM } from '../src/modules/privacy/privacy.controller';
 import { createTestApp, type TestApp } from './app';
 import { makeWorld, uid } from './factory';
@@ -20,10 +23,13 @@ import { bearer, routesOf, withEnv } from './switch';
  * LiveKit server, with sound, are in apps/web/e2e-live. Numbers in the titles are the pass criteria of the work order.
  */
 const GRACE = 60;
+/** LIVE_ROOM_MAX_LISTENERS of these tests: the most a room may be given, and what a room has when it was given none. */
+const MOST = 50;
 const LIVE_ENV = {
   LIVE_ENABLED: 'true',
   LIVE_AUDIO_PROVIDER: 'fake',
   LIVE_HOST_GRACE_SECONDS: String(GRACE),
+  LIVE_ROOM_MAX_LISTENERS: String(MOST),
 };
 const HOUR = 3600_000;
 const ROUTES = routesOf([LiveController, LiveAdminController]);
@@ -47,7 +53,7 @@ describe('ห้องสนทนาสด, switch off (criterion 1)', () => {
   afterAll(() => t.app.close());
 
   it('knows all live routes', () => {
-    expect(ROUTES).toHaveLength(22);
+    expect(ROUTES).toHaveLength(23);
   });
   it.each(ROUTES.map((r) => [r.method, r.url] as const))(
     '%s %s answers 404 to guest, member and team alike',
@@ -347,6 +353,191 @@ describe('ห้องสนทนาสด, switch on', () => {
         entityId: id.a,
         meta: { on: true, roomId: room, consentVersion: LIVE_CONSENT_VERSION },
       });
+    });
+  });
+
+  // ---- ยกเลิกห้อง (PO 2026-12-25, MO-13-7) ---------------------------------------------------------------------------
+
+  describe('the team cancels a room that has not opened', () => {
+    const cancel = (who: Who, room: string) => post(who, `admin/live/rooms/${room}/cancel`);
+    const shown = async (room: string) =>
+      (await get('mod', `admin/live/rooms/${room}`).expect(200)).body;
+    const listed = async (who: Who | null) => (await get(who, 'live/rooms').expect(200)).body;
+    const told = (room: string) =>
+      t.prisma.notificationOutbox.findMany({
+        where: { template: 'live.cancelled', payload: { path: ['roomId'], equals: room } },
+      });
+    /** The row of a room in ตารางห้อง, on whichever page it stands. */
+    const tableRow = async (room: string) => {
+      for (let page = 1; ; page += 1) {
+        const { items } = (await get('mod', `admin/live/rooms?page=${page}`).expect(200)).body;
+        const row = items.find((r: { id: string }) => r.id === room);
+        if (row || !items.length) return row as { status: string; listeners: number } | undefined;
+      }
+    };
+
+    it('only whoever may schedule a room may cancel one', async () => {
+      const room = await schedule();
+      await cancel('verifier', room).expect(403);
+      for (const who of ['host', 'a'] as const) await cancel(who, room).expect(401);
+      await t.http().post(`/v1/admin/live/rooms/${room}/cancel`).expect(401);
+      await cancel('mod', 'no-such-room').expect(404);
+      expect(await shown(room)).toMatchObject({ status: 'SCHEDULED', endReason: null });
+      expect(await actions(room)).toEqual(['live.schedule']);
+    });
+
+    it('it leaves the web at once, stays in the table of the team, and is in the Audit Log', async () => {
+      const room = await schedule({ speakerIds: [id.a] });
+      expect(JSON.stringify(await listed(null))).toContain(room);
+      expect((await cancel('mod', room).expect(200)).body).toEqual({ id: room });
+      for (const who of [null, 'a', 'host'] as const) {
+        expect(JSON.stringify(await listed(who))).not.toContain(room);
+        // its own address answers like a room that never was, also for the host it was planned with
+        const r = await get(who, `live/rooms/${room}`).expect(404);
+        expect(r.body.code).toBe('NOT_FOUND');
+      }
+      expect(await shown(room)).toMatchObject({
+        status: 'CANCELLED',
+        endReason: 'CANCELLED',
+        openedAt: null,
+        endedAt: clock.now().toISOString(),
+        // who it was planned with stays on record
+        hosts: [`ชื่อ ${id.host}`],
+        listeners: 0,
+      });
+      expect(await tableRow(room)).toMatchObject({ status: 'CANCELLED', listeners: 0 });
+      const [, row] = await audit(room);
+      expect(row).toMatchObject({
+        action: 'live.cancel',
+        actorKind: 'MODERATOR',
+        actorId: id.mod,
+        actorRole: 'BOARD_MODERATOR',
+        before: { status: 'SCHEDULED' },
+        after: { status: 'ENDED' },
+        meta: { reason: 'CANCELLED', title: '[หัวข้อห้อง]' },
+      });
+    });
+
+    it('a cancelled room never opens again: the team schedules a new one', async () => {
+      const room = await schedule();
+      // its host is already inside, waiting to open it
+      await post('host', `live/rooms/${room}/join`).expect(200);
+      expect(await audio.openRooms()).toContain(room);
+      await cancel('mod', room).expect(200);
+      expect(await audio.openRooms()).not.toContain(room);
+      const refused = async (r: Promise<{ status: number; body: { message: string } }>) => {
+        const { status, body } = await r;
+        expect([status, body.message]).toEqual([409, 'ห้องนี้ถูกยกเลิกแล้ว']);
+      };
+      await refused(cancel('mod', room));
+      await refused(post('host', `live/rooms/${room}/join`));
+      await refused(post('a', `live/rooms/${room}/remind`, { on: true }));
+      // the seat its host took to open it went with the room
+      await post('host', `live/rooms/${room}/open`).expect(403);
+      await refused(
+        t.http().patch(`/v1/admin/live/rooms/${room}`).set(bearer(tok.mod)).send(form()),
+      );
+      expect(await shown(room)).toMatchObject({ status: 'CANCELLED', openedAt: null });
+      expect(await actions(room)).toEqual(['live.schedule', 'live.cancel']);
+      // nothing the jobs do later brings it back or ends it a second time
+      await sync.sweep();
+      await sync.tidy();
+      expect(await actions(room)).toEqual(['live.schedule', 'live.cancel']);
+    });
+
+    it('also a room that cannot open for want of a host, and never one that is open or over', async () => {
+      const temp = uid('temp');
+      await t.prisma.user.create({ data: { id: temp, displayName: temp, lineUserId: `U${temp}` } });
+      await post('mod', 'admin/live/hosts', { userId: temp }).expect(201);
+      const blocked = await schedule({ hostIds: [temp] });
+      await t.http().delete(`/v1/admin/live/hosts/${temp}`).set(bearer(tok.mod)).expect(200);
+      expect((await shown(blocked)).status).toBe('BLOCKED');
+      await cancel('mod', blocked).expect(200);
+      expect((await shown(blocked)).status).toBe('CANCELLED');
+
+      const open = await openRoom();
+      const live = await cancel('mod', open).expect(409);
+      expect(live.body.message).toBe('ห้องนี้เปิดอยู่แล้ว');
+      expect((await shown(open)).status).toBe('LIVE');
+      await act('host', open, 'CLOSE').expect(200);
+      const over = await cancel('mod', open).expect(409);
+      expect(over.body.message).toBe('ห้องนี้จบแล้ว');
+      expect(await shown(open)).toMatchObject({ status: 'ENDED', endReason: 'HOST_CLOSED' });
+    });
+
+    it('those who asked are told the way they chose, on the web until the planned time', async () => {
+      const startsAt = new Date(clock.now().getTime() + 5 * 60_000).toISOString();
+      const room = await schedule({ title: '[หัวข้อห้อง] ก', startsAt });
+      await post('a', `live/rooms/${room}/remind`, { on: true, line: true }).expect(200);
+      await post('b', `live/rooms/${room}/remind`, { on: true }).expect(200);
+      expect((await listed('a')).cancelled).toEqual([]);
+      await cancel('mod', room).expect(200);
+
+      // LINE: one message, to the one who chose LINE, in the PO's sentence
+      const queued = await told(room);
+      expect(queued.map((n) => [n.userId, n.idempotencyKey])).toEqual([
+        [id.a, `live-cancel:${room}:${id.a}`],
+      ]);
+      expect(queued[0]!.payload).toEqual({
+        template: 'live.cancelled',
+        roomId: room,
+        title: '[หัวข้อห้อง] ก',
+        startsAt,
+      });
+      expect(
+        await t.prisma.notificationOutbox.count({
+          where: { template: 'live.opened', payload: { path: ['roomId'], equals: room } },
+        }),
+      ).toBe(0);
+      const line = t.app.get<FakeNotifier>(NOTIFIER);
+      await t.app.get(OutboxService).deliver(500);
+      expect(line.messagesTo(`U${id.a}`)).toContain(liveCancelledText('[หัวข้อห้อง] ก', startsAt));
+      expect(line.messagesTo(`U${id.b}`).join('\n')).not.toMatch(/ถูกยกเลิก/);
+
+      // the web: both of them, and nobody else
+      const notice = { id: room, title: '[หัวข้อห้อง] ก', startsAt };
+      for (const who of ['a', 'b'] as const)
+        expect((await listed(who)).cancelled).toEqual([notice]);
+      for (const who of [null, 'host', 'host2'] as const)
+        expect(JSON.stringify(await listed(who))).not.toContain(room);
+      expect(liveCancelledText(notice.title, notice.startsAt)).toMatch(
+        /^ห้อง \[หัวข้อห้อง\] ก ที่กำหนดไว้ .+ น\. ถูกยกเลิก$/,
+      );
+      // the jobs leave the notice alone while its time has not come
+      await sync.tidy();
+      expect(await t.prisma.liveReminder.count({ where: { roomId: room } })).toBe(2);
+
+      // from the planned time on there is nothing to show, and who asked is not kept
+      later(5 * 60_000);
+      for (const who of ['a', 'b'] as const) expect((await listed(who)).cancelled).toEqual([]);
+      await sync.tidy();
+      expect(await t.prisma.liveReminder.count({ where: { roomId: room } })).toBe(0);
+      expect(await told(room)).toHaveLength(1);
+    });
+
+    it('cancelled after its time: LINE is still told, the web has nothing left to show', async () => {
+      const room = await schedule({
+        startsAt: new Date(clock.now().getTime() - 10 * 60_000).toISOString(),
+      });
+      await post('a', `live/rooms/${room}/remind`, { on: true, line: true }).expect(200);
+      await post('b', `live/rooms/${room}/remind`, { on: true }).expect(200);
+      await cancel('mod', room).expect(200);
+      expect((await told(room)).map((n) => n.userId)).toEqual([id.a]);
+      for (const who of ['a', 'b'] as const) expect((await listed(who)).cancelled).toEqual([]);
+      expect(await t.prisma.liveReminder.count({ where: { roomId: room } })).toBe(0);
+    });
+
+    it('a member who turns the reminder off is told nothing, and may drop the notice', async () => {
+      const room = await schedule();
+      await post('a', `live/rooms/${room}/remind`, { on: true, line: true }).expect(200);
+      await post('a', `live/rooms/${room}/remind`, { on: false }).expect(200);
+      await post('b', `live/rooms/${room}/remind`, { on: true }).expect(200);
+      await cancel('mod', room).expect(200);
+      expect(await told(room)).toHaveLength(0);
+      expect((await listed('a')).cancelled).toEqual([]);
+      expect((await listed('b')).cancelled).toHaveLength(1);
+      await post('b', `live/rooms/${room}/remind`, { on: false }).expect(200);
+      expect((await listed('b')).cancelled).toEqual([]);
     });
   });
 
@@ -720,6 +911,7 @@ describe('ห้องสนทนาสด, switch on', () => {
           t.prisma,
           t.app.get(ActorService),
           t.app.get(LiveLifecycleService),
+          t.app.get(LiveNoticesService),
           audio,
           t.app.get(LIVE),
           { ...t.app.get<Env>(ENV), JOBS_ENABLED: jobs },
@@ -737,6 +929,241 @@ describe('ห้องสนทนาสด, switch on', () => {
       expect(await audio.openRooms()).not.toContain(room);
       // the app of this file still remembers the room: nothing is left for it to do
       await sync.sweep();
+    });
+  });
+
+  // ---- จำนวนผู้เข้าห้องสูงสุด (PO 2026-12-25, MO-13-19) -------------------------------------------------------------
+
+  describe('a room takes so many listeners and no more', () => {
+    /** A member of their own, for when ก and ข are not enough people. */
+    const someone = async (name: string) => {
+      const u = uid(name);
+      await t.prisma.user.create({ data: { id: u, displayName: `ชื่อ ${u}`, lineUserId: `U${u}` } });
+      return { id: u, as: bearer(await t.login(u)) };
+    };
+    type Guest = Awaited<ReturnType<typeof someone>>;
+    const join = (g: Guest, room: string) => t.http().post(`/v1/live/rooms/${room}/join`).set(g.as);
+    const card = async (as: Record<string, string>, room: string) =>
+      (await t.http().get(`/v1/live/rooms/${room}`).set(as).expect(200)).body;
+    const shown = async (room: string) =>
+      (await get('mod', `admin/live/rooms/${room}`).expect(200)).body;
+    const patch = (room: string, over: object) =>
+      t.http().patch(`/v1/admin/live/rooms/${room}`).set(bearer(tok.mod)).send(form(over));
+
+    it('the team gives a room its number, never above the owner’s; a room given none follows the owner’s', async () => {
+      const plain = await schedule();
+      const sized = await schedule({ maxListeners: 2 });
+      expect((await shown(plain)).maxListeners).toBe(MOST);
+      expect((await shown(sized)).maxListeners).toBe(2);
+      // what the form starts with, and the most it takes
+      expect((await get('mod', 'admin/live/rooms').expect(200)).body.listenerLimit).toBe(MOST);
+      const saved = async (room: string) =>
+        (await t.prisma.liveRoom.findUniqueOrThrow({ where: { id: room } })).maxListeners;
+      expect([await saved(plain), await saved(sized)]).toEqual([null, 2]);
+      const [row] = await audit(sized);
+      expect(row).toMatchObject({ action: 'live.schedule', after: { maxListeners: 2 } });
+
+      const bad: [unknown, RegExp][] = [
+        [MOST + 1, new RegExp(`ต้องไม่เกิน ${MOST} คน`)],
+        [0, /อย่างน้อย 1 คน/],
+        [-3, /อย่างน้อย 1 คน/],
+        [1.5, /จำนวนเต็ม/],
+        ['10', /เป็นตัวเลข/],
+      ];
+      for (const [maxListeners, message] of bad) {
+        const r = await post('mod', 'admin/live/rooms', form({ maxListeners }));
+        expect([r.status, r.body.message]).toEqual([400, expect.stringMatching(message)]);
+        const e = await patch(sized, { maxListeners });
+        expect([e.status, e.body.message]).toEqual([400, expect.stringMatching(message)]);
+      }
+      expect(await saved(sized)).toBe(2);
+
+      // the same form changes it until the room opens, and the change is in the log
+      await patch(sized, { maxListeners: MOST }).expect(200);
+      expect((await shown(sized)).maxListeners).toBe(MOST);
+      expect((await audit(sized)).at(-1)).toMatchObject({
+        action: 'live.edit',
+        meta: { maxListeners: MOST },
+      });
+      await patch(sized, {}).expect(200);
+      expect(await saved(sized)).toBeNull();
+      // a room with places says nothing about them to members
+      for (const room of [plain, sized])
+        expect(await card(bearer(tok.a), room)).toMatchObject({ full: null, shut: false });
+    });
+
+    it('a full room lets no more listeners in: the api refuses, and the card says so', async () => {
+      const room = await openRoom({ maxListeners: 2 });
+      const c = await someone('c');
+      await enter('a', room);
+      const b = await enter('b', room);
+      const r = await join(c, room).expect(409);
+      expect(r.body).toMatchObject({ code: 'ROOM_FULL', message: 'ห้องเต็ม · ลองใหม่ภายหลัง' });
+      // no waiting list: nothing is kept about someone who was not let in, and the provider never heard of them
+      expect(await t.prisma.livePerson.count({ where: { roomId: room, userId: c.id } })).toBe(0);
+      expect(await audio.people(room)).toHaveLength(3);
+
+      const full = { listening: 2, max: 2 };
+      // shut for a visitor and for the one refused; those inside and the host may come back
+      expect(await card({}, room)).toMatchObject({ listeners: 2, full, shut: true });
+      expect(await card(c.as, room)).toMatchObject({ full, shut: true });
+      expect(await card(bearer(tok.a), room)).toMatchObject({ full, shut: false });
+      expect(await card(bearer(tok.host), room)).toMatchObject({ full, shut: false });
+      const list = (await t.http().get('/v1/live/rooms').set(c.as).expect(200)).body;
+      expect(list.live.find((x: { id: string }) => x.id === room)).toMatchObject({
+        full,
+        shut: true,
+      });
+
+      // a place is free the moment someone leaves it
+      audio.disconnect(room, b);
+      await sync.room(room);
+      expect(await card(c.as, room)).toMatchObject({ listeners: 1, full: null, shut: false });
+      await join(c, room).expect(200);
+      await sync.room(room);
+      expect(await card(bearer(tok.b), room)).toMatchObject({ full, shut: true });
+      expect((await post('b', `live/rooms/${room}/join`).expect(409)).body.code).toBe('ROOM_FULL');
+
+      await act('host', room, 'CLOSE').expect(200);
+      expect(await card({}, room)).toMatchObject({ status: 'ENDED', full: null, shut: false });
+    });
+
+    it('its hosts and the speakers the team invited always come in, and take no listener’s place', async () => {
+      const invited = await someone('invited');
+      const second = await someone('second-host');
+      await post('mod', 'admin/live/hosts', { userId: second.id }).expect(201);
+      const room = await schedule({
+        maxListeners: 1,
+        hostIds: [id.host, second.id],
+        speakerIds: [invited.id],
+      });
+      await post('host', `live/rooms/${room}/join`).expect(200);
+      await post('host', `live/rooms/${room}/open`).expect(200);
+      await enter('a', room);
+      await post('b', `live/rooms/${room}/join`).expect(409);
+
+      await join(second, room).expect(200);
+      await join(invited, room).expect(200);
+      await sync.room(room);
+      expect((await state('a', room)).people).toHaveLength(4);
+      // The invited speaker sits with the listeners until a host lets them speak, so they are among those listening;
+      // the door counts ก alone.
+      expect(await card({}, room)).toMatchObject({
+        listeners: 2,
+        full: { listening: 1, max: 1 },
+        shut: true,
+      });
+      for (const g of [second, invited])
+        expect(await card(g.as, room)).toMatchObject({ shut: false });
+      await post('b', `live/rooms/${room}/join`).expect(409);
+
+      // A host whose role is taken back sits down as a listener like any other: counted, and not sent out.
+      await t.http().delete(`/v1/admin/live/hosts/${second.id}`).set(bearer(tok.mod)).expect(200);
+      await sync.room(room);
+      expect((await state('a', room)).people).toHaveLength(4);
+      expect(await card(second.as, room)).toMatchObject({
+        full: { listening: 2, max: 1 },
+        shut: false,
+      });
+      await act('host', room, 'CLOSE').expect(200);
+    });
+
+    it('nobody inside is sent out because the room is full, and coming back is not coming in anew', async () => {
+      const room = await openRoom({ maxListeners: 2 });
+      const c = await someone('c');
+      const a = await enter('a', room);
+      await enter('b', room);
+      // the page opened again: the same person, the same place
+      await post('a', `live/rooms/${room}/join`).expect(200);
+      await sync.room(room);
+      await join(c, room).expect(409);
+
+      // a listener a host lets speak keeps the place they came in on, so the stage does not make the room bigger
+      await askToSpeak('a', room).expect(200);
+      await act('host', room, 'ALLOW', a).expect(200);
+      expect(await card(c.as, room)).toMatchObject({
+        speakers: 1,
+        listeners: 1,
+        full: { listening: 2, max: 2 },
+        shut: true,
+      });
+      await join(c, room).expect(409);
+
+      // the owner lowers the number while the room is open: nobody leaves, and nobody new comes in
+      const live = t.app.get<LiveConfig>(LIVE);
+      const was = live.maxListeners;
+      live.maxListeners = 1;
+      try {
+        await sync.room(room);
+        expect((await state('b', room)).people).toHaveLength(3);
+        expect(await card(bearer(tok.b), room)).toMatchObject({
+          full: { listening: 2, max: 1 },
+          shut: false,
+        });
+        await post('b', `live/rooms/${room}/join`).expect(200);
+        await join(c, room).expect(409);
+        // … and a room on the schedule takes the lower number too, whatever it was given
+        expect((await shown(await schedule({ maxListeners: 1 }))).maxListeners).toBe(1);
+        expect((await shown(room)).maxListeners).toBe(1);
+      } finally {
+        live.maxListeners = was;
+      }
+      expect((await shown(room)).maxListeners).toBe(2);
+      await act('host', room, 'CLOSE').expect(200);
+    });
+
+    it('people who ask at the same moment are counted one after another, and a pass holds its place while it lasts', async () => {
+      const room = await openRoom({ maxListeners: 1 });
+      const [c, d, e] = [await someone('c'), await someone('d'), await someone('e')];
+      const asked = await Promise.all([join(c, room), join(d, room)]);
+      expect(asked.map((r) => r.status).sort()).toEqual([200, 409]);
+      const won = asked.find((r) => r.status === 200)!;
+      // The api has not heard from the sound provider yet that the first one is there, and still holds their place.
+      await join(e, room).expect(409);
+      expect(await card(e.as, room)).toMatchObject({
+        listeners: 0,
+        full: { listening: 1, max: 1 },
+        shut: true,
+      });
+      // They never arrive. Once the pass has run out it is worth nothing, and the place is free again.
+      audio.disconnect(room, won.body.me);
+      later((PASS_SECONDS - 1) * 1000);
+      await sync.room(room);
+      await join(e, room).expect(409);
+      later(2000);
+      await join(e, room).expect(200);
+      await act('host', room, 'CLOSE').expect(200);
+    });
+
+    it('the sound provider holds the same number, also after the team changed it', async () => {
+      const room = await schedule({ maxListeners: 1 });
+      const host = (await post('host', `live/rooms/${room}/join`).expect(200)).body.me as string;
+      // every listener's place, and everyone the team named for the room
+      expect(audio.capOf(room)).toBe(1 + 1);
+      // a change that leaves the number alone leaves the host alone who waits inside
+      await patch(room, { maxListeners: 1, title: '[หัวข้อห้อง] ๒' }).expect(200);
+      expect((await audio.people(room)).map((p) => p.id)).toEqual([host]);
+      // One that changes it takes the room away at the provider, which fixes the number when the room is made there:
+      // the host comes in again, and the room is made anew with the number of the edit.
+      await patch(room, { maxListeners: 2, speakerIds: [id.b] }).expect(200);
+      expect(audio.capOf(room)).toBeUndefined();
+      expect(await audio.people(room)).toEqual([]);
+      await post('host', `live/rooms/${room}/open`).expect(409);
+      await post('host', `live/rooms/${room}/join`).expect(200);
+      expect(audio.capOf(room)).toBe(2 + 2);
+      await post('host', `live/rooms/${room}/open`).expect(200);
+
+      // The provider itself takes nobody beyond its number, whatever pass they hold; whoever is in comes in again.
+      const c = await someone('c');
+      const pass = (await post('a', `live/rooms/${room}/join`).expect(200)).body.token as string;
+      await join(c, room).expect(200);
+      await post('b', `live/rooms/${room}/join`).expect(200);
+      await sync.room(room);
+      expect(await audio.people(room)).toHaveLength(4);
+      expect(audio.connect(`fake.${room}.a-pass-kept-from-earlier`)).toBe(false);
+      expect(audio.connect(pass)).toBe(true);
+      expect(await audio.people(room)).toHaveLength(4);
+      await act('host', room, 'CLOSE').expect(200);
     });
   });
 

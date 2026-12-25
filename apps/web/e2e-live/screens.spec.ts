@@ -25,11 +25,17 @@ const WIDTHS = [
   { width: 1024, height: 768 },
   { width: 390, height: 844 },
 ];
+/** The PO's order of 2026-12-25 asks for the widths of the boards. */
+const BOARD_WIDTHS = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 390, height: 844 },
+];
 type Kind = 'page' | 'dialog' | 'admin';
 
 /** What holds for every page and every width; the picture goes to docs/screenshots. */
-async function check(page: Page, shot: string, kind: Kind) {
-  for (const w of WIDTHS) {
+async function check(page: Page, shot: string, kind: Kind, widths = WIDTHS) {
+  for (const w of widths) {
     await page.setViewportSize(w);
     const place = `${shot} @${w.width}`;
     await expect(page.locator('h1'), place).toHaveCount(1);
@@ -153,6 +159,39 @@ test('a room before it opens, for a visitor and for its host; and one that is ov
   await page.goto(at('seed-live-ended'));
   await expect(page.getByTestId('ended')).toBeVisible();
   await check(page, 'live-ended', 'page');
+});
+
+test('a full room, and what is left of a cancelled one (MC-Live, MC-Live-M, MC-Admin-Live of 25 Dec)', async ({
+  browser,
+  page,
+}) => {
+  const id = await schedule(await team(browser), { tags: [TAG], maxListeners: 1 });
+  const host = await person(browser, { member: HOST_1 });
+  await openRoom(host, id);
+  const inside = await person(browser, { name: name('ก') });
+  await enter(inside, id);
+
+  // the member who had asked to be told about the room that was cancelled
+  await devLogin(page, 'seed-live-1', '/me');
+  await page.goto('/pativedha/live');
+  const card = page.getByTestId('room-card').filter({ has: page.locator(`a[href="${at(id)}"]`) });
+  await expect(card).toContainText('ห้องเต็ม');
+  await expect(page.getByTestId('cancelled')).toBeVisible();
+  await check(page, 'live-full-and-cancelled', 'page', BOARD_WIDTHS);
+  await page.goto(at(id));
+  await expect(page.getByRole('button', { name: 'ห้องเต็ม · ลองใหม่ภายหลัง' })).toBeDisabled();
+  await check(page, 'live-full-room', 'page', BOARD_WIDTHS);
+
+  const admin = await team(browser);
+  await admin.goto('/admin/live');
+  await admin
+    .getByRole('button', { name: /^ยกเลิกห้อง/ })
+    .first()
+    .click();
+  await expect(admin.getByRole('button', { name: 'ไม่ยกเลิก' })).toBeVisible();
+  await check(admin, 'live-admin-cancel', 'admin', [BOARD_WIDTHS[0]!]);
+  await inside.context().close();
+  await host.context().close();
 });
 
 test('/admin/live, all four parts (MC-Admin-Live)', async ({ page }) => {

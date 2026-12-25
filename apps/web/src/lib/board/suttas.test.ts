@@ -86,6 +86,13 @@ describe('the proxy checks tags before the api sees them', () => {
     expect(writesTags('POST', ['board', 'posts', 'x', 'report'])).toBe(false);
     expect(writesTags('POST', ['needs'])).toBe(false);
   });
+  it('a write of the live schedule that sends nothing has no tag to check', async () => {
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    // ยกเลิกห้อง: the same part of the api as the form that carries tags, so it comes through here
+    expect(writesTags('POST', ['admin', 'live', 'rooms', 'r1', 'cancel'])).toBe(true);
+    const empty = new ArrayBuffer(0);
+    expect(await withCheckedTags(empty)).toEqual({ body: empty });
+  });
   it('writes the corpus’s names over the browser’s and leaves the rest alone', async () => {
     const sent = { title: '[หัวข้อกระทู้]', body: '[ข้อความ]', tags: [{ ...TAG, title: 'x' }] };
     expect(read(await withCheckedTags(buf(sent)))).toEqual({ ...sent, tags: [TAG] });

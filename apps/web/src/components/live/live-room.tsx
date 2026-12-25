@@ -35,7 +35,8 @@ const crumbs = (last: string): [string, string?][] => [[t.title, LIVE_HOME], [la
 
 /**
  * One room that is open or planned (MC-Live-Room, MC-Live-Host). Opening the page of an open room is coming in; a page
- * that was there before the room opened, and a room its host has yet to open, wait for a press.
+ * that was there before the room opened, and a room its host has yet to open, wait for a press. A full room that would
+ * not let this member in is not tried: the page says "ห้องเต็ม" and waits too.
  */
 export function LiveRoom({
   room,
@@ -47,7 +48,7 @@ export function LiveRoom({
   parts: RoomParts;
 }) {
   const [inside, setInside] = useState<'arrived' | 'pressed' | 'opening' | null>(
-    member && room.status === 'LIVE' ? 'arrived' : null,
+    member && room.status === 'LIVE' && !room.shut ? 'arrived' : null,
   );
   if (inside)
     return (
@@ -93,6 +94,17 @@ function Door({
   member: boolean;
   enter: (how: 'pressed' | 'opening') => void;
 }) {
+  if (room.status === 'LIVE' && member && room.shut)
+    // MC-Live: the button that cannot be pressed. No waiting list: the page shows the way in again once a place is free.
+    return (
+      <button
+        type="button"
+        disabled
+        className={cn(s.btnGhost, 'cursor-not-allowed self-start opacity-55')}
+      >
+        {t.full}
+      </button>
+    );
   if (room.status === 'LIVE')
     return member ? (
       <button type="button" onClick={() => enter('pressed')} className={cn(s.btn, 'self-start')}>

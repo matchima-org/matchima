@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { boardTitle, BoardPage, HelpCard, NoClaimNote } from '@/components/board/frame';
 import * as s from '@/components/board/styles';
 import { HowCard, LiveRulesCard } from '@/components/live/frame';
-import { OpenedForMe } from '@/components/live/opened';
+import { CancelledForMe, OpenedForMe } from '@/components/live/opened';
 import { Refresh } from '@/components/live/refresh';
 import { RoomCard } from '@/components/live/room-card';
 import { live as t } from '@/i18n/th-live';
 import { BOARD_HOME } from '@/lib/board/text';
 import { cn } from '@/lib/cn';
-import { liveRooms, requireLive } from '@/lib/live/api';
+import { liveRooms, noticesOf, requireLive } from '@/lib/live/api';
 import { LIVE_HOME } from '@/lib/live/text';
 import { currentUser } from '@/lib/me';
 
@@ -50,7 +50,9 @@ function Rooms({
 /** /pativedha/live (MC-Live · Pad · M): what is open now and what is planned. Open to visitors (owner decision 5). */
 export default async function LiveRooms() {
   requireLive();
-  const [{ live, scheduled }, me] = await Promise.all([liveRooms(), currentUser()]);
+  const [list, me] = await Promise.all([liveRooms(), currentUser()]);
+  const { live, scheduled } = list;
+  const notices = noticesOf(list);
   const member = !!me;
   return (
     <BoardPage back="/pativedha" next={LIVE_HOME} crumbs={[[t.section, '/pativedha'], [t.title]]}>
@@ -66,7 +68,8 @@ export default async function LiveRooms() {
           </Link>
         )}
       </header>
-      <OpenedForMe rooms={live.filter((r) => r.reminder)} />
+      <OpenedForMe rooms={notices.opened} />
+      <CancelledForMe rooms={notices.cancelled} />
       <NoClaimNote />
       <div className={s.grid2}>
         <div className={s.col}>

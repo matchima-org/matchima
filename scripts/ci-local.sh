@@ -135,7 +135,7 @@ export BOARD_ENABLED=true BOARD_IMAGE_MAX_COUNT=3 BOARD_IMAGE_MAX_MB=5 BOARD_AUD
 e2e matchima_e2e_board "e2e:board (BOARD_ENABLED=true)" e2e:board
 
 # ห้องสนทนาสด (§16) with real sound. The key is the one in scripts/livekit-local.yaml, a test value everybody can read.
-export LIVE_ENABLED=true LIVE_AUDIO_PROVIDER=livekit LIVEKIT_URL=ws://127.0.0.1:55880 LIVE_HOST_GRACE_SECONDS=15 \
+export LIVE_ENABLED=true LIVE_AUDIO_PROVIDER=livekit LIVEKIT_URL=ws://127.0.0.1:55880 LIVE_HOST_GRACE_SECONDS=15 LIVE_ROOM_MAX_LISTENERS=50 \
   LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET="$(sed -n 's/^  devkey: //p' "$DIR/scripts/livekit-local.yaml")"
 if [ -z "$FAIL_STEP" ]; then
   step "livekit on 127.0.0.1:55880" \

@@ -1,6 +1,5 @@
-import type { LivePersonView } from '@matchima/shared';
+import { liveDayAndTime, type LivePersonView } from '@matchima/shared';
 import { live as t } from '@/i18n/th-live';
-import { thaiDate } from '../format';
 import { thaiNum } from '../thai-num';
 
 /** Pure text helpers of ห้องสนทนาสด (docs/PRD.md §16), used on the server and in the browser. */
@@ -14,8 +13,8 @@ const timeFmt = new Intl.DateTimeFormat('en-GB', {
 });
 /** [เวลา] of today: ๑๙:๓๐ น. */
 export const clockTime = (iso: string) => `${thaiNum(timeFmt.format(new Date(iso)))} น.`;
-/** [วันและเวลา]: ๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น. */
-export const dayAndTime = (iso: string) => `${thaiNum(thaiDate(iso))} ${clockTime(iso)}`;
+/** [วันและเวลา]: ๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น. The same words as in the LINE message about a cancelled room. */
+export const dayAndTime = (iso: string) => liveDayAndTime(iso);
 
 /** เปิดมาแล้ว [เวลา], in whole minutes. */
 export function openFor(seconds: number): string {

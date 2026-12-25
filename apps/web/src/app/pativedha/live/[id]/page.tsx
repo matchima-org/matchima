@@ -33,7 +33,10 @@ export default async function LiveRoomPage({ params }: Params) {
         <EndedRoom room={room} help={<HelpCard />} />
       ) : (
         <>
-          {room.status === 'SCHEDULED' && <Refresh path={`/live/rooms/${room.id}`} />}
+          {/* a room that is full for this reader is looked at again too: a place may be free by then */}
+          {(room.status === 'SCHEDULED' || room.shut) && (
+            <Refresh path={`/live/rooms/${room.id}`} />
+          )}
           <LiveRoom
             room={room}
             member={!!me}

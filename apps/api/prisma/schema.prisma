@@ -1024,6 +1024,8 @@ enum LiveEndReason {
   HOST_CLOSED
   HOST_ABSENT
   NOT_OPENED
+  /// The team took the room off the schedule before it opened.
+  CANCELLED
 }
 
 enum LiveSeat {
@@ -1042,21 +1044,24 @@ enum LiveReportReason {
 
 /// One room. Its status changes only in LiveLifecycleService (state machine + AuditLog in one transaction).
 model LiveRoom {
-  id          String         @id @default(cuid())
-  title       String
-  room        BoardRoom
-  startsAt    DateTime
-  status      LiveRoomStatus @default(SCHEDULED)
-  openedAt    DateTime?
-  endedAt     DateTime?
-  endReason   LiveEndReason?
+  id           String         @id @default(cuid())
+  title        String
+  room         BoardRoom
+  startsAt     DateTime
+  status       LiveRoomStatus @default(SCHEDULED)
+  openedAt     DateTime?
+  endedAt      DateTime?
+  endReason    LiveEndReason?
   /// Since when no host has been in the room. null while one is there.
-  hostGoneAt  DateTime?
+  hostGoneAt   DateTime?
   /// How many people came in to listen, counted when the room ends. Who they were is not kept.
-  listeners   Int            @default(0)
-  createdById String
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  listeners    Int            @default(0)
+  /// จำนวนผู้เข้าห้องสูงสุด: places for listeners. null = the number the owner set for every room
+  /// (LIVE_ROOM_MAX_LISTENERS), which is also the most a room may be given. No number is built in.
+  maxListeners Int?
+  createdById  String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   createdBy User           @relation(fields: [createdById], references: [id])
   invites   LiveInvite[]
@@ -1119,6 +1124,9 @@ model LivePerson {
   consentVersion String?
   /// เชิญออกจากห้อง: no way back into this room.
   removedAt      DateTime?
+  /// When the api last gave them a pass into the room. Their place is held from then until the pass runs out, so that
+  /// the people who come in at the same moment are counted before the sound provider has seen them.
+  passAt         DateTime?
   createdAt      DateTime  @default(now())
 
   room LiveRoom @relation(fields: [roomId], references: [id])

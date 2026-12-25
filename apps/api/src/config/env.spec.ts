@@ -161,7 +161,12 @@ describe('env', () => {
     });
   });
   describe('ห้องสนทนาสด (LIVE_ENABLED)', () => {
-    const on = { LIVE_ENABLED: 'true', LIVE_AUDIO_PROVIDER: 'fake', LIVE_HOST_GRACE_SECONDS: '60' };
+    const on = {
+      LIVE_ENABLED: 'true',
+      LIVE_AUDIO_PROVIDER: 'fake',
+      LIVE_HOST_GRACE_SECONDS: '60',
+      LIVE_ROOM_MAX_LISTENERS: '100',
+    };
     const kit = {
       ...on,
       LIVE_AUDIO_PROVIDER: 'livekit',
@@ -193,6 +198,16 @@ describe('env', () => {
       );
       expect(() => live({ ...on, LIVE_AUDIO_PROVIDER: 'other' })).toThrow(/LIVE_AUDIO_PROVIDER/);
     });
+    it('has no built-in number of listeners either (PO 2026-12-25, MO-13-19)', () => {
+      expect(live(on).maxListeners).toBe(100);
+      expect(live({ ...on, LIVE_ROOM_MAX_LISTENERS: '1' }).maxListeners).toBe(1);
+      for (const v of ['', '0', '-5', '2.5', 'many', '2147483648'])
+        expect(() => live({ ...on, LIVE_ROOM_MAX_LISTENERS: v })).toThrow(
+          /LIVE_ROOM_MAX_LISTENERS/,
+        );
+      // with the switch off nothing asks for it
+      expect(live({ LIVE_ROOM_MAX_LISTENERS: '' }).enabled).toBe(false);
+    });
     it('LiveKit needs its address and both keys', () => {
       expect(live(kit)).toEqual({
         enabled: true,
@@ -201,6 +216,7 @@ describe('env', () => {
         key: 'devkey',
         secret: 'local',
         graceSeconds: 60,
+        maxListeners: 100,
       });
       for (const k of ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'])
         expect(() => live({ ...kit, [k]: '' })).toThrow(new RegExp(k));
@@ -236,6 +252,11 @@ describe('env', () => {
       expect(short).toMatch(/wss:\/\/.*shorter than 32/s);
       expect(short).not.toContain('visible');
       expect(problem({ ...on, JOBS_ENABLED: 'false' })).toMatch(/JOBS_ENABLED must be true/);
+      // PO 2026-12-25 (MO-13-19): not with the rooms on and no number of listeners
+      expect(problem({ ...on, LIVE_ROOM_MAX_LISTENERS: '' })).toMatch(
+        /LIVE_ROOM_MAX_LISTENERS is not set/,
+      );
+      expect(problem(on)).not.toMatch(/LIVE_ROOM_MAX_LISTENERS/);
       expect(problem({})).not.toMatch(/LIVE_/);
     });
   });

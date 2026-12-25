@@ -1,6 +1,7 @@
 import {
   boardNoticeText,
   formatBaht,
+  liveCancelledText,
   type BoardNoticeKind,
   type BoardPostKind,
 } from '@matchima/shared';
@@ -61,6 +62,7 @@ export type NotificationPayload =
       temporary: boolean;
     }
   | { template: 'live.opened'; roomId: string; title: string }
+  | { template: 'live.cancelled'; roomId: string; title: string; startsAt: string }
   | { template: 'richmenu.sangha' }
   | { template: 'richmenu.member' };
 
@@ -122,6 +124,9 @@ export function render(p: NotificationPayload, l: Links): string | null {
       return `ลานสนทนา: ${boardNoticeText(p.kind, p.post, p.temporary)}\nเปิดดู: ${l.web}/me/board?tab=notices`;
     case 'live.opened':
       return `ห้องสนทนาสดที่คุณขอให้เตือนเปิดแล้ว ${q(p.title)}\nเข้าฟัง: ${l.web}/pativedha/live/${p.roomId}`;
+    // The PO's sentence, word for word, and nothing after it: the room has no page to go to any more.
+    case 'live.cancelled':
+      return liveCancelledText(p.title, p.startsAt);
     case 'richmenu.sangha':
     case 'richmenu.member':
       return null;

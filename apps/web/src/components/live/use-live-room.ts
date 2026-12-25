@@ -25,7 +25,7 @@ const OPEN_AGAIN_MS = 500;
 /** How long the server's page of a room that is over may take to come. After it this page says something itself. */
 export const OVER_PAGE_MS = 8_000;
 
-export type Out = 'removed' | 'elsewhere' | 'lost' | 'signedOut' | 'unsupported';
+export type Out = 'removed' | 'elsewhere' | 'lost' | 'signedOut' | 'unsupported' | 'full';
 export type Visit = { at: 'joining' } | { at: 'in' } | { at: 'out'; why: Out; message: string };
 
 const words = (e: unknown) => (e instanceof BffError ? e.message : t.errors.generic);
@@ -124,6 +124,8 @@ export function useLiveRoom(id: string, opening: boolean) {
       if (!(e instanceof BffError)) return end('lost', t.out.lost);
       if (e.status === 401) return end('signedOut', t.out.signedOut);
       if (e.status === 403) return end('removed', e.message);
+      // Every place was taken between the page and the press. The room is not over: they try again later.
+      if (e.code === 'ROOM_FULL') return end('full', e.message);
       if (e.status === 404 || e.status === 409) return ended();
       end('lost', e.status === 503 ? e.message : t.out.lost);
     };

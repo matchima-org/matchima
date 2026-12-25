@@ -348,6 +348,24 @@ describe('useLiveRoom', () => {
     expect(sound.leave).toHaveBeenCalled();
   });
 
+  it('the last place went to someone else: says so, asks no more, and may try again', async () => {
+    refuse.join = new BffError(409, 'ROOM_FULL', 'ห้องเต็ม · ลองใหม่ภายหลัง');
+    const h = await enter();
+    expect(h.result.current.visit).toEqual({
+      at: 'out',
+      why: 'full',
+      message: 'ห้องเต็ม · ลองใหม่ภายหลัง',
+    });
+    // not taken for a room that is over, and no waiting list: nothing is asked by itself
+    await pass(60_000);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(asked).toEqual(['join']);
+    refuse = {};
+    act(() => h.result.current.again());
+    await pass(200);
+    expect(h.result.current.visit).toEqual({ at: 'in' });
+  });
+
   it('a room that is over is drawn by the server', async () => {
     const h = await enter();
     answer = state({ status: 'ENDED', people: [], me: null });

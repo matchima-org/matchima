@@ -5,6 +5,7 @@ import {
   DEFAULT_POLICY,
   EXPIRED_POLICIES,
   LIVE_AUDIO_PROVIDERS,
+  LIVE_COUNT_MAX,
   LIVE_TEXTS,
   LiveNotReadyError,
   liveProblems,
@@ -134,6 +135,11 @@ const EnvSchema = z
     LIVEKIT_API_SECRET: z.string().optional(),
     /** A room closes by itself after this long without a host. The owner's number: none is built in. */
     LIVE_HOST_GRACE_SECONDS: optionalInt(5, 3600),
+    /**
+     * จำนวนผู้เข้าห้องสูงสุด (PO 2026-12-25, MO-13-19): how many may listen in one room. The most the team may give a
+     * room, and what a room has when the team gave it none. The owner's number: none is built in.
+     */
+    LIVE_ROOM_MAX_LISTENERS: optionalInt(1, LIVE_COUNT_MAX),
   })
   .superRefine((e, ctx) => {
     const preview = e.SITE_MODE === 'preview';
@@ -157,6 +163,7 @@ const EnvSchema = z
             LIVEKIT_API_KEY: e.LIVEKIT_API_KEY,
             LIVEKIT_API_SECRET: e.LIVEKIT_API_SECRET,
             LIVE_HOST_GRACE_SECONDS: e.LIVE_HOST_GRACE_SECONDS?.toString(),
+            LIVE_ROOM_MAX_LISTENERS: e.LIVE_ROOM_MAX_LISTENERS?.toString(),
           },
           LIVE_TEXTS,
           'api',
@@ -169,6 +176,11 @@ const EnvSchema = z
         if (e.LIVE_HOST_GRACE_SECONDS === undefined)
           issue(
             'LIVE_HOST_GRACE_SECONDS',
+            'required while LIVE_ENABLED=true; no number is built in',
+          );
+        if (e.LIVE_ROOM_MAX_LISTENERS === undefined)
+          issue(
+            'LIVE_ROOM_MAX_LISTENERS',
             'required while LIVE_ENABLED=true; no number is built in',
           );
         if (e.LIVE_AUDIO_PROVIDER === 'livekit') {

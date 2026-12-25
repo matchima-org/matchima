@@ -140,7 +140,14 @@ export class PrivacyService {
     await tx.livePerson.deleteMany({ where: { userId: id, confirmedAt: null } });
     await tx.livePerson.updateMany({
       where: { userId: id, room: { status: { not: 'ENDED' } } },
-      data: { removedAt: now, present: false, micOn: false, handAt: null, seat: 'LISTENER' },
+      data: {
+        removedAt: now,
+        present: false,
+        micOn: false,
+        handAt: null,
+        passAt: null,
+        seat: 'LISTENER',
+      },
     });
   }
 

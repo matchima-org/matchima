@@ -31,6 +31,8 @@ const room: LiveRoomCard = {
   faces: ['ช'],
   speakers: 0,
   listeners: 0,
+  full: null,
+  shut: false,
   invited: 2,
   reminder: null,
   canOpen: false,
@@ -82,6 +84,32 @@ describe('one room in the list', () => {
     expect(text()).toContain(`${t.speakers('๓')}· ${t.listening('๒๔')}`);
     expect(text()).toContain(t.enter);
     expect(screen.queryByText(t.remind.ask)).toBeNull();
+  });
+
+  // PO 2026-12-25, MO-13-19 (MC-Live, MC-Live-M)
+  it('full: says so, how many of how many, and a button that cannot be pressed', () => {
+    draw({
+      status: 'LIVE',
+      speakers: 1,
+      listeners: 3,
+      full: { listening: 2, max: 2 },
+      shut: true,
+    });
+    expect(text()).toContain('ห้องเต็ม');
+    expect(text()).toContain('กำลังฟัง ๒ จาก ๒');
+    const door = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'ห้องเต็ม · ลองใหม่ภายหลัง',
+    });
+    expect(door.disabled).toBe(true);
+    expect(screen.queryByText(t.enter)).toBeNull();
+    expect(text()).not.toMatch(/คิว/);
+  });
+
+  it('full, for someone who would be let in anyway: the way in stays', () => {
+    draw({ status: 'LIVE', listeners: 2, full: { listening: 2, max: 2 }, shut: false });
+    expect(text()).toContain('กำลังฟัง ๒ จาก ๒');
+    expect(text()).toContain(t.enter);
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('says so when nobody hosts it any more', () => {

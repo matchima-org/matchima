@@ -52,6 +52,38 @@ export const LIVE_SPEAK_CONFIRMATIONS = [
   'ฉันทราบว่าห้องไม่บันทึกเสียง แต่ผู้ฟังอาจบันทึกด้วยเครื่องของตนเองได้',
 ] as const;
 
+const dayFmt = new Intl.DateTimeFormat('th-TH', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Bangkok',
+});
+const timeFmt = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Bangkok',
+});
+const thaiDigits = (text: string) => text.replace(/\d/g, (d) => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]!);
+
+/** [วันและเวลา] of a room as the schedule writes it, in the time of Thailand: ๒๖ ธ.ค. ๒๕๖๙ ๑๙:๓๐ น. */
+export function liveDayAndTime(at: string | Date): string {
+  const d = new Date(at);
+  return `${thaiDigits(`${dayFmt.format(d)} ${timeFmt.format(d)}`)} น.`;
+}
+
+/**
+ * What someone who asked to be told reads when the team cancels the room, word for word as the PO set it on
+ * 2026-12-25 (MO-13-7). The same sentence on the web and on LINE.
+ */
+export const liveCancelledText = (title: string, startsAt: string | Date): string =>
+  `ห้อง ${title} ที่กำหนดไว้ ${liveDayAndTime(startsAt)} ถูกยกเลิก`;
+
+/**
+ * What a member reads who cannot come in because every place for a listener is taken, word for word from the boards
+ * (MC-Live, MC-Live-M): on the button that cannot be pressed, and as the api's answer. There is no waiting list.
+ */
+export const LIVE_ROOM_FULL_TEXT = 'ห้องเต็ม · ลองใหม่ภายหลัง';
+
 const BLANK = /\[[^\]]*\]/;
 
 /** Keys of the texts that are still empty or still hold a `[ช่องว่าง]`. */
@@ -95,6 +127,9 @@ export function liveProblems(
     if (env.LIVEKIT_API_SECRET && env.LIVEKIT_API_SECRET.length < 32)
       out.push('LIVEKIT_API_SECRET is shorter than 32 characters');
     if (!env.LIVE_HOST_GRACE_SECONDS) out.push('LIVE_HOST_GRACE_SECONDS is not set');
+    // PO 2026-12-25 (MO-13-19): every room has a most it takes, and no number for it is built in.
+    if (!/^[1-9]\d*$/.test(env.LIVE_ROOM_MAX_LISTENERS ?? ''))
+      out.push('LIVE_ROOM_MAX_LISTENERS is not set');
   }
   return out;
 }

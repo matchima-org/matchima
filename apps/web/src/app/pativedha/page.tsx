@@ -12,12 +12,12 @@ import {
   tag,
 } from '@/components/learn/learn-page';
 import { Hotlines, SafeBar } from '@/components/learn/hotlines';
-import { OpenedForMe } from '@/components/live/opened';
+import { CancelledForMe, OpenedForMe } from '@/components/live/opened';
 import { board } from '@/i18n/th-board';
 import { learn } from '@/i18n/th-learn';
 import { live } from '@/i18n/th-live';
 import { BOARD_HOME } from '@/lib/board/text';
-import { openedForMe } from '@/lib/live/api';
+import { noticesForMe } from '@/lib/live/api';
 import { LIVE_HOME } from '@/lib/live/text';
 
 const t = learn.pativedha;
@@ -56,7 +56,7 @@ function WayIn({
 
 /** /pativedha (PativedhaHome · Pad · M): text topics blank; no scores, no attainment checks. */
 export default async function Pativedha() {
-  const opened = await openedForMe();
+  const notices = await noticesForMe();
   return (
     <LearnPage
       here="/pativedha"
@@ -66,7 +66,8 @@ export default async function Pativedha() {
       lead={t.lead}
       bar={{ href: '/', title: t.title }}
     >
-      <OpenedForMe rooms={opened} />
+      <OpenedForMe rooms={notices.opened} />
+      <CancelledForMe rooms={notices.cancelled} />
       <NoteBar title={t.noCertTitle}>{t.noCert}</NoteBar>
       <Section id="texts" title={t.textsTitle} lead={t.textsLead}>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">

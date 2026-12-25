@@ -22,6 +22,7 @@ const STATUS: Record<DomainErrorCode, number> = {
   TWO_PERSON_REQUIRED: 409,
   DUPLICATE_SLIP: 409,
   UNAVAILABLE: 503,
+  ROOM_FULL: 409,
 };
 
 /** One error shape for the web app: { code, message (Thai), details? }. Never echoes request bodies. */

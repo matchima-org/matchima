@@ -1,10 +1,10 @@
 import { AccessToken, RoomServiceClient, TrackSource, TwirpError } from 'livekit-server-sdk';
-import type { LiveAudioProvider, LiveSeen } from './live-audio.provider';
+import { PASS_SECONDS, type LiveAudioProvider, type LiveSeen } from './live-audio.provider';
 
 /** Lets a server that also serves something else tell our rooms from its own. */
 const PREFIX = 'matchima-';
 /** Seconds. Only the first connection looks at it; a browser that is already in stays in. */
-const TOKEN_TTL = 60;
+const TOKEN_TTL = PASS_SECONDS;
 /** Seconds the provider keeps a room nobody is in. Closing is the api's decision, so this only has to outlast it. */
 const EMPTY_TIMEOUT = 3600;
 const REQUEST_TIMEOUT = 5;
@@ -41,12 +41,28 @@ export class LiveKitProvider implements LiveAudioProvider {
     });
   }
 
-  async openRoom(room: string) {
-    await this.rooms.createRoom({
-      name: PREFIX + room,
-      emptyTimeout: EMPTY_TIMEOUT,
-      departureTimeout: EMPTY_TIMEOUT,
+  /**
+   * The server fixes how many a room takes when it makes the room, and keeps that number for a room that is there
+   * (LiveKit 1.14.1: asking again changes nothing). So a room that was made with another number, before the team's last
+   * edit, is made anew here, as long as nobody is in it. The number that comes with the room can lag behind, so who is
+   * there is asked for before anything is taken away.
+   */
+  async openRoom(room: string, people: number) {
+    const name = PREFIX + room;
+    const make = () =>
+      this.rooms.createRoom({
+        name,
+        emptyTimeout: EMPTY_TIMEOUT,
+        departureTimeout: EMPTY_TIMEOUT,
+        maxParticipants: people,
+      });
+    const there = await make();
+    if (there.maxParticipants === people || there.numParticipants > 0) return;
+    if ((await this.people(room)).length) return;
+    await this.rooms.deleteRoom(name).catch((e: unknown) => {
+      if (!gone(e)) throw e;
     });
+    await make();
   }
 
   async closeRoom(room: string) {

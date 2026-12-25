@@ -141,6 +141,62 @@ export function RevokeHost({ id, name }: { id: string; name: string }) {
   );
 }
 
+/**
+ * ยกเลิกห้อง, for a room that has not opened (PO 2026-12-25, MO-13-7). Asks once, in place: a cancelled room does not
+ * open again, and the api is the one that refuses a room that opened in the meantime.
+ */
+export function CancelRoom({ id, title }: { id: string; title: string }) {
+  const { send, busy, wrong } = useSend();
+  const [asking, setAsking] = useState(false);
+  const asker = useRef<HTMLButtonElement>(null);
+  if (!asking)
+    return (
+      <span key="button" className="inline-flex flex-wrap items-center gap-2">
+        {wrong}
+        <button
+          ref={asker}
+          type="button"
+          aria-label={t.cancel.of(title)}
+          onClick={() => setAsking(true)}
+          className={plain}
+        >
+          {t.cancel.button}
+        </button>
+      </span>
+    );
+  return (
+    <span
+      key="question"
+      role="group"
+      aria-label={t.cancel.ask(title)}
+      className="inline-flex flex-wrap items-center gap-2"
+    >
+      <span className="break-words">{t.cancel.ask(title)}</span>
+      <button
+        type="button"
+        autoFocus
+        disabled={busy}
+        onClick={() =>
+          void send(`/admin/live/rooms/${encodeURIComponent(id)}/cancel`, { method: 'POST' }).then(
+            () => backTo(asker, () => setAsking(false)),
+          )
+        }
+        className={cn(save, 'self-auto')}
+      >
+        {t.cancel.button}
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => backTo(asker, () => setAsking(false))}
+        className={plain}
+      >
+        {t.cancel.no}
+      </button>
+    </span>
+  );
+}
+
 /** รับทราบ, for a report no host took. */
 export function AckReport({ id, label }: { id: string; label: string }) {
   const { send, busy, wrong } = useSend();

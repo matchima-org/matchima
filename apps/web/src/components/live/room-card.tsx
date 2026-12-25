@@ -45,7 +45,16 @@ export function RoomCard({ room, member }: { room: LiveRoomCard; member: boolean
           </div>
         )}
         <RoomPeople room={room} />
-        {room.status === 'LIVE' ? (
+        {room.status === 'LIVE' && room.shut ? (
+          // MC-Live: a button that cannot be pressed. It lies above the link of the card, so pressing it does nothing.
+          <button
+            type="button"
+            disabled
+            className={cn(s.btnGhostSm, above, 'cursor-not-allowed self-start opacity-55')}
+          >
+            {t.full}
+          </button>
+        ) : room.status === 'LIVE' ? (
           // drawn as a button; the link of the card is what opens the room
           <span aria-hidden="true" className={cn(s.btnSm, 'self-start')}>
             {t.enter}

@@ -11,7 +11,9 @@ export type DomainErrorCode =
   | 'TWO_PERSON_REQUIRED'
   | 'DUPLICATE_SLIP'
   | 'UNAUTHENTICATED'
-  | 'UNAVAILABLE';
+  | 'UNAVAILABLE'
+  /** ห้องสนทนาสด: every place for a listener is taken. Its own code, so a page can tell it from a room that is over. */
+  | 'ROOM_FULL';
 
 export class DomainError extends Error {
   constructor(

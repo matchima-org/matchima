@@ -22,8 +22,12 @@ export function LiveChip() {
   );
 }
 
-/** First line of a room: open now, over, or when it is planned, and the topic it belongs to. */
-export function RoomChips({ room }: { room: Pick<LiveRoomCard, 'status' | 'room' | 'startsAt'> }) {
+/** First line of a room: open now, over, or when it is planned, the topic it belongs to, and "ห้องเต็ม". */
+export function RoomChips({
+  room,
+}: {
+  room: Pick<LiveRoomCard, 'status' | 'room' | 'startsAt' | 'full'>;
+}) {
   return (
     <>
       {room.status === 'LIVE' ? (
@@ -34,11 +38,15 @@ export function RoomChips({ room }: { room: Pick<LiveRoomCard, 'status' | 'room'
         </span>
       )}
       <span className={s.chip}>{BOARD_ROOM_LABEL[room.room]}</span>
+      {room.full && <span className={s.chipWarn}>{t.chip.full}</span>}
     </>
   );
 }
 
-/** "ผู้ดูแลห้อง [ชื่อที่แสดง] · ผู้พูด [n] · กำลังฟัง [n]", or how many speakers are invited before the room opens. */
+/**
+ * "ผู้ดูแลห้อง [ชื่อที่แสดง] · ผู้พูด [n] · กำลังฟัง [n]", or how many speakers are invited before the room opens. A full
+ * room says of how many: "กำลังฟัง [n] จาก [จำนวนสูงสุด]", with the number the door goes by.
+ */
 export function RoomPeople({ room }: { room: LiveRoomCard }) {
   return (
     <div className={cn(s.row, s.meta)}>
@@ -60,7 +68,14 @@ export function RoomPeople({ room }: { room: LiveRoomCard }) {
           ? t.speakers(thaiNum(room.speakers))
           : t.invited(thaiNum(room.invited))}
       </span>
-      {room.status === 'LIVE' && <span>· {t.listening(thaiNum(room.listeners))}</span>}
+      {room.status === 'LIVE' && (
+        <span>
+          ·{' '}
+          {room.full
+            ? t.listeningOf(thaiNum(room.full.listening), thaiNum(room.full.max))
+            : t.listening(thaiNum(room.listeners))}
+        </span>
+      )}
     </div>
   );
 }

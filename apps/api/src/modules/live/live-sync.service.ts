@@ -12,6 +12,7 @@ import { maySpeak, UNOPENED_HOURS } from '../../domain/live-state-machine';
 import { ActorService } from '../auth/actor.service';
 import { LIVE_AUDIO, type LiveAudioProvider, type LiveSeen } from './audio/live-audio.provider';
 import { LiveLifecycleService } from './live-lifecycle.service';
+import { LiveNoticesService } from './live-notices.service';
 
 /** Pages ask for the state every few seconds; the provider is asked at most this often on their behalf. */
 const FRESH_MS = 1_000;
@@ -43,6 +44,7 @@ export class LiveSyncService implements OnApplicationBootstrap {
     private readonly prisma: PrismaService,
     private readonly actors: ActorService,
     private readonly lifecycle: LiveLifecycleService,
+    private readonly notices: LiveNoticesService,
     @Inject(LIVE_AUDIO) private readonly audio: LiveAudioProvider,
     @Inject(LIVE) private readonly live: LiveConfig,
     @Inject(ENV) private readonly env: Env,
@@ -97,6 +99,8 @@ export class LiveSyncService implements OnApplicationBootstrap {
           if (room.status === 'SCHEDULED') await this.lifecycle.apply(tx, room, 'EXPIRE', SYSTEM);
         }),
       );
+    // The notice of a cancelled room is shown until the time it was planned for, not longer.
+    await this.safely(() => this.notices.forget());
     const over = await this.prisma.liveRoom.findMany({
       where: { id: { in: await this.audio.openRooms() }, status: 'ENDED' },
       select: { id: true },
@@ -130,6 +134,17 @@ export class LiveSyncService implements OnApplicationBootstrap {
   /** The same, for pages that ask often. */
   async fresh(id: string) {
     if (Date.now() - (this.doneAt.get(id) ?? 0) >= FRESH_MS) await this.safely(() => this.room(id));
+  }
+
+  /**
+   * After the team changed how many a room on the schedule takes. The provider fixes that number when the room is made
+   * there, so the room is taken away and made anew, with the number of the edit, when a host next comes in; a host who
+   * was waiting inside comes in again. Tried once and not kept trying: by the time the provider answers again the room
+   * may be open. A room that stays behind with the old number is made anew by the next host who finds it empty
+   * (LiveKitProvider.openRoom).
+   */
+  async renew(id: string) {
+    await this.safely(() => this.audio.closeRoom(id));
   }
 
   /** Ends the sound of a room that is over, and keeps trying while the provider does not answer. */
@@ -184,6 +199,8 @@ export class LiveSyncService implements OnApplicationBootstrap {
         micOn: !!s?.micOn && may,
         handAt: s ? r.handAt : null,
         seenAt: r.seenAt ?? (s ? now : null),
+        // The pass has been used: from here on the place is held by being there, and is free the moment they leave.
+        passAt: s ? null : r.passAt,
       } satisfies Partial<LivePerson>;
       if ((Object.keys(next) as (keyof typeof next)[]).some((k) => next[k] !== r[k]))
         await tx.livePerson.update({ where: { id: r.id }, data: next });

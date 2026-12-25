@@ -33,6 +33,8 @@ export async function withCheckedTags(
   const refuse = (status: number, code: string, message: string) => ({
     refusal: { status, code, message },
   });
+  // Nothing was sent, so no tag was: ยกเลิกห้อง of /admin/live is such a write.
+  if (!body.byteLength) return { body };
   if (body.byteLength > MAX_JSON) return refuse(413, 'VALIDATION', t.errors.generic);
   let json: unknown;
   try {

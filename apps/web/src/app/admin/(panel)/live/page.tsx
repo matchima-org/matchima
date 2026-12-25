@@ -16,7 +16,7 @@ import {
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminHeader, AdminShell, Pager, PillTabs, Table } from '@/components/admin/shell';
-import { AckReport, AppointHost, RevokeHost } from '@/components/live/admin-controls';
+import { AckReport, AppointHost, CancelRoom, RevokeHost } from '@/components/live/admin-controls';
 import { plain, RoomForm } from '@/components/live/admin-form';
 import { live } from '@/i18n/th-live';
 import { adminApi, requireAdmin } from '@/lib/admin';
@@ -41,7 +41,10 @@ const STATUS: Record<LiveAdminStatus, string> = {
   SCHEDULED: 'bg-sand-deep text-ink',
   BLOCKED: 'bg-sand text-kasaya-deep',
   ENDED: 'bg-sand-deep text-ink',
+  CANCELLED: 'bg-sand-deep text-ink',
 };
+/** A room that has not opened: the team may still change it, or cancel it. */
+const notOpened = (status: LiveAdminStatus) => status === 'SCHEDULED' || status === 'BLOCKED';
 function Status({ of }: { of: LiveAdminStatus }) {
   return (
     <span
@@ -114,12 +117,18 @@ function RoomFacts({ r }: { r: LiveAdminRoom }) {
     [d.at, <At key="a" iso={r.startsAt} />],
     [d.opened, r.openedAt ? <At key="o" iso={r.openedAt} /> : d.none],
     ...(r.endedAt
-      ? ([[d.ended, <At key="e" iso={r.endedAt} />]] as [string, React.ReactNode][])
+      ? ([[r.status === 'CANCELLED' ? d.cancelled : d.ended, <At key="e" iso={r.endedAt} />]] as [
+          string,
+          React.ReactNode,
+        ][])
       : []),
-    ...(r.endReason ? ([[d.reason, d.why[r.endReason]]] as [string, React.ReactNode][]) : []),
+    ...(r.endReason && r.status !== 'CANCELLED'
+      ? ([[d.reason, d.why[r.endReason]]] as [string, React.ReactNode][])
+      : []),
     [d.hosts, names(r.hostRefs.map((x) => x.name)) || t.noHost],
     [d.speakers, names(r.speakerRefs.map((x) => x.name)) || d.none],
     [d.listeners, r.listeners],
+    [d.most, r.maxListeners],
     [d.tags, names(r.tags.map((x) => `@${x.label}`)) || d.none],
   ];
   return (
@@ -146,36 +155,39 @@ async function Rooms({ page, id }: { page: number; id: string | undefined }) {
     } catch (e) {
       if (!(e instanceof ApiError && (e.status === 404 || e.status === 400))) throw e;
     }
-  const open = room?.status === 'SCHEDULED' || room?.status === 'BLOCKED';
+  const open = !!room && notOpened(room.status);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-3">
         {list.items.length ? (
-          <Table cols={t.cols} dense stack>
+          <Table cols={t.cols} dense stack foot={t.cancel.note}>
             {list.items.map((r) => (
               <tr key={r.id} className={cn(tr, r.id === room?.id && 'bg-ground')}>
-                <td className={cn(main, 'xl:w-[26%]')}>{r.title}</td>
-                <td className={cn(cell, 'xl:w-[18%]')}>
+                <td className={cn(main, 'xl:w-[22%]')}>{r.title}</td>
+                <td className={cn(cell, 'xl:w-[16%]')}>
                   <At iso={r.startsAt} />
                 </td>
-                <td className={cn(cell, 'xl:w-[20%]')}>
+                <td className={cn(cell, 'xl:w-[18%]')}>
                   <Named name={t.cols[2]!}>{names(r.hosts) || t.noHost}</Named>
                 </td>
-                <td className={cn(cell, 'xl:w-[10%]')}>
+                <td className={cn(cell, 'xl:w-[8%]')}>
                   <Named name={t.cols[3]!}>{r.listeners}</Named>
                 </td>
                 <td className={cn(act, 'max-xl:ml-0 xl:w-[14%]')}>
                   <Status of={r.status} />
                 </td>
-                <td className={cn(act, 'xl:w-[12%]')}>
-                  <Link
-                    href={href('rooms', page, r.id)}
-                    aria-label={t.openOf(r.title)}
-                    aria-current={r.id === room?.id ? 'true' : undefined}
-                    className={plain}
-                  >
-                    {t.open}
-                  </Link>
+                <td className={cn(act, 'xl:w-[22%]')}>
+                  <span className="inline-flex flex-wrap items-center gap-[6px]">
+                    <Link
+                      href={href('rooms', page, r.id)}
+                      aria-label={t.openOf(r.title)}
+                      aria-current={r.id === room?.id ? 'true' : undefined}
+                      className={plain}
+                    >
+                      {t.open}
+                    </Link>
+                    {notOpened(r.status) && <CancelRoom id={r.id} title={r.title} />}
+                  </span>
                 </td>
               </tr>
             ))}
@@ -189,7 +201,7 @@ async function Rooms({ page, id }: { page: number; id: string | undefined }) {
         {room && !open ? (
           <RoomFacts r={room} />
         ) : (
-          <RoomForm key={room?.id ?? 'new'} hosts={hosts} room={room} />
+          <RoomForm key={room?.id ?? 'new'} hosts={hosts} room={room} limit={list.listenerLimit} />
         )}
         {room && (
           <Link href={href('rooms', page)} className="self-start text-[13px] font-semibold">

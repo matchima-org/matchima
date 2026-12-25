@@ -10,10 +10,12 @@ import { DomainError } from './errors';
  *   LIVE ─CLOSE→ ENDED                a ผู้ดูแลห้อง who sits in the room as one
  *   LIVE ─HOST_GONE→ ENDED            by itself, no ผู้ดูแลห้อง there for longer than the grace (owner decision 2)
  *   SCHEDULED ─EXPIRE→ ENDED          by itself, nobody opened it long after its time
+ *   SCHEDULED ─CANCEL→ ENDED          the team takes it off the schedule, until it opens (PO 2026-12-25, MO-13-7)
  *
- * ENDED is the end: a room never opens twice, and there is nothing to play back.
+ * ENDED is the end: a room never opens twice, and there is nothing to play back. A cancelled room is ENDED with the
+ * reason CANCELLED, so it cannot open again either: the team schedules a new one.
  */
-export type LiveEvent = 'EDIT' | 'OPEN' | 'CLOSE' | 'HOST_GONE' | 'EXPIRE';
+export type LiveEvent = 'EDIT' | 'OPEN' | 'CLOSE' | 'HOST_GONE' | 'EXPIRE' | 'CANCEL';
 
 /** A room nobody opened leaves the schedule this long after its time. */
 export const UNOPENED_HOURS = 12;
@@ -24,7 +26,13 @@ export interface LiveSnapshot {
   startsAt: Date;
   /** Since when no host has been in the room; null while one is there. */
   hostGoneAt: Date | null;
+  /** Why it is over; only read to say the right thing about a room that is. */
+  endReason?: LiveEndReason | null;
 }
+
+/** What someone is told who asks something of a room that is over. */
+export const overMessage = (room: Pick<LiveSnapshot, 'endReason'>): string =>
+  room.endReason === 'CANCELLED' ? 'ห้องนี้ถูกยกเลิกแล้ว' : 'ห้องนี้จบแล้ว';
 
 /** What the api knows about the member who acts, in this room, at this moment. */
 export interface LiveStanding {
@@ -47,6 +55,7 @@ const FROM: Record<LiveEvent, LiveRoomStatus> = {
   CLOSE: 'LIVE',
   HOST_GONE: 'LIVE',
   EXPIRE: 'SCHEDULED',
+  CANCEL: 'SCHEDULED',
 };
 
 const forbidden = (msg: string): never => {
@@ -69,7 +78,9 @@ export function liveTransition(
     });
   };
   switch (event) {
+    // Whoever may put a room on the schedule may take it off.
     case 'EDIT':
+    case 'CANCEL':
       if (actor.kind !== 'MODERATOR') forbidden('เฉพาะทีมงานในหลังบ้าน');
       break;
     case 'OPEN':
@@ -84,7 +95,7 @@ export function liveTransition(
   if (room.status !== FROM[event])
     return invalid(
       room.status === 'ENDED'
-        ? 'ห้องนี้จบแล้ว'
+        ? overMessage(room)
         : room.status === 'LIVE'
           ? 'ห้องนี้เปิดอยู่แล้ว'
           : 'ห้องนี้ยังไม่เปิด',
@@ -113,8 +124,50 @@ export function liveTransition(
       if (ctx.now.getTime() - room.startsAt.getTime() < UNOPENED_HOURS * 3600_000)
         return invalid('ยังไม่พ้นเวลาของห้อง');
       return to('ENDED', 'NOT_OPENED');
+    case 'CANCEL':
+      return to('ENDED', 'CANCELLED');
   }
 }
+
+/**
+ * The door of a live room (PO 2026-12-25, MO-13-19). A room has so many places for listeners. Whoever the team named
+ * for the room comes in whatever the count, and so does whoever holds a place already: nobody is sent out because a
+ * room is full, and a second window is not a second place. Everyone else comes in while a place is free, also someone
+ * who was inside, left, and comes back (MO-14-6). There is no waiting list: the answer is to try again later.
+ */
+export interface LiveDoor {
+  /** Named by the team for this room: a host of it who holds the role now, or a speaker invited to it. */
+  named: boolean;
+  /** Holds a place already: in the room, or given a pass a moment ago. */
+  inside: boolean;
+  /**
+   * Places taken: everyone who holds one and is not named. A listener a host lets speak for a while keeps theirs, so
+   * the stage never makes the room bigger than the team set it.
+   */
+  taken: number;
+  /** จำนวนผู้เข้าห้องสูงสุด of the room. */
+  places: number;
+}
+
+/** ห้องเต็ม */
+export const roomFull = (d: Pick<LiveDoor, 'taken' | 'places'>): boolean => d.taken >= d.places;
+
+/** true = not let in, and told that the room is full. */
+export const doorShut = (d: LiveDoor): boolean => !d.named && !d.inside && roomFull(d);
+
+/**
+ * How many places for listeners a room has. `own` is what the team gave this room; `limit` is the owner's number
+ * (LIVE_ROOM_MAX_LISTENERS): what a room has when the team gave it none, and the most any room takes. A limit the owner
+ * lowers later counts at once, for the rooms already on the schedule as well. No number is built in.
+ */
+export const placesOf = (own: number | null, limit: number): number =>
+  Math.min(own ?? limit, limit);
+
+/**
+ * The most people the sound provider lets into the room at once: every place for a listener, and everyone the team
+ * named for the room. The api never lets in more than that, so the provider never refuses anyone the api let in.
+ */
+export const providerCap = (places: number, named: number): number => places + named;
 
 /** One person in a room, as the stage rules see them. */
 export interface LiveSeatState {
