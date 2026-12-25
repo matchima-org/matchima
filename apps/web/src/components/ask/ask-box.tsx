@@ -6,6 +6,7 @@ import { askCopy as t } from '@/i18n/th-ask';
 import { site } from '@/i18n/th-site';
 import { cn } from '@/lib/cn';
 import { thaiNum } from '@/lib/thai-num';
+import { isVisible } from '@/lib/visibility';
 import { Hotlines } from '../learn/hotlines';
 import { NoteBar } from '../learn/note-bar';
 import { IconChevronRight, IconClose, IconLibrary, IconSparkle } from '../ui/icons';
@@ -91,6 +92,7 @@ function AskApp({
   const started = items.length > 0;
   const latest = items[items.length - 1];
   const newQ = () => onNew(s.left);
+  const history = isVisible('ask.history');
 
   if (latest?.result.kind === 'quota')
     return (
@@ -203,8 +205,15 @@ function AskApp({
             </Link>
           </nav>
           <div className="flex min-h-0 flex-1 flex-col gap-[10px] overflow-auto px-4 pb-3 pt-4">
-            <span className="text-[14px] font-bold text-ink-muted">{t.history}</span>
-            <p className="text-[14px] text-ink-muted">{s.member ? t.memberNote : t.visitorNote}</p>
+            {/* No history is kept for anyone (MO-6-4): the heading and the words about one stay out until it is. */}
+            {history && <span className="text-[14px] font-bold text-ink-muted">{t.history}</span>}
+            <p className="text-[14px] text-ink-muted">
+              {s.member
+                ? t.memberNote
+                : history
+                  ? `${t.visitorNoHistory} ${t.visitorNote}`
+                  : t.visitorNote}
+            </p>
             {!s.member && canSignIn && (
               <Link
                 href="/login?next=%2Fai"

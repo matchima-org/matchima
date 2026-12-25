@@ -35,6 +35,8 @@ export const metadata: Metadata = { title: t.title };
 
 /** /pariyatti (PariyattiHome · Pad · M). Tracks are structure; their content is blank. */
 export default function Pariyatti() {
+  // Saved progress, exercises and วาทะปริยัติ are hidden: nothing on the page may speak of them (PO 2026-12-25).
+  const member = isVisible('learn.member');
   return (
     <LearnPage
       here="/pariyatti"
@@ -52,11 +54,14 @@ export default function Pariyatti() {
           </a>
         </>
       }
-      chips={[{ label: t.readAll }, { label: t.progressNeedsLogin, dashed: true }]}
+      chips={[
+        { label: t.readAll },
+        ...(member ? [{ label: t.progressNeedsLogin, dashed: true }] : []),
+      ]}
       aside={
         <HeroSteps
           title={t.howTitle}
-          steps={isVisible('learn.member') ? [...t.how, t.howMember] : t.how}
+          steps={member ? [...t.how, t.howExercise, t.howMember] : t.how}
         />
       }
       asideLabel={t.howTitle}

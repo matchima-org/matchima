@@ -37,7 +37,8 @@ const PAGES: { name: string; path: string; h1: string | RegExp; h2: (string | Re
     h2: [
       'ก่อนนั่งครั้งแรก',
       'แนวทาง ๒ แนว',
-      'ตัวจับเวลา คอร์ส และบันทึก',
+      // the board's heading is "ตัวจับเวลา คอร์ส และบันทึก"; the practice log is hidden, so its name is too (MO-14-3)
+      'ตัวจับเวลาและคอร์ส',
       'คำถามที่ผู้เริ่มถามบ่อย',
       'ผลของการปฏิบัติตามคัมภีร์',
     ],
@@ -149,7 +150,9 @@ test('member-only parts stay hidden while nothing stores them (progress, exercis
   ]) {
     await page.goto(p);
     const text = await page.locator('main').innerText();
-    expect(text, p).not.toMatch(/วาทะปริยัติ|ผู้ถามแย้งคือ AI|บันทึกการภาวนา\n|เริ่มคอร์ส · เข้าสู่ระบบ/);
+    expect(text, p).not.toMatch(
+      /วาทะ|ผู้ถามแย้งคือ AI|แบบฝึก|ความก้าวหน้า|บันทึกการภาวนา|และบันทึก|เริ่มคอร์ส · เข้าสู่ระบบ/,
+    );
     await expect(page.locator('main a[href^="/login"]'), p).toHaveCount(0);
   }
 });

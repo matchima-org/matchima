@@ -19,6 +19,8 @@ export const SECTIONS = {
   'learn.member': false,
   /** บันทึกการภาวนา (PatipattiHome card, PatipattiCourse button): nothing stores it yet. */
   'practice.log': false,
+  /** ประวัติถาม AI (the "ประวัติ" part of the /ai rail, AskDeskHistory): questions are stored for nobody (MO-6-4). */
+  'ask.history': false,
 } as const;
 
 export type SectionKey = keyof typeof SECTIONS;

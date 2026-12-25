@@ -41,8 +41,10 @@ export const askCopy = {
   copy: 'คัดลอก',
   copied: 'คัดลอกแล้ว',
   report: 'แจ้งว่าผิด',
-  visitorNote: 'ผู้เยี่ยมชมไม่มีประวัติ คำถามไม่ถูกบันทึกและไม่ผูกกับตัวตน',
-  memberNote: 'ยังไม่เก็บประวัติคำถาม คำถามไม่ถูกบันทึก',
+  /** The board's first words of the visitor's note. They speak of a history, so they wait for SECTIONS['ask.history']. */
+  visitorNoHistory: 'ผู้เยี่ยมชมไม่มีประวัติ',
+  visitorNote: 'คำถามไม่ถูกบันทึกและไม่ผูกกับตัวตน',
+  memberNote: 'คำถามไม่ถูกบันทึก',
   loginForMore: 'เข้าสู่ระบบเพื่อถามได้มากขึ้น',
   left: (n: string, of: string, member: boolean) =>
     `วันนี้ถามได้อีก ${n} / ${of} ${member ? 'สมาชิก' : 'ผู้เยี่ยมชม'} · เริ่มใหม่เที่ยงคืน`,

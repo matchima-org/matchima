@@ -41,7 +41,7 @@ export default function Patipatti() {
           </Link>
         </>
       }
-      chips={[{ label: t.readAll }, { label: t.logNeedsLogin, dashed: true }]}
+      chips={[{ label: t.readAll }, ...(log ? [{ label: t.logNeedsLogin, dashed: true }] : [])]}
       aside={
         <>
           <b id="timer" className="scroll-mt-24 text-[15px]">
@@ -95,7 +95,7 @@ export default function Patipatti() {
           ))}
         </div>
       </Section>
-      <Section id="tools" title={t.toolsTitle}>
+      <Section id="tools" title={log ? t.toolsTitle : t.toolsTitleNoLog}>
         <div className={cn('grid gap-4', log ? 'lg:grid-cols-3' : 'md:grid-cols-2')}>
           <a href="#timer" className={card}>
             <span className={`${tagCream} self-start`}>{t.ready}</span>

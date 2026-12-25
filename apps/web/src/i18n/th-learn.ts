@@ -17,8 +17,9 @@ export const learn = {
     how: [
       ['อ่านเนื้อหาของบท', 'สรุปหลักธรรมเป็นข้อ อ่านจบได้ในครั้งเดียว'],
       ['เปิดตัวบทที่บทเรียนอ้าง', 'กดเลขเล่มและข้อเพื่อไปห้องอ่านพระไตรปิฎก'],
-      ['ทำแบบฝึกท้ายบท', 'ตรวจคำตอบพร้อมข้อที่ใช้อ้าง'],
     ] as [string, string][],
+    /** Steps 3 and 4 of the board speak of exercises and วาทะปริยัติ: shown only with SECTIONS['learn.member']. */
+    howExercise: ['ทำแบบฝึกท้ายบท', 'ตรวจคำตอบพร้อมข้อที่ใช้อ้าง'] as [string, string],
     lead: 'เรียนธรรมตามหลักสูตร เลือกสายที่ตรงกับเป้าหมาย เรียนทีละบท ทุกบทชี้ตัวบทในพระไตรปิฎก',
     readAll: 'บทเรียนอ่านได้ทุกคน',
     howMember: ['ถามวาทะปริยัติเมื่อสงสัย', 'สำหรับสมาชิก ตอบจากตัวบทของบทนั้น'] as [string, string],
@@ -89,6 +90,8 @@ export const learn = {
     firstLead: '๕ ขั้นสั้น ๆ สำหรับผู้เริ่ม',
     wayShort: { samatha: 'สมถะ', vipassana: 'วิปัสสนา' },
     toolsTitle: 'ตัวจับเวลา คอร์ส และบันทึก',
+    /** The same heading while the practice log is hidden: the board's words without the part that is not there. */
+    toolsTitleNoLog: 'ตัวจับเวลาและคอร์ส',
     logTitle: 'บันทึกการภาวนา',
     logTag: 'ต้องเข้าสู่ระบบ',
     logSub: 'จดวัน เวลา และสิ่งที่สังเกตได้ เก็บเป็นของคุณคนเดียว',

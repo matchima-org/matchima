@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
 import { findForbidden } from '../src/lib/forbidden-words';
+import { hiddenSections, hiddenTraces, type PartKey } from '../src/lib/hidden-parts';
 import { devLogin, horizontalOverflow } from './helpers';
 import { DONOR_ROUTES } from './routes';
 import { HIDDEN_ROUTES, SITE_ROUTES, THREE_WIDTHS } from './site-routes';
@@ -60,6 +61,18 @@ const PHONE_BAR = new Set([
   '/me/giving',
 ]);
 const PHONE_NO_HEADER = new Set(['/knowledge/tipitaka/sutta/s1/s1-2']);
+/**
+ * What is switched off in this run: every section lib/visibility.ts hides, and the three parts behind a switch
+ * (ลานสนทนา, ห้องสนทนาสด and /support are off here; with their switch on: e2e-board, e2e-live).
+ */
+const HIDDEN: PartKey[] = [...hiddenSections(), 'board', 'live', 'support'];
+/** The site's own addresses on the page, the ones in folded menus too. */
+const ownLinks = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]
+      .filter((a) => a.origin === location.origin)
+      .map((a) => a.pathname + a.search + a.hash),
+  );
 
 async function open(page: Page, r: { path: string; login?: string }) {
   if (r.login) await devLogin(page, r.login, r.path);
@@ -104,7 +117,10 @@ for (const r of ALL) {
           // 6 columns; mobile renders each title in the fold and the open list (one is display:none)
           expect(await cols.count()).toBe(12);
         }
-        expect(findForbidden(await page.locator('body').innerText())).toEqual([]);
+        const text = await page.locator('body').innerText();
+        expect(findForbidden(text)).toEqual([]);
+        // PO 2026-12-25: no sentence, button or link on any page speaks of a part that is switched off
+        expect(hiddenTraces(HIDDEN, text, await ownLinks(page))).toEqual([]);
         // Below 768px the giving overview pages carry the giving menu in the bottom bar (UI-M-Home, MO-12-3)
         const bottomNav = page.getByTestId(GIVING_TABS.has(r.path) ? 'giving-tabs' : 'bottom-nav');
         if (w.width < 768) await expect(bottomNav).toBeVisible();
