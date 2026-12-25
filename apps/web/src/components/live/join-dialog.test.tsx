@@ -120,7 +120,7 @@ describe('ก่อนขึ้นพูด', () => {
     );
   });
 
-  it('lets the microphone go when it cannot be listened to', async () => {
+  it('lets the microphone go when it cannot be listened to, and does not call that a refusal', async () => {
     vi.stubGlobal(
       'AudioContext',
       class {
@@ -130,9 +130,28 @@ describe('ก่อนขึ้นพูด', () => {
       },
     );
     draw();
+    tickAll();
     fireEvent.click(button(t.join.test));
-    await waitFor(() => expect(alert()).toBe(t.join.denied));
+    // the browser gave the microphone: no bar to watch, and nothing to allow again
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(t.join.noMeter));
     expect(stopped).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByTestId('mic-level')).toBeNull();
+    expect(button(t.join.test)).toBeTruthy();
+    // so the hand can go up, with the microphone that was given
+    fireEvent.click(button(t.join.send));
+    await waitFor(() => expect(send).toHaveBeenCalledExactlyOnceWith('usb'));
+  });
+
+  it('draws the bar in a Safari that knows the meter under its old name only', async () => {
+    const meter = AudioContext;
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', meter);
+    draw();
+    await test();
+    peak = 200;
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(t.join.heard));
+    expect(screen.getByTestId('mic-level')).toBeTruthy();
   });
 
   it('lets the microphone go when the window closes, also while the browser still asks', async () => {

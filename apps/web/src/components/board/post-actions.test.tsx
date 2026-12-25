@@ -75,5 +75,9 @@ describe('buttons under a thread and a reply', () => {
     // the window closes, and the same member cannot send it twice
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(buttons()).not.toContain('แจ้งตรวจสอบ');
+    // the line that says so has the focus: the button it replaced is gone
+    const said = screen.getByRole('status');
+    expect(said.textContent).toBe('ส่งเรื่องให้ทีมงานแล้ว');
+    await vi.waitFor(() => expect(document.activeElement).toBe(said));
   });
 });

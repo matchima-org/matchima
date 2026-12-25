@@ -10,6 +10,39 @@ const LOOK_MS = 100;
 const WINDOW = 8192;
 
 /**
+ * Measures the sound for the bar and returns what stops it. null where the browser has nothing to measure with: an old
+ * Safari knows it under another name only, and any browser refuses when too many are open.
+ */
+function listen(stream: MediaStream, onPeak: (peak: number) => void): (() => void) | null {
+  const Ctx =
+    window.AudioContext ??
+    (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return null;
+  let ctx: AudioContext | null = null;
+  try {
+    ctx = new Ctx();
+    // Safari starts it asleep when the browser had to ask first
+    void ctx.resume();
+    const ear = ctx.createAnalyser();
+    ear.fftSize = WINDOW;
+    ctx.createMediaStreamSource(stream).connect(ear);
+    const wave = new Uint8Array(ear.fftSize);
+    const timer = setInterval(() => {
+      ear.getByteTimeDomainData(wave);
+      onPeak(wave.reduce((max, x) => Math.max(max, Math.abs(x - 128)), 0) / 128);
+    }, LOOK_MS);
+    const made = ctx;
+    return () => {
+      clearInterval(timer);
+      void made.close();
+    };
+  } catch {
+    void ctx?.close();
+    return null;
+  }
+}
+
+/**
  * เลือกและทดสอบไมโครโฟน (MC-Live-Join). The sound only moves a bar on this page: it goes to nobody, is not played back and
  * is not kept. The microphone is let go when the test stops or the window closes.
  */
@@ -19,8 +52,10 @@ export function useMicTest() {
   const [device, setDevice] = useState('');
   const [level, setLevel] = useState(0);
   const [heard, setHeard] = useState(false);
-  /** The microphone has worked at least once here. */
+  /** The browser has given a microphone at least once here. */
   const [tested, setTested] = useState(false);
+  /** The microphone was given, but this browser cannot draw the bar. */
+  const [noMeter, setNoMeter] = useState(false);
   const running = useRef<(() => void) | null>(null);
   const turn = useRef(0);
 
@@ -47,27 +82,24 @@ export function useMicTest() {
         release = () => stream.getTracks().forEach((x) => x.stop());
         // closed or pressed again while the browser was still asking
         if (mine !== turn.current) return release();
-        const ctx = new AudioContext();
-        // Safari starts it asleep when the browser had to ask first
-        void ctx.resume();
-        const ear = ctx.createAnalyser();
-        ear.fftSize = WINDOW;
-        ctx.createMediaStreamSource(stream).connect(ear);
-        const wave = new Uint8Array(ear.fftSize);
-        const timer = setInterval(() => {
-          ear.getByteTimeDomainData(wave);
-          const peak = wave.reduce((max, x) => Math.max(max, Math.abs(x - 128)), 0) / 128;
+        const deaf = listen(stream, (peak) => {
           setLevel(peak);
           if (peak > HEARD) setHeard(true);
-        }, LOOK_MS);
-        running.current = () => {
-          clearInterval(timer);
-          release();
-          void ctx.close();
-        };
-        setState('on');
+        });
         setTested(true);
+        setNoMeter(!deaf);
         setDevice(stream.getAudioTracks()[0]?.getSettings().deviceId ?? id);
+        if (deaf) {
+          running.current = () => {
+            deaf();
+            release();
+          };
+          setState('on');
+        } else {
+          // The browser gave the microphone, so it can be used; there is only no bar to watch. Nothing listens: let it go.
+          release();
+          setState('idle');
+        }
         // names of the microphones are known only once one of them may be used
         const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
         if (mine !== turn.current) return;
@@ -91,6 +123,7 @@ export function useMicTest() {
     level,
     heard,
     tested,
+    noMeter,
     start: () => start(device),
     choose: (id: string) => {
       setDevice(id);

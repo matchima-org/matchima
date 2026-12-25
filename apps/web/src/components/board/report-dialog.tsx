@@ -7,7 +7,7 @@ import {
   type BoardReportReason,
 } from '@matchima/shared';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { board as t } from '@/i18n/th-board';
 import { loginHref } from '@/lib/board/text';
 import { bff, BffError } from '@/lib/bff-client';
@@ -33,6 +33,12 @@ export function ReportDialog({
   const [detail, setDetail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const done = useRef<HTMLSpanElement>(null);
+  // The window and its button are gone once it is sent. The line in their place takes the focus: it is read out, and
+  // the next Tab goes on from here instead of from the top of the page.
+  useEffect(() => {
+    if (justSent) done.current?.focus();
+  }, [justSent]);
 
   const send = async () => {
     if (!reason) return setError(t.report.pick);
@@ -55,7 +61,12 @@ export function ReportDialog({
 
   if (sent)
     return (
-      <span role={justSent ? 'status' : undefined} className={cn(s.meta, 'ml-auto')}>
+      <span
+        ref={done}
+        tabIndex={justSent ? -1 : undefined}
+        role={justSent ? 'status' : undefined}
+        className={cn(s.meta, 'ml-auto')}
+      >
         {justSent ? t.report.done : t.thread.reported}
       </span>
     );

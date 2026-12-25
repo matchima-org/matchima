@@ -22,6 +22,8 @@ const ANSWER_MS = 15_000;
 /** A host who has just come in can be a moment ahead of the sound server's own list, which the api goes by. */
 const OPEN_TRIES = 4;
 const OPEN_AGAIN_MS = 500;
+/** How long the server's page of a room that is over may take to come. After it this page says something itself. */
+export const OVER_PAGE_MS = 8_000;
 
 export type Out = 'removed' | 'elsewhere' | 'lost' | 'signedOut' | 'unsupported';
 export type Visit = { at: 'joining' } | { at: 'in' } | { at: 'out'; why: Out; message: string };
@@ -103,13 +105,20 @@ export function useLiveRoom(id: string, opening: boolean) {
       setNow(SILENCE);
       setVisit({ at: 'out', why, message });
     };
-    /** The page of a room that has ended comes from the server. */
+    /**
+     * The page of a room that has ended comes from the server and takes the place of this one. Should it not come (no
+     * connection for it, just now), this page says so and offers to try again: it never just stands still.
+     */
     const ended = () => {
       if (over) return;
       over = true;
       clearTimeout(timer);
       sound.current?.leave();
       router.refresh();
+      timer = setTimeout(() => {
+        setNow(SILENCE);
+        setVisit({ at: 'out', why: 'lost', message: t.out.lost });
+      }, OVER_PAGE_MS);
     };
     const failed = (e: unknown) => {
       if (!(e instanceof BffError)) return end('lost', t.out.lost);

@@ -24,7 +24,7 @@ export function MineItem({ p, saved = false }: { p: BoardMineItem; saved?: boole
           <When at={p.at} className={cn(s.meta, 'flex-none pt-1')} />
         </div>
         <h2 className="break-words font-sans text-[18px] font-bold leading-[1.45] md:text-[19px]">
-          {p.title || p.excerpt || t.mine.status.DRAFT}
+          {p.title || (reply && !p.open ? t.mine.threadOff : p.excerpt) || t.mine.status.DRAFT}
         </h2>
         {reply && (
           <p className="line-clamp-2 break-words text-[14px] text-ink-muted md:text-[15px]">
@@ -113,7 +113,7 @@ export function Notice({ n }: { n: BoardNoticeView }) {
           )}
         </b>
         <span className={cn(s.meta, 'break-words')}>
-          {n.title}
+          {n.title || t.mine.threadOff}
           {detail && ` · ${detail}`}
         </span>
       </span>

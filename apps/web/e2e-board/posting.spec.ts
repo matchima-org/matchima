@@ -36,11 +36,26 @@ test('a text-only thread shows at once, and its @ tag opens the reading room at 
   await text.pressSequentially(TEXT);
   await expect(member.getByTestId('tagged')).toContainText('พระสูตรที่แท็กในกระทู้นี้ ๑');
 
+  // Enter in a field of one line is no press of the button: nothing is checked and nothing is sent
+  const heading = member.getByLabel('หัวข้อ', { exact: true });
+  await heading.press('Enter');
+  await expect(heading).toBeFocused();
+  await expect(member.locator('#consent-error')).toHaveCount(0);
+
   // the rules box is asked for
   await member.getByRole('button', { name: 'ส่งกระทู้' }).click();
-  await expect(member.getByRole('alert').first()).toBeVisible();
+  await expect(member.locator('#consent-error')).toBeVisible();
   await member.getByLabel('ฉันอ่านกติกาลานสนทนาแล้ว').check();
+  // also with everything filled in, the thread goes by its button only, and once
+  let posts = 0;
+  member.on('request', (q) => {
+    if (q.method() === 'POST' && new URL(q.url()).pathname === '/bff/board/threads') posts += 1;
+  });
+  await heading.press('Enter');
+  await expect(member.getByRole('button', { name: 'ส่งกระทู้' })).toBeEnabled();
+  expect(posts).toBe(0);
   const r = await sent(member, 'ส่งกระทู้');
+  expect(posts).toBe(1);
   expect(r.status).toBe('PUBLISHED');
   await member.waitForURL(`**/pativedha/board/t/${r.id}`);
 

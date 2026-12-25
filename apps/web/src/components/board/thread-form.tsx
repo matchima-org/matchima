@@ -18,6 +18,7 @@ import { board as t } from '@/i18n/th-board';
 import { BOARD_HOME, mineHref, threadHref } from '@/lib/board/text';
 import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
+import { noEnterSend } from '@/lib/forms';
 import { thaiNum } from '@/lib/thai-num';
 import { AttachZones } from './attach-files';
 import { Consents, NO_CONSENT } from './consents';
@@ -108,6 +109,7 @@ export function ThreadForm({
     <form
       noValidate
       className={cn(s.card, 'gap-[18px] md:gap-6')}
+      onKeyDown={noEnterSend}
       onSubmit={(e) => {
         e.preventDefault();
         void save(true);

@@ -22,7 +22,16 @@ export function useRecorder(
 ) {
   const [seconds, setSeconds] = useState<number | null>(null);
   const [error, setError] = useState('');
-  const rec = useRef<{ r: MediaRecorder; stream: MediaStream; keep: boolean } | null>(null);
+  const rec = useRef<{
+    r: MediaRecorder;
+    stream: MediaStream;
+    keep: boolean;
+    /** Stopped by a press, by the limit or by leaving. Otherwise the machine ended it: a call, a microphone pulled out. */
+    asked: boolean;
+  } | null>(null);
+  /** The browser is still asking for the microphone. A second press then must not start a second recording. */
+  const asking = useRef(false);
+  const left = useRef(false);
   const done = useRef(onDone);
   done.current = onDone;
 
@@ -30,23 +39,35 @@ export function useRecorder(
     const now = rec.current;
     if (!now) return;
     now.keep = keep;
+    now.asked = true;
     if (now.r.state !== 'inactive') now.r.stop();
   }, []);
 
   // closing the page or the form gives the microphone back
-  useEffect(() => () => stop(false), [stop]);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+      stop(false);
+    };
+  }, [stop]);
 
   const start = async () => {
-    if (!limit || rec.current) return;
+    if (!limit || rec.current || asking.current) return;
     setError('');
     const type = pickType();
     if (!type || !navigator.mediaDevices?.getUserMedia) return setError(t.form.errors.mic);
     let stream: MediaStream;
+    asking.current = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       return setError(t.form.errors.mic);
+    } finally {
+      asking.current = false;
     }
+    // the form was left while the browser was still asking: nothing is recorded, and the microphone goes back
+    if (left.current) return stream.getTracks().forEach((x) => x.stop());
     const max = limit.maxMinutes * 60;
     // speech needs no more than 64 kbit/s; less when the longest sound would not fit the size limit
     const bits = Math.min(64_000, Math.floor((limit.maxMb * MB * 8 * 0.9) / max));
@@ -58,14 +79,15 @@ export function useRecorder(
       setSeconds(elapsed());
       if (elapsed() >= max) stop(true);
     }, 250);
-    rec.current = { r, stream, keep: false };
+    // What the machine ends by itself is kept: the member hears it and decides whether to send it.
+    rec.current = { r, stream, keep: true, asked: false };
     r.ondataavailable = (e) => {
       if (e.data.size) parts.push(e.data);
     };
     r.onstop = () => {
       clearInterval(tick);
       stream.getTracks().forEach((x) => x.stop());
-      const { keep } = rec.current!;
+      const { keep, asked } = rec.current!;
       rec.current = null;
       setSeconds(null);
       const length = Math.max(1, Math.round(elapsed()));
@@ -74,6 +96,8 @@ export function useRecorder(
           new File(parts, `${t.form.recordName}.${type[1]}`, { type: type[0].split(';')[0] }),
           length,
         );
+      // never a row that just disappears
+      else if (!asked) setError(t.form.errors.recordCut);
     };
     r.start(1000);
     setSeconds(0);

@@ -65,6 +65,14 @@ function JoinForm({
   const on = mic.state === 'on';
   const trouble =
     mic.state === 'denied' ? t.join.denied : mic.state === 'none' ? t.join.none : null;
+  const said =
+    mic.state === 'asking'
+      ? t.join.asking
+      : mic.heard
+        ? t.join.heard
+        : mic.noMeter && !trouble
+          ? t.join.noMeter
+          : '';
 
   const send = async () => {
     if (busy) return;
@@ -149,11 +157,8 @@ function JoinForm({
               <span className={s.meta}>{t.join.speak}</span>
             </>
           )}
-          <span
-            role="status"
-            className={cn(mic.heard || mic.state === 'asking' ? s.meta : 'sr-only')}
-          >
-            {mic.state === 'asking' ? t.join.asking : mic.heard ? t.join.heard : ''}
+          <span role="status" className={cn(said ? s.meta : 'sr-only')}>
+            {said}
           </span>
           {trouble && (
             <span role="alert" className="text-[14px] text-alert">

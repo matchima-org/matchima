@@ -6,7 +6,10 @@ const uploads = vi.hoisted(() => [] as string[]);
 vi.mock('@/lib/board/upload', () => ({
   uploadBoardFile: (kind: string, file: File) => {
     uploads.push(`${kind} ${file.name}`);
-    return { done: new Promise(() => undefined), cancel: () => undefined };
+    // never done by itself; stopping it fails it, as the real one does
+    let stop = () => undefined as void;
+    const done = new Promise((_, no) => void (stop = () => no(new Error('stopped'))));
+    return { done, cancel: () => stop() };
   },
 }));
 
@@ -80,5 +83,15 @@ describe('แนบสื่อ', () => {
     // one after another, and the form waits for them
     await vi.waitFor(() => expect(uploads).toEqual(['IMAGE 1.png']));
     expect(screen.getByRole('status').textContent).not.toBe('พร้อมส่ง');
+  });
+
+  it('does not send what was still waiting its turn once the form is left', async () => {
+    const { unmount } = render(<Form config={ALL} />);
+    pick(picture('1.png'), picture('2.png'));
+    await vi.waitFor(() => expect(uploads).toEqual(['IMAGE 1.png']));
+    unmount();
+    // the first one was stopped, and the line moves on
+    await new Promise((r) => setTimeout(r, 0));
+    expect(uploads).toEqual(['IMAGE 1.png']);
   });
 });

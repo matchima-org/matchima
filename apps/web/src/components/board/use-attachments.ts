@@ -65,6 +65,8 @@ export function useAttachments(config: BoardConfigView, initial: BoardMediaView[
   const sources = useRef(new Map<string, { file: File; recordedSec?: number }>());
   const running = useRef(new Map<string, Upload>());
   const gone = useRef(new Set<string>());
+  /** The form is gone: what was still waiting its turn is not sent after all. */
+  const left = useRef(false);
 
   const patch = useCallback((key: string, p: Partial<AttachedFile>) => {
     setFiles((all) => all.map((f) => (f.key === key ? { ...f, ...p } : f)));
@@ -75,7 +77,7 @@ export function useAttachments(config: BoardConfigView, initial: BoardMediaView[
       patch(key, { state: 'queued', error: null, pct: 0 });
       queue.current = queue.current.then(async () => {
         const src = sources.current.get(key);
-        if (!src || gone.current.has(key)) return;
+        if (!src || gone.current.has(key) || left.current) return;
         patch(key, { state: 'uploading' });
         const up = uploadBoardFile(kind, src.file, {
           recordedSec: src.recordedSec,
@@ -178,7 +180,9 @@ export function useAttachments(config: BoardConfigView, initial: BoardMediaView[
   latest.current = files;
   useEffect(() => {
     const up = running.current;
+    left.current = false;
     return () => {
+      left.current = true;
       for (const u of up.values()) u.cancel();
       for (const f of latest.current) if (f.src.startsWith('blob:')) URL.revokeObjectURL(f.src);
     };

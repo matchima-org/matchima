@@ -12,7 +12,13 @@ vi.mock('@/lib/bff-client', async (orig) => ({
 import { BffError } from '@/lib/bff-client';
 import { DecisionForm } from './decision-form';
 
-const props = { id: 'p1', version: 3, state: 'WAITING' as const, after: '/admin/board?tab=review' };
+const props = {
+  id: 'p1',
+  version: 3,
+  seen: 'PUBLISHED.0.1.5',
+  state: 'WAITING' as const,
+  after: '/admin/board?tab=review',
+};
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('อนุมัติ · ขอให้แก้ · ซ่อน', () => {
@@ -26,7 +32,7 @@ describe('อนุมัติ · ขอให้แก้ · ซ่อน', ()
     press('อนุมัติ');
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith(props.after));
     expect(adminBff).toHaveBeenCalledWith('/admin/board/posts/p1/decision', {
-      json: { decision: 'APPROVE', note: undefined, version: 3 },
+      json: { decision: 'APPROVE', note: undefined, version: 3, seen: 'PUBLISHED.0.1.5' },
     });
   });
   it.each([
@@ -41,7 +47,7 @@ describe('อนุมัติ · ขอให้แก้ · ซ่อน', ()
     press(name);
     await vi.waitFor(() =>
       expect(adminBff).toHaveBeenCalledWith('/admin/board/posts/p1/decision', {
-        json: { decision, note: '[เหตุผล]', version: 3 },
+        json: { decision, note: '[เหตุผล]', version: 3, seen: 'PUBLISHED.0.1.5' },
       }),
     );
   });
@@ -52,6 +58,25 @@ describe('อนุมัติ · ขอให้แก้ · ซ่อน', ()
     await screen.findByRole('alert');
     expect(router.refresh).toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
+  });
+  it('keeps the reason for the refusal and the note when the page is drawn again, and then decides on what it shows now', async () => {
+    const refused = 'รายการนี้เปลี่ยนไปหลังจากที่เปิดดู กรุณาโหลดใหม่แล้วตรวจอีกครั้ง';
+    adminBff.mockRejectedValueOnce(new BffError(409, 'CONFLICT', refused));
+    const { rerender } = render(<DecisionForm {...props} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '[เหตุผล]' } });
+    press('ซ่อน');
+    await screen.findByRole('alert');
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+    // a colleague hid it for now: the refresh brings that, into the same form
+    rerender(<DecisionForm {...props} seen="HIDDEN.0.1.5" state="TEMP_HIDDEN" />);
+    expect(screen.getByRole('alert').textContent).toBe(refused);
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('[เหตุผล]');
+    adminBff.mockResolvedValueOnce({});
+    press('ซ่อน');
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith(props.after));
+    expect(adminBff).toHaveBeenLastCalledWith('/admin/board/posts/p1/decision', {
+      json: { decision: 'HIDE', note: '[เหตุผล]', version: 3, seen: 'HIDDEN.0.1.5' },
+    });
   });
   it('does not offer what is already so', () => {
     const off = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name }).disabled;

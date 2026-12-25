@@ -13,6 +13,7 @@ import { board as t } from '@/i18n/th-board';
 import { threadHref } from '@/lib/board/text';
 import { bff, BffError } from '@/lib/bff-client';
 import { cn } from '@/lib/cn';
+import { noEnterSend } from '@/lib/forms';
 import { AttachChips } from './attach-files';
 import { Consents, NO_CONSENT } from './consents';
 import * as s from './styles';
@@ -89,6 +90,7 @@ export function ReplyForm({
       noValidate
       id="reply"
       className={cn(s.card, 'scroll-mt-6')}
+      onKeyDown={noEnterSend}
       onSubmit={(e) => {
         e.preventDefault();
         void send();

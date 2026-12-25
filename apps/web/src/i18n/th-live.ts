@@ -126,6 +126,8 @@ export const live = {
     stop: 'หยุดทดสอบ',
     speak: 'ลองพูด แถบจะขยับเมื่อไมโครโฟนได้ยินเสียง เสียงทดสอบไม่ส่งเข้าห้อง',
     heard: 'ไมโครโฟนได้ยินเสียงแล้ว',
+    /** The browser gave the microphone but has nothing to draw the bar with. */
+    noMeter: 'ไมโครโฟนใช้ได้แล้ว แต่เบราว์เซอร์นี้แสดงแถบระดับเสียงไม่ได้',
     cancel: 'ยกเลิก',
     send: 'ยกมือขอพูด',
     sendHost: 'เปิดไมค์',

@@ -26,14 +26,22 @@ export function DeleteButton({
   const [state, setState] = useState<'idle' | 'ask' | 'busy' | 'gone'>('idle');
   const [error, setError] = useState('');
   const asker = useRef<HTMLButtonElement>(null);
+  const here = useRef<HTMLSpanElement>(null);
 
   const remove = async () => {
     setState('busy');
     setError('');
     try {
       await bff(path, { method: 'DELETE' });
+      // What was deleted is about to leave the page, and this button with it. The focus goes to the content of the
+      // page, so the next Tab does not start again from the site's menu.
+      const main = here.current?.closest('main');
       setState('gone');
       router.refresh();
+      if (main) {
+        main.tabIndex = -1;
+        main.focus({ preventScroll: true });
+      }
     } catch (e) {
       setError(e instanceof BffError ? e.message : t.errors.generic);
       setState(ask ? 'ask' : 'idle');
@@ -43,7 +51,11 @@ export function DeleteButton({
   if (state === 'gone') return null;
   if (!ask || state === 'idle')
     return (
-      <span key="button" className={cn('inline-flex flex-wrap items-center gap-2', className)}>
+      <span
+        key="button"
+        ref={here}
+        className={cn('inline-flex flex-wrap items-center gap-2', className)}
+      >
         {error && (
           <span role="alert" className="text-[14px] text-alert">
             {error}
@@ -65,6 +77,7 @@ export function DeleteButton({
     // a key of its own: without it React keeps the pressed button for "ลบ", and autoFocus never runs
     <span
       key="question"
+      ref={here}
       role="group"
       aria-label={ask}
       className={cn(s.row, 'text-[14px]', className)}

@@ -101,9 +101,12 @@ function Detail({
       <p className="border-t border-line pt-3 text-[13px] text-ink-muted">{t.checklist}</p>
       {d.canDecide ? (
         <DecisionForm
-          key={`${d.id}-${d.version}-${d.state}`}
+          // One form per item, also while the item changes under it: after a refused decision the page is drawn
+          // again, and the reason for the refusal and the note that was typed have to stay.
+          key={d.id}
           id={d.id}
           version={d.version}
+          seen={d.seen}
           state={d.state}
           after={href(tab, page)}
         />

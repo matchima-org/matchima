@@ -41,7 +41,7 @@ vi.mock('@/lib/live/sound', async (orig) => ({
 
 import { BffError } from '@/lib/bff-client';
 import { SILENCE } from '@/lib/live/sound';
-import { useLiveRoom } from './use-live-room';
+import { OVER_PAGE_MS, useLiveRoom } from './use-live-room';
 
 const events = () => sound.events as SoundEvents;
 const state = (over: Partial<LiveStateView> = {}, me: object = {}): LiveStateView => ({
@@ -355,6 +355,17 @@ describe('useLiveRoom', () => {
     await pass(100);
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(h.result.current.visit).toEqual({ at: 'in' });
+  });
+
+  it('and when the server’s page does not come, this one says so instead of standing still', async () => {
+    const h = await enter();
+    answer = state({ status: 'ENDED', people: [], me: null });
+    act(() => events().end('closed'));
+    await pass(OVER_PAGE_MS - 1_000);
+    expect(h.result.current.visit).toEqual({ at: 'in' });
+    await pass(1_500);
+    expect(h.result.current.visit).toEqual({ at: 'out', why: 'lost', message: t.out.lost });
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('another window took over: stops, without asking anything more', async () => {

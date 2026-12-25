@@ -14,7 +14,7 @@ vi.mock('next/headers', () => ({
   },
 }));
 
-import { api, ApiError } from './api';
+import { api, apiByIdOrNull, ApiError, apiOrNull } from './api';
 
 /** The api limits requests per address: what each kind of read tells it about who is asking. */
 describe('api()', () => {
@@ -58,5 +58,16 @@ describe('api()', () => {
     await expect(api('/me', { auth: true })).rejects.toEqual(
       new ApiError(429, 'RATE_LIMITED', 'x'),
     );
+  });
+
+  it('a page with an id in its address is not there when the id cannot be one, and other faults stay faults', async () => {
+    answer(404, { code: 'NOT_FOUND' });
+    expect(await apiOrNull('/needs/n1')).toBeNull();
+    expect(await apiByIdOrNull('/live/rooms/r1')).toBeNull();
+    answer(400, { code: 'VALIDATION' });
+    expect(await apiByIdOrNull('/live/rooms/%E0%B8%81')).toBeNull();
+    await expect(apiOrNull('/needs/%E0%B8%81')).rejects.toMatchObject({ status: 400 });
+    answer(500);
+    await expect(apiByIdOrNull('/live/rooms/r1')).rejects.toMatchObject({ status: 500 });
   });
 });

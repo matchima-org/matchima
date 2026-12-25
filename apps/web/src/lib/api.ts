@@ -57,3 +57,19 @@ export async function apiOrNull<T>(
     throw e;
   }
 }
+
+/**
+ * The same for a page whose address carries an id: also null on 400, which is what the api answers to an id it could
+ * never have given out. An address like that is a page that is not there, not a fault of the site.
+ */
+export async function apiByIdOrNull<T>(
+  path: string,
+  init?: Parameters<typeof api>[1],
+): Promise<T | null> {
+  try {
+    return await api<T>(path, init);
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null;
+    throw e;
+  }
+}

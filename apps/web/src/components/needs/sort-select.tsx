@@ -25,7 +25,9 @@ export function SortSelect({
         if (e.target.value === 'deadline') p.delete('sort');
         else p.set('sort', e.target.value);
         p.delete('page');
-        router.push(`/giving/needs${p.size ? `?${p}` : ''}`);
+        // not p.size: Safari has it from 17 on
+        const query = p.toString();
+        router.push(`/giving/needs${query ? `?${query}` : ''}`);
       }}
     >
       {(Object.keys(th.needs.sort) as (keyof typeof th.needs.sort)[]).map((k) => (

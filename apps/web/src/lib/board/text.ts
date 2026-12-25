@@ -104,7 +104,9 @@ const withQuery = (path: string, q: Record<string, string | number | null | unde
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(q))
     if (v !== null && v !== undefined && v !== '') p.set(k, String(v));
-  return p.size ? `${path}?${p}` : path;
+  // not p.size: Safari has it from 17 on, and without it every address here would lose its query
+  const query = p.toString();
+  return query ? `${path}?${query}` : path;
 };
 export const listHref = (q: {
   room?: BoardRoom;

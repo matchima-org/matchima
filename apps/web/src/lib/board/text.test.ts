@@ -121,4 +121,18 @@ describe('addresses', () => {
     expect(mineHref('notices', 2)).toBe('/me/board?tab=notices&page=2');
     expect(loginHref(threadHref('a b'))).toBe('/login?next=%2Fpativedha%2Fboard%2Ft%2Fa%2520b');
   });
+  it('keeps the query where URLSearchParams cannot count yet (Safari before 17)', () => {
+    const size = Object.getOwnPropertyDescriptor(URLSearchParams.prototype, 'size')!;
+    Object.defineProperty(URLSearchParams.prototype, 'size', { get: () => undefined });
+    try {
+      expect(listHref({ sort: 'new' })).toBe('/pativedha/board?sort=new');
+      expect(newThreadHref({ ref: 'sutta/s1/s1-2', n: 3 })).toBe(
+        '/pativedha/board/new?ref=sutta%2Fs1%2Fs1-2&n=3',
+      );
+      expect(mineHref('replies')).toBe('/me/board?tab=replies');
+      expect(listHref({})).toBe('/pativedha/board');
+    } finally {
+      Object.defineProperty(URLSearchParams.prototype, 'size', size);
+    }
+  });
 });

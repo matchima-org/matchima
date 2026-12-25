@@ -31,4 +31,16 @@ describe('DeleteButton', () => {
     expect(bff).toHaveBeenCalledExactlyOnceWith('/board/posts/p1', { method: 'DELETE' });
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('leaves the focus in the content of the page when what was deleted is gone', async () => {
+    render(
+      <main>
+        <DeleteButton path="/board/posts/p2/save" label="เลิกบันทึก" ask={null} />
+      </main>,
+    );
+    button('เลิกบันทึก').focus();
+    fireEvent.click(button('เลิกบันทึก'));
+    await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
 });

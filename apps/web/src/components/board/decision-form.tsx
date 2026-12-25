@@ -19,11 +19,14 @@ const btn =
 export function DecisionForm({
   id,
   version,
+  seen,
   state,
   after,
 }: {
   id: string;
   version: number;
+  /** What this page shows of the item, as the api's own word: a decision on a page that is no longer true is refused. */
+  seen: string;
   state: BoardQueueRow['state'];
   after: string;
 }) {
@@ -34,7 +37,12 @@ export function DecisionForm({
   const field = useRef<HTMLTextAreaElement>(null);
 
   const decide = async (decision: BoardDecisionKind) => {
-    const v = BoardDecisionInput.safeParse({ decision, note: note.trim() || undefined, version });
+    const v = BoardDecisionInput.safeParse({
+      decision,
+      note: note.trim() || undefined,
+      version,
+      seen,
+    });
     if (!v.success) {
       field.current?.focus();
       return setError(v.error.issues[0]!.message);
@@ -48,7 +56,7 @@ export function DecisionForm({
       router.refresh();
     } catch (e) {
       setError(e instanceof BffError ? e.message : board.errors.generic);
-      // someone else decided first, or the author changed the text: show what stands there now
+      // someone else decided first, a report came in, or the author changed the text: show what stands there now
       if (e instanceof BffError && e.status === 409) router.refresh();
     } finally {
       setBusy(false);

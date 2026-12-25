@@ -184,6 +184,7 @@ export const board = {
       oneAudio: 'แนบเสียงได้หนึ่งไฟล์',
       video: (hosts: string) => `รับเฉพาะลิงก์วิดีโอจาก ${hosts}`,
       mic: 'เปิดใช้ไมโครโฟนไม่ได้ อนุญาตให้ใช้ไมโครโฟนในเบราว์เซอร์ หรืออัปโหลดไฟล์เสียงแทน',
+      recordCut: 'การอัดเสียงหยุดเองก่อนได้เสียง ลองอัดใหม่ หรืออัปโหลดไฟล์เสียงแทน',
       upload: 'อัปโหลดไม่สำเร็จ กรุณาลองใหม่',
       tags: 'แท็กพระสูตรได้ไม่เกิน ๒๐ แห่ง',
     },
@@ -267,6 +268,8 @@ export const board = {
     },
     readAll: 'ทำเครื่องหมายว่าอ่านแล้วทั้งหมด',
     unread: 'ยังไม่ได้อ่าน',
+    /** In the place of the title of a thread that is not shown to this member right now. */
+    threadOff: 'กระทู้นี้ไม่แสดงในลานขณะนี้',
     needFix: 'ต้องแก้',
     hidden: 'ถูกซ่อน',
     replied: (name: string) => `${name} ตอบ`,
