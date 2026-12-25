@@ -230,6 +230,11 @@ To close it again: a host closes the open rooms (or the LiveKit server is stoppe
 that order: with the switch off the api no longer looks after a room that is still open. Every address answers 404 and nothing links to
 it; the schedule stays in the database.
 
+Restarting or upgrading the LiveKit server: only when no room is open (`/admin/live` shows none as กำลังสด). While the server does not
+answer, the api cannot see whether a host is in a room, so after `LIVE_HOST_GRACE_SECONDS` it ends every open room, and an ended room
+does not open again: the team has to schedule a new one (MO-13-3). Restarting the api is harmless for open rooms: when it starts it
+looks at once for rooms that ended while it was away and ends their sound.
+
 ## Environment variables
 
 ### api (`apps/api`)
