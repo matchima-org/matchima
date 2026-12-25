@@ -31,7 +31,8 @@ export async function configureApp(app: NestFastifyApplication, env: Env) {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
+        // nothing here needs an inline script: the pages of /docs load theirs from files
+        scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:'],
       },

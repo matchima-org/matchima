@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { middleware, previewGate } from './middleware';
+import { readdirSync } from 'node:fs';
+import { config, middleware, previewGate } from './middleware';
 import { closedInPreview, isProxyPath } from './lib/site-mode';
 
 const req = (path: string, method = 'GET') =>
@@ -210,7 +211,10 @@ describe('middleware and ห้องสนทนาสด', () => {
 
   it('opens the microphone and the one address of the sound only while the rooms are on', async () => {
     vi.stubEnv('LIVEKIT_URL', 'wss://sound.example.com');
-    expect(await ask()).toEqual({ mic: null, connect: undefined });
+    const off = await ask();
+    expect(off.mic).toBeNull();
+    expect(off.connect).toContain("'self'");
+    expect(off.connect).not.toContain('sound.example.com');
     vi.stubEnv('LIVE_ENABLED', 'true');
     const on = await ask();
     expect(on.mic).toBe('camera=(), microphone=(self), geolocation=(self)');
@@ -218,7 +222,7 @@ describe('middleware and ห้องสนทนาสด', () => {
       expect.arrayContaining(["'self'", 'wss://sound.example.com', 'https://sound.example.com']),
     );
     vi.stubEnv('SITE_MODE', 'preview');
-    expect(await ask()).toEqual({ mic: null, connect: undefined });
+    expect(await ask()).toEqual(off);
   });
   it('adds nothing to the policy that is not an address of a sound server', async () => {
     vi.stubEnv('LIVE_ENABLED', 'true');
@@ -232,5 +236,134 @@ describe('middleware and ห้องสนทนาสด', () => {
       vi.stubEnv('LIVEKIT_URL', x);
       expect((await ask()).connect, x).not.toMatch(/example|script|alert/);
     }
+  });
+});
+
+describe('which scripts a page may run (PO 2026-12-25, order ก8)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  const scripts = (csp: string | null) => csp?.match(/script-src ([^;]*)/)?.[1] ?? null;
+  const nonceOf = (csp: string | null) => scripts(csp)?.match(/'nonce-([^']+)'/)?.[1];
+  const visit = async (path: string, cookie = '') => {
+    const r = await middleware(
+      new NextRequest(new URL(path, 'http://localhost:3000'), { headers: { cookie } }),
+    );
+    return {
+      csp: r.headers.get('content-security-policy'),
+      // what the page is drawn with: Next.js puts the nonce it finds here on its own scripts
+      drawnWith: r.headers.get('x-middleware-request-content-security-policy'),
+      cookies: r.headers.get('x-middleware-request-cookie'),
+    };
+  };
+  const strict = async (path: string, cookie?: string) => {
+    const v = await visit(path, cookie);
+    expect(scripts(v.csp), path).not.toContain('unsafe-inline');
+    expect(nonceOf(v.csp), path).toBeTruthy();
+    expect(v.drawnWith, path).toBe(v.csp);
+    return v;
+  };
+
+  const SIGN_IN = [
+    '/login',
+    '/signup',
+    '/welcome',
+    '/me',
+    '/me/account',
+    '/me/board',
+    '/me/giving',
+    '/support',
+    '/liff',
+    '/liff/temple/new',
+    '/admin',
+    '/admin/login',
+    '/admin/members/u1',
+    '/admin/board',
+    '/admin/live',
+    '/giving/needs/n1/give',
+    '/giving/report',
+    '/privacy',
+  ];
+  const MEMBERS_TEXT = [
+    '/pativedha/board',
+    '/pativedha/board/new',
+    '/pativedha/board/t/t1',
+    '/pativedha/board/media/m1',
+    '/pativedha/live',
+    '/pativedha/live/r1',
+    '/giving',
+    '/giving/needs',
+    '/giving/needs/n1',
+    '/giving/temples/t1',
+    '/giving/transparency',
+  ];
+  const READING_PAGES = [
+    '/',
+    '/about',
+    '/terms',
+    '/pariyatti',
+    '/pariyatti/a/b/c',
+    '/patipatti/safety',
+    '/knowledge',
+    '/knowledge/sources',
+    '/library/religion/x',
+    '/search?q=a',
+  ];
+
+  it('pages behind the sign-in and pages with members’ text run only scripts with the nonce of the request', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    for (const p of [...SIGN_IN, ...MEMBERS_TEXT]) await strict(p);
+    const [a, b] = [await strict('/me'), await strict('/me')];
+    expect(nonceOf(a.csp)).not.toBe(nonceOf(b.csp));
+  });
+  it('a page nobody has put on a list is on the strict side', async () => {
+    for (const p of ['/something-new', '/aboutx', '/knowledgeable', '/about%']) await strict(p);
+  });
+  it('holds with the switches on, in preview and while a session is renewed', async () => {
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    vi.stubEnv('LIVEKIT_URL', 'wss://sound.example.com');
+    expect((await strict('/pativedha/live/r1')).csp).toContain('wss://sound.example.com');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json({ accessToken: 'new-a', refreshToken: 'new-r' }))),
+    );
+    expect((await strict('/me', 'sd_rt=old')).cookies).toContain('sd_at=new-a');
+    vi.stubEnv('SITE_MODE', 'preview');
+    await strict('/me');
+  });
+  it('every page comes through here, also one whose address ends like a file; real files do not', () => {
+    const comesThrough = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
+    for (const p of [
+      '/',
+      '/me',
+      '/giving/needs/x.png',
+      '/pativedha/board/t/x.svg',
+      '/admin/a/b.txt',
+    ])
+      expect(comesThrough(p), p).toBe(true);
+    const files = readdirSync('public', { withFileTypes: true });
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      expect(f.isFile(), `${f.name}: a folder in public/ needs its own line in the matcher`).toBe(
+        true,
+      );
+      expect(comesThrough(`/${f.name}`), f.name).toBe(false);
+    }
+    for (const p of ['/robots.txt', '/sitemap.xml', '/icon.svg', '/_next/static/a.js'])
+      expect(comesThrough(p), p).toBe(false);
+  });
+  it('reading pages keep the policy of next.config.ts', async () => {
+    for (const p of READING_PAGES)
+      expect(await visit(p), p).toMatchObject({ csp: null, drawnWith: null });
+  });
+  it('a reading page that comes to show members’ text changes sides with the switch', async () => {
+    const pages = ['/knowledge/tipitaka/vinaya/x', '/knowledge/%74ipitaka/vinaya/x', '/pativedha'];
+    for (const p of pages) expect((await visit(p)).csp, p).toBeNull();
+    vi.stubEnv('BOARD_ENABLED', 'true');
+    for (const p of pages) await strict(p);
+    vi.stubEnv('BOARD_ENABLED', '');
+    vi.stubEnv('LIVE_ENABLED', 'true');
+    await strict('/pativedha');
   });
 });

@@ -1,6 +1,7 @@
 import { boardEnabled, liveEnabled, liveSocketOrigin } from '@matchima/shared';
 import { NextResponse, type NextRequest } from 'next/server';
-import { contentSecurityPolicy } from './lib/csp';
+import { contentSecurityPolicy, newNonce } from './lib/csp';
+import { inlineScripts } from './lib/inline-scripts';
 import {
   closedInPreview,
   isPreview,
@@ -13,6 +14,9 @@ import {
 const ACCESS = 'sd_at';
 const REFRESH = 'sd_rt';
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+
+/** On to the page, with the request headers as they stand now: Next.js takes the nonce of its scripts from there. */
+const onward = (req: NextRequest) => NextResponse.next({ request: { headers: req.headers } });
 
 /**
  * SITE_MODE=preview (DECISIONS MO-9-2): nobody signs in, nothing is written, search engines stay out.
@@ -29,26 +33,33 @@ export function previewGate(req: NextRequest): NextResponse {
           { status: 403 },
         );
   } else if (closedInPreview(path)) {
-    res = NextResponse.rewrite(new URL(PREVIEW_CLOSED_PATH, req.url));
+    res = NextResponse.rewrite(new URL(PREVIEW_CLOSED_PATH, req.url), {
+      request: { headers: req.headers },
+    });
   } else {
-    res = NextResponse.next();
+    res = onward(req);
   }
   res.headers.set('X-Robots-Tag', ROBOTS_NOINDEX);
   return res;
 }
 
 export async function middleware(req: NextRequest) {
+  const path = req.nextUrl.pathname;
+  const live = liveEnabled();
+  const nonce = isProxyPath(path) || inlineScripts(path) ? null : newNonce();
+  const policy = contentSecurityPolicy(
+    live ? liveSocketOrigin(process.env.LIVEKIT_URL) : null,
+    nonce,
+  );
+  if (nonce) req.headers.set('content-security-policy', policy);
   const res = isPreview() ? previewGate(req) : await withSession(req);
   // next.config.ts closes the microphone for the whole site. ลานสนทนา records sound in the browser and people speak in
   // ห้องสนทนาสด, so while either is on our own pages may ask for it (every page: a click from any of them can lead there
   // without a new document). The rooms also need the one address their sound comes from.
-  if (boardEnabled() || liveEnabled())
+  if (boardEnabled() || live)
     res.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)');
-  if (liveEnabled())
-    res.headers.set(
-      'Content-Security-Policy',
-      contentSecurityPolicy(liveSocketOrigin(process.env.LIVEKIT_URL)),
-    );
+  // Otherwise the policy of next.config.ts stands.
+  if (nonce || live) res.headers.set('Content-Security-Policy', policy);
   return res;
 }
 
@@ -61,9 +72,9 @@ async function withSession(req: NextRequest) {
   const path = req.nextUrl.pathname;
   if (path.startsWith('/bff/') || path.startsWith('/auth/')) return NextResponse.next();
   // Pictures of a thread load at the same time, and a refresh cookie works once: using it twice signs the member out.
-  if (path.startsWith('/pativedha/board/media/')) return NextResponse.next();
+  if (path.startsWith('/pativedha/board/media/')) return onward(req);
   const rt = req.cookies.get(REFRESH)?.value;
-  if (req.cookies.get(ACCESS) || !rt) return NextResponse.next();
+  if (req.cookies.get(ACCESS) || !rt) return onward(req);
   const from = req.headers.get('x-forwarded-for');
   const r = await fetch(`${API_URL}/v1/auth/refresh`, {
     method: 'POST',
@@ -71,7 +82,7 @@ async function withSession(req: NextRequest) {
     body: JSON.stringify({ refreshToken: rt }),
   }).catch(() => null);
   if (!r?.ok) {
-    const res = NextResponse.next();
+    const res = onward(req);
     // Signed out only when the api refuses the session; a busy or restarting api must not sign anyone out.
     if (r && r.status < 500 && r.status !== 429) res.cookies.delete(REFRESH);
     return res;
@@ -79,7 +90,7 @@ async function withSession(req: NextRequest) {
   const t = (await r.json()) as { accessToken: string; refreshToken: string };
   req.cookies.set(ACCESS, t.accessToken);
   req.cookies.set(REFRESH, t.refreshToken);
-  const res = NextResponse.next({ request: { headers: req.headers } });
+  const res = onward(req);
   const base = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -93,5 +104,7 @@ async function withSession(req: NextRequest) {
 
 export const config = {
   // bff/ and auth/ are matched so preview mode can close them; outside preview they pass straight through.
-  matcher: ['/((?!_next/|favicon|.*\\.(?:png|svg|jpg|ico|txt|xml)$).*)'],
+  // Left out: what Next.js serves itself, and the files of public/, which all stand at the top. An address further down
+  // that only looks like a file (/giving/needs/x.png) is a page and has to come through here.
+  matcher: ['/((?!_next/|favicon|[^/]+\\.(?:png|svg|jpg|ico|txt|xml)$).*)'],
 };

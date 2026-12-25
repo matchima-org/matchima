@@ -12,6 +12,37 @@ test('security headers on pages (CSP, framing, nosniff)', async ({ page }) => {
   expect((await page.request.get('/healthz')).ok()).toBe(true);
 });
 
+for (const path of ['/login', '/liff', '/admin/login', '/giving/needs', '/privacy'])
+  test(`${path} runs only scripts with the nonce of the request`, async ({ page }) => {
+    const refused: string[] = [];
+    page.on('console', (m) => {
+      if (/Content Security Policy/i.test(m.text())) refused.push(m.text());
+    });
+    const r = await page.goto(path);
+    const all = (await r!.headersArray()).filter(
+      (h) => h.name.toLowerCase() === 'content-security-policy',
+    );
+    expect(all).toHaveLength(1);
+    const scripts = /script-src ([^;]*)/.exec(all[0]!.value)?.[1] ?? '';
+    expect(scripts).not.toContain('unsafe-inline');
+    const nonce = /'nonce-([^']+)'/.exec(scripts)?.[1];
+    expect(nonce).toBeTruthy();
+    await page.waitForLoadState('networkidle');
+    const inline = await page.evaluate(() =>
+      [...document.scripts].filter((s) => !s.src).map((s) => s.nonce),
+    );
+    expect(inline.length).toBeGreaterThan(0);
+    expect(new Set(inline)).toEqual(new Set([nonce]));
+    expect(refused).toEqual([]);
+    // a script that came in with a text does not run
+    await page.evaluate(() => {
+      const s = document.createElement('script');
+      s.textContent = 'window.__ran = true';
+      document.body.append(s);
+    });
+    expect(await page.evaluate(() => '__ran' in window)).toBe(false);
+  });
+
 test('cross-site POST to the BFF is refused (CSRF)', async ({ page }) => {
   await liffLogin(page, 'csrf');
   const r = await page.request.post('/bff/me/delete', {

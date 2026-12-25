@@ -18,9 +18,18 @@ describe('HTTP hardening', () => {
     const r = await t.http().get('/v1/needs').expect(200);
     expect(r.headers['x-content-type-options']).toBe('nosniff');
     expect(r.headers['content-security-policy']).toContain("default-src 'self'");
+    const scripts = /script-src ([^;]*)/.exec(r.headers['content-security-policy'] ?? '')?.[1];
+    expect(scripts).toBe("'self'");
     expect(r.headers['x-frame-options']).toBeDefined();
     expect(r.headers['strict-transport-security']).toBeDefined();
     expect(r.headers['x-powered-by']).toBeUndefined();
+  });
+
+  it('the pages of the api need no inline script (/docs, off in production)', async () => {
+    const r = await t.http().get('/docs').expect(200);
+    const tags = r.text.match(/<script[^>]*>[^<]*/g) ?? [];
+    expect(tags.length).toBeGreaterThan(0);
+    for (const x of tags) expect(x).toMatch(/^<script src="[^"]+"[^>]*>\s*$/);
   });
 
   it('size limits: JSON body ≤ 1 MB, upload ≤ 10 MB, one file', async () => {
