@@ -42,7 +42,7 @@ export default async function Home({
     api<TransparencyStats>('/stats/transparency', { revalidate: 300 }),
   ]);
   const chipHref = (c?: (typeof HOME_CATS)[number], tax?: boolean) =>
-    `/${filtersToSearch({ category: c ? [c] : [], taxDeductible: !!tax })}`;
+    `/giving${filtersToSearch({ category: c ? [c] : [], taxDeductible: !!tax })}`;
   const noFilter = !f.category.length && !f.taxDeductible;
 
   return (

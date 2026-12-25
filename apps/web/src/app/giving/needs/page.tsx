@@ -42,7 +42,7 @@ export default async function NeedsPage({
     (f.province ? 1 : 0) +
     (f.taxDeductible ? 1 : 0) +
     (f.closingSoon ? 1 : 0);
-  const withPage = (page: number) => `/needs${filtersToSearch({ ...f, page })}`;
+  const withPage = (page: number) => `/giving/needs${filtersToSearch({ ...f, page })}`;
 
   return (
     <Shell sub={<GivingNav />} next={`/giving/needs${filtersToSearch(f)}`} tabs="giving">

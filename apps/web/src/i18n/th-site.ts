@@ -44,7 +44,7 @@ export const site = {
         title: 'ปฏิบัติ',
         links: [
           ['เริ่มต้นปฏิบัติ', '/patipatti/start'],
-          ['คอร์สและตัวจับเวลา', '/patipatti/course'],
+          ['คอร์สและตัวจับเวลา', '/patipatti#tools'],
           ['คำเตือนสภาวะทางจิต', '/patipatti/safety'],
         ],
       },

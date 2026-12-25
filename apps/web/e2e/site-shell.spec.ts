@@ -173,6 +173,33 @@ test('home does not show a scripture quote while no edition is imported', async 
   await expect(page.getByText('ข้อความจากพระไตรปิฎก')).toHaveCount(0);
 });
 
+test('every link of the header and the footer leads to a page, and its #part is on that page', async ({
+  page,
+}) => {
+  await page.goto('/about');
+  const hrefs = await page
+    .locator('header a[href^="/"], [data-testid="site-footer"] a[href^="/"]')
+    .evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute('href')!))]);
+  expect(hrefs.length).toBeGreaterThan(15);
+  for (const href of hrefs) {
+    const r = await page.request.get(href);
+    expect(r.status(), href).toBe(200);
+    const part = href.split('#')[1];
+    if (part) expect(await r.text(), href).toContain(`id="${part}"`);
+  }
+});
+
+test('the chips and the pages of the giving lists stay in the giving section', async ({ page }) => {
+  for (const at of ['/giving', '/giving/needs']) {
+    await page.goto(at);
+    const hrefs = await page
+      .locator('main a[href*="?"]')
+      .evaluateAll((l) => l.map((a) => a.getAttribute('href')!));
+    expect(hrefs.length, at).toBeGreaterThan(0);
+    for (const href of hrefs) expect(href, at).toMatch(/^\/(giving|login)\b/);
+  }
+});
+
 test('unknown page shows the 404 state inside the site frame', async ({ page }) => {
   const r = await page.goto('/this-page-does-not-exist');
   expect(r?.status()).toBe(404);
