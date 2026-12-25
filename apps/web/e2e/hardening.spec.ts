@@ -35,8 +35,12 @@ for (const path of ['/login', '/liff', '/admin/login', '/giving/needs', '/privac
     const nonce = /'nonce-([^']+)'/.exec(scripts)?.[1];
     expect(nonce).toBeTruthy();
     await page.waitForLoadState('networkidle');
+    // `next dev` hangs its own panel on an empty <script data-nextjs-dev-overlay>: there is nothing in it to run, and a
+    // built site does not have it
     const inline = await page.evaluate(() =>
-      [...document.scripts].filter((s) => !s.src).map((s) => s.nonce),
+      [...document.scripts]
+        .filter((s) => !s.src && !(s.dataset.nextjsDevOverlay && !s.textContent?.trim()))
+        .map((s) => s.nonce),
     );
     expect(inline.length).toBeGreaterThan(0);
     expect(new Set(inline)).toEqual(new Set([nonce]));
