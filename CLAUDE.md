@@ -20,12 +20,29 @@ Site map (work order section 5): `/` learning home · `/pariyatti` · `/patipatt
 `/library/[corpus]/[ref]` · `/ai` · `/search` · `/giving/*` · `/liff/*` · `/login` `/signup` `/welcome` `/me` `/me/giving`
 `/me/account` · `/support` · `/about` `/methodology` `/changelog` `/contact` `/privacy` `/terms` · `/admin/*` (giving under
 `/admin/giving/*`). Old root giving paths (`/needs`, `/temples`, `/report`, old `/admin/*`) redirect permanently.
+Built and switched off (owner 2026-12-24): `/pativedha/board/*`, `/me/board`, `/admin/board` (ลานสนทนา, `BOARD_ENABLED`) and
+`/pativedha/live/*`, `/admin/live` (ห้องสนทนาสด, `LIVE_ENABLED`). Off = 404, no link anywhere, and the api refuses.
 
 Learning-side rules (work order section 3): never write scripture, doctrine, legal or financial content yourself — keep the
 `[ช่องว่าง]` placeholders; no scripture import without the owner's phrase "อนุมัติคำสั่งตรวจคัมภีร์"; no ARNON branding,
 footer or accounts; no real teacher names; no scores or streaks; practice pages never give health advice and show the
 1323 / 1669 hotlines; external services (arnon.online corpus, AI, search) sit behind interfaces with fakes until the PO
 chooses a provider.
+
+### ลานสนทนา and ห้องสนทนาสด (under ปฏิเวธ)
+
+`docs/PRD.md` §15 and §16 hold the owner's decisions (§15.2, §16.2); assumptions are MO-11 and MO-13 in
+`docs/DECISIONS_PENDING.md`. The decisions are rules, like section 2. The ones a change is most likely to break:
+
+- Both stay behind their switch, and `SITE_MODE=preview` forces them off. In production neither app starts with a switch on
+  while a lawyer's text is still a `[ช่องว่าง]` (`BOARD_TEXTS`, `LIVE_TEXTS` in `packages/shared`): never write those texts
+- A post's status changes only in `domain/board-state-machine.ts`; a room's status and every seat in it only in
+  `domain/live-state-machine.ts`. Every moderator decision and every host action writes an `AuditLog` row
+- No count of อนุโมทนา, no rank, score or streak, on any page or in any public api answer. Who reported a post or a person
+  is in no answer at all
+- Pictures, sound and video links wait for a moderator; plain text shows at once. Limits come from env only, none is built in
+- Live rooms record nothing: no recording, export or transcription call to the sound provider, ever (a test in each app
+  fails on one). The right to speak is given by the api at the sound provider, never by a token and never by hiding a button
 
 ### Giving (the original MVP = Sangha Needs Board)
 
@@ -86,6 +103,8 @@ VERIFIED(OPEN) → EXPIRED (deadline passed, not fully funded)
 | Steward | LIFF | create Need, upload Proof, manage temple profile | approve own Need |
 | Abbot | LIFF | endorse Needs, approve members, issue invite codes | receive money |
 | Verifier | /admin | verify temples/identities/Needs, resolve slips, close Needs | edit donations or audit logs |
+| Board moderator (`BOARD_MODERATOR`) | /admin | check the queue of ลานสนทนา (approve, ask for changes, hide); schedule live rooms, appoint and revoke hosts | decide on their own post, see who reported, open the giving pages |
+| Live host (`LIVE_HOST`, on a member account) | Web | open the rooms given to them; allow to speak, mute, invite down or out, hand over, close | schedule rooms, see who reported |
 
 Choosing the monk/temple role in L0 does **not** grant it. It needs a temple invite code or the temple's approval, then identity verification.
 
@@ -100,6 +119,8 @@ Choosing the monk/temple role in L0 does **not** grant it. It needs a temple inv
 - Storage: S3-compatible API (R2 was the plan; provider open, MO-9-3). Two buckets: `public` (proof, photos) and `private` (identity docs, medical docs; signed URLs, short expiry)
 - LINE Messaging API: notifications + per-user rich menu linking (donor menu vs sangha menu)
 - Slip verification: behind an interface `SlipVerifier` so the provider can be swapped. Provider not chosen yet — ask PO
+- Live sound (ห้องสนทนาสด): LiveKit, the open source server, self-hosted, behind `LiveAudioProvider` in the api (owner
+  2026-12-24), with a fake for tests. Where the real server stands is not decided (`docs/DEPLOY.md` §8)
 
 Hosting (PO, 2026-12-13, DECISIONS MO-9-1): **Terra**, the same box as burapha.org, deployed by the burapha umbrella's
 core v2. Since 2026-12-18 (owner) the deploy files live HERE in `platform/` (deploy.yml, compose, env key names, nginx
