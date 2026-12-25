@@ -176,6 +176,7 @@ test('home does not show a scripture quote while no edition is imported', async 
 test('every link of the header and the footer leads to a page, and its #part is on that page', async ({
   page,
 }) => {
+  test.slow(); // about twenty pages, and `next dev` builds each one when it is first asked for
   await page.goto('/about');
   const hrefs = await page
     .locator('header a[href^="/"], [data-testid="site-footer"] a[href^="/"]')
