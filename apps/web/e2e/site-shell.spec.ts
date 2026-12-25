@@ -200,6 +200,15 @@ test('the chips and the pages of the giving lists stay in the giving section', a
   }
 });
 
+test('the title is in the head of the page as it is sent, also where the page waits for data', async ({
+  page,
+}) => {
+  for (const at of ['/', '/giving', '/giving/needs', '/search', '/knowledge/tipitaka']) {
+    const html = await (await page.request.get(at)).text();
+    expect(html.slice(0, html.indexOf('</head>')), at).toContain('<title>');
+  }
+});
+
 test('unknown page shows the 404 state inside the site frame', async ({ page }) => {
   const r = await page.goto('/this-page-does-not-exist');
   expect(r?.status()).toBe(404);

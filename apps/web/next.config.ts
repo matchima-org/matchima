@@ -21,6 +21,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  // The title and description go out in the <head> with the page, for every visitor. Next.js would send them after the
+  // page where a page waits for data, and move them into place in the browser: on /giving that broke React's start in
+  // about one load of five (error 418, measured on matchima.org 2026-12-25).
+  htmlLimitedBots: /.*/,
   transpilePackages: ['@matchima/shared'],
   images: {
     remotePatterns: [
