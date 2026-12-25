@@ -1,4 +1,4 @@
-import { preview } from '@/i18n/th-preview';
+import { previewText } from '@/lib/preview-text';
 import { isPreview } from '@/lib/site-mode';
 
 /** Shown on every page in SITE_MODE=preview (above the header, so the header keeps its 72px / 56px height). */
@@ -10,7 +10,7 @@ export function PreviewBanner() {
       data-testid="preview-banner"
       className="bg-kasaya-deep px-4 py-2 text-center text-[14px] font-semibold leading-snug text-surface"
     >
-      {preview.banner}
+      {previewText().banner}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Shell } from '@/components/site/shell';
 import { pillLink, StateBlock } from '@/components/site/states';
 import { preview } from '@/i18n/th-preview';
+import { previewText } from '@/lib/preview-text';
 import { isPreview } from '@/lib/site-mode';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export default function PreviewClosedPage() {
       <div className="px-4">
         <StateBlock
           title={preview.closed.title}
-          body={preview.closed.body}
+          body={previewText().closedBody}
           action={
             <Link href="/" className={pillLink}>
               {preview.closed.cta}
