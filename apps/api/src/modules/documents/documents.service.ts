@@ -10,7 +10,8 @@ import { PrismaService } from '../../common/prisma.service';
 import type { Actor } from '../../domain/actor';
 import { DomainError } from '../../domain/errors';
 import { canViewPrivateDocuments } from '../../domain/permissions';
-import { EXT, isImage, sniff, type SniffedType } from './file-sniff';
+import { AudioCleanError, cleanAudio } from './audio-clean';
+import { EXT, isAudio, isImage, sniff, type SniffedType } from './file-sniff';
 import { isBoardPurpose, PURPOSE_RULES, wrongTypeMessage } from './purposes';
 import { STORAGE, type StorageDriver } from './storage.service';
 
@@ -55,6 +56,18 @@ export class DocumentsService {
         ({ body, type } = await sanitizeImage(raw, detected));
       } catch {
         throw new DomainError('VALIDATION', 'ไฟล์รูปเสียหายหรือใหญ่เกินไป');
+      }
+    } else if (isAudio(detected)) {
+      // What a sound file says about itself (title, place, device, day) goes before the file is kept. A file that
+      // cannot be read to its end cannot be called clean, and is not kept (DECISIONS MO-11-26).
+      try {
+        body = cleanAudio(raw, detected);
+      } catch (e) {
+        if (!(e instanceof AudioCleanError)) throw e;
+        throw new DomainError(
+          'VALIDATION',
+          'รับไฟล์เสียงนี้ไม่ได้ เพราะลบข้อมูลกำกับในไฟล์ (เช่น ชื่อเรื่อง สถานที่ อุปกรณ์) ไม่สำเร็จ กรุณาอัดใหม่หรือใช้ไฟล์อื่น',
+        );
       }
     }
     // Hash of the original bytes: used for duplicate-slip detection.

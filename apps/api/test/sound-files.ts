@@ -1,3 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * A real sound file of test/fixtures/sound, with a title, an artist, a place, a device, a comment and a day written
+ * into it (make.sh in that folder made them).
+ */
+export const taggedSound = (name: string) => readFileSync(join(__dirname, 'fixtures/sound', name));
+export const SOUND_TITLE = 'MATCHIMA-TITLE-7Q';
+export const SOUND_PLACE = '+13.7500+100.5000';
+/** Every word make.sh wrote: title, artist, device, comment, place, day, and the name of the program that wrote the file. */
+export const SOUND_WORDS = [
+  SOUND_TITLE,
+  'MATCHIMA-ARTIST-7Q',
+  'MATCHIMA-DEVICE-7Q',
+  'MATCHIMA-COMMENT-7Q',
+  SOUND_PLACE,
+  '2001-02-03',
+  'Lavf',
+];
+
 /** Small, silent sound files built byte by byte: only the headers matter to the tests. */
 const u32le = (n: number) => {
   const b = Buffer.alloc(4);

@@ -46,6 +46,12 @@ describe('audioSeconds', () => {
     expect(audioSeconds(mp4File(['soun'], 1000, 1).subarray(0, 40), 'audio/mp4')).toBeNull();
     expect(audioSeconds(text('OggS'), 'audio/ogg')).toBeNull();
   });
+  it('a time that says it is longer than the file is unknown, and nobody waits for it', () => {
+    // the id of the time in a cluster, then a length of 2^56 - 2 bytes
+    const time = Buffer.from([0xe7, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfe]);
+    const start = Buffer.from([0x1f, 0x43, 0xb6, 0x75, 0x81]);
+    expect(audioSeconds(Buffer.concat([EBML, start, time]), 'audio/webm')).toBeNull();
+  });
 });
 
 describe('sniffing sound files', () => {

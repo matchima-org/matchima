@@ -50,6 +50,8 @@ export async function createTestApp(
         totpSecret: TEST_TOTP_SECRET,
       },
     });
+    // A code is good for its own half minute only: one made at the very end of it would come too late on a busy machine.
+    if (authenticator.timeRemaining() <= 2) await new Promise((r) => setTimeout(r, 2_100));
     const r = await http()
       .post('/v1/admin/auth/login')
       .send({ email, password: TEST_PASSWORD, totp: authenticator.generate(TEST_TOTP_SECRET) })

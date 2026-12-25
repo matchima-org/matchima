@@ -12,7 +12,9 @@ import { NOTIFIER, type FakeNotifier } from '../src/modules/notifications/notifi
 import { OutboxService } from '../src/modules/notifications/outbox.service';
 import { createTestApp, type TestApp } from './app';
 import { makeWorld, uid } from './factory';
-import { mp4File, wavFile } from './sound-files';
+import { cleanAudio } from '../src/modules/documents/audio-clean';
+import type { AudioType } from '../src/modules/documents/file-sniff';
+import { mp4File, SOUND_TITLE, SOUND_WORDS, taggedSound, wavFile } from './sound-files';
 import { bearer, routesOf, withEnv } from './switch';
 
 /**
@@ -203,6 +205,21 @@ describe('ลานสนทนา, switch on', () => {
       .set(bearer(tok[as]))
       .field('kind', kind)
       .attach('file', file, name);
+  /** The file as it is kept, read back by the member who sent it. */
+  const kept = async (mediaId: string): Promise<{ type: string; body: Buffer }> => {
+    const r = await t
+      .http()
+      .get(`/v1/board/media/${mediaId}`)
+      .set(bearer(tok.author))
+      .buffer(true)
+      .parse((res, cb) => {
+        const parts: Buffer[] = [];
+        res.on('data', (c: Buffer) => parts.push(c));
+        res.on('end', () => cb(null, Buffer.concat(parts)));
+      })
+      .expect(200);
+    return { type: String(r.headers['content-type']), body: r.body as Buffer };
+  };
   const image = async (as: keyof typeof id = 'author'): Promise<BoardMediaInput> => {
     const r = await upload('IMAGE', png, 'a.png', as).expect(201);
     return { kind: 'IMAGE', id: r.body.id as string, caption: '[คำบรรยายรูป]' };
@@ -1228,6 +1245,51 @@ describe('ลานสนทนา, switch on', () => {
       expect((part.body as Buffer).toString()).toBe('RI');
       expect((await get('bytes=-4').expect(206)).body).toHaveLength(4);
       await get('bytes=99999999-').expect(416);
+    });
+
+    // MO-11-26 (PO 2026-12-25). The cleaner itself is tested format by format in audio-clean.spec.ts; here: every kind
+    // of file the board takes goes through it on its way into the bucket.
+    it.each<[string, AudioType, number | null]>([
+      ['tagged.wav', 'audio/wav', 1],
+      ['tagged.mp3', 'audio/mpeg', 1],
+      ['tagged-opus.ogg', 'audio/ogg', 1],
+      ['tagged-vorbis.ogg', 'audio/ogg', 1],
+      ['tagged-opus.webm', 'audio/webm', 1],
+      ['tagged-vorbis.webm', 'audio/webm', 1],
+      ['tagged-live.webm', 'audio/webm', 1],
+      ['tagged.m4a', 'audio/mp4', 1],
+      ['tagged-faststart.m4a', 'audio/mp4', 1],
+      // a recording in pieces does not say how long it is
+      ['tagged-frag.m4a', 'audio/mp4', null],
+      ['tagged-keys.m4a', 'audio/mp4', 1],
+      ['tagged-qt.m4a', 'audio/mp4', 1],
+    ])('%s is kept without what the file says about itself', async (name, type, seconds) => {
+      const raw = taggedSound(name);
+      expect(raw.includes(SOUND_TITLE)).toBe(true);
+      const r = await upload('AUDIO', raw, name).expect(201);
+      // under a second of sound, shown as 1
+      expect(r.body.durationSec).toBe(seconds);
+      const file = await kept(r.body.id as string);
+      expect(file.type).toBe(type);
+      expect(SOUND_WORDS.filter((w) => file.body.includes(w))).toEqual([]);
+      expect(file.body.equals(cleanAudio(raw, type))).toBe(true);
+    });
+    it('a sound file that cannot be cleaned is refused with the reason, and nothing of it is kept', async () => {
+      const raw = taggedSound('tagged-opus.ogg');
+      const count = () =>
+        Promise.all([
+          t.prisma.document.count({ where: { ownerId: id.author } }),
+          t.prisma.boardMedia.count({ where: { ownerId: id.author } }),
+        ]);
+      const before = await count();
+      // two recordings in one file; a file that stops in the middle of a page
+      for (const broken of [Buffer.concat([raw, raw]), raw.subarray(0, raw.length - 3)]) {
+        const r = await upload('AUDIO', broken, 'a.ogg').expect(400);
+        expect(r.body.message).toBe(
+          'รับไฟล์เสียงนี้ไม่ได้ เพราะลบข้อมูลกำกับในไฟล์ (เช่น ชื่อเรื่อง สถานที่ อุปกรณ์) ไม่สำเร็จ กรุณาอัดใหม่หรือใช้ไฟล์อื่น',
+        );
+      }
+      expect(await count()).toEqual(before);
     });
   });
 

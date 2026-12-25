@@ -122,6 +122,8 @@ function webm(b: Buffer): number | null {
   i += vint(b, i).bytes;
   if (b[i] !== 0xe7) return null;
   const t = vint(b, i + 1);
+  // a number has eight bytes at most; a file that says more would keep the reader counting for ever
+  if (t.value > 8) return null;
   const start = uint(b, i + 1 + t.bytes, t.value);
   i += 1 + t.bytes + t.value;
   let offset = 0;

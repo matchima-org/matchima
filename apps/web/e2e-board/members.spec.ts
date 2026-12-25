@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { API, file } from '../e2e/helpers';
 import {
@@ -257,6 +258,76 @@ test('sound can be recorded in the browser and is played back before it is sent'
   await sound.getByRole('button', { name: /^ลบ/ }).click();
   await expect(member.getByTestId('attached')).toHaveCount(0);
   await expect(member.locator('#consents input')).toHaveCount(1);
+});
+
+/** Real sound files with a title, a place, a device and a day written into them: the api's own samples. */
+const TAGGED = path.resolve(__dirname, '../../api/test/fixtures/sound');
+
+// DECISIONS MO-11-26. Formats this browser cannot decode (AAC in MP4) are covered by the api's own tests.
+test('what is kept of a sound has no tags and still plays: files of every kind, and a recording made here', async ({
+  browser,
+}) => {
+  const member = await person(browser, NAME);
+  await member.goto('/pativedha/board/new');
+  /** Sends a sound through the form and gives back the id the site kept it under. */
+  const sentSound = async (act: () => Promise<unknown>) => {
+    const [r] = await Promise.all([
+      member.waitForResponse(
+        (x) => new URL(x.url()).pathname === '/bff/board/media' && x.request().method() === 'POST',
+      ),
+      act(),
+    ]);
+    expect(r.status(), r.ok() ? '' : await r.text()).toBe(201);
+    return ((await r.json()) as { id: string }).id;
+  };
+  /** Reads back what the site kept, looks for the words of the tags, and decodes the sound in this browser. */
+  const kept = (id: string) =>
+    member.evaluate(async (media) => {
+      const r = await fetch(`/pativedha/board/media/${media}`);
+      const bytes = await r.arrayBuffer();
+      const words = new TextDecoder('latin1').decode(bytes);
+      const sound = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(bytes);
+      return {
+        status: r.status,
+        tagged: /MATCHIMA|13\.7500|2001-02-03|Lavf|Chrome/.test(words),
+        seconds: sound.duration,
+      };
+    }, id);
+  const attached = member.locator('[data-testid="attached"][data-state="done"]');
+
+  for (const name of [
+    'tagged.wav',
+    'tagged.mp3',
+    'tagged-opus.ogg',
+    'tagged-vorbis.ogg',
+    'tagged-opus.webm',
+    'tagged-vorbis.webm',
+    'tagged-live.webm',
+  ]) {
+    const id = await sentSound(() =>
+      member.getByTestId('file-audio').setInputFiles(path.join(TAGGED, name)),
+    );
+    await expect(attached, name).toHaveCount(1);
+    const sound = await kept(id);
+    expect(sound, name).toMatchObject({ status: 200, tagged: false });
+    // 0.4 seconds of one tone; decoders differ by a few hundredths at the ends
+    expect(sound.seconds, name).toBeGreaterThan(0.3);
+    expect(sound.seconds, name).toBeLessThan(0.6);
+    await attached.getByRole('button', { name: /^ลบ/ }).click();
+    await expect(member.getByTestId('attached')).toHaveCount(0);
+  }
+
+  // a recording: the browser writes it while it records, with no lengths, and names itself as the writing program
+  const id = await sentSound(async () => {
+    await member.getByTestId('zone-audio').getByRole('button', { name: 'อัดจากไมโครโฟน' }).click();
+    const row = member.getByTestId('recording');
+    await expect(row.getByRole('timer')).toContainText('00:02');
+    await row.getByRole('button', { name: 'หยุดและใช้เสียงนี้' }).click();
+  });
+  const sound = await kept(id);
+  expect(sound).toMatchObject({ status: 200, tagged: false });
+  expect(sound.seconds).toBeGreaterThan(1.5);
+  expect(sound.seconds).toBeLessThan(4);
 });
 
 test('LINE messages are off until the member switches them on', async ({ browser }) => {
