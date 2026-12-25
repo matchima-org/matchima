@@ -5,7 +5,7 @@ import { GiveFlow } from '@/components/need/give-flow';
 import { GivingNav } from '@/components/giving/giving-nav';
 import { Shell } from '@/components/site/shell';
 import { th } from '@/i18n/th';
-import { apiOrNull } from '@/lib/api';
+import { apiByIdOrNull } from '@/lib/api';
 import { currentUser } from '@/lib/me';
 
 export const metadata: Metadata = { title: th.give.title, robots: { index: false } };
@@ -22,7 +22,7 @@ export default async function GivePage({
   const { id } = await params;
   const { amount } = await searchParams;
   const [need, me] = await Promise.all([
-    apiOrNull<NeedCardView>(`/needs/${encodeURIComponent(id)}`, { revalidate: 0 }),
+    apiByIdOrNull<NeedCardView>(`/needs/${encodeURIComponent(id)}`, { revalidate: 0 }),
     currentUser(),
   ]);
   if (!need) notFound();

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { formatBaht, fundedPercent, remainingSatang, type NeedDetailView } from '@matchima/shared';
 import { ImageResponse } from 'next/og';
-import { apiOrNull } from '@/lib/api';
+import { apiByIdOrNull } from '@/lib/api';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -24,7 +24,7 @@ const C = {
 export default async function OgImage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [n, font] = await Promise.all([
-    apiOrNull<NeedDetailView>(`/needs/${encodeURIComponent(id)}`),
+    apiByIdOrNull<NeedDetailView>(`/needs/${encodeURIComponent(id)}`),
     readFile(path.join(process.cwd(), 'assets/fonts/IBMPlexSansThaiLooped-SemiBold.ttf')),
   ]);
   const pct = n ? fundedPercent(n.raisedSatang, n.targetSatang) : 0;

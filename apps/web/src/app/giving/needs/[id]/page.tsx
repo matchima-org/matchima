@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Photo } from '@/components/ui/photo';
 import { ProgressBar } from '@/components/ui/progress';
 import { th } from '@/i18n/th';
-import { apiOrNull } from '@/lib/api';
+import { apiByIdOrNull } from '@/lib/api';
 import { SITE_URL } from '@/lib/env';
 import { baht, daysLeft, thaiDate } from '@/lib/format';
 
@@ -28,7 +28,7 @@ type Props = { params: Promise<{ id: string }> };
 export const dynamic = 'force-dynamic';
 
 const load = (id: string) =>
-  apiOrNull<NeedDetailView>(`/needs/${encodeURIComponent(id)}`, { revalidate: 15 });
+  apiByIdOrNull<NeedDetailView>(`/needs/${encodeURIComponent(id)}`, { revalidate: 15 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const n = await load((await params).id);

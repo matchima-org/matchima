@@ -10,7 +10,7 @@ import { FollowButton } from '@/components/temple/follow-button';
 import { Badge } from '@/components/ui/badge';
 import { Photo } from '@/components/ui/photo';
 import { th } from '@/i18n/th';
-import { api, apiOrNull } from '@/lib/api';
+import { api, apiByIdOrNull } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { baht, thaiDate, yearsSince } from '@/lib/format';
 import { currentUser } from '@/lib/me';
@@ -18,7 +18,7 @@ import { currentUser } from '@/lib/me';
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
 export const dynamic = 'force-dynamic';
 const load = (id: string) =>
-  apiOrNull<TemplePublicView>(`/temples/${encodeURIComponent(id)}`, { revalidate: 30 });
+  apiByIdOrNull<TemplePublicView>(`/temples/${encodeURIComponent(id)}`, { revalidate: 30 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await load((await params).id);

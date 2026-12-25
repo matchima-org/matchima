@@ -12,6 +12,13 @@ test('security headers on pages (CSP, framing, nosniff)', async ({ page }) => {
   expect((await page.request.get('/healthz')).ok()).toBe(true);
 });
 
+test('an address with an id that cannot be one is a page that is not there, not a fault', async ({
+  page,
+}) => {
+  for (const path of ['/giving/needs/x.png', '/giving/needs/x.png/give', '/giving/temples/x.png'])
+    expect((await page.request.get(path)).status(), path).toBe(404);
+});
+
 for (const path of ['/login', '/liff', '/admin/login', '/giving/needs', '/privacy'])
   test(`${path} runs only scripts with the nonce of the request`, async ({ page }) => {
     const refused: string[] = [];
