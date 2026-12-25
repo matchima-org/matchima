@@ -1,14 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ENV } from '../../config/config.module';
-import type { Env } from '../../config/env';
 import { ActorService } from './actor.service';
-import {
-  AUTH_PROVIDER,
-  DisabledAuthProvider,
-  FakeAuthProvider,
-  LineAuthProvider,
-} from './auth-provider';
+import { AUTH_PROVIDER, authProviderFromEnv } from './auth-provider';
 import { AuthController } from './auth.controller';
 import {
   AdminGuard,
@@ -36,15 +30,7 @@ import { TokenService } from './token.service';
     {
       provide: AUTH_PROVIDER,
       inject: [ENV],
-      useFactory: (env: Env) => {
-        if (env.AUTH_PROVIDER === 'disabled') return new DisabledAuthProvider();
-        if (env.AUTH_PROVIDER === 'line') {
-          if (!env.LINE_LOGIN_CHANNEL_ID)
-            throw new Error('LINE_LOGIN_CHANNEL_ID is required when AUTH_PROVIDER=line');
-          return new LineAuthProvider(env.LINE_LOGIN_CHANNEL_ID);
-        }
-        return new FakeAuthProvider();
-      },
+      useFactory: authProviderFromEnv,
     },
   ],
   exports: [

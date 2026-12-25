@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Env } from '../../config/env';
 import { DomainError } from '../../domain/errors';
 
 export interface LineIdentity {
@@ -51,4 +52,17 @@ export class DisabledAuthProvider implements AuthProvider {
   async verifyIdToken(): Promise<LineIdentity> {
     throw new DomainError('FORBIDDEN', 'ฉบับทดลองแสดงผล ยังไม่เปิดเข้าสู่ระบบ');
   }
+}
+
+/** The provider AUTH_PROVIDER names. Throws when LINE is chosen without its channel, so the api does not start. */
+export function authProviderFromEnv(
+  env: Pick<Env, 'AUTH_PROVIDER' | 'LINE_LOGIN_CHANNEL_ID'>,
+): AuthProvider {
+  if (env.AUTH_PROVIDER === 'disabled') return new DisabledAuthProvider();
+  if (env.AUTH_PROVIDER === 'line') {
+    if (!env.LINE_LOGIN_CHANNEL_ID)
+      throw new Error('LINE_LOGIN_CHANNEL_ID is required when AUTH_PROVIDER=line');
+    return new LineAuthProvider(env.LINE_LOGIN_CHANNEL_ID);
+  }
+  return new FakeAuthProvider();
 }
