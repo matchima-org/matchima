@@ -234,4 +234,4 @@
 | `MC-Live-Host.dc.html` | /pativedha/live/[id] · ในห้อง (ผู้ดูแลห้อง) · เดสก์ท็อป | 1440 |
 | `MC-Live-Host-M.dc.html` | /pativedha/live/[id] · ในห้อง (ผู้ดูแลห้อง) · มือถือ | 390 |
 | `MC-Live-Ended-M.dc.html` | /pativedha/live/[id] · ห้องจบแล้ว · มือถือ | 390 |
-| `MC-Admin-Live.dc.html` | Admin · ห้องสนทนาสด · ตารางห้องและผู้ดูแลห้อง | 1280 |
+| `MC-Admin-Live.dc.html` | Admin · ห้องสนทนาสด · ตารางห้อง ยกเลิกห้อง และผู้ดูแลห้อง | 1280 |
